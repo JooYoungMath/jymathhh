@@ -1,9 +1,9 @@
 /* 교과서 차례(미래엔 중학교 수학 3) 기준 단원 구성 */
 M.areas = [
-  { key: 'num', name: '수와 연산', color: '#2f6fed' },
-  { key: 'rel', name: '변화와 관계', color: '#7a4ff0' },
-  { key: 'geo', name: '도형과 측정', color: '#e8772e' },
-  { key: 'dat', name: '자료와 가능성', color: '#e0457b' },
+  { key: 'num', name: '수와 연산', en: 'NUMBER', color: '#e9c27a' },
+  { key: 'rel', name: '변화와 관계', en: 'CHANGE', color: '#e0975c' },
+  { key: 'geo', name: '도형과 측정', en: 'SHAPE', color: '#d97a62' },
+  { key: 'dat', name: '자료와 가능성', en: 'DATA', color: '#b5c48e' },
 ];
 M.units = [
   { id: 'u1', no: 'Ⅰ', area: 'num', title: '실수와 그 계산', hook: '주먹도끼에 숨어 있는 비밀은?', pages: '10~47쪽',
@@ -22,8 +22,8 @@ M.units = [
     secs: ['1. 분산과 표준편차', '2. 상자그림', '3. 산점도와 상관관계', '단원 마무리'] },
 ];
 M.kinds = {
-  op: { label: '조작', color: '#0f9d8a' },
-  game: { label: '게임', color: '#e0457b' },
-  step: { label: '풀이', color: '#2f6fed' },
-  quiz: { label: '퀴즈', color: '#e8772e' },
+  op: { label: '조작', color: '#7cc8b2' },
+  game: { label: '게임', color: '#ee9a84' },
+  step: { label: '풀이', color: '#a9bfea' },
+  quiz: { label: '퀴즈', color: '#f0c46a' },
 };

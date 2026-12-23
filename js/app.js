@@ -35,19 +35,29 @@
     const total = Object.keys(M.acts).length;
     M.clear(app).append(
       h('section', { class: 'hero' },
-        h('div', { class: 'hero-text' },
-          h('div', { class: 'eyebrow' }, '중학교 수학 3 · 수업용 활동 모음'),
-          h('h1', { html: '주영쌤,<br><em>매쓰</em> 주세요!' }),
-          h('p', { class: 'lead', html: '수술실에는 <b>메스</b>, 수학 시간에는 <b>매쓰(Math)</b>.<br>개념을 직접 끌고, 돌리고, 맞혀 보며 이해하는 활동 ' + total + '개를 단원별로 모았어요.' }),
-          h('div', { class: 'hero-cta' },
-            h('a', { class: 'btn primary lg', href: '#/u1' }, 'Ⅰ단원부터 시작하기'),
-            h('a', { class: 'btn ghost lg', href: '#units' , onclick: (e) => { e.preventDefault(); document.getElementById('units').scrollIntoView({ behavior: 'smooth' }); } }, '단원 고르기'))),
-        h('div', { class: 'hero-art' }, h('img', { src: 'assets/hero.svg', alt: '의사 학생이 주영쌤에게 매쓰를 달라고 하는 그림' }))),
-      h('section', { id: 'units', class: 'areas' },
+        h('div', { class: 'hero-bg' }),
+        h('div', { class: 'hero-inner' },
+          h('div', { class: 'hero-text' },
+            h('span', { class: 'eyebrow' }, '중학교 수학 3 · 수업용 활동 모음'),
+            h('h1', { html: '주영쌤,<br><em>매쓰</em> 주세요<span class="star">✦</span>' }),
+            h('p', { class: 'lead', html: '수술실에는 <b>메스</b>, 수학 시간에는 <b>매쓰</b>.<br>끌고, 돌리고, 맞혀 보며 개념을 손으로 이해하는 시간.' }),
+            h('ul', { class: 'hero-info' },
+              h('li', null, h('b', null, '교과'), '미래엔 중학교 수학 3 · Ⅰ~Ⅶ단원'),
+              h('li', null, h('b', null, '활동'), '조작 · 게임 · 단계 풀이 · 퀴즈 ' + total + '개'),
+              h('li', null, h('b', null, '사용'), '로그인 없이 바로, 전체 화면(F)으로 수업에')),
+            h('div', { class: 'hero-cta' },
+              h('a', { class: 'btn primary lg', href: '#/u1' }, 'Ⅰ단원부터 시작하기'),
+              h('a', { class: 'btn lg', href: '#units', onclick: (e) => { e.preventDefault(); document.getElementById('units').scrollIntoView({ behavior: 'smooth' }); } }, '단원 고르기'))),
+          h('div', { class: 'hero-art' }, h('div', { class: 'frame' }, h('img', { src: 'assets/poster.jpg', alt: '수학 기호를 든 의사들이 병원 복도를 걷는 포스터: 주영쌤, 매쓰 주세요' }))))),
+      h('div', { class: 'sec-head', id: 'units' },
+        h('span', { class: 'eyebrow' }, 'CHAPTERS'),
+        h('h2', { class: 'sec-title' }, '오늘은 어떤 매쓰가 필요한가요?'),
+        h('div', { class: 'ornament' }, '✦')),
+      h('section', { class: 'areas' },
         M.areas.map((ar) => {
           const us = M.units.filter((u) => u.area === ar.key);
           return h('div', { class: 'area', style: { '--ac': ar.color } },
-            h('h2', { class: 'area-name' }, h('span', { class: 'dot' }), ar.name),
+            h('h2', { class: 'area-name' }, h('span', { class: 'dot' }), ar.name, ar.en ? h('small', null, ar.en) : null),
             h('div', { class: 'ucards' }, us.map((u) => {
               const list = actsOf(u.id);
               const kinds = {}; list.forEach((a) => (kinds[a.kind] = (kinds[a.kind] || 0) + 1));
@@ -100,6 +110,30 @@
     try { cleanup = act.mount(stage) || null; }
     catch (e) { console.error(e); stage.append(h('div', { class: 'infobox' }, '활동을 불러오지 못했어요: ' + e.message)); }
   }
+
+  /* 금빛 반짝이 */
+  (function particles() {
+    const cv = document.getElementById('fx');
+    if (!cv || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const ctx = cv.getContext('2d');
+    let W, H, dpr; const N = 42, ps = [];
+    const size = () => { dpr = Math.min(2, devicePixelRatio || 1); W = cv.width = innerWidth * dpr; H = cv.height = innerHeight * dpr; };
+    size(); addEventListener('resize', size);
+    for (let i = 0; i < N; i++) ps.push({ x: Math.random(), y: Math.random(), r: .6 + Math.random() * 1.6, vy: .00006 + Math.random() * .00016, vx: (Math.random() - .5) * .00006, t: Math.random() * 6.28, sp: .01 + Math.random() * .025 });
+    (function loop() {
+      ctx.clearRect(0, 0, W, H);
+      for (const p of ps) {
+        p.y -= p.vy; p.x += p.vx; p.t += p.sp;
+        if (p.y < -0.02) { p.y = 1.02; p.x = Math.random(); }
+        const a = .25 + .55 * (0.5 + 0.5 * Math.sin(p.t));
+        const x = p.x * W, y = p.y * H, r = p.r * dpr;
+        const g = ctx.createRadialGradient(x, y, 0, x, y, r * 4);
+        g.addColorStop(0, 'rgba(243,213,146,' + a + ')'); g.addColorStop(1, 'rgba(243,213,146,0)');
+        ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r * 4, 0, 6.283); ctx.fill();
+      }
+      requestAnimationFrame(loop);
+    })();
+  })();
 
   window.addEventListener('hashchange', route);
   route();

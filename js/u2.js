@@ -167,7 +167,7 @@
         shown = false; cnt++; cntEl.textContent = `${cnt}번째 문제`;
         const B = a + b, C = a * b;
         const xs = (B > 0 ? '+ ' : '− ') + (Math.abs(B) === 1 ? '' : Math.abs(B)) + 'x';
-        prob.innerHTML = `x<sup>2</sup> ${xs} ${C > 0 ? '+' : '−'} ${Math.abs(C)}`;
+        prob.innerHTML = `<span>x<sup>2</sup> ${xs} ${C > 0 ? '+' : '−'} ${Math.abs(C)}</span>`;
         hint.innerHTML = `곱해서 <b style="color:#e8772e">${M.minus(a * b)}</b>, 더해서 <b style="color:#12a36d">${M.minus(a + b)}</b>인 두 수는?`;
         ans.innerHTML = '';
         clearInterval(tid); left = 10; clock.textContent = left;

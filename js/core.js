@@ -33,6 +33,32 @@
   M.clear = (el) => { while (el.firstChild) el.removeChild(el.firstChild); return el; };
   M.btn = (label, onClick, cls = '') => M.h('button', { class: 'btn ' + cls, onclick: onClick, html: label });
 
+
+  /* ---------- 제곱 표기 보정: flex/grid 안에서 x<sup>2</sup>가 따로 놀지 않게 한 덩어리로 묶기 ---------- */
+  const INLINE_OK = (n) => n.nodeType === 3 || (n.nodeType === 1 && (/^(SUP|SUB|B|I|EM|STRONG)$/.test(n.tagName) || (n.tagName === 'SPAN' && (!n.className || /\bmx\b/.test(n.className)))));
+  M.fixSup = (root) => {
+    (root || document).querySelectorAll('sup, sub').forEach((s) => {
+      const p = s.parentElement;
+      if (!p || p.dataset.supfix) return;
+      const d = getComputedStyle(p).display;
+      if (!/flex|grid/.test(d)) return;
+      const kids = [...p.childNodes];
+      let run = [];
+      const flush = () => {
+        if (run.some((n) => n.nodeType === 1 && /^(SUP|SUB)$/.test(n.tagName))) {
+          const w = document.createElement('span'); w.className = 'supw';
+          run[0].before(w); run.forEach((n) => w.appendChild(n));
+        }
+        run = [];
+      };
+      kids.forEach((n) => { if (INLINE_OK(n)) run.push(n); else flush(); });
+      flush();
+    });
+  };
+  let supQueued = false;
+  new MutationObserver(() => { if (supQueued) return; supQueued = true; requestAnimationFrame(() => { supQueued = false; M.fixSup(document.getElementById('app')); }); })
+    .observe(document.documentElement, { childList: true, subtree: true });
+
   /* ---------- 수식 HTML ---------- */
   M.r = (x, coef = '') => `<span class="mx">${coef}<span class="rad"><span class="rs">√</span><span class="ri">${x}</span></span></span>`;
   M.fr = (a, b) => `<span class="fr"><span class="fn">${a}</span><span class="fd">${b}</span></span>`;
