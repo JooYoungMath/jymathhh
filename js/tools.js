@@ -185,17 +185,17 @@
 
   /* ================= 21. 활동 찾기 ================= */
   function searchBox(o = {}) {
-    const inp = h('input', { class: 'sr-in', type: 'search', placeholder: '찾을 낱말: 예) 포물선, 상자그림, 유리화, 접선', 'aria-label': '활동 찾기' });
-    let kind = '';
+    const inp = h('input', { class: 'sr-in', type: 'search', placeholder: M.grade === 2 ? '찾을 낱말: 예) 순환소수, 기울기, 외심, 확률' : '찾을 낱말: 예) 포물선, 상자그림, 유리화, 접선', 'aria-label': '활동 찾기' });
+    let kind = '', allG = false;
     const chips = h('div', { class: 'sr-kinds' });
     const out = h('div', { class: 'sr-out' });
     const idx = Object.values(M.acts).map((a) => { const u = M.units.find((x) => x.id === a.unit); return { a, u, text: (plain(a.title) + ' ' + u.title + ' ' + u.secs[a.sec] + ' ' + plain(a.scene && a.scene.html) + ' ' + plain(a.scene && a.scene.q) + ' ' + plain(a.scene && a.scene.tag) + ' ' + plain(a.concept) + ' ' + M.kinds[a.kind].label).toLowerCase() }; });
-    const drawChips = () => { M.clear(chips); [['', '전체']].concat(Object.entries(M.kinds).map(([k, v]) => [k, v.label])).forEach(([k, t]) => chips.append(h('button', { class: 'sr-k' + (kind === k ? ' on' : ''), style: k ? { '--kc': M.kinds[k].color } : null, onclick: () => { kind = k; drawChips(); run(); } }, t))); };
+    const drawChips = () => { M.clear(chips); chips.append(h('button', { class: 'sr-k sr-g' + (allG ? '' : ' on'), title: '찾을 학년 바꾸기', onclick: () => { allG = !allG; drawChips(); run(); } }, allG ? '모든 학년' : M.gradeInfo().short + '만')); [['', '전체']].concat(Object.entries(M.kinds).map(([k, v]) => [k, v.label])).forEach(([k, t]) => chips.append(h('button', { class: 'sr-k' + (kind === k ? ' on' : ''), style: k ? { '--kc': M.kinds[k].color } : null, onclick: () => { kind = k; drawChips(); run(); } }, t))); };
     function run() {
       const toks = inp.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
       M.clear(out);
-      if (!toks.length && !kind) { if (o.hint !== false) out.append(h('p', { class: 'sr-hint' }, '낱말을 넣거나 활동 종류를 눌러 보세요. 활동 ' + idx.length + '개에서 찾아요.')); return; }
-      const res = idx.filter((x) => (!kind || x.a.kind === kind) && toks.every((t) => x.text.includes(t))).sort((p, q) => M.units.indexOf(p.u) - M.units.indexOf(q.u) || p.a.sec - q.a.sec);
+      if (!toks.length && !kind) { if (o.hint !== false) out.append(h('p', { class: 'sr-hint' }, '낱말을 넣거나 활동 종류를 눌러 보세요. 활동 ' + idx.filter((x) => allG || x.u.grade === M.grade).length + '개에서 찾아요.')); return; }
+      const res = idx.filter((x) => (allG || x.u.grade === M.grade) && (!kind || x.a.kind === kind) && toks.every((t) => x.text.includes(t))).sort((p, q) => M.units.indexOf(p.u) - M.units.indexOf(q.u) || p.a.sec - q.a.sec);
       if (!res.length) { out.append(h('p', { class: 'sr-hint' }, '찾는 활동이 없어요. 다른 낱말로 찾아보세요.')); return; }
       out.append(h('p', { class: 'sr-hint' }, res.length + '개 찾았어요'));
       res.forEach(({ a, u }) => {
@@ -204,7 +204,7 @@
         out.append(h('div', { class: 'sr-r' },
           h('span', { class: 'kdot', style: { background: M.kinds[a.kind].color } }),
           h('a', { href, onclick: () => o.onGo && o.onGo(), html: a.title }),
-          h('small', null, u.no + '. ' + u.title + ' · ' + u.secs[a.sec]),
+          h('small', null, (allG ? M.gradeInfo(u.grade).short + ' ' : '') + u.no + '. ' + u.title + ' · ' + u.secs[a.sec]),
           M.pl ? h('button', { class: 'plus' + (inPl ? ' on' : ''), title: '오늘 수업에 담기/빼기', onclick: (e) => { M.pl.toggle(a.id); e.currentTarget.classList.toggle('on', M.pl.has(a.id)); e.currentTarget.textContent = M.pl.has(a.id) ? '✓' : '＋'; o.onPl && o.onPl(); } }, inPl ? '✓' : '＋') : null));
       });
     }
@@ -276,7 +276,7 @@
     const u = M.units.find((x) => x.id === act.unit);
     const old = document.getElementById('printSheet'); if (old) old.remove();
     const sh = h('div', { id: 'printSheet' });
-    sh.append(h('div', { class: 'ps-head' }, h('div', null, h('small', null, '주영쌤, 매쓰 주세요 · 중학교 수학 3'), h('div', { class: 'ps-unit' }, u.no + '. ' + u.title + ' · ' + u.secs[act.sec] + (act.page ? ' · 교과서 ' + act.page + '쪽' : ''))),
+    sh.append(h('div', { class: 'ps-head' }, h('div', null, h('small', null, '주영쌤, 매쓰 주세요 · ' + M.gradeInfo(u.grade).book), h('div', { class: 'ps-unit' }, u.no + '. ' + u.title + ' · ' + u.secs[act.sec] + (act.page ? ' · 교과서 ' + act.page + '쪽' : ''))),
       h('table', { class: 'ps-id' }, h('tr', null, h('td', null, '날짜'), h('td'), h('td', null, '반'), h('td'), h('td', null, '번호'), h('td'), h('td', null, '이름'), h('td', { class: 'w' })))));
     sh.append(h('h1', { html: act.title }));
     if (act.scene) sh.append(h('div', { class: 'ps-scene' }, h('b', null, act.scene.tag || '생활 속 장면'), h('p', { html: act.scene.html || '' }), act.scene.q ? h('p', { class: 'q', html: 'Q. ' + act.scene.q }) : null));
@@ -354,12 +354,12 @@
   /* ================= 28. 혼자 복습 QR ================= */
   M.toolPages = M.toolPages || {};
   M.toolPages.qr = {
-    title: '혼자 복습 QR', desc: '학생이 집에서 혼자 활동을 다시 해 볼 수 있는 단원별 QR이에요. 혼자 복습 모드에서는 수업 도구와 휴대폰 활동이 숨겨져요.',
+    title: '혼자 복습 QR', byGrade: true, desc: '학생이 집에서 혼자 활동을 다시 해 볼 수 있는 단원별 QR이에요. 혼자 복습 모드에서는 수업 도구와 휴대폰 활동이 숨겨져요.',
     mount(el) {
       const link = (u) => siteBase() + '#/solo' + (u ? '/' + u : '');
       const card = (t, sub, url) => h('div', { class: 'qr-card' }, h('div', { class: 'qr-img', html: M.qrSvg ? M.qrSvg(url, 5) : '' }), h('b', null, t), h('small', null, sub), h('a', { href: url, target: '_blank', rel: 'noopener' }, '열어 보기'));
       el.append(h('div', { class: 'lh-row' }, M.btn('이 화면 인쇄', () => window.print(), 'primary'), h('span', { class: 'lh-p' }, '인쇄해서 교실 뒤에 붙이거나 학습지에 붙여 주세요.')),
-        h('div', { class: 'qr-grid' }, card('전체 단원', '중학교 수학 3 활동 모음', link('')), M.units.map((u) => card(u.no + '. ' + u.title, '교과서 ' + u.pages, link(u.id)))));
+        h('div', { class: 'qr-grid' }, card('전체 단원', M.gradeInfo().book + ' 활동 모음', link('g' + M.grade)), M.gradeUnits().map((u) => card(u.no + '. ' + u.title, '교과서 ' + u.pages, link(u.id)))));
       document.body.classList.add('print-qr');
       return () => document.body.classList.remove('print-qr');
     },

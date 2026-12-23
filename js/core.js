@@ -230,7 +230,7 @@
   };
   M.stepperNum = ({ label, min, max, value, onChange }) => {
     let v = value;
-    const val = M.h('b', { class: 'snv' }, v);
+    const val = M.h('b', { class: 'snv' }, M.minus(v));
     const upd = (d) => { v = Math.max(min, Math.min(max, v + d)); val.textContent = M.minus(v); onChange && onChange(v); };
     const el = M.h('div', { class: 'stepnum' }, M.h('span', { class: 'sl', html: label }),
       M.h('button', { class: 'btn round', onclick: () => upd(-1) }, '−'), val,

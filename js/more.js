@@ -19,11 +19,11 @@
   /* 단원 고르기 칩 */
   function unitChips(set, key, onCh) {
     const box = h('div', { class: 'lh-chips' });
-    const draw = () => { M.clear(box); M.units.forEach((u) => box.append(h('button', { class: 'lh-chip' + (set.has(u.id) ? ' on' : ''), onclick: () => { if (set.has(u.id)) { if (set.size > 1) set.delete(u.id); } else set.add(u.id); if (key) LS.set(key, [...set]); draw(); onCh && onCh(); } }, u.no + ' ' + u.title))); };
+    const draw = () => { M.clear(box); M.gradeUnits().forEach((u) => box.append(h('button', { class: 'lh-chip' + (set.has(u.id) ? ' on' : ''), onclick: () => { if (set.has(u.id)) { if (set.size > 1) set.delete(u.id); } else set.add(u.id); if (key) LS.set(key, [...set]); draw(); onCh && onCh(); } }, u.no + ' ' + u.title))); };
     draw();
     return box;
   }
-  const savedUnits = (key) => { const a = LS.get(key, null); return new Set(Array.isArray(a) && a.length ? a.filter((x) => M.units.some((u) => u.id === x)) : ['u1']); };
+  const savedUnits = (key) => { const a = LS.get(key, null), us = M.gradeUnits(); const ok = Array.isArray(a) ? a.filter((x) => us.some((u) => u.id === x)) : []; return new Set(ok.length ? ok : [us[0].id]); };
 
   /* ================= 숫자가 바뀌는 문제 은행 (답은 모두 정수) ================= */
   const quad = (b, c) => M.poly([[1, 'x²'], [b, 'x'], [c, '']]);
@@ -134,6 +134,7 @@
     ['u7', '자료 3, 5, 6, 8, 9, 12의 사분위수 구하기', ['제2사분위수(중앙값)는 (6 + 8) ÷ 2 = 7', '제1사분위수는 3, 5, 6의 중앙값 5', '제3사분위수는 8, 9, 12의 중앙값 9'], -1, '자료를 아래쪽 절반과 위쪽 절반으로 바르게 나누었어요.', '5, 7, 9'],
     ['u7', '산점도의 점들이 오른쪽 아래로 향할 때 상관관계 말하기', ['한 변량이 커질수록 다른 변량은 대체로 작아진다', '따라서 양의 상관관계가 있다'], 1, '한쪽이 커질 때 다른 쪽이 작아지면 음의 상관관계예요.', '음의 상관관계가 있다'],
   ];
+  M.detectCases = CASES;
   function detectPage(el) {
     const units = savedUnits('jm-det-u');
     const st = { c: null, q: null, ans: new Map(), rev: null, deck: [], n: 0, hit: 0, tot: 0, miss: new Set() };
@@ -178,7 +179,7 @@
     draw();
     return () => api.close();
   }
-  M.toolPages.detect = { title: '오답 탐정', desc: '틀린 풀이를 보고 처음으로 틀린 줄을 찾아요. 사건 32개가 단원별로 들어 있고, 틀린 줄이 없는 사건도 섞여 있어요.', mount: detectPage };
+  M.toolPages.detect = { title: '오답 탐정', byGrade: true, desc: () => `틀린 풀이를 보고 처음으로 틀린 줄을 찾아요. ${M.gradeInfo().short} 사건 ${CASES.filter((c) => M.unitOf(c[0]).grade === M.grade).length}개가 단원별로 들어 있고, 틀린 줄이 없는 사건도 섞여 있어요.`, mount: detectPage };
 
   /* ================= 2. 5분 시작 문제 ================= */
   function warmPage(el) {
@@ -199,7 +200,7 @@
     retype();
     return () => tm.stop();
   }
-  M.toolPages.warm = { title: '5분 시작 문제', desc: '지난 시간 내용으로 3문제를 내요. 열 때마다 숫자가 바뀌어서 반마다 다르게 쓸 수 있어요.', mount: warmPage };
+  M.toolPages.warm = { title: '5분 시작 문제', byGrade: true, desc: '지난 시간 내용으로 3문제를 내요. 열 때마다 숫자가 바뀌어서 반마다 다르게 쓸 수 있어요.', mount: warmPage };
 
   /* ================= 3. 출구 티켓 ================= */
   const FEEL = ['잘 알겠어요', '조금 헷갈려요', '다시 배우고 싶어요'];
@@ -255,7 +256,7 @@
     draw();
     return () => api.close();
   }
-  M.toolPages.exit = { title: '출구 티켓', desc: '수업 끝에 한 문제와 이해한 정도를 휴대폰으로 받아, 다음 시간에 다시 짚을 내용을 알려 줘요.', mount: exitPage };
+  M.toolPages.exit = { title: '출구 티켓', byGrade: true, desc: '수업 끝에 한 문제와 이해한 정도를 휴대폰으로 받아, 다음 시간에 다시 짚을 내용을 알려 줘요.', mount: exitPage };
   L.exit = {
     title: '출구 티켓',
     client(el, api, w) {
@@ -297,9 +298,11 @@
       c: [['두 모둠의 분산을 바르게 구했다', 2, 1, 'A는 (4 + 4 + 4 + 4) ÷ 4 = 4, B는 (9 + 9 + 9 + 9) ÷ 4 = 9로 맞아요.'], ['분산과 흩어진 정도의 관계를 바르게 설명했다', 2, 0, '분산이 작을수록 평균 가까이에 모여 있어요.'], ['결론이 맞다', 1, 0, 'A 모둠의 점수가 더 고르지요.']] },
   ];
   const sum = (a) => a.reduce((x, y) => x + y, 0);
+  M.gradeTasks = GRADE;
   function gradePage(el) {
+    const GT = GRADE.filter((g) => M.unitOf(g.u).grade === M.grade);
     const st = { i: 0, id: nid('g'), ans: new Map(), rev: false };
-    const T = () => GRADE[st.i], full = () => sum(T().c.map((c) => c[1])), scoreOf = (m) => sum(T().c.map((c, k) => (m[k] ? c[1] : 0))), keyM = () => T().c.map((c) => c[2]);
+    const T = () => GT[st.i], full = () => sum(T().c.map((c) => c[1])), scoreOf = (m) => sum(T().c.map((c, k) => (m[k] ? c[1] : 0))), keyM = () => T().c.map((c) => c[2]);
     const pack = () => ({ id: st.id, q: T().q, a: T().a, c: T().c.map((c) => [c[0], c[1]]) });
     const revPack = () => ({ t: 'rev', id: st.id, k: keyM(), why: T().c.map((c) => c[3]) });
     const api = M.live.host({
@@ -310,7 +313,7 @@
     });
     const go = (i) => { st.i = i; st.id = nid('g'); st.ans.clear(); st.rev = false; api.bcast({ t: 'q', q: pack() }); tabs(); draw(); };
     const tb = h('div', { class: 'lh-chips' }), out = h('div');
-    const tabs = () => { M.clear(tb); GRADE.forEach((g, i) => tb.append(h('button', { class: 'lh-chip' + (i === st.i ? ' on' : ''), onclick: () => go(i) }, uNo(g.u) + '단원 답안'))); };
+    const tabs = () => { M.clear(tb); GT.forEach((g, i) => tb.append(h('button', { class: 'lh-chip' + (i === st.i ? ' on' : ''), onclick: () => go(i) }, uNo(g.u) + '단원 답안'))); };
     top(el, api, tb, h('div', { class: 'lh-row' }, M.btn('채점 결과 공개', () => { st.rev = true; api.bcast(revPack()); draw(); }, 'primary'), M.btn('다시 채점하기', () => go(st.i), 'ghost'), M.btn('기록 저장', () => { if (!st.ans.size) return M.cheer('아직 채점한 학생이 없어요', 'bad'); const sc = [...st.ans.values()].map(scoreOf); rec({ type: '내가 채점관', title: uNo(T().u) + '단원 답안', summary: `${sc.length}명 · 평균 ${M.num(sum(sc) / sc.length, 1)}점 / ${full()}점 (예시 채점 ${scoreOf(keyM())}점)` }); }, 'ghost')));
     el.append(out);
     function draw() {
@@ -326,7 +329,7 @@
     tabs(); draw();
     return () => api.close();
   }
-  M.toolPages.grade = { title: '내가 채점관', desc: '서술형 답안을 기준표에 맞춰 직접 채점해요. 점수가 어디서 깎이는지 스스로 알게 돼요.', mount: gradePage };
+  M.toolPages.grade = { title: '내가 채점관', byGrade: true, desc: '서술형 답안을 기준표에 맞춰 직접 채점해요. 점수가 어디서 깎이는지 스스로 알게 돼요.', mount: gradePage };
   L.grade = {
     title: '내가 채점관',
     client(el, api, w) {
@@ -500,7 +503,7 @@
     clock.textContent = fmtT(st.lim); draw();
     return () => { clearInterval(st.tm); api.close(); };
   }
-  M.toolPages.escape = { title: '모둠 방탈출', desc: '모둠이 힘을 합쳐 자물쇠 네 개를 열고 마지막 문을 탈출해요. 시험 전 정리 시간에 좋아요.', mount: escapePage };
+  M.toolPages.escape = { title: '모둠 방탈출', byGrade: true, desc: '모둠이 힘을 합쳐 자물쇠 네 개를 열고 마지막 문을 탈출해요. 시험 전 정리 시간에 좋아요.', mount: escapePage };
   L.esc = {
     title: '모둠 방탈출',
     client(el, api, w) {
@@ -516,7 +519,7 @@
         if (v.ph === 'end') { box.append(big('시간이 끝났어요', 'bad')); return; }
         box.append(h('div', { class: 'lv-qq', html: S(v.q) }));
         if (v.keys && v.keys.length) box.append(h('div', { class: 'lv-note' }, '지금까지 구한 답: ' + v.keys.map((x) => mn(x)).join(', ')));
-        const inp = h('input', { class: 'lv-num', inputmode: 'numeric', placeholder: '자물쇠 번호', value: val, 'aria-label': '자물쇠 번호', oninput: () => { val = inp.value; } });
+        const inp = h('input', { class: 'lv-num', inputmode: 'text', placeholder: '자물쇠 번호', value: val, 'aria-label': '자물쇠 번호', oninput: () => { val = inp.value; } });
         const note = h('div', { class: 'lv-note' });
         const b = h('button', { class: 'lv-go', onclick: () => { if (toInt(inp.value) == null) { note.textContent = '숫자를 넣어 주세요.'; return; } api.send({ t: 'try', i: v.i, v: inp.value }); note.textContent = '열어 보는 중…'; } }, '열기');
         const tick = () => { const left = Math.ceil((until - Date.now()) / 1000); if (left > 0) { b.disabled = true; note.textContent = '열리지 않아요. 다시 계산해 봐요. ' + left + '초 뒤에 열 수 있어요.'; } else if (b.disabled) { b.disabled = false; note.textContent = '다시 열어 보세요.'; clearInterval(tm); } };

@@ -101,8 +101,9 @@
     ['u7', '변량이 모두 같은 자료의 분산은?', ['0', '1', '평균과 같다', '알 수 없다'], 0],
     ['u7', '키가 클수록 발 길이도 대체로 길다면 두 변량의 관계는?', ['양의 상관관계', '음의 상관관계', '상관관계가 없다', '항상 정비례'], 0],
   ];
+  M.raidBank = RAID;
   function raidPage(el) {
-    const units = new Set(M.units.map((u) => u.id));
+    const units = new Set(M.gradeUnits().map((u) => u.id));
     const st = { phase: 'set', list: [], i: -1, ans: new Map(), t0: 0, lim: 20, hp: 0, hpMax: 1, q: null, rev: null, score: new Map(), timerT: 0, nQ: 10 };
     const api = M.live.host({
       app: 'poll', el,
@@ -115,9 +116,9 @@
       onRoster: () => draw(),
     });
     const unitBox = h('div', { class: 'lh-chips' });
-    const drawUnits = () => { M.clear(unitBox); M.units.forEach((u) => unitBox.append(h('button', { class: 'lh-chip' + (units.has(u.id) ? ' on' : ''), onclick: () => { units.has(u.id) ? units.delete(u.id) : units.add(u.id); drawUnits(); } }, u.no + ' ' + u.title))); };
+    const drawUnits = () => { M.clear(unitBox); M.gradeUnits().forEach((u) => unitBox.append(h('button', { class: 'lh-chip' + (units.has(u.id) ? ' on' : ''), onclick: () => { units.has(u.id) ? units.delete(u.id) : units.add(u.id); drawUnits(); } }, u.no + ' ' + u.title))); };
     drawUnits();
-    const nSel = h('select', { class: 'lh-sel' }, [8, 10, 15, 20, 29].map((v) => h('option', { value: v, selected: v === 10 }, v + '문제')));
+    const nSel = h('select', { class: 'lh-sel' }, [8, 10, 15, 20, 30].map((v) => h('option', { value: v, selected: v === 10 }, v + '문제')));
     const tSel = h('select', { class: 'lh-sel' }, [15, 20, 30, 45].map((v) => h('option', { value: v, selected: v === 20 }, v + '초')));
     const stage = h('div', { class: 'raid' });
     top(el, api, h('div', { class: 'lh-sub' }, '출제 단원'), unitBox, h('div', { class: 'lh-row' }, nSel, tSel, M.btn('레이드 시작', start, 'primary'), M.btn('처음으로', reset, 'ghost')));
@@ -191,7 +192,7 @@
     draw();
     return () => { clearInterval(st.timerT); api.close(); };
   }
-  M.toolPages.raid = { title: '전 단원 보스 레이드', desc: '반 전체가 휴대폰으로 문제를 풀어 오답 괴물의 체력을 깎는 협동 퀴즈예요.', mount: raidPage };
+  M.toolPages.raid = { title: '전 단원 보스 레이드', byGrade: true, desc: '반 전체가 휴대폰으로 문제를 풀어 오답 괴물의 체력을 깎는 협동 퀴즈예요.', mount: raidPage };
 
   /* ================= 연결 점검 ================= */
   function netPage(el) {
