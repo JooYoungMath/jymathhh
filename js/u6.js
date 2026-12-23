@@ -1,268 +1,566 @@
-/* Ⅵ. 원의 성질 */
+/* Ⅵ. 원의 성질 : 생활 속 장면에서 원의 성질을 발견하기 */
 (function () {
   const { h, s } = M;
   const U = 'u6';
-  const CX = 270, CY = 260, R = 200, CM = 40; // 반지름 5 cm = 200px
-  const pt = (deg) => [CX + R * Math.cos(M.rad(deg)), CY - R * Math.sin(M.rad(deg))];
-  const angOf = (x, y, ox = CX, oy = CY) => { let a = M.deg(Math.atan2(oy - y, x - ox)); return (a + 360) % 360; };
+  const INK = '#2a1d14';
+  const C = { blue: '#2f6fed', red: '#d6453d', green: '#12a36d', purple: '#7a4ff0', orange: '#d9741f', brown: '#8a5a2b', water: '#5b8fa3' };
+  const PX = 20; // 20px = 1 m (또는 1 cm)
+
+  /* ---------- 공통 기하 도구 ---------- */
   const dist = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1]);
-  const interior = (a1, a2) => { const d = (a2 - a1 + 360) % 360; return d <= 180 ? [a1, a2] : [a2, a1]; };
-  const angBetween = (P, A, B) => { const v1 = [A[0] - P[0], A[1] - P[1]], v2 = [B[0] - P[0], B[1] - P[1]]; const c = (v1[0] * v2[0] + v1[1] * v2[1]) / (Math.hypot(...v1) * Math.hypot(...v2)); return M.deg(Math.acos(Math.max(-1, Math.min(1, c)))); };
-  const COL = { A: '#2f6fed', P: '#e5484d', Q: '#12a36d', T: '#7a4ff0' };
-  function base(svg) {
-    svg.append(s('circle', { cx: CX, cy: CY, r: R, fill: '#f8faff', stroke: '#172033', 'stroke-width': 3 }));
-    svg.append(s('circle', { cx: CX, cy: CY, r: 5, fill: '#172033' }), s('text', { x: CX - 10, y: CY + 22, 'font-size': 18, 'font-weight': 800, text: 'O' }));
-  }
-  const label = (g, P, t, c = '#172033', off = 24) => {
-    const a = angOf(P[0], P[1]);
-    g.append(s('text', { x: P[0] + off * Math.cos(M.rad(a)), y: P[1] - off * Math.sin(M.rad(a)) + 7, 'text-anchor': 'middle', 'font-size': 22, 'font-weight': 800, fill: c, text: t }));
-  };
-  const handleOn = (svg, color, onAng) => {
-    const hd = s('circle', { r: 13, class: 'handle', stroke: color });
-    svg.append(hd);
-    M.drag(svg, hd, (p) => onAng(Math.round(angOf(p.x, p.y))));
-    return hd;
-  };
-  const place = (hd, P) => { hd.setAttribute('cx', P[0]); hd.setAttribute('cy', P[1]); };
-  const rightMark = (g, at, u, v, sz = 14) => g.append(s('path', { d: `M${at[0] + u[0] * sz},${at[1] + u[1] * sz} L${at[0] + (u[0] + v[0]) * sz},${at[1] + (u[1] + v[1]) * sz} L${at[0] + v[0] * sz},${at[1] + v[1] * sz}`, fill: 'none', stroke: '#172033', 'stroke-width': 2 }));
   const unit = (p, q) => { const d = dist(p, q) || 1; return [(q[0] - p[0]) / d, (q[1] - p[1]) / d]; };
-  const cm = (px) => (px / CM).toFixed(2);
+  const onC = (O, r, deg) => [O[0] + r * Math.cos(M.rad(deg)), O[1] - r * Math.sin(M.rad(deg))];
+  const angOf = (P, O) => (M.deg(Math.atan2(O[1] - P[1], P[0] - O[0])) + 360) % 360; // 점 P의 O 기준 수학 각
+  const norm = (a) => ((a % 360) + 360) % 360;
+  const interior = (a1, a2) => { const d = norm(a2 - a1); return d <= 180 ? [a1, a2] : [a2, a1]; };
+  const angAt = (P, A, B) => { const v1 = [A[0] - P[0], A[1] - P[1]], v2 = [B[0] - P[0], B[1] - P[1]]; const c = (v1[0] * v2[0] + v1[1] * v2[1]) / ((Math.hypot(...v1) * Math.hypot(...v2)) || 1); return M.deg(Math.acos(Math.max(-1, Math.min(1, c)))); };
+  const m = (px) => (px / PX).toFixed(1);
+  const line = (g, P, Q, col, w = 3, extra = {}) => g.append(s('line', Object.assign({ x1: P[0], y1: P[1], x2: Q[0], y2: Q[1], stroke: col, 'stroke-width': w, 'stroke-linecap': 'round' }, extra)));
+  const dot = (g, P, col, r = 6) => g.append(s('circle', { cx: P[0], cy: P[1], r, fill: col }));
+  const txt = (g, P, t, col = INK, size = 20, anchor = 'middle', weight = 800) => g.append(s('text', { x: P[0], y: P[1], 'text-anchor': anchor, 'font-size': size, 'font-weight': weight, fill: col, 'paint-order': 'stroke', stroke: '#fffdf8', 'stroke-width': 4, text: t }));
+  const rightMark = (g, at, u, v, sz = 14, col = INK) => g.append(s('path', { d: `M${at[0] + u[0] * sz},${at[1] + u[1] * sz} L${at[0] + (u[0] + v[0]) * sz},${at[1] + (u[1] + v[1]) * sz} L${at[0] + v[0] * sz},${at[1] + v[1] * sz}`, fill: 'none', stroke: col, 'stroke-width': 2.2 }));
+  /* 꼭짓점 P에서 A, B 사이의 각 표시(부채꼴 + 숫자) */
+  const angleMark = (g, P, A, B, col, r = 32, fill = false, labelR = 58) => {
+    const [a1, a2] = interior(angOf(A, P), angOf(B, P));
+    const d = M.arcPath(P[0], P[1], r, a1, a2);
+    if (fill) g.append(s('path', { d: `M${P[0]},${P[1]} L${d.slice(1).split(' A')[0]} A${d.split(' A')[1]} Z`, fill: col, opacity: 0.18 }));
+    g.append(s('path', { d, fill: 'none', stroke: col, 'stroke-width': 3 }));
+    const v = angAt(P, A, B), mid = M.rad(a1 + norm(a2 - a1) / 2);
+    txt(g, [P[0] + labelR * Math.cos(mid), P[1] - labelR * Math.sin(mid) + 7], Math.round(v) + '°', col, 19);
+    return v;
+  };
+  const handle = (svg, col, r = 14) => { const hd = s('circle', { r, class: 'handle', stroke: col }); svg.append(hd); return hd; };
+  const place = (hd, P) => { hd.setAttribute('cx', P[0]); hd.setAttribute('cy', P[1]); };
+  const layout = (svg, side, maxW = '600px') => h('div', { class: 'row' }, h('div', { class: 'svgbox', style: { flex: '1 1 440px', maxWidth: maxW } }, svg), side);
 
-  /* 1. 현의 수직이등분 */
+  M.addCss('u6', `
+    .u6-steps { margin: 0; padding-left: 0; list-style: none; display: grid; gap: 8px; }
+    .u6-steps li { display: flex; gap: 10px; align-items: flex-start; font-size: 1.08rem; line-height: 1.45; color: #7d6a52; }
+    .u6-steps li .n { flex: none; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: #efe3cc; color: #7d6a52; font-weight: 800; font-size: .9rem; }
+    .u6-steps li.on { color: #2a1d14; font-weight: 700; }
+    .u6-steps li.on .n { background: #2a1d14; color: #f3d592; }
+    .u6-steps li.ok { color: #0b7a50; }
+    .u6-steps li.ok .n { background: #12a36d; color: #fff; }
+    .u6-status { font-size: 1.3rem; font-weight: 800; padding: 10px 14px; border-radius: 12px; background: #fff; border: 2px solid #e7d9c0; }
+    .u6-status.hit { border-color: #7a4ff0; background: #f1ecff; color: #4b2db5; }
+    .u6-big { font-size: 1.35rem; font-weight: 800; }
+    .u6-mission { background: #fff3d6; border: 1px solid #efd9a2; border-radius: 14px; padding: 12px 16px; font-size: 1.15rem; }
+    .u6-mission b.t { font-size: 1.45rem; color: #a8742c; }
+    .u6-seat { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 6px 12px; border-radius: 10px; background: #fff; border: 1px solid #e7d9c0; font-size: 1.2rem; font-weight: 700; }
+    .u6-seat b { font-size: 1.4rem; }
+  `);
+
+  /* =========================================================
+     1. 깨진 접시의 중심 찾기 (현의 수직이등분선은 중심을 지난다)
+     ========================================================= */
   M.reg('u6a1', {
-    unit: U, sec: 0, page: 180, kind: 'op', title: '중심에서 현에 수선 내리기',
-    concept: `<ul><li>원의 중심에서 현에 내린 수선은 그 현을 <b>이등분</b>해요. (AM = BM)</li><li>현의 수직이등분선은 원의 중심을 지나요.</li><li>중심에서 같은 거리에 있는 두 현의 길이는 같아요. 길이가 같은 두 현은 중심에서 같은 거리에 있어요.</li></ul>`,
+    unit: U, sec: 0, page: 180, kind: 'op', title: '깨진 접시로 원의 중심 찾기',
+    scene: { icon: '🏺', tag: '박물관 유물 복원실', html: '발굴된 <b>둥근 접시의 조각</b> 하나. 복원하려면 원래 접시의 <b>중심과 반지름</b>을 알아야 하는데, 중심이 있던 부분은 사라지고 가장자리만 남았어요.', q: '가장자리 조각만으로 사라진 중심을 정확히 찾을 수 있을까요?' },
+    concept: `<ul><li>원의 중심에서 현에 내린 수선은 그 현을 <b>이등분</b>해요. (AM = BM)</li><li>그래서 <b>현의 수직이등분선은 원의 중심을 지나요.</b> 현 두 개의 수직이등분선이 만나는 점이 바로 중심!</li><li>복원실에서 한 일: 조각 위에 현 두 개 → 수직이등분선 두 개 → 교점 = 접시의 중심, 교점에서 가장자리까지 = 반지름</li></ul>`,
     mount(el) {
-      const st = { A: 205, B: 335, C: 70, D: 130 };
-      let two = false;
-      const svg = M.svg(540, 520);
-      base(svg);
+      const st = {};
+      const svg = M.svg(540, 540);
+      const defs = s('defs'); svg.append(defs);
+      const clipId = 'u6clip' + Math.random().toString(36).slice(2, 7);
+      const clip = s('clipPath', { id: clipId }); defs.append(clip);
+      const clipPath = s('path'); clip.append(clipPath);
+      svg.append(s('rect', { x: 0, y: 0, width: 540, height: 540, fill: '#efe6d6' }));
+      for (let i = 0; i < 540; i += 36) svg.append(s('line', { x1: 0, y1: i, x2: 540, y2: i, stroke: '#e6dac5', 'stroke-width': 1 }));
+      const plate = s('g'); svg.append(plate);
       const layer = s('g'); svg.append(layer);
-      const hs = {};
-      ['A', 'B', 'C', 'D'].forEach((k) => { hs[k] = handleOn(svg, k < 'C' ? '#2f6fed' : '#12a36d', (a) => { st[k] = a; draw(); }); });
+      const hs = ['A', 'B', 'C', 'D'].map((k, i) => handle(svg, i < 2 ? C.blue : C.green));
+      const side = h('div', { class: 'col', style: { gap: '10px' } });
+      const steps = h('ol', { class: 'u6-steps' });
       const out = h('div', { class: 'col', style: { gap: '8px' } });
-      function chord(P1, P2, color, mName) {
-        layer.append(s('line', { x1: P1[0], y1: P1[1], x2: P2[0], y2: P2[1], stroke: color, 'stroke-width': 5 }));
-        const Mp = [(P1[0] + P2[0]) / 2, (P1[1] + P2[1]) / 2];
-        const om = dist(Mp, [CX, CY]);
-        if (om > 3) {
-          layer.append(s('line', { x1: CX, y1: CY, x2: Mp[0], y2: Mp[1], stroke: '#e8772e', 'stroke-width': 3, 'stroke-dasharray': '7 5' }));
-          rightMark(layer, Mp, unit(Mp, P2), unit(Mp, [CX, CY]));
+
+      function newPlate() {
+        st.O = [270 + M.rand(-30, 30), 280 + M.rand(-25, 25)];
+        st.R = M.rand(178, 200);
+        st.a0 = M.rand(0, 359);
+        st.span = M.rand(118, 145);
+        st.rel = [10, st.span * 0.42, st.span * 0.58, st.span - 10];
+        st.bis = [false, false]; st.reveal = false;
+        // 조각 모양: 바깥 호 + 안쪽의 깨진 선
+        const pts = [];
+        for (let a = 0; a <= st.span; a += 3) pts.push(onC(st.O, st.R, st.a0 + a));
+        const n = 7;
+        for (let i = 1; i < n; i++) {
+          const a = st.span - (st.span * i) / n + M.rand(-4, 4);
+          pts.push(onC(st.O, st.R * (0.5 + Math.random() * 0.2), st.a0 + a));
         }
-        layer.append(s('circle', { cx: Mp[0], cy: Mp[1], r: 6, fill: '#e8772e' }));
-        const a = angOf(Mp[0], Mp[1]);
-        layer.append(s('text', { x: Mp[0] - 22 * Math.cos(M.rad(a)), y: Mp[1] + 22 * Math.sin(M.rad(a)) + 6, 'text-anchor': 'middle', 'font-size': 18, 'font-weight': 800, fill: '#e8772e', text: mName }));
-        return { len: dist(P1, P2), half: dist(P1, Mp), half2: dist(P2, Mp), om };
+        st.frag = 'M' + pts.map((p) => p[0].toFixed(1) + ',' + p[1].toFixed(1)).join(' L') + ' Z';
+        clipPath.setAttribute('d', st.frag);
+        M.clear(plate);
+        plate.append(s('path', { d: st.frag, fill: '#c9b28e', transform: 'translate(5,7)', opacity: 0.45 }));
+        plate.append(s('path', { d: st.frag, fill: '#f7eedd', stroke: '#8a6a43', 'stroke-width': 3, 'stroke-linejoin': 'round' }));
+        const deco = s('g', { 'clip-path': `url(#${clipId})` });
+        deco.append(s('path', { d: M.arcPath(st.O[0], st.O[1], st.R - 14, st.a0 - 5, st.a0 + st.span + 5), fill: 'none', stroke: '#c7a46b', 'stroke-width': 3 }));
+        deco.append(s('path', { d: M.arcPath(st.O[0], st.O[1], st.R - 32, st.a0 - 5, st.a0 + st.span + 5), fill: 'none', stroke: '#3d6fb5', 'stroke-width': 9, 'stroke-dasharray': '16 9', opacity: 0.75 }));
+        deco.append(s('path', { d: M.arcPath(st.O[0], st.O[1], st.R - 48, st.a0 - 5, st.a0 + st.span + 5), fill: 'none', stroke: '#3d6fb5', 'stroke-width': 2, opacity: 0.6 }));
+        plate.append(deco);
+        draw();
+      }
+      const P = (i) => onC(st.O, st.R, st.a0 + st.rel[i]);
+      hs.forEach((hd, i) => M.drag(svg, hd, (p) => {
+        let r = norm(angOf([p.x, p.y], st.O) - st.a0);
+        if (r > st.span) r = r > st.span + (360 - st.span) / 2 ? 0 : st.span;
+        r = Math.max(2, Math.min(st.span - 2, r));
+        const j = i ^ 1; // 같은 현의 다른 끝과 너무 가깝지 않게
+        if (Math.abs(r - st.rel[j]) < 8) return;
+        st.rel[i] = r; draw();
+      }));
+      function bisector(A, B, col, nm) {
+        const Mp = [(A[0] + B[0]) / 2, (A[1] + B[1]) / 2];
+        const n = [-(B[1] - A[1]), B[0] - A[0]]; const L = Math.hypot(...n); n[0] /= L; n[1] /= L;
+        line(layer, [Mp[0] - n[0] * 800, Mp[1] - n[1] * 800], [Mp[0] + n[0] * 800, Mp[1] + n[1] * 800], col, 2.5, { 'stroke-dasharray': '10 7' });
+        rightMark(layer, Mp, unit(Mp, B), n, 13, col);
+        // 같은 길이 표시
+        [A, B].forEach((E) => { const c = [(E[0] + Mp[0]) / 2, (E[1] + Mp[1]) / 2], u = unit(A, B); line(layer, [c[0] - n[0] * 8 - u[0] * 3, c[1] - n[1] * 8 - u[1] * 3], [c[0] + n[0] * 8 - u[0] * 3, c[1] + n[1] * 8 - u[1] * 3], col, 2.5); line(layer, [c[0] - n[0] * 8 + u[0] * 3, c[1] - n[1] * 8 + u[1] * 3], [c[0] + n[0] * 8 + u[0] * 3, c[1] + n[1] * 8 + u[1] * 3], col, 2.5); });
+        dot(layer, Mp, col, 5);
+        txt(layer, [Mp[0] + n[0] * 26, Mp[1] + n[1] * 26 + 6], nm, col, 18);
+        return { Mp, n, half: dist(A, Mp) };
       }
       function draw() {
         M.clear(layer);
-        const A = pt(st.A), B = pt(st.B);
-        const c1 = chord(A, B, '#2f6fed', 'M');
-        label(layer, A, 'A', '#2f6fed'); label(layer, B, 'B', '#2f6fed');
-        place(hs.A, A); place(hs.B, B);
-        hs.C.style.display = hs.D.style.display = two ? '' : 'none';
-        const rows = [h('div', { class: 'big', html: `AM = <b>${cm(c1.half)}</b> cm, &nbsp;BM = <b>${cm(c1.half2)}</b> cm` }), h('div', { class: 'tag g', style: { alignSelf: 'flex-start' } }, 'AM = BM, 언제나 이등분!')];
-        if (two) {
-          const C = pt(st.C), D = pt(st.D);
-          const c2 = chord(C, D, '#12a36d', 'N');
-          label(layer, C, 'C', '#12a36d'); label(layer, D, 'D', '#12a36d');
-          place(hs.C, C); place(hs.D, D);
-          const same = Math.abs(c1.om - c2.om) < 4;
-          rows.push(h('table', { class: 'tbl' }, h('tr', null, h('th', null, ''), h('th', null, '현의 길이'), h('th', null, '중심까지 거리')),
-            h('tr', null, h('td', { html: '<b style="color:#2f6fed">AB</b>' }), h('td', null, cm(c1.len) + ' cm'), h('td', null, 'OM = ' + cm(c1.om) + ' cm')),
-            h('tr', null, h('td', { html: '<b style="color:#12a36d">CD</b>' }), h('td', null, cm(c2.len) + ' cm'), h('td', null, 'ON = ' + cm(c2.om) + ' cm'))));
-          rows.push(h('div', { class: 'big', html: same ? '<span class="tag g">OM = ON 이면 AB = CD</span>' : '<span class="tag">중심에서 더 가까운 현이 더 길어요</span>' }));
+        const A = P(0), B = P(1), Cc = P(2), D = P(3);
+        line(layer, A, B, C.blue, 4); line(layer, Cc, D, C.green, 4);
+        [[A, 'A', C.blue], [B, 'B', C.blue], [Cc, 'C', C.green], [D, 'D', C.green]].forEach(([Q, t, col]) => { const u = unit(st.O, Q); txt(layer, [Q[0] + u[0] * 28, Q[1] + u[1] * 28 + 7], t, col, 22); });
+        const b1 = st.bis[0] ? bisector(A, B, C.blue, 'M') : null;
+        const b2 = st.bis[1] ? bisector(Cc, D, C.green, 'N') : null;
+        let X = null;
+        if (b1 && b2) {
+          const cr = b1.n[0] * b2.n[1] - b1.n[1] * b2.n[0];
+          if (Math.abs(cr) > 1e-6) {
+            const t = ((b2.Mp[0] - b1.Mp[0]) * b2.n[1] - (b2.Mp[1] - b1.Mp[1]) * b2.n[0]) / cr;
+            X = [b1.Mp[0] + b1.n[0] * t, b1.Mp[1] + b1.n[1] * t];
+            [A, B, Cc, D].forEach((Q) => line(layer, X, Q, '#b9a688', 1.5, { 'stroke-dasharray': '4 5' }));
+            layer.append(s('path', { d: `M${X[0]},${X[1] - 15} L${X[0] + 4.5},${X[1] - 5} L${X[0] + 15},${X[1] - 4} L${X[0] + 7},${X[1] + 3.5} L${X[0] + 9.5},${X[1] + 14} L${X[0]},${X[1] + 8.5} L${X[0] - 9.5},${X[1] + 14} L${X[0] - 7},${X[1] + 3.5} L${X[0] - 15},${X[1] - 4} L${X[0] - 4.5},${X[1] - 5} Z`, fill: C.red, stroke: '#fff', 'stroke-width': 1.5 }));
+            txt(layer, [X[0] + 26, X[1] - 12], 'X', C.red, 22);
+          }
         }
-        M.clear(out).append(h('div', { class: 'muted' }, '원 위의 점을 끌어 보세요. 반지름은 5 cm예요.'), ...rows);
+        if (st.reveal) {
+          layer.append(s('circle', { cx: st.O[0], cy: st.O[1], r: st.R, fill: 'none', stroke: '#8a6a43', 'stroke-width': 2.5, 'stroke-dasharray': '9 7' }));
+          layer.append(s('circle', { cx: st.O[0], cy: st.O[1], r: 7, fill: 'none', stroke: INK, 'stroke-width': 2.5 }));
+          txt(layer, [st.O[0] - 22, st.O[1] + 30], '원래 중심', INK, 15);
+        }
+        hs.forEach((hd, i) => place(hd, P(i)));
+        const stage = !st.bis[0] ? 1 : !st.bis[1] ? 2 : !st.reveal ? 4 : 5;
+        M.clear(steps).append(
+          ...[
+            '조각 가장자리의 점 A, B를 끌어 <b>현 AB</b>를 정해요.',
+            '현 AB의 <b>수직이등분선</b>을 그어요. 중심은 이 선 위 어딘가!',
+            '다른 현 CD의 수직이등분선도 그어요. 두 선이 만나는 점 X는?',
+            '원래 접시를 겹쳐서 X가 진짜 중심인지 확인해요.',
+          ].map((t, i) => h('li', { class: i + 1 < stage ? 'ok' : i + 1 === stage ? 'on' : '' }, h('span', { class: 'n' }, i + 1 < stage ? '✓' : i + 1), h('span', { html: t }))));
+        const rows = [];
+        if (b1) rows.push(h('div', { class: 'u6-big', html: `<span style="color:${C.blue}">AM = BM = ${m(b1.half)} cm</span>` }));
+        if (b2) rows.push(h('div', { class: 'u6-big', html: `<span style="color:${C.green}">CN = DN = ${m(b2.half)} cm</span>` }));
+        if (X) {
+          const ds = [A, B, Cc, D].map((Q) => m(dist(X, Q)));
+          rows.push(h('table', { class: 'tbl' }, h('tr', null, h('th', null, 'X에서'), ...['A', 'B', 'C', 'D'].map((k) => h('th', null, k))), h('tr', null, h('td', null, '거리(cm)'), ...ds.map((d) => h('td', null, h('b', null, d))))));
+          rows.push(h('div', { class: 'tag g', style: { alignSelf: 'flex-start', fontSize: '1.05rem' } }, '네 점까지 거리가 모두 같다 → X가 중심, 그 거리가 반지름!'));
+          if (st.reveal) rows.push(M.info(`X와 원래 중심 사이의 거리: <b>${m(dist(X, st.O))} cm</b>. 조각의 어느 곳에 현을 그어도 수직이등분선은 늘 중심을 지나요.`));
+        }
+        M.clear(out).append(...rows);
       }
-      el.append(h('div', { class: 'row' }, h('div', { class: 'svgbox', style: { flex: '1 1 420px', maxWidth: '580px' } }, svg),
-        h('div', { class: 'col' }, h('div', { class: 'ctrls' }, M.btn('현 하나 더 그리기', (e) => { two = !two; e.currentTarget.classList.toggle('on', two); draw(); }), M.btn('CD를 AB와 같은 거리로', () => { two = true; const w = (st.B - st.A + 360) % 360; st.C = (st.A + 160) % 360; st.D = (st.C + w) % 360; draw(); }, 'ghost')), out)));
-      draw();
+      const bBtn1 = M.btn('① AB의 수직이등분선', () => { st.bis[0] = !st.bis[0]; draw(); });
+      const bBtn2 = M.btn('② CD의 수직이등분선', () => { st.bis[1] = !st.bis[1]; draw(); });
+      side.append(steps,
+        h('div', { class: 'ctrls' }, bBtn1, bBtn2,
+          M.btn('원래 접시 겹쳐 보기', () => { st.reveal = !st.reveal; draw(); }, 'primary'),
+          M.btn('새 조각', newPlate)),
+        out);
+      el.append(layout(svg, side, '580px'));
+      newPlate();
     },
   });
 
-  /* 2. 원 밖의 점에서 그은 접선 */
+  /* =========================================================
+     2. 원형 연못에 다리 놓기 (중심과 현 사이 거리 ↔ 현의 길이)
+     ========================================================= */
   M.reg('u6a2', {
-    unit: U, sec: 1, page: 186, kind: 'op', title: '원 밖의 한 점에서 그은 두 접선',
-    concept: `<ul><li>원의 접선은 접점을 지나는 반지름에 <b>수직</b>이에요. (∠OAP = 90°)</li><li>원 밖의 한 점 P에서 그은 두 접선의 길이는 같아요. <b>PA = PB</b></li><li>사각형 OAPB에서 ∠APB + ∠AOB = 180°</li></ul>`,
+    unit: U, sec: 0, page: 183, kind: 'op', title: '원형 연못에 다리 놓기',
+    scene: { icon: '🌉', tag: '공원 연못 설계', html: '반지름 <b>10 m</b>인 원형 연못 한가운데에 분수대가 있어요. 연못을 가로지르는 다리를 놓으려는데, 다리의 위치에 따라 필요한 다리 길이가 달라져요.', q: '다리를 분수대에서 얼마나 떨어뜨리면 원하는 길이가 될까요? 두 다리의 길이가 같으려면?' },
+    concept: `<ul><li>원의 중심에서 현에 내린 수선은 현을 이등분해요. 다리에서 분수대와 가장 가까운 곳이 <b>다리의 한가운데</b>!</li><li>반지름 r, 중심에서 현까지의 거리 d, 현의 길이 l 사이에는 <b>(l/2)² + d² = r²</b></li><li>한 원에서 <b>중심으로부터 같은 거리에 있는 두 현의 길이는 같고</b>, 길이가 같은 두 현은 중심에서 같은 거리에 있어요.</li><li>중심에 가까운 현일수록 길고, 중심을 지나는 현(지름)이 가장 길어요.</li></ul>`,
     mount(el) {
-      let P = [480, 360];
+      const O = [270, 260], R = 200; // 200px = 10 m
+      const st = { M: [[O[0] + 40, O[1] + 70], [O[0] - 100, O[1] - 110]], ang: [90, 90], two: false, mi: 0, solved: false };
+      const missions = [16, 12, 20, 18];
       const svg = M.svg(540, 520);
-      base(svg);
-      const layer = s('g'); svg.append(layer);
-      const hp = s('circle', { r: 14, class: 'handle', stroke: '#e5484d' }); svg.append(hp);
-      const out = h('div', { class: 'col', style: { gap: '8px' } });
-      function draw() {
-        M.clear(layer);
-        const d = dist(P, [CX, CY]);
-        const phi = Math.atan2(P[1] - CY, P[0] - CX), al = Math.acos(R / d);
-        const T1 = [CX + R * Math.cos(phi + al), CY + R * Math.sin(phi + al)], T2 = [CX + R * Math.cos(phi - al), CY + R * Math.sin(phi - al)];
-        const ext = (T) => { const u = unit(P, T); return [T[0] + u[0] * 70, T[1] + u[1] * 70]; };
-        [T1, T2].forEach((T, i) => {
-          const E = ext(T);
-          layer.append(s('line', { x1: P[0], y1: P[1], x2: E[0], y2: E[1], stroke: '#7a4ff0', 'stroke-width': 3 }));
-          layer.append(s('line', { x1: P[0], y1: P[1], x2: T[0], y2: T[1], stroke: '#7a4ff0', 'stroke-width': 6 }));
-          layer.append(s('line', { x1: CX, y1: CY, x2: T[0], y2: T[1], stroke: '#2f6fed', 'stroke-width': 3 }));
-          rightMark(layer, T, unit(T, [CX, CY]), unit(T, P));
-          layer.append(s('circle', { cx: T[0], cy: T[1], r: 6, fill: '#7a4ff0' }));
-          label(layer, T, i ? 'B' : 'A', '#7a4ff0', 26);
-        });
-        layer.append(s('line', { x1: CX, y1: CY, x2: P[0], y2: P[1], stroke: '#9aa3b5', 'stroke-width': 2, 'stroke-dasharray': '6 5' }));
-        layer.append(s('text', { x: P[0] + 18, y: P[1] + 6, 'font-size': 22, 'font-weight': 800, fill: '#e5484d', text: 'P' }));
-        hp.setAttribute('cx', P[0]); hp.setAttribute('cy', P[1]);
-        const pa = Math.sqrt(d * d - R * R);
-        const apb = angBetween(P, T1, T2);
-        M.clear(out).append(h('div', { class: 'muted' }, '빨간 점 P를 원 밖에서 끌어 보세요.'),
-          h('div', { class: 'big', html: `PA = <b style="color:#7a4ff0">${cm(pa)}</b> cm, &nbsp;PB = <b style="color:#7a4ff0">${cm(pa)}</b> cm` }),
-          h('div', { class: 'big', html: '∠OAP = ∠OBP = <b>90°</b>' }),
-          h('div', { class: 'big', html: `∠APB = ${apb.toFixed(1)}°, &nbsp;∠AOB = ${(180 - apb).toFixed(1)}°` }),
-          M.info('왜 같을까? △OAP와 △OBP는 OA = OB(반지름), OP는 공통, ∠OAP = ∠OBP = 90° 이므로 RHS 합동!'));
-      }
-      M.drag(svg, hp, (p) => {
-        let x = Math.max(15, Math.min(525, p.x)), y = Math.max(15, Math.min(505, p.y));
-        const d = dist([x, y], [CX, CY]);
-        if (d < R + 30) { const u = unit([CX, CY], [x, y]); x = CX + u[0] * (R + 30); y = CY + u[1] * (R + 30); }
-        P = [x, y]; draw();
-      });
-      el.append(h('div', { class: 'row' }, h('div', { class: 'svgbox', style: { flex: '1 1 420px', maxWidth: '580px' } }, svg), out));
-      draw();
-    },
-  });
-
-  /* 3. 원주각 탐험 */
-  M.reg('u6a3', {
-    unit: U, sec: 2, page: 190, kind: 'op', title: '점 P를 움직여도 원주각은 그대로',
-    concept: `<ul><li>한 호에 대한 원주각의 크기는 그 호에 대한 중심각의 크기의 <b>절반</b>이에요. ∠APB = ½∠AOB</li><li>한 호에 대한 원주각의 크기는 <b>모두 같아요</b>. ∠APB = ∠AQB</li><li>반원에 대한 원주각(지름 위의 원주각)은 <b>90°</b></li></ul>`,
-    mount(el) {
-      const st = { A: 210, B: 330, P: 100, Q: 50 };
-      let showQ = false;
-      const svg = M.svg(540, 520);
-      base(svg);
-      const layer = s('g'); svg.append(layer);
-      const hs = {};
-      ['A', 'B', 'P', 'Q'].forEach((k) => { hs[k] = handleOn(svg, k === 'A' || k === 'B' ? '#2f6fed' : COL[k], (a) => { st[k] = a; draw(); }); });
-      const out = h('div', { class: 'col', style: { gap: '8px' } });
-      const onArc = (a1, a2, x) => ((x - a1 + 360) % 360) < ((a2 - a1 + 360) % 360);
-      function draw() {
-        M.clear(layer);
-        const A = pt(st.A), B = pt(st.B), P = pt(st.P);
-        // P를 포함하지 않는 호 AB
-        let s1 = st.A, s2 = st.B; if (onArc(s1, s2, st.P)) [s1, s2] = [st.B, st.A];
-        const central = (s2 - s1 + 360) % 360;
-        layer.append(s('path', { d: M.arcPath(CX, CY, R, s1, s2), fill: 'none', stroke: '#2f6fed', 'stroke-width': 9, opacity: .45 }));
-        layer.append(s('path', { d: `M${CX},${CY} L${A[0]},${A[1]} M${CX},${CY} L${B[0]},${B[1]}`, stroke: '#e8772e', 'stroke-width': 3 }));
-        layer.append(s('path', { d: M.arcPath(CX, CY, 34, s1, s2), fill: 'none', stroke: '#e8772e', 'stroke-width': 3 }));
-        const midC = M.rad(s1 + central / 2);
-        layer.append(s('text', { x: CX + 62 * Math.cos(midC), y: CY - 62 * Math.sin(midC) + 6, 'text-anchor': 'middle', 'font-size': 18, 'font-weight': 800, fill: '#e8772e', text: central.toFixed(0) + '°' }));
-        const inscribed = (X, name, col) => {
-          layer.append(s('path', { d: `M${A[0]},${A[1]} L${X[0]},${X[1]} L${B[0]},${B[1]}`, fill: 'none', stroke: col, 'stroke-width': 4 }));
-          const [a1, a2] = interior(angOf(A[0], A[1], X[0], X[1]), angOf(B[0], B[1], X[0], X[1]));
-          layer.append(s('path', { d: M.arcPath(X[0], X[1], 30, a1, a2), fill: 'none', stroke: col, 'stroke-width': 3 }));
-          const v = angBetween(X, A, B);
-          const mid = M.rad(a1 + ((a2 - a1 + 360) % 360) / 2);
-          layer.append(s('text', { x: X[0] + 54 * Math.cos(mid), y: X[1] - 54 * Math.sin(mid) + 6, 'text-anchor': 'middle', 'font-size': 18, 'font-weight': 800, fill: col, text: v.toFixed(0) + '°' }));
-          label(layer, X, name, col);
-          return v;
-        };
-        const vP = inscribed(P, 'P', COL.P);
-        let vQ = null;
-        if (showQ) {
-          if (onArc(s1, s2, st.Q)) st.Q = (s2 + (360 - central) / 3) % 360;
-          vQ = inscribed(pt(st.Q), 'Q', COL.Q); place(hs.Q, pt(st.Q));
+      svg.append(s('rect', { x: 0, y: 0, width: 540, height: 520, fill: '#e3edd5' }));
+      for (let i = 0; i < 40; i++) svg.append(s('circle', { cx: (i * 137) % 540, cy: (i * 89) % 520, r: 3, fill: '#c9dbb5' }));
+      svg.append(s('circle', { cx: O[0], cy: O[1], r: R + 8, fill: '#cdb994' }));
+      svg.append(s('circle', { cx: O[0], cy: O[1], r: R, fill: '#cfe6ee', stroke: C.water, 'stroke-width': 4 }));
+      [60, 110, 160].forEach((r) => svg.append(s('circle', { cx: O[0], cy: O[1], r, fill: 'none', stroke: '#b5d6e2', 'stroke-width': 2 })));
+      svg.append(s('circle', { cx: O[0], cy: O[1], r: 16, fill: '#fff', stroke: C.water, 'stroke-width': 3 }));
+      svg.append(s('circle', { cx: O[0], cy: O[1], r: 6, fill: C.water }));
+      const lay = s('g'); svg.append(lay);
+      const hd = [handle(svg, C.brown, 15), handle(svg, C.green, 15)];
+      const out = h('div', { class: 'col', style: { gap: '10px' } });
+      const bridge = (i) => {
+        const Mp = st.M[i]; const d = dist(Mp, O);
+        let v; if (d < 1) { const a = M.rad(st.ang[i]); v = [Math.cos(a), -Math.sin(a)]; } else { v = unit(O, Mp); st.ang[i] = angOf(Mp, O); }
+        const u = [-v[1], v[0]], half = Math.sqrt(Math.max(0, R * R - d * d));
+        return { Mp, d, u, v, half, E1: [Mp[0] + u[0] * half, Mp[1] + u[1] * half], E2: [Mp[0] - u[0] * half, Mp[1] - u[1] * half] };
+      };
+      function drawBridge(b, col, nm, showTri) {
+        line(lay, b.E1, b.E2, '#6b4422', 20);
+        line(lay, b.E1, b.E2, col === C.brown ? '#d9a866' : '#9fd3b4', 13);
+        const L = b.half * 2, n = Math.floor(L / 16);
+        for (let k = 1; k < n; k++) { const t = -b.half + (L * k) / n; const c = [b.Mp[0] + b.u[0] * t, b.Mp[1] + b.u[1] * t]; line(lay, [c[0] - b.v[0] * 6, c[1] - b.v[1] * 6], [c[0] + b.v[0] * 6, c[1] + b.v[1] * 6], '#6b4422', 1.5); }
+        if (b.d > 4) {
+          line(lay, O, b.Mp, col, 3, { 'stroke-dasharray': '8 6' });
+          rightMark(lay, b.Mp, b.u, [-b.v[0], -b.v[1]], 13, col);
+          const c = [(O[0] + b.Mp[0]) / 2, (O[1] + b.Mp[1]) / 2];
+          txt(lay, [c[0] + b.u[0] * 30, c[1] + b.u[1] * 30 + 6], m(b.d) + ' m', col, 18);
         }
-        hs.Q.style.display = showQ ? '' : 'none';
-        label(layer, A, 'A', '#2f6fed'); label(layer, B, 'B', '#2f6fed');
-        place(hs.A, A); place(hs.B, B); place(hs.P, P);
-        M.clear(out).append(h('div', { class: 'muted' }, '점 A, B, P를 끌어 보세요.'),
-          h('div', { class: 'big', html: `원주각 <span style="color:${COL.P}">∠APB = <b>${vP.toFixed(0)}°</b></span>` }),
-          vQ != null ? h('div', { class: 'big', html: `원주각 <span style="color:${COL.Q}">∠AQB = <b>${vQ.toFixed(0)}°</b></span>` }) : null,
-          h('div', { class: 'big', html: `중심각 <span style="color:#e8772e">∠AOB = <b>${central.toFixed(0)}°</b></span>` }),
-          h('div', { class: 'eq', html: `${vP.toFixed(0)}° × 2 = ${(vP * 2).toFixed(0)}° ${Math.abs(vP * 2 - central) < 1.5 ? '<span class="good">✓</span>' : ''}` }),
-          Math.abs(central - 180) < 1 ? h('div', { class: 'tag g', style: { alignSelf: 'flex-start' } }, 'AB가 지름! 원주각은 90°') : null);
+        if (showTri) {
+          lay.append(s('path', { d: `M${O[0]},${O[1]} L${b.Mp[0]},${b.Mp[1]} L${b.E1[0]},${b.E1[1]} Z`, fill: '#f3d592', opacity: 0.45, stroke: C.orange, 'stroke-width': 3 }));
+          const c = [(O[0] + b.E1[0]) / 2, (O[1] + b.E1[1]) / 2];
+          txt(lay, [c[0] - b.v[0] * 14, c[1] - b.v[1] * 14], '10 m', C.orange, 18);
+        }
+        [b.E1, b.E2].forEach((E) => { const c = [(E[0] + b.Mp[0]) / 2, (E[1] + b.Mp[1]) / 2]; txt(lay, [c[0] + b.v[0] * 28, c[1] + b.v[1] * 28 + 6], m(b.half) + ' m', INK, 16, 'middle', 700); });
+        const tp = [b.Mp[0] + b.v[0] * 34, b.Mp[1] + b.v[1] * 34 + 7];
+        txt(lay, tp, nm, col, 19);
       }
-      el.append(h('div', { class: 'row' }, h('div', { class: 'svgbox', style: { flex: '1 1 420px', maxWidth: '580px' } }, svg),
-        h('div', { class: 'col' }, h('div', { class: 'ctrls' },
-          M.btn('점 Q 추가', (e) => { showQ = !showQ; e.currentTarget.classList.toggle('on', showQ); draw(); }),
-          M.btn('AB를 지름으로', () => { st.B = (st.A + 180) % 360; if (Math.abs(((st.P - st.A + 360) % 360) - 90) > 89) st.P = (st.A + 90) % 360; draw(); }, 'ghost'),
-          M.btn('호 AB 크게', () => { st.A = 180; st.B = 20; st.P = 290; draw(); }, 'ghost')), out)));
-      draw();
-    },
-  });
-
-  /* 4. 접선과 현이 이루는 각 */
-  M.reg('u6a4', {
-    unit: U, sec: 3, page: 198, kind: 'op', title: '접선과 현이 이루는 각',
-    concept: `<p>원의 접선과 그 접점을 지나는 현이 이루는 각의 크기는, 그 각의 내부에 있는 호에 대한 <b>원주각의 크기와 같아요</b>.</p><p class="eq">∠BAT = ∠APB</p>`,
-    mount(el) {
-      const st = { A: 270, B: 20, P: 150 };
-      const svg = M.svg(540, 520);
-      base(svg);
-      const layer = s('g'); svg.append(layer);
-      const hs = {};
-      ['A', 'B', 'P'].forEach((k) => { hs[k] = handleOn(svg, k === 'A' ? '#7a4ff0' : k === 'B' ? '#2f6fed' : COL.P, (a) => { st[k] = a; if (k !== 'P' && Math.abs(((st.A - st.B + 540) % 360) - 180) > 176) return; draw(); }); });
-      const out = h('div', { class: 'col', style: { gap: '8px' } });
       function draw() {
-        M.clear(layer);
-        const A = pt(st.A), B = pt(st.B), P = pt(st.P);
-        const ta = st.A + 90; // 접선 방향(수학 각)
-        const tv = [Math.cos(M.rad(ta)), -Math.sin(M.rad(ta))];
-        layer.append(s('line', { x1: A[0] - tv[0] * 600, y1: A[1] - tv[1] * 600, x2: A[0] + tv[0] * 600, y2: A[1] + tv[1] * 600, stroke: '#7a4ff0', 'stroke-width': 3 }));
-        layer.append(s('line', { x1: CX, y1: CY, x2: A[0], y2: A[1], stroke: '#c3cad8', 'stroke-width': 2, 'stroke-dasharray': '5 5' }));
-        rightMark(layer, A, unit(A, [CX, CY]), tv, 12);
-        layer.append(s('line', { x1: A[0], y1: A[1], x2: B[0], y2: B[1], stroke: '#2f6fed', 'stroke-width': 4 }));
-        const vP = angBetween(P, A, B);
-        layer.append(s('path', { d: `M${A[0]},${A[1]} L${P[0]},${P[1]} L${B[0]},${B[1]}`, fill: 'none', stroke: COL.P, 'stroke-width': 3.5 }));
-        const [p1, p2] = interior(angOf(A[0], A[1], P[0], P[1]), angOf(B[0], B[1], P[0], P[1]));
-        layer.append(s('path', { d: M.arcPath(P[0], P[1], 30, p1, p2), fill: 'none', stroke: COL.P, 'stroke-width': 3 }));
-        // 접선 반직선 중 원주각과 같은 쪽 선택
-        const abA = angOf(B[0], B[1], A[0], A[1]);
-        const cands = [ta, ta + 180].map((t) => ((t % 360) + 360) % 360);
-        const diff = (t) => { const d = Math.abs(((t - abA + 540) % 360) - 180); return 180 - d; };
-        const ray = cands.reduce((best, t) => (Math.abs(diff(t) - vP) < Math.abs(diff(best) - vP) ? t : best));
-        const [q1, q2] = interior(abA, ray);
-        layer.append(s('path', { d: `M${A[0]},${A[1]} L${A[0] + 40 * Math.cos(M.rad(q1))},${A[1] - 40 * Math.sin(M.rad(q1))} A40,40 0 0 0 ${A[0] + 40 * Math.cos(M.rad(q2))},${A[1] - 40 * Math.sin(M.rad(q2))} Z`, fill: 'rgba(122,79,240,.2)', stroke: '#7a4ff0', 'stroke-width': 2 }));
-        const mid = M.rad(q1 + ((q2 - q1 + 360) % 360) / 2);
-        layer.append(s('text', { x: A[0] + 66 * Math.cos(mid), y: A[1] - 66 * Math.sin(mid) + 6, 'text-anchor': 'middle', 'font-size': 18, 'font-weight': 800, fill: '#7a4ff0', text: diff(ray).toFixed(0) + '°' }));
-        const Tp = [A[0] + 150 * Math.cos(M.rad(ray)), A[1] - 150 * Math.sin(M.rad(ray))];
-        layer.append(s('text', { x: Tp[0], y: Tp[1] - 10, 'text-anchor': 'middle', 'font-size': 20, 'font-weight': 800, fill: '#7a4ff0', text: 'T' }));
-        const midP = M.rad(p1 + ((p2 - p1 + 360) % 360) / 2);
-        layer.append(s('text', { x: P[0] + 52 * Math.cos(midP), y: P[1] - 52 * Math.sin(midP) + 6, 'text-anchor': 'middle', 'font-size': 18, 'font-weight': 800, fill: COL.P, text: vP.toFixed(0) + '°' }));
-        label(layer, A, 'A', '#7a4ff0'); label(layer, B, 'B', '#2f6fed'); label(layer, P, 'P', COL.P);
-        place(hs.A, A); place(hs.B, B); place(hs.P, P);
-        M.clear(out).append(h('div', { class: 'muted' }, '접점 A, 현의 끝 B, 원 위의 점 P를 끌어 보세요.'),
-          h('div', { class: 'big', html: `접선과 현이 이루는 각 <span style="color:#7a4ff0">∠BAT = <b>${diff(ray).toFixed(0)}°</b></span>` }),
-          h('div', { class: 'big', html: `원주각 <span style="color:${COL.P}">∠APB = <b>${vP.toFixed(0)}°</b></span>` }),
-          h('div', { class: 'tag g', style: { alignSelf: 'flex-start', fontSize: '1.1rem' } }, '두 각은 언제나 같아요'),
-          M.info('보라색 부채꼴 안쪽에 있는 호 AB에 대한 원주각이 바로 ∠APB예요.'));
+        M.clear(lay);
+        const b1 = bridge(0), b2 = st.two ? bridge(1) : null;
+        const target = missions[st.mi], len1 = (b1.half * 2) / PX;
+        const ok = Math.abs(len1 - target) < 0.15;
+        if (ok && !st.solved) { st.solved = true; M.cheer('다리 완성!'); }
+        drawBridge(b1, C.brown, '1번 다리', st.solved);
+        if (b2) drawBridge(b2, C.green, '2번 다리', false);
+        place(hd[0], b1.Mp); place(hd[1], st.M[1]); hd[1].style.display = st.two ? '' : 'none';
+        const needD = Math.sqrt(Math.max(0, 100 - (target / 2) ** 2));
+        const rows = [
+          h('div', { class: 'muted' }, '다리 가운데의 동그라미를 끌어 다리를 옮겨 보세요.'),
+          h('div', { class: 'u6-mission', html: `<div>미션 ${st.mi + 1}. 길이 <b class="t">${target} m</b>인 다리를 놓아라!</div><div class="u6-big" style="margin-top:4px">지금 1번 다리: <b style="color:${ok ? C.green : C.brown}">${len1.toFixed(1)} m</b> ${ok ? '✓' : ''}</div>` }),
+        ];
+        if (st.solved) rows.push(M.info(`분수대에서 <b>${needD % 1 ? needD.toFixed(2) : needD} m</b> 떨어진 곳! 주황 직각삼각형을 보면 (다리의 절반)² + (거리)² = (반지름)², 즉 ${target / 2}² + ${needD % 1 ? needD.toFixed(2) : needD}² = 10²`));
+        if (b2) {
+          const same = Math.abs(b1.d - b2.d) < 3;
+          rows.push(h('table', { class: 'tbl' }, h('tr', null, h('th', null, ''), h('th', null, '분수대까지 거리'), h('th', null, '다리 길이')),
+            h('tr', null, h('td', { html: `<b style="color:${C.brown}">1번</b>` }), h('td', null, m(b1.d) + ' m'), h('td', null, h('b', null, ((b1.half * 2) / PX).toFixed(1) + ' m'))),
+            h('tr', null, h('td', { html: `<b style="color:${C.green}">2번</b>` }), h('td', null, m(b2.d) + ' m'), h('td', null, h('b', null, ((b2.half * 2) / PX).toFixed(1) + ' m')))));
+          rows.push(h('div', { class: same ? 'tag g' : 'tag', style: { alignSelf: 'flex-start', fontSize: '1.05rem' } }, same ? '분수대에서 같은 거리 → 다리 길이도 같아요!' : '분수대에 더 가까운 다리가 더 길어요'));
+        }
+        M.clear(out).append(...rows);
       }
-      el.append(h('div', { class: 'row' }, h('div', { class: 'svgbox', style: { flex: '1 1 420px', maxWidth: '580px' } }, svg), out));
+      hd.forEach((H, i) => M.drag(svg, H, (p) => {
+        let q = [p.x, p.y]; const d = dist(q, O);
+        if (d > R - 30) { const u = unit(O, q); q = [O[0] + u[0] * (R - 30), O[1] + u[1] * (R - 30)]; }
+        if (dist(q, O) < 6) q = [O[0], O[1]];
+        st.M[i] = q; draw();
+      }));
+      el.append(layout(svg, h('div', { class: 'col', style: { gap: '10px' } },
+        h('div', { class: 'ctrls' },
+          M.btn('다음 미션 ▶', () => { st.mi = (st.mi + 1) % missions.length; st.solved = false; draw(); }, 'primary'),
+          M.btn('2번 다리 추가', (e) => { st.two = !st.two; e.currentTarget.classList.toggle('on', st.two); draw(); }),
+          M.btn('두 다리를 같은 거리로', () => { st.two = true; const d = dist(st.M[0], O), a = M.rad(st.ang[0] + 130); st.M[1] = [O[0] + d * Math.cos(a), O[1] - d * Math.sin(a)]; draw(); })),
+        out)));
       draw();
     },
   });
 
-  /* 5. 보스 퀴즈 */
-  const fig = ({ pts = {}, segs = [], center = true, texts = [], tangentAt = null }) => {
+  /* =========================================================
+     3. 회전목마를 스치는 시선 (접선, 두 접선의 길이)
+     ========================================================= */
+  M.reg('u6a3', {
+    unit: U, sec: 1, page: 186, kind: 'op', title: '회전목마를 스치는 두 시선',
+    scene: { icon: '🎠', tag: '놀이공원 사진사', html: '사진사가 원형 회전목마 밖에 서서 카메라를 돌리고 있어요. 시선이 회전목마를 <b>가로지르기도</b>, <b>빗나가기도</b>, 가장자리를 <b>딱 한 점에서 스치기도</b> 해요.', q: '딱 스치는 시선은 몇 개일까요? 사진사에서 두 스치는 점까지의 거리는 어떤 관계일까요?' },
+    concept: `<ul><li>원과 한 점에서만 만나는 직선이 <b>접선</b>, 만나는 점이 <b>접점</b>이에요.</li><li>접선은 접점을 지나는 반지름에 <b>수직</b>이에요. (∠OAP = 90°)</li><li>원 밖의 한 점 P에서는 접선을 <b>두 개</b> 그을 수 있고, 두 접선의 길이는 같아요. <b>PA = PB</b></li><li>이유: △OAP와 △OBP는 OA = OB(반지름), OP 공통, ∠OAP = ∠OBP = 90° → RHS 합동</li></ul>`,
+    mount(el) {
+      const O = [220, 250], R = 130; // 1 m = 20px
+      const st = { P: [500, 330], phi: 0, found: [false, false] };
+      const svg = M.svg(600, 500);
+      svg.append(s('rect', { x: 0, y: 0, width: 600, height: 500, fill: '#f6efe2' }));
+      // 회전목마
+      const car = s('g'); svg.append(car);
+      car.append(s('circle', { cx: O[0], cy: O[1], r: R, fill: '#fbe1cf', stroke: '#b5523b', 'stroke-width': 4 }));
+      car.append(s('circle', { cx: O[0], cy: O[1], r: R - 20, fill: 'none', stroke: '#e3a27e', 'stroke-width': 3, 'stroke-dasharray': '10 8' }));
+      for (let k = 0; k < 8; k++) { const E = onC(O, R - 20, k * 45 + 22.5); line(car, O, E, '#e8bfa3', 2); }
+      for (let k = 0; k < 8; k++) { const E = onC(O, R - 48, k * 45); car.append(s('circle', { cx: E[0], cy: E[1], r: 10, fill: k % 2 ? '#e9c27a' : '#c9674d', stroke: '#fff', 'stroke-width': 2 })); }
+      car.append(s('circle', { cx: O[0], cy: O[1], r: 26, fill: '#c9674d', stroke: '#fff', 'stroke-width': 3 }));
+      car.append(s('circle', { cx: O[0], cy: O[1], r: 5, fill: INK }));
+      const lay = s('g'); svg.append(lay);
+      const hP = handle(svg, C.red, 16), hV = handle(svg, C.purple, 12);
+      const out = h('div', { class: 'col', style: { gap: '10px' } });
+      const geo = () => { const d = dist(st.P, O), be = Math.atan2(O[1] - st.P[1], O[0] - st.P[0]), al = Math.asin(R / d); return { d, be, al }; };
+      const tanPt = (sgn) => { const { be, al, d } = geo(); const ph = be + sgn * al, L = Math.sqrt(d * d - R * R); return [st.P[0] + Math.cos(ph) * L, st.P[1] + Math.sin(ph) * L]; };
+      const angDiff = (a, b) => { let x = (a - b) % (2 * Math.PI); if (x > Math.PI) x -= 2 * Math.PI; if (x < -Math.PI) x += 2 * Math.PI; return Math.abs(x); };
+      function init() { const { be, al } = geo(); st.phi = be + al * 0.4; }
+      function draw() {
+        M.clear(lay);
+        const P = st.P, g = geo();
+        // 찾은 접선
+        const names = ['A', 'B'];
+        [1, -1].forEach((sgn, i) => {
+          if (!st.found[i]) return;
+          const T = tanPt(sgn), u = unit(P, T);
+          line(lay, P, [T[0] + u[0] * 120, T[1] + u[1] * 120], C.purple, 2.5, { opacity: 0.6 });
+          line(lay, P, T, C.purple, 6);
+          line(lay, O, T, C.blue, 3);
+          rightMark(lay, T, unit(T, O), unit(T, P), 13, C.blue);
+          dot(lay, T, C.purple, 7);
+          const w = unit(O, T); txt(lay, [T[0] + w[0] * 26, T[1] + w[1] * 26 + 7], names[i], C.purple, 22);
+          const c = [(P[0] + T[0]) / 2, (P[1] + T[1]) / 2], nrm = [-u[1] * sgn, u[0] * sgn];
+          txt(lay, [c[0] - nrm[0] * 22, c[1] - nrm[1] * 22 + 6], m(dist(P, T)) + ' m', C.purple, 18);
+        });
+        // 현재 시선
+        const u = [Math.cos(st.phi), Math.sin(st.phi)];
+        const b = u[0] * (P[0] - O[0]) + u[1] * (P[1] - O[1]), c = g.d * g.d - R * R, disc = b * b - c;
+        let status, cls = '';
+        const hitT = [g.be + g.al, g.be - g.al].map((t) => angDiff(t, st.phi));
+        if (hitT[0] < 1e-6 || hitT[1] < 1e-6) {
+          const T = [P[0] + u[0] * Math.sqrt(c), P[1] + u[1] * Math.sqrt(c)];
+          line(lay, P, [P[0] + u[0] * 900, P[1] + u[1] * 900], C.purple, 3.5);
+          line(lay, O, T, C.blue, 3, { 'stroke-dasharray': '7 5' });
+          rightMark(lay, T, unit(T, O), u, 13, C.blue);
+          dot(lay, T, C.purple, 8);
+          status = '딱 한 점에서 스쳐요! 이 시선이 <b>접선</b>이에요. 반지름과 만나는 각은 90°'; cls = 'hit';
+        } else if (disc > 0 && -b - Math.sqrt(disc) > 0) {
+          const t1 = -b - Math.sqrt(disc), t2 = -b + Math.sqrt(disc);
+          const Q1 = [P[0] + u[0] * t1, P[1] + u[1] * t1], Q2 = [P[0] + u[0] * t2, P[1] + u[1] * t2];
+          line(lay, P, [P[0] + u[0] * 900, P[1] + u[1] * 900], '#b9a688', 3, { 'stroke-dasharray': '10 6' });
+          line(lay, Q1, Q2, C.red, 4);
+          dot(lay, Q1, C.red, 6); dot(lay, Q2, C.red, 6);
+          status = '시선이 회전목마를 <b>가로질러요</b>. 원과 <b>두 점</b>에서 만나요.';
+        } else {
+          line(lay, P, [P[0] + u[0] * 900, P[1] + u[1] * 900], '#b9a688', 3, { 'stroke-dasharray': '10 6' });
+          status = '시선이 회전목마에 <b>닿지 않아요</b>. 만나는 점이 없어요.';
+        }
+        line(lay, O, P, '#9e8a70', 2, { 'stroke-dasharray': '4 6' });
+        // 사진사
+        txt(lay, [P[0] + 4, P[1] + 40], '사진사 P', C.red, 18);
+        place(hP, P);
+        const V = [P[0] + u[0] * 110, P[1] + u[1] * 110];
+        place(hV, V);
+        const both = st.found[0] && st.found[1];
+        const rows = [h('div', { class: 'u6-status ' + cls, html: status }),
+          h('div', { class: 'muted', html: '보라색 점을 돌려 시선을 움직이고, 빨간 점으로 사진사의 위치를 옮겨요.' }),
+          h('div', { class: 'u6-big', html: `찾은 접선: <b style="color:${C.purple}">${st.found.filter(Boolean).length} / 2</b>` })];
+        if (both) {
+          const L = m(Math.sqrt(g.d * g.d - R * R));
+          rows.push(h('div', { class: 'u6-big', html: `PA = <b style="color:${C.purple}">${L} m</b>, &nbsp;PB = <b style="color:${C.purple}">${L} m</b>` }));
+          rows.push(h('div', { class: 'tag g', style: { alignSelf: 'flex-start', fontSize: '1.05rem' } }, '사진사가 어디로 가도 PA = PB!'));
+          rows.push(M.info('△OAP와 △OBP를 비교해 보세요. 반지름 OA = OB, OP는 공통, 접점의 각은 둘 다 90°.'));
+        } else rows.push(M.info('원 밖의 한 점에서 원을 스치는 시선은 모두 몇 개일까요? 반대쪽도 찾아보세요.'));
+        M.clear(out).append(...rows);
+      }
+      M.drag(svg, hV, (p) => {
+        let ph = Math.atan2(p.y - st.P[1], p.x - st.P[0]);
+        const { be, al } = geo();
+        [1, -1].forEach((sgn, i) => { const t = be + sgn * al; if (angDiff(t, ph) < M.rad(3)) { ph = t; if (!st.found[i]) { st.found[i] = true; M.cheer('접선 발견!'); } } });
+        st.phi = ph; draw();
+      });
+      M.drag(svg, hP, (p) => {
+        let q = [Math.max(20, Math.min(580, p.x)), Math.max(20, Math.min(470, p.y))];
+        if (dist(q, O) < R + 45) { const u = unit(O, q); q = [O[0] + u[0] * (R + 45), O[1] + u[1] * (R + 45)]; }
+        const { be: b0, al: a0 } = geo();
+        const off = st.phi - b0; // 시선의 상대 각 유지
+        st.P = q;
+        const { be, al } = geo();
+        st.phi = be + Math.max(-al * 1.6, Math.min(al * 1.6, off * (al / (a0 || 1))));
+        draw();
+      });
+      el.append(layout(svg, h('div', { class: 'col', style: { gap: '10px' } },
+        h('div', { class: 'ctrls' },
+          M.btn('두 접선 바로 보기', () => { st.found = [true, true]; draw(); }),
+          M.btn('처음부터', () => { st.found = [false, false]; st.P = [500, 330]; init(); draw(); })),
+        out), '640px'));
+      init(); draw();
+    },
+  });
+
+  /* =========================================================
+     4. 원형 극장의 시야각 (원주각과 중심각)
+     ========================================================= */
+  M.reg('u6a4', {
+    unit: U, sec: 2, page: 190, kind: 'op', title: '원형 극장, 어느 자리가 화면이 더 넓게 보일까?',
+    scene: { icon: '🎬', tag: '원형 극장 좌석 고르기', html: '객석이 <b>원 둘레를 따라</b> 놓인 극장. 친구들이 서로 "내 자리가 스크린이 더 넓게 보여!"라며 다퉈요. 스크린 양 끝을 바라보는 두 시선이 만드는 각, <b>시야각</b>을 재 봅시다.', q: '원 위의 좌석이라면 어디에 앉든 시야각이 같을까? 극장 한가운데(중심)에서 보면?' },
+    concept: `<ul><li>원 위의 점 P에서 호 AB의 양 끝을 이은 ∠APB를 호 AB에 대한 <b>원주각</b>, ∠AOB를 <b>중심각</b>이라고 해요.</li><li>한 호에 대한 원주각은 <b>모두 같아요.</b> (원 위의 어느 좌석이든 시야각이 같다!)</li><li>원주각은 중심각의 <b>절반</b>: ∠APB = ½∠AOB</li><li>AB가 지름이면 원주각은 <b>90°</b>. 목수는 직각자를 대어 반원인지 확인해요.</li></ul>`,
+    mount(el) {
+      const O = [270, 262], R = 200;
+      const st = { A: 230, B: 310, seats: [90, 30, 150], more: false };
+      const COLS = [C.red, C.green, C.purple], NM = ['P', 'Q', 'S'];
+      const svg = M.svg(540, 530);
+      svg.append(s('rect', { x: 0, y: 0, width: 540, height: 530, fill: '#f4ead8' }));
+      svg.append(s('circle', { cx: O[0], cy: O[1], r: R + 18, fill: '#e8d6b6' }));
+      svg.append(s('circle', { cx: O[0], cy: O[1], r: R, fill: '#fffaf0', stroke: INK, 'stroke-width': 3 }));
+      const lay = s('g'); svg.append(lay);
+      const hA = handle(svg, INK, 12), hB = handle(svg, INK, 12);
+      const hS = st.seats.map((_, i) => handle(svg, COLS[i], 15));
+      const out = h('div', { class: 'col', style: { gap: '8px' } });
+      const w = () => norm(st.B - st.A);
+      const okSeat = (a) => { const r = norm(a - st.A); return r > w() + 5 && r < 355; };
+      const fixSeats = () => st.seats.forEach((x, i) => { if (!okSeat(x)) st.seats[i] = norm(st.A + w() + (360 - w()) * (i + 1) / 4); });
+      function draw() {
+        M.clear(lay);
+        const A = onC(O, R, st.A), B = onC(O, R, st.B), cen = w();
+        // 스크린
+        lay.append(s('path', { d: M.arcPath(O[0], O[1], R, st.A, st.B), fill: 'none', stroke: '#e9c27a', 'stroke-width': 10, opacity: 0.6 }));
+        line(lay, A, B, INK, 9);
+        line(lay, A, B, '#e9e2d3', 4);
+        const mid = [(A[0] + B[0]) / 2, (A[1] + B[1]) / 2], nv = unit(O, mid);
+        txt(lay, [mid[0] - nv[0] * 22, mid[1] - nv[1] * 22 + 6], '스크린', INK, 18);
+        // 중심(영사실)
+        line(lay, O, A, C.orange, 3); line(lay, O, B, C.orange, 3);
+        const vO = angleMark(lay, O, A, B, C.orange, 30, true, 54);
+        dot(lay, O, INK, 5);
+        txt(lay, [O[0], O[1] - 14], 'O', INK, 18);
+        // 좌석
+        const vals = [];
+        st.seats.forEach((a, i) => {
+          if (i > 0 && !st.more) { hS[i].style.display = 'none'; return; }
+          hS[i].style.display = '';
+          const X = onC(O, R, a);
+          lay.append(s('path', { d: `M${X[0]},${X[1]} L${A[0]},${A[1]} L${B[0]},${B[1]} Z`, fill: COLS[i], opacity: 0.07 }));
+          line(lay, X, A, COLS[i], 3); line(lay, X, B, COLS[i], 3);
+          const v = angleMark(lay, X, A, B, COLS[i], 30, true, 56);
+          if (Math.abs(cen - 180) < 0.5) { const u1 = unit(X, A), u2 = unit(X, B); rightMark(lay, X, u1, u2, 18, COLS[i]); }
+          const ou = unit(O, X); txt(lay, [X[0] + ou[0] * 32, X[1] + ou[1] * 32 + 7], NM[i], COLS[i], 22);
+          place(hS[i], X); vals.push(v);
+        });
+        place(hA, A); place(hB, B);
+        const ua = unit(O, A), ub = unit(O, B);
+        txt(lay, [A[0] + ua[0] * 26, A[1] + ua[1] * 26 + 7], 'A', INK, 20); txt(lay, [B[0] + ub[0] * 26, B[1] + ub[1] * 26 + 7], 'B', INK, 20);
+        const rows = [h('div', { class: 'muted' }, '좌석(색 점)을 원을 따라 옮기고, 검은 점 A·B로 스크린 크기를 바꿔 보세요.')];
+        vals.forEach((v, i) => rows.push(h('div', { class: 'u6-seat' }, h('span', { style: { color: COLS[i] } }, `좌석 ${NM[i]}의 시야각`), h('b', { style: { color: COLS[i] } }, Math.round(v) + '°'))));
+        rows.push(h('div', { class: 'u6-seat' }, h('span', { style: { color: C.orange } }, '중심 O에서 본 각'), h('b', { style: { color: C.orange } }, Math.round(vO) + '°')));
+        rows.push(h('div', { class: 'eq', html: `${Math.round(vals[0])}° × 2 = ${Math.round(vals[0] * 2)}° ${Math.abs(vals[0] * 2 - vO) < 1.5 ? '<span class="good">= 중심에서 본 각</span>' : ''}` }));
+        if (Math.abs(cen - 180) < 0.5) rows.push(h('div', { class: 'tag g', style: { alignSelf: 'flex-start', fontSize: '1.05rem' } }, '스크린이 지름! 모든 좌석에서 정확히 90°'));
+        M.clear(out).append(...rows);
+      }
+      st.seats.forEach((_, i) => M.drag(svg, hS[i], (p) => { const a = angOf([p.x, p.y], O); if (okSeat(a)) { st.seats[i] = a; draw(); } }));
+      const dragEnd = (k) => (p) => {
+        const a = angOf([p.x, p.y], O), old = st[k]; st[k] = a;
+        const ww = w();
+        if (ww < 20 || ww > 180 || st.seats.some((x, i) => (i === 0 || st.more) && !okSeat(x))) { st[k] = old; return; }
+        draw();
+      };
+      M.drag(svg, hA, dragEnd('A')); M.drag(svg, hB, dragEnd('B'));
+      el.append(layout(svg, h('div', { class: 'col', style: { gap: '10px' } },
+        h('div', { class: 'ctrls' },
+          M.btn('친구 두 명 더 앉히기', (e) => { st.more = !st.more; fixSeats(); e.currentTarget.classList.toggle('on', st.more); draw(); }),
+          M.btn('스크린을 지름만큼 넓히기', () => { st.A = 180; st.B = 0; st.seats = [90, 30, 150]; draw(); }),
+          M.btn('처음 극장', () => { st.A = 230; st.B = 310; st.seats = [90, 30, 150]; draw(); })),
+        out)));
+      draw();
+    },
+  });
+
+  /* =========================================================
+     5. 원형 스케이트장: 다가올수록 시선은 접선이 된다 (접선과 현이 이루는 각)
+     ========================================================= */
+  M.reg('u6a5', {
+    unit: U, sec: 3, page: 198, kind: 'op', title: '다가오는 친구의 시선이 접선이 될 때',
+    scene: { icon: '⛸️', tag: '원형 스케이트장', html: '나(A)는 원형 스케이트장 가장자리에 서 있고, 깃발 B도 가장자리에 꽂혀 있어요. 친구 P가 가장자리를 따라 나에게 다가오며 <b>나와 깃발을 동시에</b> 바라봐요.', q: '친구가 나에게 거의 다 왔을 때, 친구의 시선 PA는 어떤 선이 될까? 그때 생기는 각은?' },
+    concept: `<ul><li>원의 접선과 그 접점을 지나는 현이 이루는 각은, 그 각의 내부에 있는 호에 대한 <b>원주각과 같아요</b>. <b>∠BAT = ∠APB</b></li><li>P가 A에 다가가면 직선 PA는 점점 A에서의 <b>접선</b>이 되고, ∠ABP는 0°에 가까워져요.</li><li>삼각형의 외각 = (나머지 두 내각의 합) 이므로 PA 연장선과 AB가 이루는 각 = ∠APB + ∠ABP → 결국 ∠APB와 같아져요.</li></ul>`,
+    mount(el) {
+      const O = [270, 222], R = 195;
+      const st = { b: 40, t: 0.3 };
+      const svg = M.svg(540, 560);
+      svg.append(s('rect', { x: 0, y: 0, width: 540, height: 560, fill: '#e9f0f4' }));
+      svg.append(s('circle', { cx: O[0], cy: O[1], r: R, fill: '#f7fbfd', stroke: '#6f97ab', 'stroke-width': 5 }));
+      svg.append(s('circle', { cx: O[0], cy: O[1], r: R - 60, fill: 'none', stroke: '#d6e6ee', 'stroke-width': 2, 'stroke-dasharray': '6 8' }));
+      svg.append(s('circle', { cx: O[0], cy: O[1], r: 4, fill: '#6f97ab' }));
+      const lay = s('g'); svg.append(lay);
+      const hB = handle(svg, C.blue, 13), hP = handle(svg, C.red, 15);
+      const out = h('div', { class: 'col', style: { gap: '8px' } });
+      const A = onC(O, R, 270);
+      const rb = () => norm(st.b - 270); // A에서 반시계로 B까지 호의 크기
+      const pAng = () => 270 + rb() + (360 - rb()) * (0.08 + 0.92 * st.t); // B → A 방향 호 위
+      const sl = M.slider({ label: '친구 P가 다가오기', min: 0, max: 1, step: 0.005, value: st.t, fmt: (v) => (v >= 1 ? '도착!' : Math.round(v * 100) + '%'), onInput: (v) => { st.t = v; draw(); } });
+      function draw() {
+        M.clear(lay);
+        const B = onC(O, R, st.b), alpha = rb() / 2;
+        const arrived = st.t >= 0.999;
+        // 호 AB (P 반대쪽)
+        lay.append(s('path', { d: M.arcPath(O[0], O[1], R, 270, st.b), fill: 'none', stroke: C.blue, 'stroke-width': 9, opacity: 0.35 }));
+        line(lay, A, B, C.blue, 4);
+        // 접선 (흐리게 미리 / 도착 시 진하게)
+        line(lay, [A[0] - 270, A[1]], [A[0] + 270, A[1]], C.purple, arrived ? 4 : 2, arrived ? {} : { opacity: 0.25, 'stroke-dasharray': '8 8' });
+        if (!arrived) {
+          const P = onC(O, R, pAng());
+          const ext = unit(P, A), E = [A[0] + ext[0] * 230, A[1] + ext[1] * 230];
+          line(lay, P, A, C.red, 3.5); line(lay, P, B, C.red, 3.5);
+          line(lay, A, E, C.orange, 3.5, { 'stroke-dasharray': '10 6' });
+          const vP = angleMark(lay, P, A, B, C.red, 30, true, 56);
+          const vB = angleMark(lay, B, A, P, C.green, 26, false, 50);
+          const vX = angleMark(lay, A, B, E, C.orange, 42, true, 72);
+          const ou = unit(O, P); txt(lay, [P[0] + ou[0] * 44, P[1] + ou[1] * 44 + 7], '친구 P', C.red, 18);
+          place(hP, P); hP.style.display = '';
+          M.clear(out).append(
+            h('div', { class: 'muted' }, '슬라이더나 빨간 점으로 친구를 나(A)에게 데려가 보세요. 파란 점으로 깃발 B를 옮길 수 있어요.'),
+            h('div', { class: 'u6-seat' }, h('span', { style: { color: C.red } }, '친구의 시야각 ∠APB'), h('b', { style: { color: C.red } }, Math.round(vP) + '°')),
+            h('div', { class: 'u6-seat' }, h('span', { style: { color: C.green } }, '깃발에서의 각 ∠ABP'), h('b', { style: { color: C.green } }, Math.round(vB) + '°')),
+            h('div', { class: 'u6-seat' }, h('span', { style: { color: C.orange } }, 'PA의 연장선과 AB가 이루는 각'), h('b', { style: { color: C.orange } }, Math.round(vX) + '°')),
+            h('div', { class: 'eq', html: `${Math.round(vP)}° + ${Math.round(vB)}° = ${Math.round(vP + vB)}°` }),
+            M.info('친구가 다가올수록 초록 각은 어떻게 변하나요? 주황 점선은 어떤 선을 닮아 가나요?'));
+        } else {
+          hP.style.display = 'none';
+          const T = [A[0] + 230, A[1]];
+          const vT = angleMark(lay, A, B, T, C.purple, 44, true, 74);
+          txt(lay, [T[0] - 6, T[1] - 12], 'T', C.purple, 20);
+          M.clear(out).append(
+            h('div', { class: 'u6-status hit', html: '친구가 도착! 시선 PA가 스케이트장의 <b>접선</b>이 되었어요.' }),
+            h('div', { class: 'u6-seat' }, h('span', { style: { color: C.purple } }, '접선과 현이 이루는 각 ∠BAT'), h('b', { style: { color: C.purple } }, Math.round(vT) + '°')),
+            h('div', { class: 'u6-seat' }, h('span', { style: { color: C.red } }, '오는 동안 친구의 시야각 ∠APB'), h('b', { style: { color: C.red } }, Math.round(alpha) + '°')),
+            h('div', { class: 'tag g', style: { alignSelf: 'flex-start', fontSize: '1.05rem' } }, '∠BAT = ∠APB, 두 각이 같아요!'),
+            M.info('깃발 B를 옮겨도 늘 같은지 확인해 보세요. 접선과 현이 이루는 각은 그 안쪽 호(파란 호)에 대한 원주각과 같아요.'));
+        }
+        const ub = unit(O, B);
+        txt(lay, [B[0] + ub[0] * 52, B[1] + ub[1] * 52 + 7], '깃발 B', C.blue, 18);
+        lay.append(s('path', { d: `M${B[0]},${B[1]} l0,-34 l22,8 l-22,8`, fill: '#e5484d', stroke: INK, 'stroke-width': 2 }));
+        dot(lay, A, INK, 7);
+        txt(lay, [A[0], A[1] + 32], '나 A', INK, 19);
+        place(hB, B);
+      }
+      M.drag(svg, hB, (p) => { const a = angOf([p.x, p.y], O), r = norm(a - 270); if (r >= 40 && r <= 250) { st.b = a; draw(); } });
+      M.drag(svg, hP, (p) => {
+        const a = angOf([p.x, p.y], O), r = norm(a - 270), r0 = rb();
+        if (r <= r0) return;
+        const t = ((r - r0) / (360 - r0) - 0.08) / 0.92;
+        st.t = Math.max(0, Math.min(0.995, t)); sl.set(st.t); draw();
+      });
+      el.append(layout(svg, h('div', { class: 'col', style: { gap: '10px' } }, sl.el,
+        h('div', { class: 'ctrls' },
+          M.btn('끝까지 다가가기', () => { st.t = 1; sl.set(1); draw(); }, 'primary'),
+          M.btn('다시 멀리', () => { st.t = 0.3; sl.set(0.3); draw(); })),
+        out)));
+      draw();
+    },
+  });
+
+  /* =========================================================
+     6. 보스 퀴즈 (생활 장면)
+     ========================================================= */
+  const fig = ({ pts = {}, segs = [], center = true, texts = [], tangentAt = null, fill = '#fffaf0' }) => {
     const c = 150, rr = 105;
     const P = (d) => [c + rr * Math.cos(M.rad(d)), c - rr * Math.sin(M.rad(d))];
-    let out = `<svg viewBox="0 0 300 300" xmlns="http://www.w3.org/2000/svg" font-family="Pretendard, sans-serif"><circle cx="${c}" cy="${c}" r="${rr}" fill="#f8faff" stroke="#172033" stroke-width="2.5"/>`;
-    if (tangentAt != null) { const A = P(tangentAt), t = M.rad(tangentAt + 90), dx = Math.cos(t) * 140, dy = -Math.sin(t) * 140; out += `<line x1="${A[0] - dx}" y1="${A[1] - dy}" x2="${A[0] + dx}" y2="${A[1] + dy}" stroke="#7a4ff0" stroke-width="2.5"/>`; }
-    segs.forEach(([a, b]) => { const p = a === 'O' ? [c, c] : P(pts[a]), q = b === 'O' ? [c, c] : P(pts[b]); out += `<line x1="${p[0]}" y1="${p[1]}" x2="${q[0]}" y2="${q[1]}" stroke="#2f6fed" stroke-width="2.5"/>`; });
-    if (center) out += `<circle cx="${c}" cy="${c}" r="3.5" fill="#172033"/><text x="${c - 8}" y="${c + 20}" font-size="15" font-weight="800">O</text>`;
-    Object.entries(pts).forEach(([k, d]) => { const p = P(d), q = [c + (rr + 18) * Math.cos(M.rad(d)), c - (rr + 18) * Math.sin(M.rad(d)) + 6]; out += `<circle cx="${p[0]}" cy="${p[1]}" r="4" fill="#172033"/><text x="${q[0]}" y="${q[1]}" text-anchor="middle" font-size="16" font-weight="800">${k}</text>`; });
-    texts.forEach(([x, y, t, col = '#e5484d']) => { out += `<text x="${x}" y="${y}" text-anchor="middle" font-size="17" font-weight="800" fill="${col}">${t}</text>`; });
-    return out + '</svg>';
+    let o = `<svg viewBox="0 0 300 300" xmlns="http://www.w3.org/2000/svg" font-family="Pretendard, sans-serif"><circle cx="${c}" cy="${c}" r="${rr}" fill="${fill}" stroke="${INK}" stroke-width="2.5"/>`;
+    if (tangentAt != null) { const A = P(tangentAt), t = M.rad(tangentAt + 90), dx = Math.cos(t) * 140, dy = -Math.sin(t) * 140; o += `<line x1="${A[0] - dx}" y1="${A[1] - dy}" x2="${A[0] + dx}" y2="${A[1] + dy}" stroke="${C.purple}" stroke-width="2.5"/>`; }
+    segs.forEach(([a, b, col = C.blue]) => { const p = a === 'O' ? [c, c] : P(pts[a]), q = b === 'O' ? [c, c] : P(pts[b]); o += `<line x1="${p[0]}" y1="${p[1]}" x2="${q[0]}" y2="${q[1]}" stroke="${col}" stroke-width="2.5"/>`; });
+    if (center) o += `<circle cx="${c}" cy="${c}" r="3.5" fill="${INK}"/><text x="${c - 8}" y="${c + 20}" font-size="15" font-weight="800" fill="${INK}">O</text>`;
+    Object.entries(pts).forEach(([k, d]) => { const p = P(d), q = [c + (rr + 18) * Math.cos(M.rad(d)), c - (rr + 18) * Math.sin(M.rad(d)) + 6]; o += `<circle cx="${p[0]}" cy="${p[1]}" r="4" fill="${INK}"/><text x="${q[0]}" y="${q[1]}" text-anchor="middle" font-size="16" font-weight="800" fill="${INK}">${k}</text>`; });
+    texts.forEach(([x, y, t, col = C.red]) => { o += `<text x="${x}" y="${y}" text-anchor="middle" font-size="17" font-weight="800" fill="${col}">${t}</text>`; });
+    return o + '</svg>';
   };
-  M.reg('u6a5', {
+  M.reg('u6a6', {
     unit: U, sec: 4, page: 202, kind: 'quiz', title: 'Ⅵ단원 보스 퀴즈',
+    scene: { icon: '🏆', tag: '원이 숨은 동네 한 바퀴', html: '복원실, 연못, 놀이공원, 극장, 스케이트장에서 발견한 원의 성질을 동네 곳곳의 장면에 써먹어 봅시다.', q: '장면 속 원의 성질을 알아보고 바로 답할 수 있을까요?' },
+    concept: `<ul><li>현의 수직이등분선은 중심을 지나고, 중심에서 같은 거리의 현은 길이가 같아요.</li><li>접선 ⊥ 반지름, 원 밖의 한 점에서 그은 두 접선의 길이는 같아요.</li><li>원주각 = ½ 중심각, 같은 호의 원주각은 모두 같고, 지름에 대한 원주각은 90°</li><li>접선과 현이 이루는 각 = 그 안쪽 호에 대한 원주각</li></ul>`,
     mount(el) {
       el.append(M.quiz([
-        { q: '반지름이 5 cm인 원의 중심에서 현 AB까지의 거리가 3 cm일 때, 현 AB의 길이는?', choices: ['4 cm', '6 cm', '8 cm', '10 cm'], a: 2, ex: '수선의 발 M에 대해 AM = √(5² − 3²) = 4, AB = 2AM = 8 cm'.replace(/²/g, '<sup>2</sup>') },
-        { q: '원 밖의 점 P에서 그은 두 접선의 접점이 A, B이고 PA = 7 cm일 때, PB는?', choices: ['3.5 cm', '7 cm', '14 cm', '알 수 없다'], a: 1, ex: '원 밖의 한 점에서 그은 두 접선의 길이는 같아요.' },
-        { q: '그림에서 ∠AOB = 110°일 때, ∠APB의 크기는?', fig: fig({ pts: { A: 215, B: 325, P: 100 }, segs: [['O', 'A'], ['O', 'B'], ['P', 'A'], ['P', 'B']], texts: [[150, 182, '110°', '#e8772e']] }), choices: ['45°', '55°', '110°', '220°'], a: 1, ex: '원주각 = 중심각 × ½' },
-        { q: '그림에서 AB가 원의 지름일 때, ∠APB의 크기는?', fig: fig({ pts: { A: 180, B: 0, P: 120 }, segs: [['A', 'B'], ['P', 'A'], ['P', 'B']] }), choices: ['45°', '60°', '90°', '180°'], a: 2, ex: '반원에 대한 원주각은 90°' },
-        { q: '그림에서 ∠APB = 35°일 때, ∠AQB의 크기는?', fig: fig({ pts: { A: 235, B: 305, P: 130, Q: 60 }, segs: [['P', 'A'], ['P', 'B'], ['Q', 'A'], ['Q', 'B']], center: false, texts: [[100, 95, '35°']] }), choices: ['35°', '55°', '70°', '145°'], a: 0, ex: '같은 호 AB에 대한 원주각은 모두 같아요.' },
-        { q: '그림에서 직선 AT는 원의 접선이고 ∠BAT = 70°일 때, ∠APB는?', fig: fig({ pts: { A: 270, B: 50, P: 150 }, segs: [['A', 'B'], ['P', 'A'], ['P', 'B']], center: false, tangentAt: 270, texts: [[196, 246, '70°', '#7a4ff0'], [282, 262, 'T', '#7a4ff0']] }), choices: ['20°', '35°', '70°', '140°'], a: 2, ex: '접선과 현이 이루는 각 = 그 안쪽 호에 대한 원주각' },
-        { q: '한 원에서 호 AB에 대한 중심각이 80°이면, 호 AB에 대한 원주각은?', choices: ['20°', '40°', '80°', '160°'], a: 1 },
+        { q: '깨진 접시 조각의 반지름이 5 cm였어요. 중심에서 조각 위 현 AB까지의 거리가 3 cm라면, 현 AB의 길이는?', choices: ['4 cm', '6 cm', '8 cm', '10 cm'], a: 2, ex: '중심에서 내린 수선은 현을 이등분해요. AM = √(5² − 3²) = 4, AB = 2 × 4 = 8 cm' },
+        { q: '반지름 13 m인 원형 연못에 길이 24 m인 다리를 놓았어요. 연못 중심의 분수대에서 다리까지의 거리는?', choices: ['5 m', '7 m', '11 m', '12 m'], a: 0, ex: '다리의 절반 12 m, 반지름 13 m → 거리 = √(13² − 12²) = 5 m' },
+        { q: '회전목마 밖의 사진사 P에서 회전목마를 스치는 두 시선의 접점이 A, B예요. PA = 7 m일 때 PB는?', choices: ['3.5 m', '7 m', '14 m', '알 수 없다'], a: 1, ex: '원 밖의 한 점에서 그은 두 접선의 길이는 같아요. (RHS 합동)' },
+        { q: '원형 극장의 중심 O에서 스크린 양 끝 A, B를 본 각이 110°예요. 원 위의 좌석 P에서 본 시야각은?', fig: fig({ pts: { A: 215, B: 325, P: 100 }, segs: [['O', 'A', C.orange], ['O', 'B', C.orange], ['P', 'A', C.red], ['P', 'B', C.red]], texts: [[150, 182, '110°', C.orange]] }), choices: ['45°', '55°', '110°', '220°'], a: 1, ex: '원주각 = 중심각 × ½ = 55°' },
+        { q: '같은 극장에서 좌석 P의 시야각이 35°일 때, 같은 쪽 원 위의 좌석 Q에서 본 시야각은?', fig: fig({ pts: { A: 235, B: 305, P: 130, Q: 60 }, segs: [['P', 'A', C.red], ['P', 'B', C.red], ['Q', 'A', C.green], ['Q', 'B', C.green]], center: false, texts: [[100, 95, '35°']] }), choices: ['35°', '55°', '70°', '145°'], a: 0, ex: '같은 호 AB에 대한 원주각은 모두 같아요. 어느 좌석이든 시야각은 35°!' },
+        { q: '목수가 직각자의 꼭짓점을 둥근 판의 가장자리에 대고, 두 변이 가장자리와 만나는 점을 이었어요. 이 선분은?', choices: ['반지름', '지름', '접선', '현의 절반'], a: 1, ex: '원주각이 90°이면 그 호는 반원, 즉 양 끝을 이은 선분이 지름이에요. 두 번 하면 교점이 중심!' },
+        { q: '스케이트장 가장자리 A에서의 접선 AT와 현 AB가 이루는 각이 70°예요. 반대쪽 가장자리의 친구 P가 본 ∠APB는?', fig: fig({ pts: { A: 270, B: 50, P: 150 }, segs: [['A', 'B'], ['P', 'A', C.red], ['P', 'B', C.red]], center: false, tangentAt: 270, texts: [[196, 246, '70°', C.purple], [282, 262, 'T', C.purple]] }), choices: ['20°', '35°', '70°', '140°'], a: 2, ex: '접선과 현이 이루는 각 = 그 안쪽 호에 대한 원주각 = 70°' },
+        { q: '골대 양 끝 A, B를 바라보는 각이 30°인 지점들은 한 원 위에 있어요. 이 원의 중심에서 골대를 바라본 각은?', choices: ['15°', '30°', '60°', '90°'], a: 2, ex: '원 위의 지점들의 각 = 원주각 30°, 중심각은 그 2배인 60°' },
         { q: '다음 중 옳지 않은 것은?', choices: ['접선은 접점을 지나는 반지름과 수직이다', '중심에서 현에 내린 수선은 현을 이등분한다', '한 호에 대한 원주각은 중심각의 2배이다', '지름에 대한 원주각은 90°이다'], a: 2, wide: true, ex: '원주각은 중심각의 ½배예요.' },
       ]));
     },

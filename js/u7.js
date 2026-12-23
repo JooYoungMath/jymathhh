@@ -1,231 +1,447 @@
-/* Ⅶ. 통계 */
+/* Ⅶ. 통계 : 생활 속 장면에서 발견하는 통계 */
 (function () {
   const { h, s, r, fr } = M;
   const U = 'u7';
   const mean = (a) => a.reduce((x, y) => x + y, 0) / a.length;
   const med = (a) => { const b = a.slice().sort((x, y) => x - y), n = b.length; return n % 2 ? b[(n - 1) / 2] : (b[n / 2 - 1] + b[n / 2]) / 2; };
   const quart = (a) => { const b = a.slice().sort((x, y) => x - y), n = b.length; const lo = b.slice(0, Math.floor(n / 2)), hi = b.slice(Math.ceil(n / 2)); return { min: b[0], q1: med(lo), q2: med(b), q3: med(hi), max: b[n - 1], sorted: b }; };
+  const sdev = (a) => { const m = mean(a); return Math.sqrt(mean(a.map((v) => (v - m) ** 2))); };
   const corr = (P) => { const n = P.length; if (n < 3) return 0; const mx = mean(P.map((p) => p[0])), my = mean(P.map((p) => p[1])); let sxy = 0, sx = 0, sy = 0; P.forEach(([x, y]) => { sxy += (x - mx) * (y - my); sx += (x - mx) ** 2; sy += (y - my) ** 2; }); return sx && sy ? sxy / Math.sqrt(sx * sy) : 0; };
   const gauss = () => { let u = 0, v = 0; while (!u) u = Math.random(); while (!v) v = Math.random(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); };
-  const genScatter = (kind, n = 24, noise = 12) => {
-    const P = [];
-    for (let i = 0; i < n; i++) {
-      const x = 8 + Math.random() * 84;
-      let y = kind === 'pos' ? x : kind === 'neg' ? 100 - x : 10 + Math.random() * 80;
-      if (kind !== 'none') y += gauss() * noise;
-      P.push([x, Math.max(3, Math.min(97, y))]);
-    }
-    return P;
-  };
+  const sgn = (d) => (d > 0 ? '+' : d < 0 ? '−' : '') + M.num(Math.abs(d));
   const corrLabel = (rv) => {
-    if (rv >= 0.7) return ['강한 양의 상관관계', '#12a36d'];
-    if (rv >= 0.3) return ['약한 양의 상관관계', '#5bbf8f'];
-    if (rv > -0.3) return ['상관관계가 거의 없다', '#5b6680'];
-    if (rv > -0.7) return ['약한 음의 상관관계', '#f08a8d'];
-    return ['강한 음의 상관관계', '#e5484d'];
+    if (rv >= 0.7) return ['강한 양의 상관관계', '#0b7a50'];
+    if (rv >= 0.3) return ['약한 양의 상관관계', '#3f9a6e'];
+    if (rv > -0.3) return ['상관관계가 거의 없다', '#7d6a52'];
+    if (rv > -0.7) return ['약한 음의 상관관계', '#d0532f'];
+    return ['강한 음의 상관관계', '#b8321f'];
   };
+  const CA = '#2563c9', CB = '#d0532f';
 
-  /* 1. 편차 막대로 보는 분산과 표준편차 */
+  M.addCss('u7', `
+    .u7-targets { display: flex; gap: 18px; flex-wrap: wrap; justify-content: center; }
+    .u7-tg { flex: 1 1 260px; max-width: 300px; background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 10px 12px 12px; text-align: center; }
+    .u7-tg h4 { margin: 2px 0 4px; font-size: 1.3rem; }
+    .u7-tg .sc { font-size: 1.15rem; font-weight: 700; letter-spacing: .02em; }
+    .u7-msg { font-size: 1.3rem; font-weight: 800; padding: 12px 16px; border-radius: 14px; background: #fff3d6; border: 1px solid #efd9a2; color: #4a3520; }
+    .u7-msg small { display: block; font-size: 1rem; font-weight: 600; color: #7d6a52; margin-top: 4px; }
+    .u7-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .u7-stat { background: #fff; border-radius: 14px; border: 2px solid var(--c); padding: 10px 14px; }
+    .u7-stat b.n { font-size: 1.6rem; color: var(--c); }
+    .u7-rec td.cur { background: #fff3d6; outline: 3px solid #d9b166; outline-offset: -3px; font-weight: 800; }
+    .u7-rec td.ok { color: #0b7a50; }
+    .u7-legend { display: flex; gap: 14px; flex-wrap: wrap; font-weight: 700; }
+    .u7-legend i { display: inline-block; width: 14px; height: 14px; border-radius: 50%; margin-right: 6px; vertical-align: -2px; }
+    .u7-card { font-size: 1.35rem; font-weight: 800; line-height: 1.35; }
+    .u7-card small { display: block; font-size: 1rem; color: var(--sub); font-weight: 600; margin-top: 4px; }
+    .u7-card svg { display: block; margin: 8px auto 0; max-width: 100%; height: auto; }
+    @media (max-width: 700px) { .u7-stats { grid-template-columns: 1fr; } }
+  `);
+
+  /* =========================================================
+     1. 양궁 대표 선발: 평균이 같을 때 → 편차 → 분산·표준편차
+     ========================================================= */
   M.reg('u7a1', {
-    unit: U, sec: 0, page: 211, kind: 'op', title: '편차를 막대로 보면서 분산 구하기',
-    concept: `<ul><li><b>편차</b> = (변량) − (평균). 편차의 합은 항상 0이에요.</li><li><b>분산</b> = (편차)<sup>2</sup>의 평균, &nbsp;<b>표준편차</b> = ${r('(분산)')}</li><li>변량이 평균 주위에 모여 있을수록 표준편차가 작아요.</li></ul>`,
+    unit: U, sec: 0, order: 1, page: 211, kind: 'op', title: '양궁 대표 선발: 평균이 같다면?',
+    scene: { icon: '🎯', tag: '양궁 대표 선발전', html: '마지막 한 자리를 두고 두 선수가 6발씩 쐈어요. 점수 합계도, <b>평균도 똑같습니다.</b> 결승에서 실수하지 않을 선수를 뽑고 싶은 감독님.', q: '평균이 같을 때, 누가 더 ‘안정적인’ 선수인지 숫자 하나로 보여 줄 수 있을까?' },
+    concept: `<ul><li><b>편차</b> = (변량) − (평균). 평균보다 크면 +, 작으면 −. <b>편차의 합은 항상 0</b>이라 흩어진 정도를 나타내지 못해요.</li><li>그래서 편차를 제곱해 모두 양수로 만든 뒤 평균을 내요. <b>분산</b> = (편차)²의 합 ÷ (변량의 개수)</li><li><b>표준편차</b> = ${r('(분산)')} : 단위가 원래 자료(점)와 같아져요.</li><li>표준편차가 작을수록 변량이 평균 가까이 모여 있어요. 선발전에서는 <b>표준편차가 작은 선수가 더 고르게(안정적으로) 쏜 선수</b>예요.</li></ul>`,
     mount(el) {
-      let data = [5, 9, 2, 6, 7, 7], mission = 'free', done = false;
-      const n = data.length, X0 = 60, SC = 52, ROW = 56, TOP = 40;
-      const X = (v) => X0 + v * SC;
-      const W = 760, H = TOP + n * ROW + 40;
-      const svg = M.svg(W, H);
-      const layer = s('g'); svg.append(layer);
-      const tbl = h('div');
-      const stat = h('div', { class: 'col', style: { gap: '6px' } });
-      const mis = h('div', { class: 'big' });
-      let dragI = -1;
-      svg.addEventListener('pointerdown', (e) => {
-        const p = M.svgPt(svg, e); const i = Math.floor((p.y - TOP + ROW / 2) / ROW);
-        if (i < 0 || i >= n) return;
-        dragI = i; svg.setPointerCapture(e.pointerId); move(p);
-      });
-      svg.addEventListener('pointermove', (e) => { if (dragI >= 0) move(M.svgPt(svg, e)); });
-      const stop = () => { dragI = -1; };
-      svg.addEventListener('pointerup', stop); svg.addEventListener('pointercancel', stop);
-      function move(p) { const v = Math.max(0, Math.min(12, Math.round((p.x - X0) / SC))); if (v !== data[dragI]) { data[dragI] = v; done = false; draw(); } }
-      function draw() {
-        M.clear(layer);
-        const m = mean(data);
-        for (let v = 0; v <= 12; v++) layer.append(s('line', { x1: X(v), y1: 20, x2: X(v), y2: H - 30, stroke: '#eef1f6' }), s('text', { x: X(v), y: H - 10, class: 'tick', 'text-anchor': 'middle', text: v }));
-        layer.append(s('line', { x1: X(m), y1: 14, x2: X(m), y2: H - 26, stroke: '#172033', 'stroke-width': 3 }));
-        layer.append(s('text', { x: X(m), y: 14, 'text-anchor': 'middle', 'font-size': 16, 'font-weight': 800, text: `평균 ${M.num(m)}` }));
-        data.forEach((v, i) => {
-          const y = TOP + i * ROW, dv = v - m;
-          layer.append(s('rect', { x: Math.min(X(v), X(m)), y: y - 9, width: Math.abs(X(v) - X(m)), height: 18, rx: 4, fill: dv >= 0 ? '#2f6fed' : '#e5484d', opacity: .35 }));
-          layer.append(s('circle', { cx: X(v), cy: y, r: 14, fill: '#fff', stroke: dv >= 0 ? '#2f6fed' : '#e5484d', 'stroke-width': 4, style: 'cursor:grab' }));
-          layer.append(s('text', { x: X(v), y: y + 5, 'text-anchor': 'middle', 'font-size': 14, 'font-weight': 800, text: v, style: 'pointer-events:none' }));
-          layer.append(s('text', { x: W - 10, y: y + 6, 'text-anchor': 'end', 'font-size': 16, 'font-weight': 800, fill: dv >= 0 ? '#2f6fed' : '#e5484d', text: (dv > 0 ? '+' : dv < 0 ? '−' : '') + M.num(Math.abs(dv)) }));
-          layer.append(s('text', { x: 12, y: y + 6, 'font-size': 15, 'font-weight': 700, fill: '#5b6680', text: '①②③④⑤⑥'[i] }));
+      const START = { A: [9, 8, 10, 9, 8, 10], B: [10, 6, 10, 10, 8, 10] };
+      const RW = 14, R = RW * 10, CX = 160, CY = 160;
+      const ANG = [20, 85, 150, 215, 270, 330];
+      let arrows, step = 1;
+      const place = (sc, i, jitter) => { const rad = (10 - sc + 0.5) * RW; const a = M.rad(ANG[i] + jitter); return [CX + rad * Math.cos(a), CY - rad * Math.sin(a)]; };
+      const reset = () => { arrows = { A: START.A.map((sc, i) => place(sc, i, 0)), B: START.B.map((sc, i) => place(sc, i, 25)) }; };
+      reset();
+      const scoreOf = ([x, y]) => { const d = Math.hypot(x - CX, y - CY); const sc = 10 - Math.floor(d / RW); return sc < 1 ? 0 : sc; };
+      const scores = (p) => arrows[p].map(scoreOf);
+
+      const ringFill = ['#ffd84a', '#ffd84a', '#e5484d', '#e5484d', '#3d8fe0', '#3d8fe0', '#2a2a2a', '#2a2a2a', '#ffffff', '#ffffff'];
+      const tgEls = {};
+      const mkTarget = (p) => {
+        const svg = M.svg(320, 320);
+        for (let k = 9; k >= 0; k--) svg.append(s('circle', { cx: CX, cy: CY, r: (k + 1) * RW, fill: ringFill[k], stroke: k >= 6 && k <= 7 ? '#fff' : '#2a1d14', 'stroke-width': 1 }));
+        svg.append(s('text', { x: CX, y: CY + 5, 'text-anchor': 'middle', 'font-size': 13, 'font-weight': 800, fill: '#2a1d14', text: '10' }));
+        const g = s('g'); svg.append(g);
+        const sc = h('div', { class: 'sc' });
+        const box = h('div', { class: 'u7-tg', style: { borderColor: p === 'A' ? CA : CB } }, h('h4', { style: { color: p === 'A' ? CA : CB } }, p + ' 선수'), svg, sc);
+        tgEls[p] = { svg, g, sc, box };
+        return box;
+      };
+      const drawArrows = (p) => {
+        const { svg, g, sc } = tgEls[p];
+        M.clear(g);
+        arrows[p].forEach((pt, i) => {
+          const c = s('g', { transform: `translate(${pt[0]},${pt[1]})` });
+          c.append(s('circle', { r: 13, fill: 'transparent' }), s('circle', { r: 8, fill: p === 'A' ? CA : CB, stroke: '#fff', 'stroke-width': 3 }), s('text', { y: -13, 'text-anchor': 'middle', 'font-size': 12, 'font-weight': 800, fill: '#2a1d14', stroke: '#fff', 'stroke-width': 3, 'paint-order': 'stroke', text: i + 1 }));
+          g.append(c);
+          M.drag(svg, c, (q) => { arrows[p][i] = [Math.max(6, Math.min(314, q.x)), Math.max(6, Math.min(314, q.y))]; c.setAttribute('transform', `translate(${arrows[p][i][0]},${arrows[p][i][1]})`); update(false); }, () => update(true));
         });
-        const devs = data.map((v) => v - m), sq = devs.map((d) => d * d);
-        const vr = mean(sq), sd = Math.sqrt(vr);
-        M.clear(tbl).append(h('table', { class: 'tbl' },
-          h('tr', null, h('th', null, '변량'), ...data.map((v) => h('td', null, v)), h('th', null, '합')),
-          h('tr', null, h('th', null, '편차'), ...devs.map((d) => h('td', null, M.num(d))), h('td', { class: 'good' }, M.num(devs.reduce((a, b) => a + b, 0)))),
-          h('tr', null, h('th', { html: '(편차)<sup>2</sup>' }), ...sq.map((d) => h('td', null, M.num(d))), h('td', null, M.num(sq.reduce((a, b) => a + b, 0))))));
-        const sdExact = Number.isInteger(vr) ? (Number.isInteger(Math.sqrt(vr)) ? String(Math.sqrt(vr)) : M.sqrtHTML(vr)) : null;
-        M.clear(stat).append(
-          h('div', { class: 'big', html: `분산 = ${fr(M.num(sq.reduce((a, b) => a + b, 0)), n)} = <b>${M.num(vr)}</b>` }),
-          h('div', { class: 'big', html: `표준편차 = ${r(M.num(vr))} ${sdExact && sdExact !== M.num(vr) ? '= ' + sdExact : ''} ≈ <b style="color:#e0457b">${sd.toFixed(2)}</b>` }));
-        let ok = false, txt = '';
-        if (mission === 'zero') { ok = sd < 1e-9; txt = '미션: 표준편차를 0으로 만들어요'; }
-        if (mission === 'two') { ok = Math.abs(sd - 2) < 0.06; txt = '미션: 표준편차를 2로 만들어요 (±0.05)'; }
-        if (mission === 'max') { ok = Math.abs(m - 6) < 1e-9 && sd >= 6 - 1e-9; txt = '미션: 평균은 6을 유지하면서 표준편차를 최대로!'; }
-        mis.innerHTML = mission === 'free' ? '<span class="muted">점을 좌우로 끌어 보세요. 편차의 합은 늘 0이에요.</span>' : `${txt} ${ok ? '<span class="tag g">성공!</span>' : ''}`;
-        if (ok && !done) { done = true; M.cheer('미션 성공!'); }
-      }
-      el.append(h('div', { class: 'ctrls' }, h('b', null, '미션'), M.seg([{ label: '자유롭게', value: 'free' }, { label: '표준편차 0', value: 'zero' }, { label: '표준편차 2', value: 'two' }, { label: '평균 6, 최대로', value: 'max' }], mission, (v) => { mission = v; done = false; draw(); }), M.btn('처음 자료로', () => { data = [5, 9, 2, 6, 7, 7]; done = false; draw(); }, 'ghost sm')),
-        mis, h('div', { class: 'svgbox', style: { margin: '10px 0' } }, svg), h('div', { class: 'row' }, h('div', { style: { flex: '1 1 420px', overflowX: 'auto' } }, tbl), stat));
-      draw();
-    },
-  });
+        const ss = scores(p);
+        sc.innerHTML = `점수 ${ss.join(', ')} &nbsp;·&nbsp; 합 <b>${ss.reduce((a, b) => a + b, 0)}</b>`;
+      };
 
-  /* 2. 상자그림 만들기 */
-  M.reg('u7a2', {
-    unit: U, sec: 1, page: 216, kind: 'op', title: '점을 옮기며 상자그림 만들기',
-    concept: `<p>변량을 작은 값부터 나열해 4등분 한 위치의 세 값이 <b>사분위수</b>예요.</p><ul><li>제2사분위수(Q2) = 중앙값</li><li>제1사분위수(Q1) = 중앙값 왼쪽 자료의 중앙값, 제3사분위수(Q3) = 오른쪽 자료의 중앙값</li><li>최솟값, Q1, Q2, Q3, 최댓값으로 그린 그림이 <b>상자그림</b>. 각 구간에 자료의 약 25 %가 들어 있어요.</li></ul>`,
-    mount(el) {
-      let data = [3, 5, 6, 8, 9, 9, 10, 12, 13, 15, 18];
-      const X0 = 50, SC = 33, W = 760, DOTY = 230, BOXY = 300;
+      /* 분석 스트립 */
+      const X0 = 70, SC = 40, RH = 28, BLK = 6 * RH + 64;
       const X = (v) => X0 + v * SC;
-      const svg = M.svg(W, 380);
-      const layer = s('g'); svg.append(layer);
-      const list = h('div', { class: 'chips' });
-      const read = h('div', { class: 'big' });
-      let dragI = -1;
-      const pos = () => { const cnt = {}; return data.map((v) => { cnt[v] = (cnt[v] || 0) + 1; return [X(v), DOTY - (cnt[v] - 1) * 26]; }); };
-      svg.addEventListener('pointerdown', (e) => {
-        const p = M.svgPt(svg, e); const ps = pos();
-        let best = -1, bd = 22;
-        ps.forEach(([x, y], i) => { const d = Math.hypot(x - p.x, y - p.y); if (d < bd) { bd = d; best = i; } });
-        if (best < 0) return;
-        dragI = best; svg.setPointerCapture(e.pointerId);
-      });
-      svg.addEventListener('pointermove', (e) => { if (dragI < 0) return; const p = M.svgPt(svg, e); const v = Math.max(0, Math.min(20, Math.round((p.x - X0) / SC))); if (v !== data[dragI]) { data[dragI] = v; draw(); } });
-      const stop = () => { dragI = -1; };
-      svg.addEventListener('pointerup', stop); svg.addEventListener('pointercancel', stop);
-      function draw() {
-        M.clear(layer);
-        const q = quart(data);
-        layer.append(s('line', { x1: X(0) - 10, y1: DOTY + 22, x2: X(20) + 10, y2: DOTY + 22, stroke: '#4b5468', 'stroke-width': 2 }));
-        for (let v = 0; v <= 20; v++) { layer.append(s('line', { x1: X(v), y1: DOTY + 17, x2: X(v), y2: DOTY + 27, stroke: '#4b5468' })); if (v % 2 === 0) layer.append(s('text', { x: X(v), y: DOTY + 44, class: 'tick', 'text-anchor': 'middle', text: v })); }
-        pos().forEach(([x, y], i) => layer.append(s('circle', { cx: x, cy: y, r: 11, fill: i === dragI ? '#e8772e' : '#2f6fed', stroke: '#fff', 'stroke-width': 2, style: 'cursor:grab' })));
-        const by = BOXY + 22;
-        layer.append(s('line', { x1: X(q.min), y1: by, x2: X(q.q1), y2: by, stroke: '#172033', 'stroke-width': 3 }), s('line', { x1: X(q.q3), y1: by, x2: X(q.max), y2: by, stroke: '#172033', 'stroke-width': 3 }));
-        layer.append(s('line', { x1: X(q.min), y1: by - 14, x2: X(q.min), y2: by + 14, stroke: '#172033', 'stroke-width': 3 }), s('line', { x1: X(q.max), y1: by - 14, x2: X(q.max), y2: by + 14, stroke: '#172033', 'stroke-width': 3 }));
-        layer.append(s('rect', { x: X(q.q1), y: by - 26, width: Math.max(1, X(q.q3) - X(q.q1)), height: 52, fill: 'rgba(224,69,123,.18)', stroke: '#e0457b', 'stroke-width': 3 }));
-        layer.append(s('line', { x1: X(q.q2), y1: by - 26, x2: X(q.q2), y2: by + 26, stroke: '#e0457b', 'stroke-width': 5 }));
-        const lab = [['최솟값', q.min], ['Q1', q.q1], ['Q2', q.q2], ['Q3', q.q3], ['최댓값', q.max]];
-        lab.forEach(([t, v], i) => layer.append(s('text', { x: X(v), y: i % 2 ? by - 34 : by + 48, 'text-anchor': 'middle', 'font-size': 15, 'font-weight': 800, fill: i === 0 || i === 4 ? '#172033' : '#e0457b', text: `${t} ${M.num(v)}` })));
-        // 한 구간 25 % 표시
-        [[q.min, q.q1], [q.q1, q.q2], [q.q2, q.q3], [q.q3, q.max]].forEach(([a, b]) => { if (X(b) - X(a) > 36) layer.append(s('text', { x: (X(a) + X(b)) / 2, y: by + 70, 'text-anchor': 'middle', 'font-size': 13, fill: '#5b6680', text: '약 25 %' })); });
-        M.clear(list);
-        const n = q.sorted.length, half = Math.floor(n / 2);
-        q.sorted.forEach((v, i) => {
-          const isMed = n % 2 ? i === half : i === half - 1 || i === half;
-          list.append(h('span', { class: 'chip', style: { '--cc': isMed ? '#e0457b' : i < half ? '#2f6fed' : '#7a4ff0', fontSize: '1.15rem', padding: '6px 12px' } }, v));
+      const W = 900, H = 2 * BLK + 10;
+      const strip = M.svg(W, H);
+      const msg = h('div', { class: 'u7-msg' });
+      const stats = h('div', { class: 'u7-stats' });
+      function drawStrip() {
+        M.clear(strip);
+        ['A', 'B'].forEach((p, pi) => {
+          const col = p === 'A' ? CA : CB, ss = scores(p), m = mean(ss);
+          const y0 = pi * BLK + 30;
+          strip.append(s('text', { x: 8, y: y0 - 8, 'font-size': 18, 'font-weight': 800, fill: col, text: p + ' 선수' }));
+          for (let v = 0; v <= 10; v++) {
+            strip.append(s('line', { x1: X(v), y1: y0, x2: X(v), y2: y0 + 6 * RH, stroke: '#eee5d4' }));
+            strip.append(s('text', { x: X(v), y: y0 + 6 * RH + 18, class: 'tick', 'text-anchor': 'middle', text: v }));
+          }
+          strip.append(s('line', { x1: X(m), y1: y0 - 6, x2: X(m), y2: y0 + 6 * RH + 4, stroke: '#2a1d14', 'stroke-width': 3 }));
+          strip.append(s('text', { x: X(m), y: y0 - 10, 'text-anchor': 'middle', 'font-size': 15, 'font-weight': 800, fill: '#2a1d14', text: '평균 ' + M.num(m) }));
+          if (step >= 2) {
+            strip.append(s('text', { x: 560, y: y0 - 8, 'font-size': 15, 'font-weight': 800, fill: '#7d6a52', text: '편차' }));
+            if (step >= 3) strip.append(s('text', { x: 650, y: y0 - 8, 'font-size': 15, 'font-weight': 800, fill: '#7d6a52', text: '(편차)²' }));
+          }
+          ss.forEach((v, i) => {
+            const y = y0 + i * RH + RH / 2, d = v - m;
+            if (step >= 2 && Math.abs(d) > 1e-9) strip.append(s('rect', { x: Math.min(X(v), X(m)), y: y - 7, width: Math.abs(X(v) - X(m)), height: 14, rx: 4, fill: d > 0 ? '#12a36d' : '#e5484d', opacity: .45 }));
+            strip.append(s('circle', { cx: X(v), cy: y, r: 9, fill: col, stroke: '#fff', 'stroke-width': 2 }));
+            strip.append(s('text', { x: X0 - 40, y: y + 5, 'font-size': 13, fill: '#7d6a52', text: (i + 1) + '발' }));
+            if (step >= 2) strip.append(s('text', { x: 560, y: y + 6, 'font-size': 17, 'font-weight': 800, fill: d > 0 ? '#0b7a50' : d < 0 ? '#b8321f' : '#7d6a52', text: sgn(d) }));
+            if (step >= 3) {
+              const side = Math.min(24, Math.abs(d) * 6);
+              if (side > 0) strip.append(s('rect', { x: 650, y: y - side / 2, width: side, height: side, fill: col, opacity: .35, stroke: col }));
+              strip.append(s('text', { x: 682, y: y + 6, 'font-size': 17, 'font-weight': 800, fill: '#2a1d14', text: M.num(d * d) }));
+            }
+          });
+          if (step >= 2) {
+            const sd = ss.reduce((a, v) => a + (v - m), 0);
+            strip.append(s('text', { x: 560, y: y0 + 6 * RH + 18, 'font-size': 15, 'font-weight': 800, fill: '#0b7a50', text: '합 ' + M.num(sd) }));
+          }
+          if (step >= 3) {
+            const sq = ss.reduce((a, v) => a + (v - m) ** 2, 0);
+            strip.append(s('text', { x: 650, y: y0 + 6 * RH + 18, 'font-size': 15, 'font-weight': 800, fill: '#2a1d14', text: '합 ' + M.num(sq) }));
+            /* 흩어짐의 총량 막대 */
+            let bx = 760; const k = Math.min(9, 125 / Math.max(1, sq));
+            strip.append(s('text', { x: 760, y: y0 - 8, 'font-size': 13, 'font-weight': 700, fill: '#7d6a52', text: '흩어짐의 총량' }));
+            ss.forEach((v) => { const w = (v - m) ** 2 * k; if (w > 0) { strip.append(s('rect', { x: bx, y: y0 + 2 * RH, width: w, height: 2 * RH, fill: col, opacity: .55, stroke: '#fff' })); bx += w; } });
+          }
         });
-        read.innerHTML = `자료 ${n}개 · 범위(최댓값 − 최솟값) ${M.num(q.max - q.min)} · 상자의 길이(Q3 − Q1) <b>${M.num(q.q3 - q.q1)}</b>`;
       }
-      el.append(h('div', { class: 'ctrls' }, h('span', { class: 'muted' }, '파란 점을 좌우로 끌어 보세요'),
-        M.btn('점 추가', () => { if (data.length < 15) data.push(M.rand(4, 16)); draw(); }, 'sm'),
-        M.btn('점 빼기', () => { if (data.length > 5) data.pop(); draw(); }, 'sm'),
-        M.btn('무작위 자료', () => { data = Array.from({ length: data.length }, () => Math.max(0, Math.min(20, Math.round(10 + gauss() * 4)))); draw(); }, 'sm'),
-        M.btn('치우친 자료', () => { data = Array.from({ length: data.length }, () => Math.min(20, Math.round(Math.abs(gauss()) * 5 + 2))); draw(); }, 'sm ghost')),
-        h('div', { class: 'svgbox' }, svg),
-        h('div', { class: 'panel', style: { marginTop: '12px' } }, h('div', { class: 'ptitle' }, '작은 값부터 나열 (분홍 = 중앙값, 파랑 = 왼쪽 자료, 보라 = 오른쪽 자료)'), list, read));
-      draw();
+      function drawMsg() {
+        const a = scores('A'), b = scores('B'), ma = mean(a), mb = mean(b);
+        const va = mean(a.map((v) => (v - ma) ** 2)), vb = mean(b.map((v) => (v - mb) ** 2));
+        const same = Math.abs(ma - mb) < 1e-9;
+        if (step === 1) msg.innerHTML = same ? `두 선수 모두 평균 ${M.num(ma)}점! 평균만으로는 고를 수 없어요.<small>그런데 과녁을 보면 누구의 화살이 더 모여 있나요? 눈으로 본 ‘흩어짐’을 숫자로 만들어 봅시다.</small>` : `평균: A ${M.num(ma)}점, B ${M.num(mb)}점<small>화살을 옮겨 두 선수의 평균을 다시 같게 맞춰 보세요.</small>`;
+        if (step === 2) msg.innerHTML = `평균에서 얼마나 떨어졌는지 = <b>편차</b>. 그런데 편차를 다 더하면 두 선수 모두 <b>0</b>!<small>+와 −가 서로 지워져요. 화살을 아무리 옮겨도 합은 0이에요. 직접 확인해 보세요.</small>`;
+        if (step === 3) msg.innerHTML = `부호를 없애려고 편차를 <b>제곱</b>했더니 차이가 보여요. (편차)²의 합: A ${M.num(va * 6)} vs B ${M.num(vb * 6)}<small>멀리 벗어난 화살 한 발이 정사각형(넓이)으로 크게 드러나요.</small>`;
+        if (step === 4) {
+          const win = Math.abs(va - vb) < 1e-9 ? '두 선수가 똑같이 안정적이에요.' : (va < vb ? 'A' : 'B') + ' 선수의 표준편차가 더 작아요 → 더 안정적인 선수!';
+          msg.innerHTML = `${same ? '' : `평균이 달라졌어요 (A ${M.num(ma)}점, B ${M.num(mb)}점). `}${win}<small>분산 = (편차)²의 평균, 표준편차 = √(분산). 점수와 같은 단위(점)로 ‘평균에서 보통 이만큼 벗어난다’는 뜻이에요.</small>`;
+        }
+        M.clear(stats);
+        if (step >= 4) [['A', a, CA], ['B', b, CB]].forEach(([p, ss, c]) => {
+          const m = mean(ss), v = mean(ss.map((x) => (x - m) ** 2)), sq = ss.reduce((t, x) => t + (x - m) ** 2, 0);
+          stats.append(h('div', { class: 'u7-stat', style: { '--c': c } },
+            h('div', { style: { fontWeight: 800, color: c } }, p + ' 선수'),
+            h('div', { class: 'big', html: `분산 = ${fr(M.num(sq), 6)} = ${M.num(v)}` }),
+            h('div', { html: `표준편차 = ${r(M.num(v))} ≈ <b class="n">${Math.sqrt(v).toFixed(2)}</b>점` })));
+        });
+      }
+      function update(full) { ['A', 'B'].forEach(drawArrowsLite); drawStrip(); drawMsg(); if (full) ['A', 'B'].forEach(drawArrows); }
+      const drawArrowsLite = (p) => { const ss = scores(p); tgEls[p].sc.innerHTML = `점수 ${ss.join(', ')} &nbsp;·&nbsp; 합 <b>${ss.reduce((a, b) => a + b, 0)}</b>`; };
+
+      const seg = M.seg([{ label: '① 평균 비교', value: 1 }, { label: '② 편차', value: 2 }, { label: '③ (편차)²', value: 3 }, { label: '④ 분산·표준편차', value: 4 }], 1, (v) => { step = v; update(false); });
+      el.append(
+        h('div', { class: 'u7-targets' }, mkTarget('A'), mkTarget('B')),
+        h('p', { class: 'muted', style: { textAlign: 'center', margin: '6px 0 0' } }, '화살(점)을 끌어 옮기면 점수가 바뀌어요. 평균은 같게, 흩어짐은 다르게 만들어 보세요.'),
+        h('div', { class: 'ctrls', style: { marginTop: '14px' } }, h('b', null, '감독의 분석'), seg, M.btn('처음 기록으로', () => { reset(); ['A', 'B'].forEach(drawArrows); update(false); }, 'ghost sm')),
+        msg,
+        h('div', { class: 'svgbox', style: { margin: '12px 0' } }, strip),
+        stats);
+      ['A', 'B'].forEach(drawArrows);
+      update(false);
     },
   });
 
-  /* 3. 점 찍어 산점도 만들기 */
-  M.reg('u7a3', {
-    unit: U, sec: 2, page: 223, kind: 'op', title: '점을 찍어 산점도 만들기',
-    concept: `<p>두 변량 x, y의 순서쌍을 좌표평면 위에 점으로 나타낸 그림이 <b>산점도</b>예요.</p><ul><li>x가 커질 때 y도 커지는 경향: <b>양의 상관관계</b></li><li>x가 커질 때 y는 작아지는 경향: <b>음의 상관관계</b></li><li>뚜렷한 경향이 없으면 <b>상관관계가 없다</b>. 점들이 한 직선 가까이 모일수록 상관관계가 강해요.</li></ul>`,
-    mount(el) {
-      let P = genScatter('pos', 18, 10);
-      const svg = M.svg(540, 500);
-      const layer = s('g'); svg.append(layer);
-      const read = h('div', { class: 'col', style: { gap: '10px' } });
-      const pl = M.plane(svg, { w: 540, h: 500, xmin: -6, xmax: 104, ymin: -6, ymax: 104, grid: 10, label: 20, xl: 'x', yl: 'y' });
-      svg.append(layer);
-      svg.addEventListener('pointerdown', (e) => {
-        const p = M.svgPt(svg, e);
-        const hit = P.findIndex(([x, y]) => Math.hypot(pl.X(x) - p.x, pl.Y(y) - p.y) < 14);
-        if (hit >= 0) P.splice(hit, 1);
-        else { const x = pl.ix(p.x), y = pl.iy(p.y); if (x >= 0 && x <= 100 && y >= 0 && y <= 100) P.push([x, y]); }
-        draw();
-      });
-      function draw() {
-        M.clear(layer);
-        P.forEach(([x, y]) => layer.append(s('circle', { cx: pl.X(x), cy: pl.Y(y), r: 9, fill: '#e0457b', 'fill-opacity': .8, stroke: '#fff', 'stroke-width': 2 })));
-        const rv = corr(P), [lab, col] = P.length >= 3 ? corrLabel(rv) : ['점을 3개 이상 찍어요', '#5b6680'];
-        const pct = ((rv + 1) / 2) * 100;
-        M.clear(read).append(
-          h('div', { class: 'muted' }, '빈 곳을 누르면 점이 생기고, 점을 누르면 지워져요.'),
-          h('div', { class: 'huge', style: { color: col } }, lab),
-          h('div', { style: { position: 'relative', height: '26px', borderRadius: '13px', background: 'linear-gradient(90deg,#e5484d,#e3e7f0 50%,#12a36d)' } },
-            h('div', { style: { position: 'absolute', left: `calc(${pct}% - 9px)`, top: '-5px', width: '18px', height: '36px', borderRadius: '6px', background: '#172033' } })),
-          h('div', { class: 'ctrls', style: { justifyContent: 'space-between' } }, h('span', { class: 'muted' }, '음의 상관'), h('span', { class: 'muted' }, '상관없음'), h('span', { class: 'muted' }, '양의 상관')),
-          h('div', { class: 'big' }, `점의 개수: ${P.length}`));
-      }
-      el.append(h('div', { class: 'row' }, h('div', { class: 'svgbox', style: { flex: '1 1 420px', maxWidth: '580px' } }, svg),
-        h('div', { class: 'col' }, h('div', { class: 'ctrls' },
-          M.btn('양의 상관 예시', () => { P = genScatter('pos', 18, 10); draw(); }, 'sm'),
-          M.btn('음의 상관 예시', () => { P = genScatter('neg', 18, 10); draw(); }, 'sm'),
-          M.btn('상관없음 예시', () => { P = genScatter('none', 18); draw(); }, 'sm'),
-          M.btn('모두 지우기', () => { P = []; draw(); }, 'sm ghost')), read)));
-      draw();
-    },
-  });
-
-  /* 4. 상관관계 맞히기 게임 */
-  const miniScatter = (kind) => {
-    const P = genScatter(kind, 22, M.pick([7, 11, 15]));
-    let out = '<svg viewBox="0 0 300 230" width="300" height="230" xmlns="http://www.w3.org/2000/svg"><rect width="300" height="230" fill="#fff"/>';
-    out += '<line x1="20" y1="210" x2="290" y2="210" stroke="#4b5468" stroke-width="2"/><line x1="20" y1="210" x2="20" y2="10" stroke="#4b5468" stroke-width="2"/>';
-    P.forEach(([x, y]) => { out += `<circle cx="${24 + x * 2.6}" cy="${206 - y * 1.9}" r="5.5" fill="#e0457b" fill-opacity=".85"/>`; });
-    return out + '</svg>';
+  /* =========================================================
+     2. 과자 공장 품질 검사: 어느 쪽이 더 고른가 (눈으로 → 숫자로)
+     ========================================================= */
+  const QC = [
+    { what: '과자 한 봉지 무게', unit: 'g', m: 60, lo: 50, hi: 70, a: 'A 공장', b: 'B 공장' },
+    { what: '아침 8시 버스 도착 시각 (8시 기준, 분)', unit: '분', m: 0, lo: -10, hi: 10, a: '1번 노선', b: '2번 노선' },
+    { what: '자판기 커피 한 잔의 양', unit: 'mL', m: 150, lo: 130, hi: 170, a: '1층 자판기', b: '2층 자판기' },
+    { what: '농구 자유투 10세트 성공 개수', unit: '개', m: 6, lo: 1, hi: 10, a: '지민', b: '서준' },
+  ];
+  const genSet = (c, sd, n) => {
+    for (;;) {
+      let a = Array.from({ length: n }, () => Math.round(c.m + gauss() * sd));
+      a = a.map((v) => Math.max(c.lo, Math.min(c.hi, v)));
+      const shift = Math.round(c.m - mean(a)); a = a.map((v) => Math.max(c.lo, Math.min(c.hi, v + shift)));
+      if (Math.abs(mean(a) - c.m) <= 0.5) return a;
+    }
   };
-  M.reg('u7a4', {
-    unit: U, sec: 2, page: 224, kind: 'game', title: '어떤 상관관계일까?',
-    concept: '<p>산점도나 실생활 상황을 보고 상관관계를 맞혀요. 한쪽이 커질 때 다른 쪽은 어떻게 변하는 경향이 있는지 생각해 봐요.</p>',
+  const dotRow = (vals, c, y, col, label) => {
+    const X = (v) => 110 + (v - c.lo) / (c.hi - c.lo) * 380;
+    const cnt = {}; let out = `<text x="10" y="${y + 6}" font-size="17" font-weight="800" fill="${col}">${label}</text>`;
+    out += `<line x1="100" y1="${y + 14}" x2="500" y2="${y + 14}" stroke="#8f7f66" stroke-width="2"/>`;
+    vals.forEach((v) => { cnt[v] = (cnt[v] || 0) + 1; out += `<circle cx="${X(v)}" cy="${y + 4 - (cnt[v] - 1) * 13}" r="6" fill="${col}" fill-opacity=".85"/>`; });
+    const m = mean(vals); out += `<line x1="${X(m)}" y1="${y - 46}" x2="${X(m)}" y2="${y + 20}" stroke="#2a1d14" stroke-width="2" stroke-dasharray="4 3"/>`;
+    return out;
+  };
+  const qcItem = () => {
+    const c = M.pick(QC), n = 12;
+    let sa, sb, A, B;
+    do {
+      const tight = c.unit === '개' ? 0.9 : (c.hi - c.lo) * 0.06, loose = c.unit === '개' ? 2.2 : (c.hi - c.lo) * 0.17;
+      const flip = Math.random() < 0.5;
+      A = genSet(c, flip ? tight : loose, n); B = genSet(c, flip ? loose : tight, n);
+      sa = sdev(A); sb = sdev(B);
+    } while (Math.max(sa, sb) / Math.max(0.01, Math.min(sa, sb)) < 1.6);
+    const X = (v) => 110 + (v - c.lo) / (c.hi - c.lo) * 380;
+    let svg = `<svg viewBox="0 0 520 230" width="520" style="max-width:100%;height:auto" xmlns="http://www.w3.org/2000/svg" font-family="Pretendard, sans-serif">`;
+    svg += dotRow(A, c, 86, CA, c.a) + dotRow(B, c, 186, CB, c.b);
+    [c.lo, (c.lo + c.m) / 2, c.m, (c.m + c.hi) / 2, c.hi].forEach((v) => { svg += `<text x="${X(v)}" y="222" font-size="12" text-anchor="middle" fill="#7d6a52">${M.minus(Math.round(v))}</text>`; });
+    svg += '</svg>';
+    return {
+      html: `<div class="u7-card">${c.what}<small>12번씩 잰 기록 · 점선 = 평균 (두 쪽이 같아요)</small>${svg}</div>`,
+      bin: sa < sb ? 'a' : 'b', label: [c.a, c.b],
+      why: `표준편차 ${c.a} ≈ <b>${sa.toFixed(2)}</b>${c.unit}, ${c.b} ≈ <b>${sb.toFixed(2)}</b>${c.unit}. 점이 평균 가까이 모일수록 표준편차가 작아요.`,
+    };
+  };
+  M.reg('u7a2', {
+    unit: U, sec: 0, order: 2, page: 213, kind: 'game', title: '품질 검사관: 더 고른 쪽은?',
+    scene: { icon: '🏭', tag: '과자 공장 품질 검사', html: '두 기계 모두 평균 60 g으로 과자를 담는대요. 그런데 손님은 ‘어떤 봉지는 너무 가볍다’고 항의합니다. 품질 검사관이 되어 기록을 살펴봐요.', q: '평균이 같은 두 기록에서 ‘들쑥날쑥’을 눈으로 먼저 고르고, 표준편차로 확인할 수 있을까?' },
+    concept: `<ul><li>평균이 같아도 자료가 흩어진 정도는 다를 수 있어요. 흩어진 정도를 나타내는 값이 <b>산포도</b>이고, 대표적인 것이 <b>분산</b>과 <b>표준편차</b>예요.</li><li>점이 평균 근처에 촘촘히 모여 있을수록 표준편차가 작아요 → 품질이 <b>고르다</b>.</li><li>표준편차의 단위는 원래 자료의 단위(g, 분, mL …)와 같아요.</li></ul>`,
     mount(el) {
-      const ctx = (t, bin, why) => ({ html: `<span style="font-size:.6em">${t}</span>`, bin, why });
-      const items = [
-        ...['pos', 'pos', 'neg', 'neg', 'none', 'none'].map((k) => ({ html: miniScatter(k), bin: k, why: k === 'pos' ? '오른쪽 위로 올라가는 경향' : k === 'neg' ? '오른쪽 아래로 내려가는 경향' : '뚜렷한 경향이 없어요' })),
-        ctx('키와 몸무게', 'pos', '키가 클수록 몸무게도 많이 나가는 경향'), ctx('기온과 난방비', 'neg', '추울수록 난방비가 많이 들어요'),
-        ctx('발 크기와 수학 점수', 'none', '서로 관련이 없어요'), ctx('운동 시간과 소모 열량', 'pos', '오래 운동할수록 열량을 많이 써요'),
-        ctx('산의 높이와 기온', 'neg', '높이 올라갈수록 기온이 낮아져요'), ctx('자동차 속력과<br>목적지까지 걸리는 시간', 'neg', '빠를수록 시간이 줄어요'),
-        ctx('공부 시간과 시험 점수', 'pos', '대체로 공부를 많이 할수록 점수가 높은 경향'), ctx('키와 좋아하는 숫자', 'none', '관련이 없어요'),
-      ];
+      const items = Array.from({ length: 10 }, qcItem);
+      /* 이름이 장면마다 달라서 상자 이름은 공통으로 두고, 카드 안 이름의 위/아래로 고른다 */
       el.append(M.sortGame({
-        items, rounds: 12, prompt: '모둠별로 손가락 1(양), 2(음), 3(없음)으로 먼저 답해 보세요!',
-        bins: [{ key: 'pos', label: '양의 상관', sub: '함께 커져요 ↗', color: '#12a36d' }, { key: 'neg', label: '음의 상관', sub: '한쪽이 커지면 작아져요 ↘', color: '#e5484d' }, { key: 'none', label: '상관없음', sub: '뚜렷한 경향이 없어요', color: '#5b6680' }],
+        items, rounds: 8, prompt: '위쪽과 아래쪽 기록 중 더 <b>고른</b>(표준편차가 작은) 쪽은? 모둠별로 3초 안에 손으로 가리켜요!',
+        bins: [{ key: 'a', label: '위쪽 기록', sub: '파란 점이 더 고르다', color: CA }, { key: 'b', label: '아래쪽 기록', sub: '주황 점이 더 고르다', color: CB }],
       }));
     },
   });
 
-  /* 5. 보스 퀴즈 */
-  const boxFig = `<svg viewBox="0 0 420 150" xmlns="http://www.w3.org/2000/svg" font-family="Pretendard, sans-serif"><line x1="20" y1="120" x2="400" y2="120" stroke="#4b5468" stroke-width="2"/>${[0, 10, 20, 30, 40, 50, 60, 70, 80, 90].map((v) => `<line x1="${30 + v * 4}" y1="115" x2="${30 + v * 4}" y2="125" stroke="#4b5468"/><text x="${30 + v * 4}" y="142" font-size="13" text-anchor="middle" fill="#5b6680">${v}</text>`).join('')}<line x1="${30 + 10 * 4}" y1="60" x2="${30 + 30 * 4}" y2="60" stroke="#172033" stroke-width="3"/><line x1="${30 + 60 * 4}" y1="60" x2="${30 + 85 * 4}" y2="60" stroke="#172033" stroke-width="3"/><rect x="${30 + 30 * 4}" y="35" width="${30 * 4}" height="50" fill="rgba(224,69,123,.18)" stroke="#e0457b" stroke-width="3"/><line x1="${30 + 45 * 4}" y1="35" x2="${30 + 45 * 4}" y2="85" stroke="#e0457b" stroke-width="4"/><line x1="${30 + 10 * 4}" y1="48" x2="${30 + 10 * 4}" y2="72" stroke="#172033" stroke-width="3"/><line x1="${30 + 85 * 4}" y1="48" x2="${30 + 85 * 4}" y2="72" stroke="#172033" stroke-width="3"/><text x="210" y="20" text-anchor="middle" font-size="14" fill="#5b6680">하루 독서 시간 (분)</text></svg>`;
+  /* =========================================================
+     3. 우리 반 통학 시간 상자그림: 전학생 한 명이 오면?
+     ========================================================= */
+  M.reg('u7a3', {
+    unit: U, sec: 1, order: 1, page: 216, kind: 'op', title: '우리 반 통학 시간 상자그림',
+    scene: { icon: '🚌', tag: '등교 시간 조사', html: '학생회에서 ‘우리 반은 학교까지 얼마나 걸릴까?’를 조사했어요. 15명의 통학 시간을 점으로 찍었는데, 다음 주에 <b>먼 동네에서 전학생</b>이 온대요.', q: '반 전체의 통학 시간을 한눈에 요약하려면? 아주 먼 친구 한 명이 오면 무엇이 크게 흔들릴까?' },
+    concept: `<ul><li>자료를 작은 값부터 나열해 4등분하는 위치의 값: <b>제1사분위수(Q1)</b>, <b>제2사분위수(Q2) = 중앙값</b>, <b>제3사분위수(Q3)</b></li><li>최솟값, Q1, Q2, Q3, 최댓값으로 그린 그림이 <b>상자그림</b>. 각 구간에 자료가 약 25 %씩 들어 있어요. 상자(Q1 ~ Q3)에 가운데 50 %가 있어요.</li><li>극단적인 값이 하나 들어오면 <b>평균은 크게 끌려가지만 중앙값과 상자는 거의 그대로</b>예요. 그래서 치우친 자료는 상자그림·중앙값으로 요약하면 좋아요.</li></ul>`,
+    mount(el) {
+      const BASE = [6, 8, 10, 10, 12, 14, 15, 17, 18, 20, 22, 24, 25, 30, 35];
+      let data = BASE.slice(), extra = false;
+      const MAXV = 80, X0 = 40, SC = 8.6, W = 760, DOTB = 135, BOXY = 237;
+      const X = (v) => X0 + v * SC;
+      const svg = M.svg(W, 337);
+      const layer = s('g'); svg.append(layer);
+      const read = h('div', { class: 'u7-stats' });
+      const note = h('div', { class: 'u7-msg' });
+      let dragI = -1;
+      const all = () => (extra ? data.concat(75) : data);
+      const pos = () => {
+        const vals = all(); const order = vals.map((v, i) => [v, i]).sort((a, b) => a[0] - b[0]);
+        const placed = []; const res = [];
+        order.forEach(([v, i]) => { let lv = 0; while (placed.some(([pv, pl]) => pl === lv && Math.abs(pv - v) * SC < 17)) lv++; placed.push([v, lv]); res[i] = [X(v), DOTB - lv * 19]; });
+        return res;
+      };
+      svg.addEventListener('pointerdown', (e) => {
+        const p = M.svgPt(svg, e); const ps = pos();
+        let best = -1, bd = 20;
+        ps.forEach(([x, y], i) => { if (i >= data.length) return; const d = Math.hypot(x - p.x, y - p.y); if (d < bd) { bd = d; best = i; } });
+        if (best < 0) return;
+        dragI = best; svg.setPointerCapture(e.pointerId); draw();
+      });
+      svg.addEventListener('pointermove', (e) => { if (dragI < 0) return; const p = M.svgPt(svg, e); const v = Math.max(1, Math.min(MAXV, Math.round((p.x - X0) / SC))); if (v !== data[dragI]) { data[dragI] = v; draw(); } });
+      const stop = () => { if (dragI >= 0) { dragI = -1; draw(); } };
+      svg.addEventListener('pointerup', stop); svg.addEventListener('pointercancel', stop);
+      let prev = null;
+      function draw() {
+        M.clear(layer);
+        const vals = all(), q = quart(vals), m = mean(vals);
+        layer.append(s('text', { x: W / 2, y: 22, 'text-anchor': 'middle', 'font-size': 15, fill: '#7d6a52', text: '통학 시간 (분) · 점 하나 = 학생 한 명' }));
+        layer.append(s('line', { x1: X(0), y1: DOTB + 14, x2: X(MAXV), y2: DOTB + 14, stroke: '#8f7f66', 'stroke-width': 2 }));
+        for (let v = 0; v <= MAXV; v += 5) { layer.append(s('line', { x1: X(v), y1: DOTB + 10, x2: X(v), y2: DOTB + 18, stroke: '#8f7f66' })); if (v % 10 === 0) layer.append(s('text', { x: X(v), y: DOTB + 34, class: 'tick', 'text-anchor': 'middle', text: v })); }
+        pos().forEach(([x, y], i) => {
+          const isNew = i >= data.length;
+          layer.append(s('circle', { cx: x, cy: y, r: 8.5, fill: isNew ? '#d0532f' : i === dragI ? '#a8742c' : CA, stroke: '#fff', 'stroke-width': 2, style: isNew ? '' : 'cursor:grab' }));
+          if (isNew) layer.append(s('text', { x, y: y - 14, 'text-anchor': 'middle', 'font-size': 13, 'font-weight': 800, fill: '#d0532f', text: '전학생' }));
+        });
+        const by = BOXY;
+        const dk = '#2a1d14', pk = '#a8742c';
+        layer.append(s('line', { x1: X(q.min), y1: by, x2: X(q.q1), y2: by, stroke: dk, 'stroke-width': 3 }), s('line', { x1: X(q.q3), y1: by, x2: X(q.max), y2: by, stroke: dk, 'stroke-width': 3 }));
+        layer.append(s('line', { x1: X(q.min), y1: by - 14, x2: X(q.min), y2: by + 14, stroke: dk, 'stroke-width': 3 }), s('line', { x1: X(q.max), y1: by - 14, x2: X(q.max), y2: by + 14, stroke: dk, 'stroke-width': 3 }));
+        layer.append(s('rect', { x: X(q.q1), y: by - 24, width: Math.max(1, X(q.q3) - X(q.q1)), height: 48, fill: 'rgba(217,177,102,.25)', stroke: pk, 'stroke-width': 3 }));
+        layer.append(s('line', { x1: X(q.q2), y1: by - 24, x2: X(q.q2), y2: by + 24, stroke: pk, 'stroke-width': 5 }));
+        [['최솟값', q.min], ['Q1', q.q1], ['중앙값', q.q2], ['Q3', q.q3], ['최댓값', q.max]].forEach(([t, v], i) => layer.append(s('text', { x: X(v), y: i % 2 ? by - 32 : by + 44, 'text-anchor': 'middle', 'font-size': 14, 'font-weight': 800, fill: i === 0 || i === 4 ? dk : pk, text: `${t} ${M.num(v)}` })));
+        /* 평균 표시 */
+        layer.append(s('path', { d: `M${X(m)},${by + 56} l-9,16 h18 z`, fill: '#d0532f' }));
+        layer.append(s('text', { x: X(m), y: by + 90, 'text-anchor': 'middle', 'font-size': 14, 'font-weight': 800, fill: '#d0532f', text: `평균 ${M.num(m, 1)}` }));
+        const cur = { m, md: q.q2, box: q.q3 - q.q1 };
+        M.clear(read).append(
+          h('div', { class: 'u7-stat', style: { '--c': '#d0532f' } }, h('div', null, '평균'), h('b', { class: 'n' }, M.num(m, 1) + '분'), prev && extra ? h('div', { class: 'muted' }, `전학생 오기 전 ${M.num(prev.m, 1)}분 → +${M.num(m - prev.m, 1)}분`) : null),
+          h('div', { class: 'u7-stat', style: { '--c': pk } }, h('div', null, '중앙값 · 상자 길이(Q3 − Q1)'), h('b', { class: 'n' }, M.num(q.q2) + '분 · ' + M.num(q.q3 - q.q1) + '분'), prev && extra ? h('div', { class: 'muted' }, `전학생 오기 전 ${M.num(prev.md)}분 · ${M.num(prev.box)}분`) : null));
+        if (!extra) prev = cur;
+        note.innerHTML = extra
+          ? `전학생 한 명(75분)이 왔을 뿐인데 평균은 ${M.num(cur.m - prev.m, 1)}분이나 올라갔어요. 중앙값은 ${M.num(cur.md - prev.md, 1)}분 차이!<small>반 친구들의 ‘보통’ 통학 시간을 말할 때는 무엇이 더 믿을 만할까요?</small>`
+          : `파란 점을 끌어 친구들의 통학 시간을 바꿔 보세요. 상자 안에는 항상 가운데 절반이 들어 있어요.<small>준비가 되면 ‘전학생 오기’를 눌러 보세요.</small>`;
+      }
+      const exBtn = M.btn('전학생 오기 (통학 75분)', () => { extra = !extra; exBtn.innerHTML = extra ? '전학생 빼기' : '전학생 오기 (통학 75분)'; exBtn.classList.toggle('on', extra); draw(); }, 'primary');
+      el.append(h('div', { class: 'ctrls' }, exBtn, M.btn('조사 결과 처음대로', () => { data = BASE.slice(); extra = false; exBtn.innerHTML = '전학생 오기 (통학 75분)'; exBtn.classList.remove('on'); draw(); }, 'ghost sm')),
+        note, h('div', { class: 'svgbox', style: { margin: '12px 0' } }, svg), read);
+      draw();
+    },
+  });
+
+  /* =========================================================
+     4. 매점 기록을 찍어 산점도 만들기
+     ========================================================= */
+  const SETS = {
+    ice: { name: '기온과 아이스크림', icon: '🍦', xl: '낮 최고 기온 (°C)', yl: '아이스크림 판매량 (개)', x: [16, 36], y: [0, 220], xs: 4, ys: 40,
+      d: [[18, 46], [21, 70], [23, 64], [25, 96], [26, 110], [28, 104], [29, 140], [31, 150], [33, 176], [34, 198]],
+      after: '기온이 높은 날일수록 많이 팔렸어요. 그런데 ‘아이스크림을 많이 팔아서 더워진’ 건 아니죠? 상관관계가 있다고 해서 한쪽이 다른 쪽의 원인이라는 뜻은 아니에요.' },
+    phone: { name: '스마트폰과 수면', icon: '📱', xl: '하루 스마트폰 사용 (시간)', yl: '수면 시간 (시간)', x: [0, 8], y: [4, 10], xs: 1, ys: 1,
+      d: [[1, 8.8], [1.5, 8.2], [2, 8.5], [3, 7.6], [3.5, 7.8], [4, 7], [5, 6.8], [5.5, 6.1], [6, 6.4], [7, 5.4]],
+      after: '사용 시간이 길수록 잠이 줄어드는 경향! 이렇게 한쪽이 커질 때 다른 쪽이 작아지면 음의 상관관계예요.' },
+    num: { name: '출석 번호와 달리기', icon: '🏃', xl: '출석 번호', yl: '50 m 달리기 기록 (초)', x: [0, 30], y: [6, 11], xs: 5, ys: 1,
+      d: [[2, 8.9], [5, 7.4], [7, 9.6], [10, 8.1], [13, 7.2], [15, 9.9], [18, 8.6], [21, 7.6], [24, 9.2], [28, 8.0]],
+      after: '점들이 어느 방향으로도 모이지 않아요. 출석 번호와 달리기 기록은 상관관계가 없어요.' },
+  };
+  M.reg('u7a4', {
+    unit: U, sec: 2, order: 1, page: 223, kind: 'op', title: '매점 장부로 산점도 그리기',
+    scene: { icon: '🍦', tag: '학교 매점 장부', html: '매점 이모님이 열흘 동안 <b>그날의 기온</b>과 <b>아이스크림 판매량</b>을 적어 두셨어요. 다음 여름에 아이스크림을 얼마나 주문해야 할지 고민 중이세요.', q: '두 가지 기록을 좌표평면에 점으로 찍으면, 둘 사이의 관계가 보일까?' },
+    concept: `<ul><li>두 변량 x, y의 순서쌍 (x, y)를 좌표평면 위에 점으로 나타낸 그림이 <b>산점도</b>예요.</li><li>x가 커질 때 y도 커지는 경향 → <b>양의 상관관계</b> (기온과 아이스크림 판매량)</li><li>x가 커질 때 y가 작아지는 경향 → <b>음의 상관관계</b> (스마트폰 사용 시간과 수면 시간)</li><li>뚜렷한 경향이 없으면 → <b>상관관계가 없다</b> (출석 번호와 달리기 기록)</li><li>점들이 한 직선 가까이 모일수록 상관관계가 <b>강하다</b>고 해요. 상관관계가 있다고 원인과 결과인 것은 아니에요.</li></ul>`,
+    mount(el) {
+      let key = 'ice', idx = 0, placed = [];
+      const PW = 600, PH = 440, L = 70, T = 20, Rr = 20, B = 56;
+      const svg = M.svg(PW, PH);
+      const g = s('g'); svg.append(g);
+      const tbl = h('div', { style: { overflowX: 'auto' } });
+      const side = h('div', { class: 'col', style: { gap: '10px' } });
+      const ds = () => SETS[key];
+      const X = (v) => L + (v - ds().x[0]) / (ds().x[1] - ds().x[0]) * (PW - L - Rr);
+      const Y = (v) => PH - B - (v - ds().y[0]) / (ds().y[1] - ds().y[0]) * (PH - B - T);
+      const ix = (px) => ds().x[0] + (px - L) / (PW - L - Rr) * (ds().x[1] - ds().x[0]);
+      const iy = (py) => ds().y[0] + (PH - B - py) / (PH - B - T) * (ds().y[1] - ds().y[0]);
+      let hint = null;
+      svg.addEventListener('pointerdown', (e) => {
+        const D = ds(); if (idx >= D.d.length) return;
+        const p = M.svgPt(svg, e), vx = ix(p.x), vy = iy(p.y);
+        const [tx, ty] = D.d[idx];
+        const okX = Math.abs(vx - tx) <= (D.x[1] - D.x[0]) * 0.05, okY = Math.abs(vy - ty) <= (D.y[1] - D.y[0]) * 0.06;
+        if (okX && okY) { placed.push(idx); idx++; hint = null; if (idx === D.d.length) M.cheer('산점도 완성!'); }
+        else { hint = { tx, ty, px: vx, py: vy }; M.shake(svg); }
+        draw();
+      });
+      function draw() {
+        const D = ds();
+        M.clear(g);
+        for (let v = D.x[0]; v <= D.x[1] + 1e-9; v += D.xs) { g.append(s('line', { x1: X(v), y1: T, x2: X(v), y2: PH - B, class: 'gl' })); g.append(s('text', { x: X(v), y: PH - B + 20, class: 'tick', 'text-anchor': 'middle', text: M.num(v) })); }
+        for (let v = D.y[0]; v <= D.y[1] + 1e-9; v += D.ys) { g.append(s('line', { x1: L, y1: Y(v), x2: PW - Rr, y2: Y(v), class: 'gl' })); g.append(s('text', { x: L - 8, y: Y(v) + 5, class: 'tick', 'text-anchor': 'end', text: M.num(v) })); }
+        g.append(s('line', { x1: L, y1: PH - B, x2: PW - Rr, y2: PH - B, class: 'ax' }), s('line', { x1: L, y1: T, x2: L, y2: PH - B, class: 'ax' }));
+        g.append(s('text', { x: (L + PW - Rr) / 2, y: PH - 12, 'text-anchor': 'middle', 'font-size': 16, 'font-weight': 700, fill: '#5a4a36', text: D.xl }));
+        g.append(s('text', { x: 18, y: (T + PH - B) / 2, 'text-anchor': 'middle', 'font-size': 16, 'font-weight': 700, fill: '#5a4a36', transform: `rotate(-90 18 ${(T + PH - B) / 2})`, text: D.yl }));
+        if (hint) {
+          g.append(s('line', { x1: X(hint.tx), y1: T, x2: X(hint.tx), y2: PH - B, stroke: '#d0532f', 'stroke-width': 2, 'stroke-dasharray': '6 4' }));
+          g.append(s('line', { x1: L, y1: Y(hint.ty), x2: PW - Rr, y2: Y(hint.ty), stroke: '#d0532f', 'stroke-width': 2, 'stroke-dasharray': '6 4' }));
+          g.append(s('circle', { cx: X(hint.px), cy: Y(hint.py), r: 7, fill: 'none', stroke: '#d0532f', 'stroke-width': 3 }));
+        }
+        const done = idx >= D.d.length;
+        if (done) { /* 경향 직선 */
+          const xs = D.d.map((p) => p[0]), ys = D.d.map((p) => p[1]), mx = mean(xs), my = mean(ys);
+          const b = xs.reduce((t, x, i) => t + (x - mx) * (ys[i] - my), 0) / xs.reduce((t, x) => t + (x - mx) ** 2, 0);
+          const rv = corr(D.d);
+          if (Math.abs(rv) >= 0.3) { const x1 = D.x[0] + (D.x[1] - D.x[0]) * 0.05, x2 = D.x[1] - (D.x[1] - D.x[0]) * 0.05; g.append(s('line', { x1: X(x1), y1: Y(my + b * (x1 - mx)), x2: X(x2), y2: Y(my + b * (x2 - mx)), stroke: '#a8742c', 'stroke-width': 4, 'stroke-dasharray': '10 6', opacity: .8 })); }
+        }
+        placed.forEach((i) => { const [x, y] = D.d[i]; g.append(s('circle', { cx: X(x), cy: Y(y), r: 9, fill: CA, stroke: '#fff', 'stroke-width': 2 })); });
+        /* 장부 표 */
+        M.clear(tbl).append(h('table', { class: 'tbl u7-rec' },
+          h('tr', null, h('th', null, '날'), ...D.d.map((_, i) => h('td', { class: i === idx ? 'cur' : placed.includes(i) ? 'ok' : '' }, (i + 1) + (placed.includes(i) ? ' ✓' : '')))),
+          h('tr', null, h('th', null, D.xl.split(' (')[0]), ...D.d.map((p, i) => h('td', { class: i === idx ? 'cur' : '' }, M.num(p[0])))),
+          h('tr', null, h('th', null, D.yl.split(' (')[0]), ...D.d.map((p, i) => h('td', { class: i === idx ? 'cur' : '' }, M.num(p[1]))))));
+        M.clear(side);
+        if (!done) {
+          const [tx, ty] = D.d[idx];
+          side.append(h('div', { class: 'u7-msg', html: `${idx + 1}번째 기록 (${M.num(tx)}, ${M.num(ty)}) 을 찍을 자리를 눌러요.<small>가로축은 ${D.xl.split(' (')[0]}, 세로축은 ${D.yl.split(' (')[0]}이에요.</small>` }));
+          if (hint) side.append(h('div', { class: 'muted', html: '조금 빗나갔어요. 주황 점선이 만나는 곳을 눌러 보세요.' }));
+          if (placed.length >= 4) side.append(h('div', { class: 'big' }, '벌써 어떤 모양이 보이나요?'));
+        } else {
+          const [lab, col] = corrLabel(corr(D.d));
+          side.append(h('div', { class: 'huge', style: { color: col } }, lab), h('div', { class: 'u7-msg', html: D.after }));
+        }
+      }
+      const pick = (k) => { key = k; idx = 0; placed = []; hint = null; draw(); };
+      el.append(
+        h('div', { class: 'ctrls' }, h('b', null, '장부 고르기'), M.seg(Object.entries(SETS).map(([k, v]) => ({ label: v.icon + ' ' + v.name, value: k })), key, pick),
+          M.btn('나머지 한 번에 찍기', () => { const D = ds(); while (idx < D.d.length) { placed.push(idx); idx++; } hint = null; draw(); }, 'ghost sm'),
+          M.btn('다시 찍기', () => pick(key), 'ghost sm')),
+        tbl,
+        h('div', { class: 'row', style: { marginTop: '12px' } }, h('div', { class: 'svgbox', style: { flex: '1 1 420px', maxWidth: '640px' } }, svg), side));
+      draw();
+    },
+  });
+
+  /* =========================================================
+     5. 생활 속 상관관계 판정단
+     ========================================================= */
+  const miniPlot = (kind, xl, yl) => {
+    const P = []; const noise = M.pick([8, 11, 14]);
+    for (let i = 0; i < 18; i++) { const x = 8 + Math.random() * 84; let y = kind === 'pos' ? x : kind === 'neg' ? 100 - x : 10 + Math.random() * 80; if (kind !== 'none') y += gauss() * noise; P.push([x, Math.max(4, Math.min(96, y))]); }
+    let o = `<svg viewBox="0 0 320 230" width="320" xmlns="http://www.w3.org/2000/svg" font-family="Pretendard, sans-serif"><rect width="320" height="230" fill="#fff"/>`;
+    o += '<line x1="40" y1="195" x2="310" y2="195" stroke="#8f7f66" stroke-width="2"/><line x1="40" y1="195" x2="40" y2="10" stroke="#8f7f66" stroke-width="2"/>';
+    P.forEach(([x, y]) => { o += `<circle cx="${44 + x * 2.6}" cy="${191 - y * 1.75}" r="5.5" fill="${CA}" fill-opacity=".8"/>`; });
+    o += `<text x="175" y="220" font-size="14" text-anchor="middle" fill="#5a4a36" font-weight="700">${xl}</text><text x="22" y="102" font-size="14" text-anchor="middle" fill="#5a4a36" font-weight="700" transform="rotate(-90 22 102)">${yl}</text></svg>`;
+    return o;
+  };
   M.reg('u7a5', {
+    unit: U, sec: 2, order: 2, page: 224, kind: 'game', title: '생활 속 상관관계 판정단',
+    scene: { icon: '🔍', tag: '뉴스 속 데이터', html: '“운동을 많이 하는 사람일수록 …”, “산에 오를수록 …”. 뉴스와 생활 속에는 두 가지가 <b>함께 움직이는</b> 이야기가 넘쳐요.', q: '두 양이 함께 커질까, 반대로 움직일까, 아니면 상관없을까?' },
+    concept: `<ul><li>한쪽이 커질 때 다른 쪽도 커지는 경향 → <b>양의 상관관계</b></li><li>한쪽이 커질 때 다른 쪽은 작아지는 경향 → <b>음의 상관관계</b></li><li>뚜렷한 경향이 없으면 → <b>상관관계가 없다</b></li><li>산점도가 없을 때는 ‘x가 늘어나면 y는 보통 어떻게 될까?’를 떠올려 판단해요. 경향일 뿐, 모든 경우가 그런 것은 아니에요.</li></ul>`,
+    mount(el) {
+      const card = (t, sub, bin, why, plot) => ({ html: `<div class="u7-card">${t}${sub ? `<small>${sub}</small>` : ''}${plot || ''}</div>`, bin, why });
+      const items = [
+        card('산의 높이와 기온', '등산 앱 기록 18곳', 'neg', '높이 올라갈수록 기온이 내려가요.', miniPlot('neg', '높이', '기온')),
+        card('운동 시간과 소모 열량', '헬스장 회원 기록', 'pos', '오래 운동할수록 열량을 많이 써요.', miniPlot('pos', '운동 시간', '소모 열량')),
+        card('신발 크기와 국어 점수', '우리 학년 조사', 'none', '발 크기와 국어 실력은 관련이 없어요.', miniPlot('none', '신발 크기', '국어 점수')),
+        card('택시 이동 거리와 요금', '하루 운행 기록', 'pos', '멀리 갈수록 요금이 올라가요.', miniPlot('pos', '이동 거리', '요금')),
+        card('중고차의 주행 거리와 가격', '중고차 사이트', 'neg', '많이 달린 차일수록 값이 내려가는 경향이 있어요.', miniPlot('neg', '주행 거리', '가격')),
+        card('생일(월)과 키', '우리 반 30명', 'none', '태어난 달과 키는 관련이 없어요.', miniPlot('none', '생일(월)', '키')),
+        card('겨울철 기온과 난방비', '아파트 관리비', 'neg', '추울수록(기온이 낮을수록) 난방비가 많이 나와요.'),
+        card('공부 시간과 시험 점수', '대체로 어떨까?', 'pos', '대체로 공부 시간이 길수록 점수가 높은 경향이 있어요.'),
+        card('자동차 속력과 목적지까지 걸리는 시간', '같은 거리를 갈 때', 'neg', '빠를수록 걸리는 시간이 줄어요.'),
+        card('키와 좋아하는 숫자', '반 친구 설문', 'none', '아무 관련이 없어요.'),
+        card('물건 가격과 판매량', '같은 과자, 가격만 다를 때', 'neg', '비쌀수록 덜 팔리는 경향이 있어요.'),
+        card('여름철 강수량과 우산 판매량', '편의점 판매 기록', 'pos', '비가 많이 올수록 우산이 많이 팔려요.'),
+      ];
+      el.append(M.sortGame({
+        items, rounds: 10, prompt: '모둠별로 손가락 <b>1</b>(양), <b>2</b>(음), <b>3</b>(없음)으로 먼저 판정해 보세요!',
+        bins: [{ key: 'pos', label: '양의 상관', sub: '함께 커져요 ↗', color: '#0b7a50' }, { key: 'neg', label: '음의 상관', sub: '반대로 움직여요 ↘', color: '#b8321f' }, { key: 'none', label: '상관없음', sub: '뚜렷한 경향 없음', color: '#7d6a52' }],
+      }));
+    },
+  });
+
+  /* =========================================================
+     6. 보스 퀴즈 (장면 속 문제)
+     ========================================================= */
+  const boxFig = `<svg viewBox="0 0 420 150" xmlns="http://www.w3.org/2000/svg" font-family="Pretendard, sans-serif"><line x1="20" y1="120" x2="400" y2="120" stroke="#8f7f66" stroke-width="2"/>${[0, 10, 20, 30, 40, 50, 60, 70, 80, 90].map((v) => `<line x1="${30 + v * 4}" y1="115" x2="${30 + v * 4}" y2="125" stroke="#8f7f66"/><text x="${30 + v * 4}" y="142" font-size="13" text-anchor="middle" fill="#7d6a52">${v}</text>`).join('')}<line x1="${30 + 10 * 4}" y1="60" x2="${30 + 30 * 4}" y2="60" stroke="#2a1d14" stroke-width="3"/><line x1="${30 + 60 * 4}" y1="60" x2="${30 + 85 * 4}" y2="60" stroke="#2a1d14" stroke-width="3"/><rect x="${30 + 30 * 4}" y="35" width="${30 * 4}" height="50" fill="rgba(217,177,102,.25)" stroke="#a8742c" stroke-width="3"/><line x1="${30 + 45 * 4}" y1="35" x2="${30 + 45 * 4}" y2="85" stroke="#a8742c" stroke-width="4"/><line x1="${30 + 10 * 4}" y1="48" x2="${30 + 10 * 4}" y2="72" stroke="#2a1d14" stroke-width="3"/><line x1="${30 + 85 * 4}" y1="48" x2="${30 + 85 * 4}" y2="72" stroke="#2a1d14" stroke-width="3"/><text x="210" y="20" text-anchor="middle" font-size="14" fill="#7d6a52">우리 반 하루 독서 시간 (분)</text></svg>`;
+  M.reg('u7a6', {
     unit: U, sec: 3, page: 227, kind: 'quiz', title: 'Ⅶ단원 보스 퀴즈',
+    scene: { icon: '🏆', tag: '통계 탐정단', html: '양궁장, 매점, 도서관, 뉴스까지. 오늘 배운 눈으로 생활 속 기록을 읽어 봐요.', q: '숫자 몇 개로 사람들의 기록을 공정하게 비교할 수 있을까?' },
     mount(el) {
       el.append(M.quiz([
-        { q: '어떤 자료의 편차가 −3, 1, x, 4, −2 일 때, x의 값은?', choices: ['−1', '0', '1', '2'], a: 1, ex: '편차의 합은 0: −3 + 1 + x + 4 − 2 = 0 → x = 0' },
-        { q: '자료 2, 4, 6, 8, 10 의 분산은?', choices: ['4', '6', '8', '40'], a: 2, ex: '평균 6, 편차 −4, −2, 0, 2, 4 → (16 + 4 + 0 + 4 + 16) ÷ 5 = 8' },
-        { q: '자료 2, 4, 6, 8, 10 의 표준편차는?', choices: ['2', `2${r(2)}`, '4', '8'], a: 1, ex: `${r(8)} = 2${r(2)}` },
-        { q: '두 반의 평균이 같고 표준편차가 A반 3점, B반 5점일 때 옳은 것은?', choices: ['A반 점수가 더 고르다', 'B반 점수가 더 고르다', 'A반 최고점이 더 높다', '알 수 없다'], a: 0, wide: true, ex: '표준편차가 작을수록 평균 주위에 모여 있어요(고르다).' },
-        { q: '상자그림에서 제3사분위수(Q3)는?', fig: boxFig, choices: ['30분', '45분', '60분', '85분'], a: 2 },
-        { q: '같은 상자그림에서 하루 독서 시간이 30분 이상 60분 이하인 학생은 전체의 약 몇 %?', fig: boxFig, choices: ['25 %', '50 %', '75 %', '100 %'], a: 1, ex: 'Q1부터 Q3까지 상자 안에 약 50 %가 있어요.' },
-        { q: '다음 중 음의 상관관계가 있는 것은?', choices: ['키와 신발 크기', '여름철 기온과 아이스크림 판매량', '물건의 가격과 판매량', '몸무게와 수학 점수'], a: 2, wide: true, ex: '가격이 오르면 판매량은 줄어드는 경향이 있어요.' },
-        { q: '산점도에서 점들이 오른쪽 위로 향하는 한 직선 주위에 가깝게 모여 있을 때는?', choices: ['강한 양의 상관관계', '약한 양의 상관관계', '강한 음의 상관관계', '상관관계가 없다'], a: 0 },
+        { q: '사격 선수의 5발 점수의 편차가 −3, 1, x, 4, −2 점일 때, x의 값은?', choices: ['−1', '0', '1', '2'], a: 1, ex: '편차의 합은 항상 0: −3 + 1 + x + 4 − 2 = 0 → x = 0' },
+        { q: '빵집에서 식빵 5개의 무게를 쟀더니 평균보다 −4, −2, 0, 2, 4 g 차이가 났어요. 무게의 분산은?', choices: ['4', '6', '8', '40'], a: 2, ex: '(16 + 4 + 0 + 4 + 16) ÷ 5 = 8' },
+        { q: '위 식빵 무게의 표준편차는?', choices: ['2 g', `2${r(2)} g`, '4 g', '8 g'], a: 1, ex: `${r(8)} = 2${r(2)} (g). 표준편차의 단위는 원래 자료와 같아요.` },
+        { q: '두 반의 수학 평균은 같고 표준편차는 1반 3점, 2반 5점이에요. 옳은 것은?', choices: ['1반 점수가 더 고르다', '2반 점수가 더 고르다', '1반 최고점이 더 높다', '알 수 없다'], a: 0, wide: true, ex: '표준편차가 작을수록 평균 주위에 모여 있어요(고르다). 최고점은 알 수 없어요.' },
+        { q: '도서관 조사 결과를 상자그림으로 나타냈어요. 제3사분위수(Q3)는?', fig: boxFig, choices: ['30분', '45분', '60분', '85분'], a: 2, ex: '상자의 오른쪽 끝이 Q3이에요.' },
+        { q: '같은 상자그림에서 하루 독서 시간이 30분 이상 60분 이하인 학생은 전체의 약 몇 %?', fig: boxFig, choices: ['25 %', '50 %', '75 %', '100 %'], a: 1, ex: 'Q1부터 Q3까지, 상자 안에 가운데 약 50 %가 있어요.' },
+        { q: '연봉이 3천만 원 안팎인 직원 9명과 연봉 50억 원인 사장님 1명이 있는 회사예요. 이 회사 사람들의 ‘보통’ 연봉을 말할 때 더 알맞은 대푯값은?', choices: ['평균', '중앙값', '최댓값', '분산'], a: 1, wide: true, ex: '극단적인 값 하나가 평균은 크게 끌어올리지만 중앙값은 거의 그대로예요.' },
+        { q: '다음 중 음의 상관관계가 있는 것은?', choices: ['키와 신발 크기', '여름철 기온과 아이스크림 판매량', '중고차 주행 거리와 가격', '몸무게와 수학 점수'], a: 2, wide: true, ex: '많이 달린 차일수록 값이 내려가는 경향이 있어요.' },
+        { q: '“아이스크림 판매량이 많은 날 물놀이 사고도 많다.” 이 기록에서 옳게 말한 것은?', choices: ['아이스크림이 사고의 원인이다', '두 양에 양의 상관관계가 있을 뿐, 원인이라고 단정할 수 없다', '음의 상관관계다', '상관관계가 없다'], a: 1, wide: true, ex: '둘 다 ‘더운 날씨’ 때문에 함께 늘었을 수 있어요. 상관관계 ≠ 인과관계.' },
       ]));
     },
   });

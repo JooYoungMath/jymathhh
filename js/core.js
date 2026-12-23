@@ -55,9 +55,32 @@
       flush();
     });
   };
+  /* 위첨자 통일: 화면에 찍힌 ², ³ 문자를 모두 진짜 위첨자로 바꾼다 (HTML은 <sup>, SVG는 tspan) */
+  const SUPCH = { '²': '2', '³': '3', '⁴': '4' };
+  const SKIP = /^(SCRIPT|STYLE|TEXTAREA|OPTION|TITLE|INPUT|SELECT)$/;
+  M.unifySup = (root) => {
+    if (!root) return;
+    const tw = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, { acceptNode: (n) => (/[²³⁴]/.test(n.nodeValue) && !SKIP.test(n.parentNode.nodeName) ? 1 : 3) });
+    const hits = []; while (tw.nextNode()) hits.push(tw.currentNode);
+    hits.forEach((t) => {
+      const inSvg = t.parentNode instanceof SVGElement;
+      const frag = document.createDocumentFragment();
+      t.nodeValue.split(/([²³⁴])/).forEach((part) => {
+        if (!part) return;
+        if (SUPCH[part]) {
+          if (inSvg) { const ts = document.createElementNS('http://www.w3.org/2000/svg', 'tspan'); ts.setAttribute('baseline-shift', 'super'); ts.setAttribute('font-size', '65%'); ts.textContent = SUPCH[part]; frag.append(ts); }
+          else { const s = document.createElement('sup'); s.textContent = SUPCH[part]; frag.append(s); }
+        } else frag.append(document.createTextNode(part));
+      });
+      t.parentNode.replaceChild(frag, t);
+    });
+  };
+  M.addCss = (id, css) => { if (document.getElementById('css-' + id)) return; const st = document.createElement('style'); st.id = 'css-' + id; st.textContent = css; document.head.appendChild(st); };
   let supQueued = false;
-  new MutationObserver(() => { if (supQueued) return; supQueued = true; requestAnimationFrame(() => { supQueued = false; M.fixSup(document.getElementById('app')); }); })
-    .observe(document.documentElement, { childList: true, subtree: true });
+  const supPass = () => { supQueued = false; ['app', 'crumbs', 'cheer', 'plbar'].forEach((id) => { const el = document.getElementById(id); if (el) { M.unifySup(el); M.fixSup(el); } }); };
+  const supRun = () => { if (supQueued) supPass(); };
+  new MutationObserver(() => { if (supQueued) return; supQueued = true; requestAnimationFrame(supRun); setTimeout(supRun, 60); })
+    .observe(document.documentElement, { childList: true, subtree: true, characterData: true });
 
   /* ---------- 수식 HTML ---------- */
   M.r = (x, coef = '') => `<span class="mx">${coef}<span class="rad"><span class="rs">√</span><span class="ri">${x}</span></span></span>`;

@@ -1,84 +1,176 @@
-/* Ⅴ. 삼각비 */
+/* Ⅴ. 삼각비 : 생활 속 장면에서 삼각비를 발견하는 활동 */
 (function () {
   const { h, s, r, fr } = M;
   const U = 'u5';
-  const C1 = '#e5484d', C2 = '#2f6fed', C3 = '#12a36d';
+  const C1 = '#d23f3a', C2 = '#2a62d4', C3 = '#11895c', C4 = '#7a4ff0', INK = '#2a1d14', SUB = '#7d6a52';
   const sin = (d) => Math.sin(M.rad(d)), cos = (d) => Math.cos(M.rad(d)), tan = (d) => Math.tan(M.rad(d));
+  const f2 = (v) => (+v).toFixed(2), f4 = (v) => (+v).toFixed(4);
+  /* SVG 글자 */
+  const T = (svg, x, y, t, o = {}) => svg.append(s('text', { x, y, 'text-anchor': o.a || 'middle', 'font-size': o.sz || 20, 'font-weight': o.w || 800, fill: o.c || INK, text: t }));
 
-  /* 1. 크기가 달라도 비는 같다 */
+  M.addCss('u5', `
+    .u5-tw { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    .u5-tw .tbl { min-width: 0; }
+    .u5-log td, .u5-log th { font-size: 1rem; padding: 5px 8px; white-space: nowrap; }
+    .u5-log td.same { background: #e5f6ec; color: #0b7a50; font-weight: 800; }
+    .u5-read { display: grid; gap: 8px; }
+    .u5-read .rr { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 8px 14px; font-size: 1.15rem; }
+    .u5-read .rr b { font-size: 1.45rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .u5-read .rr span { min-width: 0; }
+    .u5-find { background: #fff3d6; border: 2px solid #e3c27a; border-radius: 14px; padding: 12px 16px; font-size: 1.15rem; animation: fadein .4s; }
+    .u5-find b { color: #8a5a12; }
+    .u5-pass { display: inline-block; padding: 3px 12px; border-radius: 999px; font-weight: 800; font-size: 1rem; }
+    .u5-pass.ok { background: #dcf3e6; color: #0b7a50; }
+    .u5-pass.no { background: #fde2dc; color: #b8321f; }
+    .u5-pass.mid { background: #fff0c9; color: #8a5a12; }
+    .u5-mini { background: #fffdf8; border: 1px solid var(--line); border-radius: 12px; }
+    @media (max-width: 640px) {
+      .u5-tw .ttable td.cell { min-width: 52px; height: 48px; font-size: 1rem; }
+      .u5-tw .ttable th { font-size: 1rem; padding: 4px; }
+      .u5-tw .ttable th.big { font-size: 1.05rem; }
+      .u5-read .rr { font-size: 1rem; } .u5-read .rr b { font-size: 1.2rem; }
+      .u5-pal .ncard { min-width: 64px; padding: 10px 8px; font-size: 1.2rem; }
+    }
+  `);
+
+  /* 1. 휠체어 경사로 설계실 : 각이 같으면 비가 같다 → sin, cos, tan */
   M.reg('u5a1', {
-    unit: U, sec: 0, page: 150, kind: 'op', title: '삼각형을 키워도 비는 그대로',
-    concept: `<p>∠C = 90°인 직각삼각형 ABC에서</p><p class="eq"><span style="color:${C1}">sin A</span> = ${fr('BC', 'AB')}, &nbsp;<span style="color:${C2}">cos A</span> = ${fr('AC', 'AB')}, &nbsp;<span style="color:#7a4ff0">tan A</span> = ${fr('BC', 'AC')}</p><p>∠A의 크기가 같으면 삼각형이 커지거나 작아져도(닮음) 이 비의 값은 변하지 않아요. 그래서 각마다 정해진 값, <b>삼각비</b>가 생겨요.</p>`,
+    unit: U, sec: 0, page: 150, kind: 'op', title: '경사로 설계실: 길이를 바꿔도 변하지 않는 것',
+    scene: { icon: '♿', tag: '학교 현관 경사로', html: '현관 계단 옆에 휠체어 경사로를 놓으려고 해요. 안전 기준은 <b>높이 1 m 오를 때 수평으로 12 m 이상</b> 가는 것. 공간에 맞춰 경사로 길이를 늘였다 줄였다 해 봐요.', q: '경사로 길이를 바꿔도 그대로인 것은 무엇이고, 무엇이 그것을 바꿀까?' },
+    concept: `<p>∠C = 90°인 직각삼각형 ABC에서 ∠A에 대하여</p><p class="eq"><span style="color:${C1}">sin A</span> = ${fr('높이 BC', '빗변 AB')}, &nbsp;<span style="color:${C2}">cos A</span> = ${fr('밑변 AC', '빗변 AB')}, &nbsp;<span style="color:${C4}">tan A</span> = ${fr('높이 BC', '밑변 AC')}</p><p>경사로를 길게 만들든 짧게 만들든 <b>기울어진 각이 같으면 세 비의 값은 같았어요</b>(닮은 삼각형). 그래서 각마다 정해진 값, 즉 <b>삼각비</b>가 생겨요.</p><p>경사로 기준 "1 : 12"는 결국 <b>tan A ≤ ${fr(1, 12)}</b>라는 뜻이에요.</p>`,
     mount(el) {
-      let A = 35, L = 5;
-      const svg = M.svg(620, 440);
-      const out = h('div', { class: 'col', style: { gap: '10px' } });
+      let A = 4.7, L = 6;
+      const log = [];
+      const svg = M.svg(780, 420);
+      const read = h('div', { class: 'u5-read' });
+      const logBox = h('div', { class: 'u5-tw' });
+      const find = h('div');
+      const slA = M.slider({ label: '기울어진 각', min: 2, max: 40, step: 0.1, value: A, fmt: (v) => M.num(v, 1) + '°', onInput: (v) => { A = v; draw(); } });
+      const slL = M.slider({ label: '경사로 길이', min: 2, max: 12, step: 0.5, value: L, fmt: (v) => M.num(v, 1) + ' m', onInput: (v) => { L = v; draw(); } });
       function draw() {
         M.clear(svg);
-        const S = 55, ax = 50, ay = 400;
-        const tri = (l, ghost) => {
-          const cx = ax + l * cos(A) * S, by = ay - l * sin(A) * S;
-          svg.append(s('path', { d: `M${ax},${ay} L${cx},${ay} L${cx},${by} Z`, fill: ghost ? 'none' : 'rgba(47,111,237,.06)', stroke: ghost ? '#c3cad8' : 'none', 'stroke-dasharray': ghost ? '6 6' : '', 'stroke-width': 2 }));
-          return [cx, by];
-        };
-        [2, 3.5].forEach((l) => l < L && tri(l, true));
-        const [cx, by] = tri(L, false);
-        svg.append(s('line', { x1: ax, y1: ay, x2: cx, y2: ay, stroke: C2, 'stroke-width': 6 }));
-        svg.append(s('line', { x1: cx, y1: ay, x2: cx, y2: by, stroke: C1, 'stroke-width': 6 }));
-        svg.append(s('line', { x1: ax, y1: ay, x2: cx, y2: by, stroke: C3, 'stroke-width': 6 }));
-        svg.append(s('path', { d: `M${cx - 18},${ay} V${ay - 18} H${cx}`, fill: 'none', stroke: '#172033', 'stroke-width': 2 }));
-        svg.append(s('path', { d: M.arcPath(ax, ay, 44, 0, A), fill: 'none', stroke: '#172033', 'stroke-width': 2 }));
-        svg.append(s('text', { x: ax + 52, y: ay - 10, 'font-size': 18, 'font-weight': 800, text: A + '°' }));
-        const T = (x, y, t, c = '#172033', anc = 'middle') => svg.append(s('text', { x, y, 'text-anchor': anc, 'font-size': 22, 'font-weight': 800, fill: c, text: t }));
-        T(ax - 14, ay + 22, 'A'); T(cx + 16, ay + 22, 'C'); T(cx + 16, by - 4, 'B');
-        const ac = L * cos(A), bc = L * sin(A);
-        T((ax + cx) / 2, ay + 30, `AC = ${ac.toFixed(2)}`, C2);
-        T(cx + 14, (ay + by) / 2, `BC = ${bc.toFixed(2)}`, C1, 'start');
-        T((ax + cx) / 2 - 30, (ay + by) / 2 - 14, `AB = ${L.toFixed(2)}`, C3, 'end');
-        M.clear(out).append(
-          h('table', { class: 'tbl' },
-            h('tr', null, h('th', null, '삼각비'), h('th', null, '변의 비'), h('th', null, '값')),
-            h('tr', null, h('td', { html: `<b style="color:${C1}">sin ${A}°</b>` }), h('td', { html: `${fr(bc.toFixed(2), L.toFixed(2))}` }), h('td', { class: 'big' }, sin(A).toFixed(4))),
-            h('tr', null, h('td', { html: `<b style="color:${C2}">cos ${A}°</b>` }), h('td', { html: `${fr(ac.toFixed(2), L.toFixed(2))}` }), h('td', { class: 'big' }, cos(A).toFixed(4))),
-            h('tr', null, h('td', { html: `<b style="color:#7a4ff0">tan ${A}°</b>` }), h('td', { html: `${fr(bc.toFixed(2), ac.toFixed(2))}` }), h('td', { class: 'big' }, tan(A).toFixed(4)))),
-          M.info('<b>크기</b> 슬라이더를 움직여 보세요. 변의 길이는 바뀌어도 오른쪽 <b>값</b>은 그대로예요. <b>각도</b>를 바꿀 때만 값이 바뀌어요.'));
+        const k = Math.min(680 / (12 * cos(A)), 300 / (12 * sin(A)));
+        const VH = Math.max(230, Math.round(12 * sin(A) * k + 130));
+        svg.setAttribute('viewBox', '0 0 780 ' + VH);
+        const ox = 50, oy = VH - 50;
+        const w = L * cos(A), hh = L * sin(A);
+        const bx = ox + w * k, by = oy - hh * k;
+        svg.append(s('rect', { x: 0, y: oy, width: 780, height: 50, fill: '#e9dcc3' }));
+        /* 최대 길이(12 m) 경사로의 윤곽: 닮음 */
+        const mx = ox + 12 * cos(A) * k, my = oy - 12 * sin(A) * k;
+        svg.append(s('path', { d: `M${ox},${oy} L${mx},${oy} L${mx},${my} Z`, fill: 'none', stroke: '#cdbb98', 'stroke-width': 2, 'stroke-dasharray': '6 6' }));
+        /* 현관(계단) */
+        const stepH = (oy - by) / 4;
+        let d = `M${bx},${by}`;
+        for (let i = 0; i < 4; i++) d += ` H${bx + 20 + i * 22} V${by + stepH * (i + 1)}`;
+        svg.append(s('path', { d: d + ` H${bx} Z`, fill: '#d9c7a6', stroke: '#a88a5a', 'stroke-width': 1.5 }));
+        svg.append(s('rect', { x: bx, y: by - 6, width: 140, height: 6, fill: '#a88a5a' }));
+        /* 경사로 */
+        svg.append(s('path', { d: `M${ox},${oy} L${bx},${oy} L${bx},${by} Z`, fill: 'rgba(42,98,212,.10)' }));
+        svg.append(s('line', { x1: ox, y1: oy, x2: bx, y2: oy, stroke: C2, 'stroke-width': 6 }));
+        svg.append(s('line', { x1: bx, y1: oy, x2: bx, y2: by, stroke: C1, 'stroke-width': 6 }));
+        svg.append(s('line', { x1: ox, y1: oy, x2: bx, y2: by, stroke: C3, 'stroke-width': 9, 'stroke-linecap': 'round' }));
+        svg.append(s('path', { d: `M${bx - 16},${oy} V${oy - 16} H${bx}`, fill: 'none', stroke: INK, 'stroke-width': 2 }));
+        /* 휠체어 */
+        const t = 0.55, wx = ox + (bx - ox) * t, wy = oy + (by - oy) * t;
+        const g = s('g', { transform: `translate(${wx},${wy}) rotate(${-A})` });
+        g.append(s('circle', { cx: 0, cy: -16, r: 14, fill: '#fff', stroke: INK, 'stroke-width': 3 }),
+          s('path', { d: 'M-4,-30 V-52 M-4,-34 H14 M-4,-52 h-6', stroke: INK, 'stroke-width': 4, fill: 'none', 'stroke-linecap': 'round' }),
+          s('circle', { cx: 2, cy: -62, r: 7, fill: '#f2c9a4', stroke: INK, 'stroke-width': 2 }));
+        svg.append(g);
+        svg.append(s('path', { d: M.arcPath(ox, oy, 70, 0, A), fill: 'none', stroke: INK, 'stroke-width': 2 }));
+        T(svg, ox + 78, A > 12 ? oy - 8 : oy + 24, M.num(A, 1) + '°', { a: 'start', sz: 18 });
+        T(svg, (ox + bx) / 2 + 40, oy + 34, `수평 거리 ${f2(w)} m`, { c: C2 });
+        if (oy - by > 70) T(svg, bx - 12, (oy + by) / 2 + 30, `높이 ${f2(hh)} m`, { c: C1, a: 'end', sz: 18 }); else T(svg, bx + 8, by - 16, `높이 ${f2(hh)} m`, { c: C1, a: 'middle', sz: 18 });
+        T(svg, (ox + bx) / 2 - 20, (oy + by) / 2 - 22, `경사로 ${M.num(L, 1)} m`, { c: C3, a: 'end' });
+        const tv = hh / w, ok = tv <= 1 / 12 + 1e-9;
+        M.clear(read).append(
+          h('div', { class: 'rr' }, h('span', { html: `<span style="color:${C1}">높이</span> ÷ <span style="color:${C3}">경사로</span>` }), h('b', null, f4(hh / L))),
+          h('div', { class: 'rr' }, h('span', { html: `<span style="color:${C2}">수평</span> ÷ <span style="color:${C3}">경사로</span>` }), h('b', null, f4(w / L))),
+          h('div', { class: 'rr' }, h('span', { html: `<span style="color:${C1}">높이</span> ÷ <span style="color:${C2}">수평</span>` }), h('b', null, f4(tv))),
+          h('div', null, h('span', { class: 'u5-pass ' + (ok ? 'ok' : 'no') }, ok ? '안전 기준 통과 (1 : 12 이하)' : '너무 가팔라요 (기준 1 : 12 초과)')));
       }
-      el.append(h('div', { class: 'row' }, h('div', { class: 'svgbox', style: { flex: '1 1 420px', maxWidth: '660px' } }, svg),
-        h('div', { class: 'col' },
-          M.slider({ label: '∠A', min: 15, max: 75, value: A, fmt: (v) => v + '°', onInput: (v) => { A = v; draw(); } }).el,
-          M.slider({ label: '크기 (AB)', min: 3, max: 7, step: 0.1, value: L, fmt: (v) => M.num(v, 1), onInput: (v) => { L = v; draw(); } }).el, out)));
-      draw();
+      function drawLog() {
+        M.clear(logBox);
+        if (!log.length) { logBox.append(M.info('<b>① 각은 그대로</b> 두고 길이만 바꿔 가며 <b>기록</b>을 3번 눌러 보세요. <b>② 그다음</b> 각을 바꿔서 또 기록해요.')); M.clear(find); return; }
+        const same = (key) => log.length > 1 && log.every((x) => x.A === log[0].A) && log.every((x) => f4(x[key]) === f4(log[0][key]));
+        const allSameA = log.length > 1 && log.every((x) => x.A === log[0].A);
+        logBox.append(h('table', { class: 'tbl u5-log' },
+          h('tr', null, h('th', null, '각'), h('th', null, '경사로'), h('th', null, '높이'), h('th', null, '수평'), h('th', { html: `<span style="color:${C1}">높이</span>/경사로` }), h('th', { html: `<span style="color:${C2}">수평</span>/경사로` }), h('th', { html: '높이/수평' })),
+          log.map((x) => h('tr', null, h('td', null, M.num(x.A, 1) + '°'), h('td', null, M.num(x.L, 1)), h('td', null, f2(x.h)), h('td', null, f2(x.w)),
+            h('td', { class: same('s') ? 'same' : '' }, f4(x.s)), h('td', { class: same('c') ? 'same' : '' }, f4(x.c)), h('td', { class: same('t') ? 'same' : '' }, f4(x.t))))));
+        M.clear(find);
+        const Ls = new Set(log.map((x) => x.L));
+        if (allSameA && Ls.size >= 2) find.append(h('div', { class: 'u5-find', html: `발견! 경사로 길이가 달라도 <b>각이 ${M.num(log[0].A, 1)}°로 같으면 세 비는 똑같아요.</b> 이 비에 이름을 붙여요. <span style="color:${C1}"><b>sin ${M.num(log[0].A, 1)}°</b></span> = ${f4(log[0].s)}, <span style="color:${C2}"><b>cos</b></span> = ${f4(log[0].c)}, <span style="color:${C4}"><b>tan</b></span> = ${f4(log[0].t)}` }));
+        else if (!allSameA && log.length > 1) find.append(h('div', { class: 'u5-find', html: '각을 바꾸니 비가 달라졌죠? 비를 바꾸는 건 <b>길이가 아니라 각</b>이에요.' }));
+      }
+      el.append(h('div', { class: 'svgbox' }, svg),
+        h('div', { class: 'row', style: { marginTop: '12px' } },
+          h('div', { class: 'col' }, slA.el, slL.el,
+            h('div', { class: 'ctrls' },
+              M.btn('기준에 맞는 각 (4.7°)', () => { A = 4.7; slA.set(A); draw(); }, 'sm'),
+              M.btn('📏 이 경사로 기록', () => { if (log.length >= 7) log.shift(); log.push({ A, L, h: L * sin(A), w: L * cos(A), s: sin(A), c: cos(A), t: tan(A) }); drawLog(); }, 'primary'),
+              M.btn('기록 지우기', () => { log.length = 0; drawLog(); }, 'sm'))),
+          h('div', { class: 'col' }, read)),
+        h('div', { style: { marginTop: '12px' } }, logBox), find);
+      draw(); drawLog();
     },
   });
 
-  /* 2. 특수각의 삼각비 */
+  /* 2. 타일과 표지판에서 찾는 30°, 45°, 60° */
   M.reg('u5a2', {
-    unit: U, sec: 1, page: 156, kind: 'game', title: '30°, 45°, 60° 삼각비 표 채우기',
-    concept: `<p><b>45°</b>: 한 변이 1인 정사각형을 대각선으로 자르면 세 변이 1, 1, ${r(2)}인 직각이등변삼각형</p><p><b>30°, 60°</b>: 한 변이 2인 정삼각형을 높이로 자르면 세 변이 1, ${r(3)}, 2인 직각삼각형</p><p>sin 값은 ${fr(r(1), 2)}, ${fr(r(2), 2)}, ${fr(r(3), 2)} 로 커지고 cos 값은 그 반대 순서예요.</p>`,
+    unit: U, sec: 1, page: 156, kind: 'game', title: '타일과 표지판으로 30°, 45°, 60° 표 채우기',
+    scene: { icon: '✂', tag: '인테리어 가게', html: '한 변이 1인 <b>정사각형 타일</b>을 대각선으로 자르면 45° 조각이, 한 변이 2인 <b>정삼각형 양보 표지판</b>을 반으로 접으면 30°·60° 조각이 생겨요.', q: '조각의 세 변만 알면 30°, 45°, 60°의 삼각비를 모두 알아낼 수 있을까?' },
+    concept: `<p><b>45°</b>: 한 변이 1인 정사각형을 대각선으로 자르면 세 변이 1, 1, ${r(2)}인 직각이등변삼각형</p><p><b>30°, 60°</b>: 한 변이 2인 정삼각형을 반으로 접으면 세 변이 1, ${r(3)}, 2인 직각삼각형</p>
+      <div class="u5-tw"><table class="tbl"><tr><th></th><th>30°</th><th>45°</th><th>60°</th></tr><tr><th>sin</th><td>${fr(1, 2)}</td><td>${fr(r(2), 2)}</td><td>${fr(r(3), 2)}</td></tr><tr><th>cos</th><td>${fr(r(3), 2)}</td><td>${fr(r(2), 2)}</td><td>${fr(1, 2)}</td></tr><tr><th>tan</th><td>${fr(r(3), 3)}</td><td>1</td><td>${r(3)}</td></tr></table></div><p>sin 값은 커지고 cos 값은 같은 값들이 반대 순서로 놓여요.</p>`,
     mount(el) {
-      let fig = 45, sel = null;
+      let fig = 45, cut = false, sel = null;
       const figBox = h('div', { class: 'svgbox' });
+      const cutBtn = M.btn('', () => { cut = !cut; drawFig(); }, 'primary');
       function drawFig() {
-        const svg = M.svg(520, 400);
-        const T = (x, y, t, c = '#172033', sz = 22) => svg.append(s('text', { x, y, 'text-anchor': 'middle', 'font-size': sz, 'font-weight': 800, fill: c, text: t }));
+        const svg = M.svg(520, 420);
+        cutBtn.textContent = cut ? '↺ 다시 붙이기' : (fig === 45 ? '✂ 대각선으로 자르기' : '✂ 반으로 접어 자르기');
         if (fig === 45) {
-          const o = [130, 340], k = 260;
-          svg.append(s('rect', { x: o[0], y: o[1] - k, width: k, height: k, fill: 'none', stroke: '#c3cad8', 'stroke-width': 2, 'stroke-dasharray': '6 6' }));
-          svg.append(s('path', { d: `M${o[0]},${o[1]} H${o[0] + k} V${o[1] - k} Z`, fill: 'rgba(47,111,237,.12)', stroke: '#2f6fed', 'stroke-width': 4 }));
-          T(o[0] + k / 2, o[1] + 32, '1', C2); T(o[0] + k + 22, o[1] - k / 2, '1', C1); T(o[0] + k / 2 - 30, o[1] - k / 2 - 10, '√2', C3, 26);
-          svg.append(s('path', { d: M.arcPath(o[0], o[1], 46, 0, 45), fill: 'none', stroke: '#172033', 'stroke-width': 2 }));
-          T(o[0] + 70, o[1] - 14, '45°', '#172033', 18); T(o[0] + k - 30, o[1] - k + 60, '45°', '#172033', 18);
-          svg.append(s('path', { d: `M${o[0] + k - 20},${o[1]} V${o[1] - 20} H${o[0] + k}`, fill: 'none', stroke: '#172033', 'stroke-width': 2 }));
-          T(260, 30, '정사각형의 대각선으로 자르기', '#5b6680', 18);
+          const o = [120, 360], k = 250;
+          T(svg, 260, 34, cut ? '잘라 낸 조각 (직각이등변삼각형)' : '한 변이 1인 정사각형 타일', { c: SUB, sz: 18 });
+          const other = s('path', { d: `M${o[0]},${o[1]} V${o[1] - k} H${o[0] + k} Z`, fill: '#efe2c6', stroke: '#c9b48a', 'stroke-width': 3 });
+          other.style.transition = 'transform .6s, opacity .6s';
+          svg.append(other);
+          svg.append(s('path', { d: `M${o[0]},${o[1]} H${o[0] + k} V${o[1] - k} Z`, fill: cut ? 'rgba(42,98,212,.14)' : '#efe2c6', stroke: cut ? C2 : '#c9b48a', 'stroke-width': cut ? 4 : 3 }));
+          if (!cut) svg.append(s('line', { x1: o[0], y1: o[1], x2: o[0] + k, y2: o[1] - k, stroke: C1, 'stroke-width': 3, 'stroke-dasharray': '10 7' }));
+          T(svg, o[0] + k / 2, o[1] + 32, '1', { c: C2, sz: 24 }); T(svg, o[0] + k + 22, o[1] - k / 2, '1', { c: C1, sz: 24 });
+          if (cut) {
+            requestAnimationFrame(() => requestAnimationFrame(() => { other.style.transform = 'translate(-60px,-30px)'; other.style.opacity = '.35'; }));
+            T(svg, o[0] + k / 2 - 26, o[1] - k / 2 - 8, '√2', { c: C3, sz: 28, a: 'end' });
+            T(svg, o[0] + k / 2 + 4, o[1] - k / 2 + 64, '대각선 = √(1² + 1²) = √2', { c: C3, sz: 17, a: 'start' });
+            svg.append(s('path', { d: M.arcPath(o[0], o[1], 48, 0, 45), fill: 'none', stroke: INK, 'stroke-width': 2 }));
+            T(svg, o[0] + 72, o[1] - 12, '45°', { sz: 18 });
+            T(svg, o[0] + k - 26, o[1] - k + 66, '45°', { sz: 18 });
+            svg.append(s('path', { d: `M${o[0] + k - 20},${o[1]} V${o[1] - 20} H${o[0] + k}`, fill: 'none', stroke: INK, 'stroke-width': 2 }));
+          }
         } else {
-          const b = [100, 340], k = 300, hgt = k * Math.sqrt(3) / 2;
-          svg.append(s('path', { d: `M${b[0]},${b[1]} H${b[0] + k} L${b[0] + k / 2},${b[1] - hgt} Z`, fill: 'none', stroke: '#c3cad8', 'stroke-width': 2, 'stroke-dasharray': '6 6' }));
-          svg.append(s('path', { d: `M${b[0]},${b[1]} H${b[0] + k / 2} V${b[1] - hgt} Z`, fill: 'rgba(47,111,237,.12)', stroke: '#2f6fed', 'stroke-width': 4 }));
-          T(b[0] + k / 4, b[1] + 32, '1', C2); T(b[0] + k / 2 + 28, b[1] - hgt / 2, '√3', C1, 26); T(b[0] + k / 4 - 30, b[1] - hgt / 2 - 6, '2', C3, 26);
-          svg.append(s('path', { d: M.arcPath(b[0], b[1], 40, 0, 60), fill: 'none', stroke: '#172033', 'stroke-width': 2 }));
-          T(b[0] + 58, b[1] - 16, '60°', '#172033', 18); T(b[0] + k / 2 - 20, b[1] - hgt + 74, '30°', '#172033', 18);
-          svg.append(s('path', { d: `M${b[0] + k / 2 - 18},${b[1]} V${b[1] - 18} H${b[0] + k / 2}`, fill: 'none', stroke: '#172033', 'stroke-width': 2 }));
-          T(260, 30, '한 변이 2인 정삼각형을 높이로 자르기', '#5b6680', 18);
+          const b = [100, 370], k = 320, hg = k * Math.sqrt(3) / 2;
+          T(svg, 260, 34, cut ? '반으로 접은 조각 (30°·60°·90°)' : '한 변이 2인 정삼각형 양보 표지판', { c: SUB, sz: 18 });
+          const other = s('path', { d: `M${b[0] + k / 2},${b[1]} H${b[0] + k} L${b[0] + k / 2},${b[1] - hg} Z`, fill: '#fde8e2', stroke: C1, 'stroke-width': 3 });
+          other.style.transition = 'transform .6s, opacity .6s';
+          svg.append(other);
+          svg.append(s('path', { d: `M${b[0]},${b[1]} H${b[0] + k / 2} V${b[1] - hg} Z`, fill: cut ? 'rgba(42,98,212,.14)' : '#fde8e2', stroke: cut ? C2 : C1, 'stroke-width': cut ? 4 : 3 }));
+          if (!cut) {
+            svg.append(s('path', { d: `M${b[0]},${b[1]} H${b[0] + k} L${b[0] + k / 2},${b[1] - hg} Z`, fill: 'none', stroke: C1, 'stroke-width': 10, opacity: .25 }));
+            svg.append(s('line', { x1: b[0] + k / 2, y1: b[1], x2: b[0] + k / 2, y2: b[1] - hg, stroke: C1, 'stroke-width': 3, 'stroke-dasharray': '10 7' }));
+            T(svg, b[0] + k / 2, b[1] - hg / 3, '양보', { c: C1, sz: 30 });
+            T(svg, b[0] + k / 2, b[1] + 32, '2', { c: C2, sz: 24 });
+          } else {
+            requestAnimationFrame(() => requestAnimationFrame(() => { other.style.transform = 'translate(60px,0)'; other.style.opacity = '.3'; }));
+            T(svg, b[0] + k / 4, b[1] + 32, '1', { c: C2, sz: 24 });
+            T(svg, b[0] + k / 2 + 14, b[1] - hg / 2, '√3', { c: C1, sz: 28, a: 'start' });
+            T(svg, b[0] + k / 4 - 26, b[1] - hg / 2 - 6, '2', { c: C3, sz: 28 });
+            T(svg, b[0] + k / 2 + 14, b[1] - hg / 2 + 32, '높이 = √(2² − 1²)', { c: C1, sz: 16, a: 'start' });
+            svg.append(s('path', { d: M.arcPath(b[0], b[1], 40, 0, 60), fill: 'none', stroke: INK, 'stroke-width': 2 }));
+            T(svg, b[0] + 56, b[1] - 16, '60°', { sz: 18 });
+            T(svg, b[0] + k / 2 - 20, b[1] - hg + 80, '30°', { sz: 18 });
+            svg.append(s('path', { d: `M${b[0] + k / 2 - 18},${b[1]} V${b[1] - 18} H${b[0] + k / 2}`, fill: 'none', stroke: INK, 'stroke-width': 2 }));
+          }
         }
         M.clear(figBox).append(svg);
       }
@@ -86,131 +178,162 @@
       const ans = { sin: { 30: 'h', 45: 'r2', 60: 'r3' }, cos: { 30: 'r3', 45: 'r2', 60: 'h' }, tan: { 30: 't3', 45: 'one', 60: 's3' } };
       const filled = {};
       const table = h('table', { class: 'tbl ttable' });
-      const palette = h('div', { class: 'cards' });
-      const msg = h('div', { class: 'big', style: { minHeight: '40px' } }, '빈칸을 누르고 아래에서 값을 골라요.');
+      const palette = h('div', { class: 'cards u5-pal' });
+      const msg = h('div', { class: 'big', style: { minHeight: '40px' } }, '먼저 조각을 잘라 세 변을 알아낸 뒤, 빈칸을 눌러 값을 골라요.');
       function drawTable() {
         M.clear(table).append(h('tr', null, h('th', null, ''), ...[30, 45, 60].map((d) => h('th', { class: 'big' }, d + '°'))));
         ['sin', 'cos', 'tan'].forEach((f) => {
-          table.append(h('tr', null, h('th', { class: 'big' }, f + ' A'), ...[30, 45, 60].map((d) => {
+          table.append(h('tr', null, h('th', { class: 'big' }, f), ...[30, 45, 60].map((d) => {
             const key = f + d, done = filled[key];
-            return h('td', { class: 'cell' + (done ? ' ok' : '') + (sel === key ? ' sel' : ''), html: done ? V[ans[f][d]] : '?', onclick: () => { if (!done) { sel = key; msg.innerHTML = `<b>${f} ${d}°</b>의 값은?`; drawTable(); } } });
+            return h('td', { class: 'cell' + (done ? ' ok' : '') + (sel === key ? ' sel' : ''), html: done ? V[ans[f][d]] : '?', onclick: () => {
+              if (done) return;
+              sel = key;
+              const want = d === 45 ? 45 : 30;
+              if (fig !== want || !cut) msg.innerHTML = `<b>${f} ${d}°</b> → ${d === 45 ? '타일' : '표지판'} 조각을 ${cut && fig === want ? '' : '잘라서 '}보세요.`;
+              else msg.innerHTML = `<b>${f} ${d}°</b>의 값은? (조각의 변을 보며 ${f === 'sin' ? '높이 ÷ 빗변' : f === 'cos' ? '밑변 ÷ 빗변' : '높이 ÷ 밑변'})`;
+              drawTable();
+            } });
           })));
         });
       }
       Object.entries(V).forEach(([k, html]) => palette.append(h('button', { class: 'ncard', html, onclick: (e) => {
         if (!sel) { M.cheer('빈칸부터!', 'info'); return; }
         const f = sel.slice(0, 3), d = sel.slice(3);
-        if (ans[f][d] === k) { filled[sel] = true; sel = null; M.cheer(Object.keys(filled).length === 9 ? '표 완성!' : '정답!'); msg.textContent = Object.keys(filled).length === 9 ? '표 완성! 규칙이 보이나요?' : '좋아요! 다음 칸을 골라요.'; }
-        else { M.shake(e.currentTarget); M.cheer('그림의 변의 길이를 보세요', 'bad'); }
+        if (ans[f][d] === k) { filled[sel] = true; sel = null; const n = Object.keys(filled).length; M.cheer(n === 9 ? '표 완성!' : '정답!'); msg.textContent = n === 9 ? '표 완성! sin과 cos 줄에서 어떤 규칙이 보이나요?' : '좋아요! 다음 칸을 골라요.'; }
+        else { M.shake(e.currentTarget); M.cheer('조각의 변의 길이를 보세요', 'bad'); }
         drawTable();
       } })));
       el.append(h('div', { class: 'row' },
-        h('div', { class: 'col', style: { flex: '1 1 400px' } }, M.seg([{ label: '45° 만들기', value: 45 }, { label: '30°, 60° 만들기', value: 30 }], fig, (v) => { fig = v; drawFig(); }), figBox),
-        h('div', { class: 'col' }, table, msg, palette, M.btn('표 비우기', () => { for (const k in filled) delete filled[k]; sel = null; drawTable(); }, 'ghost'))));
+        h('div', { class: 'col', style: { flex: '1 1 380px' } },
+          M.seg([{ label: '정사각형 타일 (45°)', value: 45 }, { label: '양보 표지판 (30°, 60°)', value: 30 }], fig, (v) => { fig = v; cut = false; drawFig(); }),
+          figBox, h('div', { class: 'ctrls' }, cutBtn)),
+        h('div', { class: 'col' }, h('div', { class: 'u5-tw' }, table), msg, palette, M.btn('표 비우기', () => { for (const k in filled) delete filled[k]; sel = null; drawTable(); }, 'ghost'))));
       drawFig(); drawTable();
     },
   });
 
-  /* 3. 사분원으로 보는 삼각비 */
+  /* 3. 대관람차 곤돌라의 높이 : 반지름 1 → sin, cos, tan이 길이로 보인다 */
   M.reg('u5a3', {
-    unit: U, sec: 2, page: 160, kind: 'op', title: '반지름 1인 사분원에서 삼각비 읽기',
-    concept: `<p>반지름이 1인 사분원에서 각 x를 정하면</p><ul><li><span style="color:${C1}"><b>sin x</b></span> = 높이 PH, &nbsp;<span style="color:${C2}"><b>cos x</b></span> = 밑변 OH (빗변이 1이니까!)</li><li><span style="color:#7a4ff0"><b>tan x</b></span> = 접선 위의 길이 AT (밑변이 1인 삼각형 OAT)</li></ul><p>각이 커질수록 sin, tan은 커지고 cos은 작아져요. sin 0° = 0, cos 0° = 1, sin 90° = 1, cos 90° = 0, tan 90°는 정할 수 없어요.</p>`,
+    unit: U, sec: 2, page: 160, kind: 'op', title: '대관람차 곤돌라로 읽는 삼각비',
+    scene: { icon: '🎡', tag: '놀이공원 대관람차', html: '중심에서 곤돌라까지 <b>반지름을 1</b>이라고 해요. 곤돌라가 돌아 올라갈 때 중심보다 얼마나 높은지, 옆으로 얼마나 떨어져 있는지 읽어 봐요. 오른쪽 끝에는 중심에서 1만큼 떨어진 <b>안전 기둥</b>이 서 있어요.', q: '반지름이 1이면 sin, cos, tan 값이 어떤 길이로 바로 보일까?' },
+    concept: `<p>반지름이 1인 사분원에서 중심각이 x일 때</p><ul><li><span style="color:${C1}"><b>sin x</b></span> = 곤돌라의 높이 PH (빗변이 1이니까 ${fr('PH', '1')})</li><li><span style="color:${C2}"><b>cos x</b></span> = 중심에서 옆으로 떨어진 거리 OH</li><li><span style="color:${C4}"><b>tan x</b></span> = 중심에서 곤돌라 쪽으로 쏜 빛이 안전 기둥에 닿는 높이 AT (밑변이 1)</li></ul><p>x가 커지면 sin, tan은 커지고 cos는 작아져요. sin 0° = 0, cos 0° = 1, sin 90° = 1, cos 90° = 0이고, tan 90°는 빛이 기둥과 평행해져서 정할 수 없어요. 교과서 뒤의 <b>삼각비의 표</b>는 이 길이들을 재어 정리한 것이에요.</p>`,
     mount(el) {
       let th = 40;
       const OX = 70, OY = 500, R = 400;
-      const svg = M.svg(620, 540);
+      const svg = M.svg(640, 560);
       const layer = s('g');
-      const handle = s('circle', { r: 14, class: 'handle', stroke: '#172033' });
-      svg.append(s('path', { d: `M${OX},${OY} H${OX + R} A${R},${R} 0 0 0 ${OX},${OY - R} Z`, fill: '#f4f7fd', stroke: '#9aa3b5', 'stroke-width': 2 }));
-      svg.append(s('line', { x1: OX + R, y1: OY, x2: OX + R, y2: 10, stroke: '#c3b4f5', 'stroke-width': 2 }));
-      [0.2, 0.4, 0.6, 0.8, 1].forEach((t) => svg.append(s('text', { x: OX + t * R, y: OY + 22, class: 'tick', 'text-anchor': 'middle', text: t }), s('text', { x: OX - 8, y: OY - t * R + 5, class: 'tick', 'text-anchor': 'end', text: t })));
+      const handle = s('circle', { r: 18, class: 'handle', stroke: INK, fill: '#fff' });
+      /* 대관람차 바퀴(일부는 화면 밖) */
+      svg.append(s('circle', { cx: OX, cy: OY, r: R, fill: 'rgba(242,201,164,.10)', stroke: '#b58e5a', 'stroke-width': 6 }));
+      svg.append(s('circle', { cx: OX, cy: OY, r: R - 18, fill: 'none', stroke: '#d9c39c', 'stroke-width': 2 }));
+      for (let a = 0; a <= 90; a += 15) svg.append(s('line', { x1: OX, y1: OY, x2: OX + R * cos(a), y2: OY - R * sin(a), stroke: '#e3d3b4', 'stroke-width': 2 }));
+      svg.append(s('line', { x1: OX + R, y1: OY + 40, x2: OX + R, y2: 6, stroke: '#c3b4f5', 'stroke-width': 8 }));
+      T(svg, OX + R + 10, 26, '안전 기둥', { c: C4, a: 'start', sz: 15 });
+      [0.2, 0.4, 0.6, 0.8, 1].forEach((t) => { T(svg, OX + t * R, OY + 24, String(t), { c: SUB, sz: 14, w: 600 }); T(svg, OX - 10, OY - t * R + 5, String(t), { c: SUB, sz: 14, w: 600, a: 'end' }); });
+      svg.append(s('circle', { cx: OX, cy: OY, r: 10, fill: '#8a6a3a' }));
       svg.append(layer, handle);
-      const read = h('div', { class: 'col', style: { gap: '8px' } });
-      const sl = M.slider({ label: '각 x', min: 0, max: 90, value: th, fmt: (v) => v + '°', onInput: (v) => { th = v; draw(); } });
+      /* 오른쪽: 높이 기록 그래프 */
+      const mini = M.svg(320, 190, 'u5-mini');
+      const seen = new Map();
+      const read = h('div', { class: 'u5-read' });
+      const sl = M.slider({ label: '회전한 각 x', min: 0, max: 90, value: th, fmt: (v) => v + '°', onInput: (v) => { th = v; draw(); } });
+      function drawMini() {
+        M.clear(mini);
+        const X = (d) => 30 + d / 90 * 270, Y = (v) => 165 - v * 140;
+        mini.append(s('line', { x1: 30, y1: 165, x2: 305, y2: 165, stroke: '#8f7f66', 'stroke-width': 1.5 }), s('line', { x1: 30, y1: 15, x2: 30, y2: 165, stroke: '#8f7f66', 'stroke-width': 1.5 }));
+        [0, 30, 60, 90].forEach((d) => mini.append(s('text', { x: X(d), y: 182, 'text-anchor': 'middle', 'font-size': 12, fill: SUB, text: d + '°' })));
+        mini.append(s('text', { x: 24, y: Y(1) + 4, 'text-anchor': 'end', 'font-size': 12, fill: SUB, text: '1' }));
+        mini.append(s('text', { x: 300, y: 14, 'text-anchor': 'end', 'font-size': 13, 'font-weight': 700, fill: SUB, text: '돌려 본 각마다 찍히는 점' }));
+        seen.forEach((_, d) => { mini.append(s('circle', { cx: X(d), cy: Y(sin(d)), r: 3.5, fill: C1 }), s('circle', { cx: X(d), cy: Y(cos(d)), r: 3.5, fill: C2 })); });
+        mini.append(s('line', { x1: X(th), y1: 15, x2: X(th), y2: 165, stroke: '#d9b166', 'stroke-width': 2, 'stroke-dasharray': '4 4' }));
+        mini.append(s('text', { x: 40, y: 34, 'font-size': 13, 'font-weight': 800, fill: C1, text: '● 높이(sin)' }), s('text', { x: 130, y: 34, 'font-size': 13, 'font-weight': 800, fill: C2, text: '● 옆 거리(cos)' }));
+      }
       function draw() {
+        seen.set(th, true);
         M.clear(layer);
         const px = OX + R * cos(th), py = OY - R * sin(th);
-        const T = (x, y, t, c, anc = 'middle', sz = 20) => layer.append(s('text', { x, y, 'text-anchor': anc, 'font-size': sz, 'font-weight': 800, fill: c, text: t }));
         if (th < 90) {
           const ty = OY - R * tan(th);
-          layer.append(s('line', { x1: OX, y1: OY, x2: OX + R, y2: Math.max(ty, -400), stroke: '#9aa3b5', 'stroke-width': 2, 'stroke-dasharray': '6 5' }));
-          layer.append(s('line', { x1: OX + R, y1: OY, x2: OX + R, y2: Math.max(ty, 0), stroke: '#7a4ff0', 'stroke-width': 7 }));
-          if (ty > 20) T(OX + R + 12, (OY + ty) / 2, `tan = ${tan(th).toFixed(4)}`, '#7a4ff0', 'start', 18);
-          else T(OX + R - 10, 30, `tan = ${tan(th).toFixed(4)} ↑`, '#7a4ff0', 'end', 18);
-          if (ty > 0) T(OX + R + 12, ty + 6, 'T', '#7a4ff0', 'start');
+          layer.append(s('line', { x1: OX, y1: OY, x2: OX + R, y2: Math.max(ty, -400), stroke: '#f0b400', 'stroke-width': 2.5, 'stroke-dasharray': '7 5' }));
+          layer.append(s('line', { x1: OX + R, y1: OY, x2: OX + R, y2: Math.max(ty, 0), stroke: C4, 'stroke-width': 8 }));
+          if (ty > 24) { T(layer, OX + R + 14, ty + 6, 'T', { c: C4, a: 'start' }); T(layer, OX + R + 14, Math.max(ty + 34, (OY + ty) / 2), `tan = ${f4(tan(th))}`, { c: C4, a: 'start', sz: 17 }); }
+          else T(layer, OX + R + 14, 60, `tan = ${f4(tan(th))} ↑`, { c: C4, a: 'start', sz: 17 });
         }
-        T(OX + R + 12, OY + 22, 'A', '#172033', 'start');
-        layer.append(s('line', { x1: OX, y1: OY, x2: px, y2: py, stroke: C3, 'stroke-width': 4 }));
-        layer.append(s('line', { x1: OX, y1: OY, x2: px, y2: OY, stroke: C2, 'stroke-width': 7 }));
-        layer.append(s('line', { x1: px, y1: OY, x2: px, y2: py, stroke: C1, 'stroke-width': 7 }));
-        if (th > 0 && th < 90) layer.append(s('path', { d: `M${px - 14},${OY} V${OY - 14} H${px}`, fill: 'none', stroke: '#172033', 'stroke-width': 2 }));
-        layer.append(s('path', { d: M.arcPath(OX, OY, 50, 0, th), fill: 'none', stroke: '#172033', 'stroke-width': 2 }));
-        T(OX + 60, OY - 12, th + '°', '#172033', 'start', 18);
-        T(OX - 16, OY + 22, 'O', '#172033');
-        T(px, OY + 44, 'H', '#172033');
-        T(px + 16, py - 10, 'P', '#172033', 'start');
-        T((OX + px) / 2 - 18, (OY + py) / 2 - 10, '1', C3, 'end');
+        T(layer, OX + R + 12, OY + 26, 'A', { a: 'start' });
+        layer.append(s('line', { x1: OX, y1: OY, x2: px, y2: py, stroke: C3, 'stroke-width': 5 }));
+        layer.append(s('line', { x1: OX, y1: OY, x2: px, y2: OY, stroke: C2, 'stroke-width': 8 }));
+        layer.append(s('line', { x1: px, y1: OY, x2: px, y2: py, stroke: C1, 'stroke-width': 8 }));
+        if (th > 0 && th < 90) layer.append(s('path', { d: `M${px - 14},${OY} V${OY - 14} H${px}`, fill: 'none', stroke: INK, 'stroke-width': 2 }));
+        layer.append(s('path', { d: M.arcPath(OX, OY, 50, 0, th), fill: 'none', stroke: INK, 'stroke-width': 2 }));
+        T(layer, OX + 60, OY - 12, th + '°', { a: 'start', sz: 18 });
+        T(layer, OX - 18, OY + 24, 'O'); T(layer, px, OY + 46, 'H');
+        T(layer, (OX + px) / 2 - 14, (OY + py) / 2 - 10, '1', { c: C3, a: 'end', sz: 24 });
+        /* 곤돌라 */
+        layer.append(s('path', { d: `M${px},${py} v14`, stroke: INK, 'stroke-width': 3 }), s('rect', { x: px - 22, y: py + 14, width: 44, height: 34, rx: 9, fill: '#e8907a', stroke: INK, 'stroke-width': 2.5 }), s('rect', { x: px - 14, y: py + 20, width: 28, height: 12, rx: 3, fill: '#fff' }));
+        T(layer, px + 28, py - 8, 'P', { a: 'start' });
         handle.setAttribute('cx', px); handle.setAttribute('cy', py);
         M.clear(read).append(
-          h('div', { class: 'big', html: `<span style="color:${C1}">sin ${th}°</span> = PH = <b>${sin(th).toFixed(4)}</b>` }),
-          h('div', { class: 'big', html: `<span style="color:${C2}">cos ${th}°</span> = OH = <b>${cos(th).toFixed(4)}</b>` }),
-          h('div', { class: 'big', html: `<span style="color:#7a4ff0">tan ${th}°</span> = AT = <b>${th === 90 ? '정할 수 없어요' : tan(th).toFixed(4)}</b>` }),
-          M.info('교과서 272쪽 삼각비의 표와 비교해 보세요. 소수 넷째 자리까지 같아요!'));
+          h('div', { class: 'rr' }, h('span', { html: `곤돌라 높이 PH = <span style="color:${C1}">sin ${th}°</span>` }), h('b', null, f4(sin(th)))),
+          h('div', { class: 'rr' }, h('span', { html: `옆 거리 OH = <span style="color:${C2}">cos ${th}°</span>` }), h('b', null, f4(cos(th)))),
+          h('div', { class: 'rr' }, h('span', { html: `기둥의 빛 AT = <span style="color:${C4}">tan ${th}°</span>` }), h('b', null, th === 90 ? '정할 수 없음' : f4(tan(th)))));
+        drawMini();
       }
       M.drag(svg, handle, (pt) => {
         const ang = Math.round(M.deg(Math.atan2(OY - pt.y, pt.x - OX)));
         th = Math.max(0, Math.min(90, ang)); sl.set(th); draw();
       });
-      el.append(h('div', { class: 'row' }, h('div', { class: 'svgbox', style: { flex: '1 1 420px', maxWidth: '640px' } }, svg),
-        h('div', { class: 'col' }, h('div', { class: 'muted' }, '점 P를 끌거나 슬라이더를 움직여요'), sl.el, read,
-          h('div', { class: 'ctrls' }, ...[0, 30, 45, 60, 90].map((d) => M.btn(d + '°', () => { th = d; sl.set(d); draw(); }, 'sm'))))));
+      el.append(h('div', { class: 'row' }, h('div', { class: 'svgbox', style: { flex: '1 1 420px', maxWidth: '660px' } }, svg),
+        h('div', { class: 'col' }, h('div', { class: 'muted' }, '곤돌라를 끌어 돌리거나 슬라이더를 움직여요'), sl.el,
+          h('div', { class: 'ctrls' }, ...[0, 30, 45, 60, 90].map((d) => M.btn(d + '°', () => { th = d; sl.set(d); draw(); }, 'sm')), M.btn('점 지우기', () => { seen.clear(); draw(); }, 'sm ghost')),
+          read, mini, M.info('곤돌라를 천천히 끝까지 돌려 보세요. 높이는 0 → 1, 옆 거리는 1 → 0으로 바뀌어요.'))));
       draw();
     },
   });
 
-  /* 4. 높이 측정 미션 */
+  /* 4. 올려다보고 높이 재기 */
   M.reg('u5a4', {
-    unit: U, sec: 3, page: 166, kind: 'game', title: '직접 올려다보고 높이 재기',
-    concept: `<p>직접 잴 수 없는 높이도 <b>거리</b>와 <b>올려본각</b>만 알면 구할 수 있어요.</p><p class="eq">높이 = (거리) × tan(올려본각) + (눈높이)</p>`,
+    unit: U, sec: 3, page: 166, kind: 'game', title: '각도기 앱으로 올려다보고 높이 재기',
+    scene: { icon: '📐', tag: '운동장 측량 미션', html: '나무, 국기 게양대, 학교 건물의 높이를 줄자로 잴 수는 없어요. 대신 <b>떨어진 거리</b>는 걸어서 재고, 스마트폰 각도기 앱으로 꼭대기를 <b>올려다본 각</b>을 재요.', q: '거리와 올려본각만으로 높이를 알아낼 수 있을까?' },
+    concept: `<p>직접 잴 수 없는 높이도 <b>수평 거리</b>와 <b>올려본각</b>만 알면 구할 수 있어요. 눈높이에서 꼭대기까지는 직각삼각형의 높이니까</p><p class="eq">높이 = (거리) × tan(올려본각) + (눈높이)</p><p>경사로에서 발견한 "높이 ÷ 수평 = tan"을 거꾸로 쓴 거예요.</p>`,
     mount(el) {
       let m, th = 20, aimed = false, shown = false;
       const W = 920, H = 430, GY = 395, S = 17, OXp = 90;
       const svg = M.svg(W, H);
       const info = h('div', { class: 'col', style: { gap: '8px' } });
       const sl = M.slider({ label: '올려본각', min: 1, max: 75, value: th, fmt: (v) => v + '°', onInput: (v) => { th = v; draw(); } });
+      const NAMES = { tree: '은행나무', bld: '학교 건물', flag: '국기 게양대' };
       function gen() {
         m = { d: M.rand(12, 26), H: M.rand(90, 190) / 10, eye: 1.6, kind: M.pick(['tree', 'bld', 'flag']) };
         th = 20; sl.set(20); aimed = false; shown = false; draw();
       }
       function draw() {
         M.clear(svg);
-        svg.append(s('rect', { x: 0, y: 0, width: W, height: GY, fill: '#eef5ff' }), s('rect', { x: 0, y: GY, width: W, height: H - GY, fill: '#b8dcae' }));
+        svg.append(s('rect', { x: 0, y: 0, width: W, height: GY, fill: '#eaf2fb' }), s('rect', { x: 0, y: GY, width: W, height: H - GY, fill: '#cfe3bf' }));
         const tx = OXp + m.d * S, topY = GY - m.H * S, eyeY = GY - m.eye * S;
         if (m.kind === 'tree') {
           svg.append(s('rect', { x: tx - 9, y: GY - m.H * S * 0.45, width: 18, height: m.H * S * 0.45, fill: '#8a5a3b' }));
-          svg.append(s('path', { d: `M${tx},${topY} L${tx + 55},${GY - m.H * S * 0.4} L${tx - 55},${GY - m.H * S * 0.4} Z`, fill: '#2e9b57' }));
+          svg.append(s('path', { d: `M${tx},${topY} L${tx + 55},${GY - m.H * S * 0.4} L${tx - 55},${GY - m.H * S * 0.4} Z`, fill: '#d9a62e' }));
         } else if (m.kind === 'bld') {
-          svg.append(s('rect', { x: tx, y: topY, width: 110, height: m.H * S, fill: '#9aa6b8' }));
-          for (let y = topY + 14; y < GY - 20; y += 30) for (let x = tx + 14; x < tx + 100; x += 30) svg.append(s('rect', { x, y, width: 16, height: 16, fill: '#e6eef9' }));
+          svg.append(s('rect', { x: tx, y: topY, width: 110, height: m.H * S, fill: '#b9a88c' }));
+          for (let y = topY + 14; y < GY - 20; y += 30) for (let x = tx + 14; x < tx + 100; x += 30) svg.append(s('rect', { x, y, width: 16, height: 16, fill: '#f4ecdc' }));
         } else {
-          svg.append(s('rect', { x: tx - 3, y: topY, width: 6, height: m.H * S, fill: '#6b7489' }), s('rect', { x: tx + 3, y: topY + 4, width: 60, height: 38, fill: '#e5484d' }));
+          svg.append(s('rect', { x: tx - 3, y: topY, width: 6, height: m.H * S, fill: '#6b5a48' }), s('rect', { x: tx + 3, y: topY + 4, width: 60, height: 38, fill: '#fff', stroke: '#6b5a48' }), s('circle', { cx: tx + 33, cy: topY + 23, r: 10, fill: C1 }));
         }
-        svg.append(s('circle', { cx: tx, cy: topY, r: 6, fill: '#172033' }));
-        // 사람
-        svg.append(s('circle', { cx: OXp, cy: eyeY - 2, r: 10, fill: '#f6d2b5', stroke: '#172033', 'stroke-width': 2 }));
-        svg.append(s('path', { d: `M${OXp},${eyeY + 8} V${GY - 12} M${OXp},${GY - 12} L${OXp - 8},${GY} M${OXp},${GY - 12} L${OXp + 8},${GY} M${OXp},${eyeY + 16} L${OXp + 12},${eyeY + 6}`, stroke: '#172033', 'stroke-width': 4, 'stroke-linecap': 'round', fill: 'none' }));
-        // 시선
+        svg.append(s('circle', { cx: tx, cy: topY, r: 6, fill: INK }));
+        svg.append(s('circle', { cx: OXp, cy: eyeY - 2, r: 10, fill: '#f6d2b5', stroke: INK, 'stroke-width': 2 }));
+        svg.append(s('path', { d: `M${OXp},${eyeY + 8} V${GY - 12} M${OXp},${GY - 12} L${OXp - 8},${GY} M${OXp},${GY - 12} L${OXp + 8},${GY} M${OXp},${eyeY + 16} L${OXp + 12},${eyeY + 6}`, stroke: INK, 'stroke-width': 4, 'stroke-linecap': 'round', fill: 'none' }));
         const reach = eyeY - m.d * S * tan(th);
         const hitH = m.d * tan(th) + m.eye;
         aimed = Math.abs(hitH - m.H) < 0.35;
-        svg.append(s('line', { x1: OXp, y1: eyeY, x2: tx, y2: reach, stroke: aimed ? '#12a36d' : '#e8772e', 'stroke-width': 3, 'stroke-dasharray': aimed ? '0' : '8 6' }));
-        svg.append(s('line', { x1: OXp, y1: eyeY, x2: tx, y2: eyeY, stroke: '#2f6fed', 'stroke-width': 2, 'stroke-dasharray': '5 5' }));
-        svg.append(s('path', { d: M.arcPath(OXp, eyeY, 60, 0, th), fill: 'none', stroke: '#172033', 'stroke-width': 2 }));
-        svg.append(s('text', { x: OXp + 68, y: eyeY - 8, 'font-size': 18, 'font-weight': 800, text: th + '°' }));
-        svg.append(s('text', { x: (OXp + tx) / 2, y: GY + 26, 'text-anchor': 'middle', 'font-size': 18, 'font-weight': 800, fill: '#172033', text: `거리 ${m.d} m` }));
-        svg.append(s('line', { x1: OXp, y1: GY + 8, x2: tx, y2: GY + 8, stroke: '#172033', 'stroke-width': 1.5 }));
-        svg.append(s('text', { x: OXp - 18, y: (eyeY + GY) / 2 + 6, 'text-anchor': 'end', 'font-size': 14, fill: '#5b6680', text: '1.6 m' }));
-        if (shown) svg.append(s('text', { x: tx + (m.kind === 'bld' ? 120 : 70), y: topY + 20, 'font-size': 20, 'font-weight': 800, fill: '#e5484d', text: `실제 ${M.num(m.H, 1)} m` }));
+        svg.append(s('line', { x1: OXp, y1: eyeY, x2: tx, y2: reach, stroke: aimed ? C3 : '#e07a2e', 'stroke-width': 3, 'stroke-dasharray': aimed ? '0' : '8 6' }));
+        svg.append(s('line', { x1: OXp, y1: eyeY, x2: tx, y2: eyeY, stroke: C2, 'stroke-width': 2, 'stroke-dasharray': '5 5' }));
+        svg.append(s('path', { d: M.arcPath(OXp, eyeY, 60, 0, th), fill: 'none', stroke: INK, 'stroke-width': 2 }));
+        T(svg, OXp + 68, eyeY - 8, th + '°', { a: 'start', sz: 18 });
+        T(svg, (OXp + tx) / 2, GY + 26, `걸어서 잰 거리 ${m.d} m`, { sz: 18 });
+        svg.append(s('line', { x1: OXp, y1: GY + 8, x2: tx, y2: GY + 8, stroke: INK, 'stroke-width': 1.5 }));
+        T(svg, OXp - 18, (eyeY + GY) / 2 + 6, '눈높이 1.6 m', { a: 'end', sz: 14, c: SUB, w: 600 });
+        T(svg, tx, Math.max(24, topY - 14), NAMES[m.kind], { sz: 16, c: SUB });
+        if (shown) T(svg, tx + (m.kind === 'bld' ? 120 : 70), topY + 26, `실제 ${M.num(m.H, 1)} m`, { a: 'start', c: C1 });
         const t4 = +tan(th).toFixed(4);
         const est = m.d * t4 + m.eye;
         M.clear(info).append(
@@ -218,7 +341,7 @@
           aimed ? h('div', { class: 'panel' },
             h('div', { class: 'big', html: `tan ${th}° ≈ ${t4.toFixed(4)}` }),
             h('div', { class: 'big', html: `높이 ≈ ${m.d} × ${t4.toFixed(4)} + 1.6` }),
-            h('div', { class: 'eq good', html: `≈ ${est.toFixed(2)} m` })) : null);
+            h('div', { class: 'eq good', html: `≈ ${est.toFixed(2)} m` })) : M.info('모둠별로 높이를 먼저 어림해 보고, 조준한 뒤 계산 결과와 비교해 보세요.'));
       }
       el.append(h('div', { class: 'svgbox' }, svg), h('div', { class: 'row', style: { marginTop: '12px' } },
         h('div', { class: 'col' }, sl.el, h('div', { class: 'ctrls' }, M.btn('− 1°', () => { th = Math.max(1, th - 1); sl.set(th); draw(); }), M.btn('+ 1°', () => { th = Math.min(75, th + 1); sl.set(th); draw(); }), M.btn('실제 높이 공개', () => { shown = true; draw(); }, 'ghost'), M.btn('새 미션 ▶', gen, 'primary'))),
@@ -227,65 +350,183 @@
     },
   });
 
-  /* 4-2. 삼각비로 삼각형 넓이 */
-  M.reg('u5a6', {
-    unit: U, sec: 3, page: 169, kind: 'op', title: '두 변과 끼인각으로 넓이 구하기',
-    concept: `<p>두 변의 길이 b, c와 그 끼인각 ∠A를 알면 높이를 직접 재지 않아도 돼요. 높이 h = b sin A</p>
-      <ul><li>∠A가 예각: S = ${fr(1, 2)}bc sin A</li><li>∠A가 둔각: S = ${fr(1, 2)}bc sin(180° − A)</li></ul>`,
+  /* 4-2. 사다리 안전 각도 : 높이 = 길이 × sin, 거리 = 길이 × cos */
+  M.reg('u5a7', {
+    unit: U, sec: 3, page: 167, order: 1, kind: 'op', title: '사다리를 몇 도로 세워야 창문에 닿을까?',
+    scene: { icon: '🪜', tag: '2층 창문 청소', html: '사다리는 바닥과 <b>약 75°</b>로 세워야 안전해요. 너무 눕히면 미끄러지고, 너무 세우면 뒤로 넘어가요. 바닥에서 <b>5.5 m</b> 높이의 창문틀까지 닿아야 해요.', q: '사다리 길이와 각만 알면, 벽에 닿는 높이와 벽에서 떨어질 거리를 미리 알 수 있을까?' },
+    concept: `<p>길이가 L인 사다리를 바닥과 각 θ로 세우면 사다리가 빗변인 직각삼각형이 생겨요.</p><p class="eq">닿는 높이 = L × <span style="color:${C1}">sin θ</span>, &nbsp; 벽까지 거리 = L × <span style="color:${C2}">cos θ</span></p><p>sin θ = ${fr('높이', 'L')}, cos θ = ${fr('거리', 'L')} 을 거꾸로 쓴 식이에요. 빗변과 한 각을 알면 나머지 두 변을 구할 수 있어요.</p>`,
     mount(el) {
-      let A = 60, b = 4, c = 6;
-      const svg = M.svg(640, 400);
-      const out = h('div', { class: 'col', style: { gap: '8px' } });
-      const SP = { 30: fr(1, 2), 45: fr(r(2), 2), 60: fr(r(3), 2) };
+      let L = 5, th = 60;
+      const WIN = 5.5;
+      const W = 720, H = 500, WX = 600, GY = 460, S = 52;
+      const svg = M.svg(W, H);
+      const read = h('div', { class: 'u5-read' });
+      const status = h('div');
+      const foot = s('circle', { r: 16, class: 'handle', stroke: INK, fill: '#fff' });
+      const slT = M.slider({ label: '각 θ', min: 40, max: 88, value: th, fmt: (v) => v + '°', onInput: (v) => { th = v; draw(); } });
+      const tried = {};
+      const triedBox = h('div');
       function draw() {
         M.clear(svg);
-        const S = 44, ax = A > 90 ? 290 : 120, ay = 340;
-        const B = [ax + c * S, ay], Cc = [ax + b * S * cos(A), ay - b * S * sin(A)];
-        const hx = Cc[0];
-        svg.append(s('line', { x1: Math.min(ax, hx) - 10, y1: ay, x2: B[0] + 10, y2: ay, stroke: '#d5d9e3', 'stroke-width': 2, 'stroke-dasharray': '5 5' }));
-        svg.append(s('path', { d: `M${ax},${ay} L${B[0]},${B[1]} L${Cc[0]},${Cc[1]} Z`, fill: 'rgba(47,111,237,.12)', stroke: '#2f6fed', 'stroke-width': 4 }));
-        if (A !== 90) {
-          svg.append(s('line', { x1: hx, y1: Cc[1], x2: hx, y2: ay, stroke: C1, 'stroke-width': 3, 'stroke-dasharray': '7 5' }));
-          svg.append(s('path', { d: `M${hx + (A > 90 ? 14 : -14)},${ay} V${ay - 14} H${hx}`, fill: 'none', stroke: C1, 'stroke-width': 2 }));
-        }
-        svg.append(s('path', { d: M.arcPath(ax, ay, 34, 0, A), fill: 'none', stroke: '#172033', 'stroke-width': 2 }));
-        const T = (x, y, t, c2 = '#172033', anc = 'middle') => svg.append(s('text', { x, y, 'text-anchor': anc, 'font-size': 20, 'font-weight': 800, fill: c2, text: t }));
-        T(ax - 4, ay + 26, 'A'); T(B[0] + 6, ay + 26, 'B'); T(Cc[0], Cc[1] - 12, 'C');
-        T(ax + 42, ay - 10, A + '°', '#172033', 'start');
-        T((ax + B[0]) / 2, ay + 30, `c = ${c}`, C2);
-        T((ax + Cc[0]) / 2 - 14, (ay + Cc[1]) / 2, `b = ${b}`, C3, 'end');
-        if (A !== 90) T(hx + (A > 90 ? -10 : 10), (ay + Cc[1]) / 2, 'h', C1, A > 90 ? 'end' : 'start');
-        const ref = A > 90 ? 180 - A : A, sa = sin(ref);
-        const area = 0.5 * b * c * sa;
-        M.clear(out).append(
-          h('div', { class: 'big', html: `높이 h = b × sin ${A > 90 ? `(180° − ${A}°)` : A + '°'} = ${b} × ${sa.toFixed(4)} ≈ ${(b * sa).toFixed(2)}` }),
-          h('div', { class: 'eq', html: `S = ${fr(1, 2)} × ${b} × ${c} × sin ${ref}° ≈ <span class="good">${area.toFixed(2)}</span>` }),
-          SP[ref] ? M.info(`특수각이에요! sin ${ref}° = ${SP[ref]} 이므로 S = ${fr(1, 2)} × ${b} × ${c} × ${SP[ref]} 로 정확한 값도 구해 봐요.`) : null,
-          A === 90 ? M.info('∠A = 90°이면 sin 90° = 1, 직각삼각형 넓이 ½ × b × c와 같아요.') : null);
+        svg.append(s('rect', { x: 0, y: 0, width: W, height: GY, fill: '#f6efe2' }));
+        svg.append(s('rect', { x: WX, y: 0, width: W - WX, height: GY, fill: '#d9c7a6' }));
+        for (let y = GY - 26; y > 0; y -= 26) svg.append(s('line', { x1: WX, y1: y, x2: W, y2: y, stroke: '#c8b38c', 'stroke-width': 1 }));
+        svg.append(s('rect', { x: 0, y: GY, width: W, height: H - GY, fill: '#a88a5a' }));
+        /* 안전 범위 부채꼴(70~80°) */
+        const fx = WX - L * cos(th) * S;
+        svg.append(s('path', { d: `M${fx},${GY} L${fx + 90 * cos(70)},${GY - 90 * sin(70)} A90,90 0 0 0 ${fx + 90 * cos(80)},${GY - 90 * sin(80)} Z`, fill: 'rgba(17,137,92,.18)' }));
+        /* 창문 */
+        const wy = GY - WIN * S;
+        svg.append(s('rect', { x: WX + 14, y: wy - 70, width: 90, height: 70, fill: '#cfe3f5', stroke: '#6b5a48', 'stroke-width': 4 }));
+        svg.append(s('line', { x1: WX - 40, y1: wy, x2: WX + 110, y2: wy, stroke: C1, 'stroke-width': 2, 'stroke-dasharray': '6 5' }));
+        T(svg, WX - 46, wy + 6, `창문틀 ${WIN} m`, { a: 'end', c: C1, sz: 16 });
+        /* 사다리 */
+        const tx = WX, ty = GY - L * sin(th) * S;
+        const n = Math.round(L * 2), ux = (tx - fx) / n, uy = (ty - GY) / n;
+        const ox = 9 * sin(th), oy = 9 * cos(th);
+        svg.append(s('line', { x1: fx - ox, y1: GY - oy, x2: tx - ox, y2: ty - oy, stroke: '#8a5a3b', 'stroke-width': 6, 'stroke-linecap': 'round' }));
+        svg.append(s('line', { x1: fx + ox, y1: GY + oy, x2: tx + ox, y2: ty + oy, stroke: '#8a5a3b', 'stroke-width': 6, 'stroke-linecap': 'round' }));
+        for (let i = 1; i < n; i++) svg.append(s('line', { x1: fx + ux * i - ox, y1: GY + uy * i - oy, x2: fx + ux * i + ox, y2: GY + uy * i + oy, stroke: '#8a5a3b', 'stroke-width': 4 }));
+        /* 높이·거리 */
+        svg.append(s('line', { x1: WX - 4, y1: GY, x2: WX - 4, y2: ty, stroke: C1, 'stroke-width': 6, opacity: .85 }));
+        svg.append(s('line', { x1: fx, y1: GY + 18, x2: WX, y2: GY + 18, stroke: C2, 'stroke-width': 5 }));
+        svg.append(s('path', { d: M.arcPath(fx, GY, 54, 0, th), fill: 'none', stroke: INK, 'stroke-width': 2 }));
+        T(svg, fx - 12, GY - 14, th + '°', { a: 'end', sz: 20 });
+        T(svg, (fx + WX) / 2, GY + 36, f2(L * cos(th)) + ' m', { c: '#fff', sz: 17 });
+        svg.append(s('rect', { x: WX + 6, y: (GY + ty) / 2 - 20, width: 96, height: 30, rx: 8, fill: '#fff', opacity: .9 })); T(svg, WX + 54, (GY + ty) / 2 + 2, f2(L * sin(th)) + ' m', { c: C1, sz: 19 });
+        T(svg, (fx + tx) / 2 - 18, (GY + ty) / 2 - 4, `사다리 ${L} m`, { a: 'end', c: '#8a5a3b', sz: 18 });
+        foot.setAttribute('cx', fx); foot.setAttribute('cy', GY);
+        svg.append(foot);
+        const hgt = L * sin(th), reach = hgt >= WIN - 1e-9;
+        const safe = th >= 70 && th <= 80 ? 'ok' : th < 70 ? 'no' : 'mid';
+        M.clear(read).append(
+          h('div', { class: 'rr' }, h('span', { html: `닿는 높이 = ${L} × <span style="color:${C1}">sin ${th}°</span>` }), h('b', null, f2(hgt) + ' m')),
+          h('div', { class: 'rr' }, h('span', { html: `벽까지 거리 = ${L} × <span style="color:${C2}">cos ${th}°</span>` }), h('b', null, f2(L * cos(th)) + ' m')));
+        M.clear(status).append(h('div', { class: 'ctrls' },
+          h('span', { class: 'u5-pass ' + safe }, safe === 'ok' ? '안전한 각도' : safe === 'no' ? '너무 눕혔어요: 미끄러질 위험' : '너무 세웠어요: 넘어갈 위험'),
+          h('span', { class: 'u5-pass ' + (reach ? 'ok' : 'no') }, reach ? '창문틀에 닿아요' : '창문틀에 못 닿아요')));
+        if (th === 75) { tried[L] = hgt; drawTried(); }
       }
+      function drawTried() {
+        M.clear(triedBox);
+        const ks = Object.keys(tried).map(Number).sort((a, b) => a - b);
+        if (!ks.length) { triedBox.append(M.info('<b>미션</b> 75°로 세웠을 때 창문틀(5.5 m)에 닿는 <b>가장 짧은 사다리</b>는? 사다리를 바꿔 가며 "75°로 세우기"를 눌러 보세요.')); return; }
+        triedBox.append(h('div', { class: 'u5-tw' }, h('table', { class: 'tbl u5-log' },
+          h('tr', null, h('th', null, '사다리'), h('th', null, '75°일 때 높이'), h('th', null, '창문틀')),
+          ks.map((k) => h('tr', null, h('td', null, k + ' m'), h('td', null, `${k} × ${f4(sin(75))} = ${f2(tried[k])} m`), h('td', { class: tried[k] >= WIN ? 'same' : '' }, tried[k] >= WIN ? '닿음' : '못 닿음'))))));
+        const okL = ks.filter((k) => tried[k] >= WIN), noL = ks.filter((k) => tried[k] < WIN);
+        if (okL.length && noL.length && Math.min(...okL) === Math.max(...noL) + 1) triedBox.append(h('div', { class: 'u5-find', html: `정답! <b>${Math.min(...okL)} m 사다리</b>부터 닿아요. 사다리를 세워 보지 않아도 <b>길이 × sin 75°</b>만 계산하면 미리 알 수 있죠.` }));
+      }
+      M.drag(svg, foot, (pt) => {
+        const d = Math.max(L * cos(88), Math.min(L * cos(40), (WX - pt.x) / S));
+        th = Math.round(M.deg(Math.acos(d / L))); th = Math.max(40, Math.min(88, th)); slT.set(th); draw();
+      });
+      el.append(h('div', { class: 'row' },
+        h('div', { class: 'svgbox', style: { flex: '1 1 420px', maxWidth: '700px' } }, svg),
+        h('div', { class: 'col' },
+          h('div', { class: 'muted' }, '사다리 발(흰 동그라미)을 끌거나 슬라이더를 움직여요'),
+          M.seg([4, 5, 6, 7].map((v) => ({ label: `사다리 ${v} m`, value: v })), L, (v) => { L = v; draw(); }),
+          slT.el, h('div', { class: 'ctrls' }, M.btn('75°로 세우기', () => { th = 75; slT.set(75); draw(); }, 'primary')),
+          read, status, triedBox)));
+      draw(); drawTried();
+    },
+  });
+
+  /* 4-3. 경첩 울타리 텃밭 : 넓이 = ½ab sinC */
+  M.reg('u5a6', {
+    unit: U, sec: 3, page: 169, order: 2, kind: 'op', title: '울타리를 벌려 삼각형 텃밭 만들기',
+    scene: { icon: '🌱', tag: '학교 텃밭', html: '길이가 정해진 울타리 두 개를 <b>경첩</b>으로 이어 담장 모퉁이 대신 세우고, 끝을 줄로 묶어 삼각형 텃밭을 만들어요. 울타리를 벌리는 각도만 바꿀 수 있어요.', q: '몇 도로 벌려야 텃밭이 가장 넓을까? 30°와 150°로 벌리면 넓이는 어떻게 다를까?' },
+    concept: `<p>두 변의 길이 a, b와 그 끼인각 C를 알면 높이를 직접 재지 않아도 돼요. 높이 h = a × sin C 이니까</p><ul><li>C가 예각: S = ${fr(1, 2)}ab sin C</li><li>C가 둔각: S = ${fr(1, 2)}ab sin(180° − C)</li></ul><p>그래서 넓이는 <b>90°일 때 가장 크고</b>, 30°와 150°처럼 <b>합이 180°인 두 각에서는 넓이가 같아요.</b></p>`,
+    mount(el) {
+      let C = 50, a = 4, b = 6;
+      const svg = M.svg(640, 400);
+      const graph = M.svg(360, 220, 'u5-mini');
+      const out = h('div', { class: 'col', style: { gap: '8px' } });
+      const hinge = s('circle', { r: 16, class: 'handle', stroke: INK, fill: '#fff' });
+      const marks = new Map();
+      const S = 44, ax = 320, ay = 350;
+      function draw() {
+        M.clear(svg);
+        svg.append(s('rect', { x: 0, y: ay, width: 640, height: 50, fill: '#e9dcc3' }));
+        const B = [ax + b * S, ay], P = [ax + a * S * cos(C), ay - a * S * sin(C)];
+        svg.append(s('path', { d: `M${ax},${ay} L${B[0]},${B[1]} L${P[0]},${P[1]} Z`, fill: 'rgba(17,137,92,.18)', stroke: 'none' }));
+        svg.append(s('line', { x1: P[0], y1: P[1], x2: B[0], y2: B[1], stroke: '#a88a5a', 'stroke-width': 3, 'stroke-dasharray': '4 5' }));
+        const fence = (x1, y1, x2, y2, col) => {
+          svg.append(s('line', { x1, y1, x2, y2, stroke: col, 'stroke-width': 9, 'stroke-linecap': 'round' }));
+          const n = Math.max(2, Math.round(Math.hypot(x2 - x1, y2 - y1) / 30));
+          for (let i = 0; i <= n; i++) { const x = x1 + (x2 - x1) * i / n, y = y1 + (y2 - y1) * i / n; svg.append(s('circle', { cx: x, cy: y, r: 4, fill: '#fff', stroke: col, 'stroke-width': 2 })); }
+        };
+        if (C !== 90) {
+          svg.append(s('line', { x1: P[0], y1: P[1], x2: P[0], y2: ay, stroke: C1, 'stroke-width': 3, 'stroke-dasharray': '7 5' }));
+          svg.append(s('line', { x1: Math.min(ax, P[0]), y1: ay, x2: ax, y2: ay, stroke: '#cdbb98', 'stroke-width': 2, 'stroke-dasharray': '5 5' }));
+          T(svg, P[0] + (C > 90 ? -10 : 10), (ay + P[1]) / 2, 'h', { c: C1, a: C > 90 ? 'end' : 'start' });
+        }
+        fence(ax, ay, B[0], B[1], C2);
+        fence(ax, ay, P[0], P[1], C3);
+        svg.append(s('path', { d: M.arcPath(ax, ay, 38, 0, C), fill: 'none', stroke: INK, 'stroke-width': 2 }));
+        svg.append(s('circle', { cx: ax, cy: ay, r: 9, fill: INK }));
+        T(svg, ax + 8, ay + 30, '경첩 C', { a: 'start', sz: 17 });
+        T(svg, ax + 46 * cos(C / 2) + 4, ay - 46 * sin(C / 2) - 4, C + '°', { a: 'start', sz: 18 });
+        T(svg, (ax + B[0]) / 2, ay - 14, `b = ${b} m`, { c: C2 });
+        T(svg, (ax + P[0]) / 2 + (C > 90 ? 14 : -14), (ay + P[1]) / 2 - 6, `a = ${a} m`, { c: C3, a: C > 90 ? 'start' : 'end' });
+        hinge.setAttribute('cx', P[0]); hinge.setAttribute('cy', P[1]);
+        svg.append(hinge);
+        const ref = C > 90 ? 180 - C : C, area = 0.5 * a * b * sin(C);
+        marks.set(C, area);
+        M.clear(out).append(
+          h('div', { class: 'big', html: `높이 h = ${a} × sin ${C > 90 ? `(180° − ${C}°)` : C + '°'} ≈ ${f2(a * sin(ref))} m` }),
+          h('div', { class: 'eq', html: `넓이 = ${fr(1, 2)} × ${a} × ${b} × sin ${ref}° ≈ <span class="good">${f2(area)} m²</span>` }));
+        drawGraph();
+      }
+      function drawGraph() {
+        M.clear(graph);
+        const X = (d) => 36 + d / 180 * 305, max = 0.5 * 6 * 7, Y = (v) => 190 - v / max * 165;
+        graph.append(s('line', { x1: 36, y1: 190, x2: 345, y2: 190, stroke: '#8f7f66', 'stroke-width': 1.5 }), s('line', { x1: 36, y1: 18, x2: 36, y2: 190, stroke: '#8f7f66', 'stroke-width': 1.5 }));
+        [0, 30, 60, 90, 120, 150, 180].forEach((d) => graph.append(s('text', { x: X(d), y: 208, 'text-anchor': 'middle', 'font-size': 12, fill: SUB, text: d + '°' })));
+        graph.append(s('text', { x: 44, y: 18, 'font-size': 13, 'font-weight': 700, fill: SUB, text: '벌린 각에 따른 넓이' }));
+        if (marks.size >= 4) {
+          let d = '';
+          for (let k = 0; k <= 180; k += 3) d += (k ? 'L' : 'M') + X(k) + ',' + Y(0.5 * a * b * sin(k));
+          graph.append(s('path', { d, fill: 'none', stroke: '#cdbb98', 'stroke-width': 2, 'stroke-dasharray': '4 4' }));
+        }
+        marks.forEach((v, k) => graph.append(s('circle', { cx: X(k), cy: Y(0.5 * a * b * sin(k)), r: 4, fill: C3, opacity: .7 })));
+        graph.append(s('circle', { cx: X(C), cy: Y(0.5 * a * b * sin(C)), r: 7, fill: C1 }));
+        graph.append(s('line', { x1: X(90), y1: 190, x2: X(90), y2: 20, stroke: '#d9b166', 'stroke-width': 1.5, 'stroke-dasharray': '3 4' }));
+      }
+      M.drag(svg, hinge, (pt) => {
+        let ang = Math.round(M.deg(Math.atan2(ay - pt.y, pt.x - ax)) / 5) * 5;
+        if (ang < 0) ang = pt.x > ax ? 10 : 170;
+        C = Math.max(10, Math.min(170, ang)); slC.set(C); draw();
+      });
+      const slC = M.slider({ label: '벌린 각 C', min: 10, max: 170, step: 5, value: C, fmt: (v) => v + '°', onInput: (v) => { C = v; draw(); } });
       el.append(h('div', { class: 'row' }, h('div', { class: 'svgbox', style: { flex: '1 1 420px', maxWidth: '680px' } }, svg),
         h('div', { class: 'col' },
-          M.slider({ label: '∠A', min: 15, max: 165, step: 15, value: A, fmt: (v) => v + '°', onInput: (v) => { A = v; draw(); } }).el,
-          M.slider({ label: 'b', min: 2, max: 5, value: b, onInput: (v) => { b = v; draw(); } }).el,
-          M.slider({ label: 'c', min: 3, max: 7, value: c, onInput: (v) => { c = v; draw(); } }).el, out)));
+          h('div', { class: 'muted' }, '초록 울타리 끝(흰 동그라미)을 끌어 벌려 보세요'),
+          slC.el,
+          M.slider({ label: '울타리 a', min: 2, max: 6, value: a, fmt: (v) => v + ' m', onInput: (v) => { a = v; marks.clear(); draw(); } }).el,
+          M.slider({ label: '울타리 b', min: 3, max: 7, value: b, fmt: (v) => v + ' m', onInput: (v) => { b = v; marks.clear(); draw(); } }).el,
+          h('div', { class: 'ctrls' }, ...[30, 90, 150].map((d) => M.btn(d + '°로 벌리기', () => { C = d; slC.set(d); draw(); }, 'sm'))),
+          out, graph)));
       draw();
     },
   });
 
   /* 5. 보스 퀴즈 */
-  const triFig = `<svg viewBox="0 0 300 200" xmlns="http://www.w3.org/2000/svg" font-family="Pretendard, sans-serif"><path d="M30 170 H250 V30 Z" fill="#eef3ff" stroke="#2f6fed" stroke-width="3"/><path d="M234 170 V154 H250" fill="none" stroke="#172033" stroke-width="2"/><text x="18" y="190" font-size="18" font-weight="800">A</text><text x="256" y="190" font-size="18" font-weight="800">C</text><text x="256" y="30" font-size="18" font-weight="800">B</text><text x="140" y="192" font-size="18" font-weight="800" fill="#2f6fed">4</text><text x="262" y="106" font-size="18" font-weight="800" fill="#e5484d">3</text><text x="120" y="92" font-size="18" font-weight="800" fill="#12a36d">5</text></svg>`;
+  const slideFig = `<svg viewBox="0 0 320 200" xmlns="http://www.w3.org/2000/svg" font-family="Pretendard, sans-serif"><rect x="0" y="170" width="320" height="30" fill="#e9dcc3"/><path d="M30 170 H250 V40 Z" fill="#fff3d6" stroke="#2a62d4" stroke-width="3"/><path d="M30 170 L250 40" stroke="#11895c" stroke-width="7" stroke-linecap="round"/><path d="M234 170 V154 H250" fill="none" stroke="#2a1d14" stroke-width="2"/><text x="20" y="192" font-size="18" font-weight="800">A</text><text x="256" y="192" font-size="18" font-weight="800">C</text><text x="256" y="40" font-size="18" font-weight="800">B</text><text x="140" y="192" font-size="18" font-weight="800" fill="#2a62d4">4 m</text><text x="262" y="110" font-size="18" font-weight="800" fill="#d23f3a">3 m</text><text x="112" y="92" font-size="18" font-weight="800" fill="#11895c">5 m</text></svg>`;
   M.reg('u5a5', {
     unit: U, sec: 4, page: 173, kind: 'quiz', title: 'Ⅴ단원 보스 퀴즈',
+    scene: { icon: '🏆', tag: '삼각비 현장 점검', html: '경사로, 사다리, 연, 텃밭까지. 이번 단원에서 만난 장면들로 마지막 점검을 해요.', q: '장면 속 직각삼각형을 찾아 어떤 삼각비를 쓸지 바로 떠올릴 수 있을까?' },
     mount(el) {
       el.append(M.quiz([
-        { q: '그림에서 sin A의 값은?', fig: triFig, choices: [fr(3, 5), fr(4, 5), fr(3, 4), fr(5, 3)], a: 0, ex: `sin A = ${fr('BC', 'AB')} = ${fr(3, 5)}` },
-        { q: '같은 그림에서 tan A의 값은?', fig: triFig, choices: [fr(3, 5), fr(4, 5), fr(3, 4), fr(4, 3)], a: 2, ex: `tan A = ${fr('BC', 'AC')} = ${fr(3, 4)}` },
-        { q: 'sin 30° + cos 60° 의 값은?', choices: ['0', fr(1, 2), '1', r(3)], a: 2, ex: `${fr(1, 2)} + ${fr(1, 2)} = 1` },
-        { q: 'tan 45° × tan 60° 의 값은?', choices: ['1', r(3), fr(r(3), 3), '2'], a: 1, ex: `1 × ${r(3)}` },
-        { q: '0° ≤ x ≤ 90°에서 x가 커질 때 값이 작아지는 것은?', choices: ['sin x', 'cos x', 'tan x', '모두 커진다'], a: 1 },
-        { q: `cos A = ${fr(r(3), 2)} 인 예각 A의 크기는?`, choices: ['30°', '45°', '60°', '90°'], a: 0 },
-        { q: '나무에서 10 m 떨어진 곳에서 나무 꼭대기를 올려본각이 45°였다. 눈높이를 무시하면 나무의 높이는?', choices: ['5 m', '10 m', `10${r(2)} m`, `10${r(3)} m`], a: 1, ex: '10 × tan 45° = 10 × 1' },
-        { q: '두 변의 길이가 6, 8이고 끼인각이 30°인 삼각형의 넓이는?', choices: ['12', '24', `12${r(3)}`, '48'], a: 0, ex: `${fr(1, 2)} × 6 × 8 × sin 30° = 24 × ${fr(1, 2)} = 12` },
+        { q: '놀이터 미끄럼틀의 높이가 3 m, 수평 거리가 4 m, 미끄럼판 길이가 5 m예요. 미끄럼판이 바닥과 이루는 각 A에 대해 sin A의 값은?', fig: slideFig, choices: [fr(3, 5), fr(4, 5), fr(3, 4), fr(5, 3)], a: 0, ex: `sin A = ${fr('높이', '빗변')} = ${fr(3, 5)}` },
+        { q: '같은 미끄럼틀이 경사로 기준(높이 ÷ 수평)으로 얼마나 가파른지 나타내는 값 tan A는?', fig: slideFig, choices: [fr(3, 5), fr(4, 5), fr(3, 4), fr(4, 3)], a: 2, ex: `tan A = ${fr('높이', '수평')} = ${fr(3, 4)}. 휠체어 경사로 기준 ${fr(1, 12)}보다 훨씬 가팔라요.` },
+        { q: '길이 4 m인 사다리를 바닥과 60°가 되게 세웠어요. 사다리 발은 벽에서 몇 m 떨어져 있을까?', choices: ['1 m', '2 m', `2${r(3)} m`, '4 m'], a: 1, ex: `거리 = 4 × cos 60° = 4 × ${fr(1, 2)} = 2 m` },
+        { q: '연줄을 50 m 풀었더니 연줄이 땅과 30°를 이루었어요. 연줄이 팽팽하다면 연은 손보다 몇 m 높이 있을까?', choices: ['25 m', `25${r(3)} m`, `50${r(3)} m`, '100 m'], a: 0, ex: `높이 = 50 × sin 30° = 50 × ${fr(1, 2)} = 25 m` },
+        { q: '반지름이 1인 대관람차에서 곤돌라가 0°에서 90°까지 올라갈 때 값이 점점 작아지는 것은?', choices: ['곤돌라의 높이 (sin)', '중심에서 옆으로 떨어진 거리 (cos)', '안전 기둥에 닿는 빛의 높이 (tan)', '모두 커진다'], a: 1, ex: '옆 거리 cos x는 1에서 0으로 줄어들어요.' },
+        { q: '한 변이 1인 정사각형 타일을 대각선으로 자른 조각에서 cos 45°의 값은?', choices: [fr(1, 2), fr(r(2), 2), fr(r(3), 2), '1'], a: 1, ex: `밑변 1, 빗변 ${r(2)} → ${fr(1, r(2))} = ${fr(r(2), 2)}` },
+        { q: '국기 게양대에서 10 m 떨어져 꼭대기를 올려본각이 45°였어요. 눈높이를 무시하면 게양대의 높이는?', choices: ['5 m', '10 m', `10${r(2)} m`, `10${r(3)} m`], a: 1, ex: '10 × tan 45° = 10 × 1 = 10 m' },
+        { q: '6 m, 8 m 울타리를 경첩으로 이어 30°로 벌린 삼각형 텃밭의 넓이는?', choices: ['12 m²', '24 m²', `12${r(3)} m²`, '48 m²'], a: 0, ex: `${fr(1, 2)} × 6 × 8 × sin 30° = 24 × ${fr(1, 2)} = 12 m²` },
+        { q: '같은 울타리를 150°로 벌리면 넓이는 30°일 때와 비교해 어떨까?', choices: ['더 넓다', '같다', '더 좁다', '알 수 없다'], a: 1, ex: 'sin(180° − 150°) = sin 30° 이므로 넓이가 같아요.' },
       ]));
     },
   });
