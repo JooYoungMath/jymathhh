@@ -3,6 +3,20 @@
   const { h, s, r, fr } = M;
   const U = 'u1';
   const INK = '#2a1d14', GOLD = '#a8742c', GREEN = '#12a36d', RED = '#c9483a', BLUE = '#2f6fed', SOIL = '#b98a52';
+  /* 입체감: 아래·오른쪽으로 드리운 두께(립)와 위·오른쪽으로 보이는 윗면/옆면 */
+  const D3 = M.d3, dk = (c, k) => M.mixColor(c, '#000000', k), lt = (c, k) => M.mixColor(c, '#ffffff', k);
+  const lipR = (x, y, w, hh, t) => `M${x + w},${y} l${t},${t} v${hh} l${-t},${-t} Z`;
+  const lipB = (x, y, w, hh, t) => `M${x},${y + hh} h${w} l${t},${t} h${-w} Z`;
+  const topF = (x, y, w, d) => `M${x},${y} l${d},${-d * 0.6} h${w} l${-d},${d * 0.6} Z`;
+  const sideF = (x, y, hh, d) => `M${x},${y} l${d},${-d * 0.6} v${hh} l${-d},${d * 0.6} Z`;
+  /* 두께 있는 판(타일·막대·표지): 아래·오른쪽 립 + 윗면 음영 */
+  const slab = (x, y, w, hh, t, c, at = {}) => {
+    const g = s('g');
+    g.append(s('path', { d: lipR(x, y, w, hh, t), fill: dk(c, .32) }), s('path', { d: lipB(x, y, w, hh, t), fill: dk(c, .2) }),
+      s('rect', Object.assign({ x, y, width: w, height: hh, fill: D3.face(c) }, at)));
+    if (at.gloss !== false) g.append(s('rect', { x, y, width: w, height: hh / 2, rx: at.rx || 0, fill: 'url(#jm-gloss)', 'pointer-events': 'none' }));
+    return g;
+  };
 
   M.addCss('u1', `
 .u1-read { font-size: 1.5rem; font-weight: 800; line-height: 1.5; }
@@ -39,17 +53,22 @@
       let A = 2, step = 0.1, side = 1, lo = 0, hi = null; const log = [];
       const UNIT = 86, O = 30, SZ = 500;
       const svg = M.svg(SZ, SZ);
-      svg.append(s('rect', { x: O, y: SZ - O - 5 * UNIT, width: 5 * UNIT, height: 5 * UNIT, fill: '#efe4cf', rx: 6 }));
+      const BW = 5 * UNIT, BY0 = SZ - O - BW;
+      svg.append(s('rect', { x: 0, y: 0, width: SZ, height: SZ, fill: D3.face('#f7f1e6'), opacity: 1 }),
+        s('path', { d: lipR(O, BY0, BW, BW, 8), fill: '#b9a47e', opacity: 1 }), s('path', { d: lipB(O, BY0, BW, BW, 8), fill: '#cdb994', opacity: 1 }),
+        s('rect', { x: O, y: BY0, width: BW, height: BW, fill: D3.face('#efe4cf'), opacity: 1 }));
       for (let i = 0; i <= 5; i++) {
         svg.append(s('line', { x1: O + i * UNIT, y1: SZ - O, x2: O + i * UNIT, y2: SZ - O - 5 * UNIT, stroke: '#dccbab' }));
         svg.append(s('line', { x1: O, y1: SZ - O - i * UNIT, x2: O + 5 * UNIT, y2: SZ - O - i * UNIT, stroke: '#dccbab' }));
         svg.append(s('text', { x: O + i * UNIT, y: SZ - O + 22, class: 'tick', 'text-anchor': 'middle', text: i + ' m' }));
       }
-      const sq = s('rect', { x: O, fill: SOIL, 'fill-opacity': .55, stroke: '#7a5228', 'stroke-width': 4, 'stroke-dasharray': '10 5' });
+      const sq = s('rect', { x: O, fill: D3.face(SOIL), 'fill-opacity': .62, stroke: '#7a5228', 'stroke-width': 4, 'stroke-dasharray': '10 5' });
+      const bedSh = s('rect', { x: O, fill: '#3a2410', opacity: .16, filter: 'url(#jm-blur)' });
+      const bedR = s('path', { fill: '#6b4520', opacity: 1 }), bedB = s('path', { fill: '#8a5a2b', opacity: 1 });
       const sprouts = s('g');
       const lbl = s('text', { class: 'sv-lbl', 'text-anchor': 'middle' });
       const albl = s('text', { 'text-anchor': 'middle', 'font-size': 22, 'font-weight': 800, fill: '#4a2f14' });
-      svg.append(sq, sprouts, lbl, albl);
+      svg.append(bedSh, bedR, bedB, sq, sprouts, lbl, albl);
       const readSide = h('div', { class: 'u1-read' });
       const readArea = h('div', { class: 'u1-read' });
       const cmp = h('div', { class: 'big' });
@@ -61,8 +80,11 @@
       function upd(record) {
         const px = side * UNIT, a2 = side * side;
         sq.setAttribute('y', SZ - O - px); sq.setAttribute('width', px); sq.setAttribute('height', px);
+        const bt = px > 0 ? 9 : 0;
+        bedR.setAttribute('d', lipR(O, SZ - O - px, px, px, bt)); bedB.setAttribute('d', lipB(O, SZ - O - px, px, px, bt));
+        bedSh.setAttribute('x', O + 10); bedSh.setAttribute('y', SZ - O - px + 12); bedSh.setAttribute('width', px); bedSh.setAttribute('height', px);
         M.clear(sprouts);
-        for (let i = 0; i < Math.floor(side); i++) for (let j = 0; j < Math.floor(side); j++) sprouts.append(s('text', { x: O + i * UNIT + UNIT / 2, y: SZ - O - j * UNIT - UNIT / 2 + 8, 'text-anchor': 'middle', 'font-size': 22, fill: '#3f7d3a', text: '♣' }));
+        for (let i = 0; i < Math.floor(side); i++) for (let j = 0; j < Math.floor(side); j++) sprouts.append(s('text', { x: O + i * UNIT + UNIT / 2, y: SZ - O - j * UNIT - UNIT / 2 + 8, 'text-anchor': 'middle', 'font-size': 24, fill: D3.ball('#4f9a45'), text: '♣' }));
         lbl.setAttribute('x', O + px / 2); lbl.setAttribute('y', SZ - O - px - 10); lbl.textContent = M.num(side, 3) + ' m';
         albl.setAttribute('x', O + px / 2); albl.setAttribute('y', SZ - O - px / 2 + 8); albl.textContent = px > 90 ? M.num(a2, 6) + '㎡' : '';
         readSide.innerHTML = `<small>한 변</small>${M.num(side, 3)} m`;
@@ -155,11 +177,11 @@
         const svg = M.svg(W, H);
         order.slice().reverse().forEach((it, j) => {
           const i = order.length - 1 - j, sz = it.v * k;
-          svg.append(s('rect', { x: X0, y: Y0 - sz, width: sz, height: sz, fill: cols[i], 'fill-opacity': .5, stroke: INK, 'stroke-width': 1.5 }));
+          svg.append(slab(X0, Y0 - sz, sz, sz, 7, cols[i], { stroke: INK, 'stroke-width': 1.5, gloss: false }));
         });
         order.forEach((it, i) => {
           const y = 40 + i * 46;
-          svg.append(s('rect', { x: 380, y: y - 24, width: 30, height: 30, fill: cols[i], 'fill-opacity': .7, stroke: INK }));
+          svg.append(D3.box(376, y - 22, 28, 28, 9, cols[i]));
           svg.append(s('text', { x: 424, y, 'font-size': 22, 'font-weight': 800, fill: INK, text: `넓이 ${M.num(it.area, 4)}㎡  →  한 변 ${it.sideT} m` }));
         });
         svg.append(s('text', { x: 380, y: H - 12, 'font-size': 18, fill: '#7d6a52', text: '넓이 순서와 한 변의 길이 순서가 똑같아요' }));
@@ -187,23 +209,32 @@
       let a = -3; const rows = [];
       const W = 900, H = 350, BY = 300, UN = 54, X = (v) => W / 2 + v * UN;
       const svg = M.svg(W, H);
+      svg.append(s('rect', { x: 0, y: 0, width: W, height: BY, fill: D3.face('#f7fbfe'), opacity: 1 }), s('rect', { x: 0, y: BY, width: W, height: H - BY, fill: D3.face('#efe3ca'), opacity: 1 }));
+      svg.append(s('rect', { x: 14, y: BY - 7, width: W - 28, height: 14, rx: 7, fill: D3.face('#cbb894'), opacity: 1 }), s('rect', { x: 16, y: BY + 6, width: W - 32, height: 6, rx: 3, fill: '#a8916a', opacity: 1 }));
       svg.append(s('line', { x1: 14, y1: BY, x2: W - 14, y2: BY, stroke: '#5a4a36', 'stroke-width': 3 }));
       for (let k = -8; k <= 8; k++) svg.append(s('line', { x1: X(k), y1: BY - 7, x2: X(k), y2: BY + 7, stroke: '#5a4a36', 'stroke-width': 2 }), s('text', { x: X(k), y: BY + 30, 'text-anchor': 'middle', class: 'tick', text: M.minus(k) }));
       svg.append(s('text', { x: 24, y: BY - 14, 'font-size': 18, fill: '#7d6a52', 'font-weight': 700, text: '◀ 서쪽 (−)' }), s('text', { x: W - 24, y: BY - 14, 'text-anchor': 'end', 'font-size': 18, fill: '#7d6a52', 'font-weight': 700, text: '동쪽 (+) ▶' }));
-      const sq = s('rect', { fill: '#e9c27a', 'fill-opacity': .45, stroke: GOLD, 'stroke-width': 3 });
+      const sq = s('rect', { fill: D3.face('#efd391'), 'fill-opacity': .8, stroke: GOLD, 'stroke-width': 3 });
+      const sqTop = s('path', { fill: '#f6e3b4', stroke: GOLD, 'stroke-width': 1.5, opacity: 1 }), sqSide = s('path', { fill: '#c99a45', stroke: GOLD, 'stroke-width': 1.5, opacity: 1 });
+      const fSh = D3.shadow(0, BY + 13, 15, 4, .35);
       const sideT = s('text', { 'text-anchor': 'middle', 'font-size': 22, 'font-weight': 800, fill: GOLD });
       const areaT = s('text', { 'text-anchor': 'middle', 'font-size': 22, 'font-weight': 800, fill: INK });
-      const stop = s('g', null, s('rect', { x: X(0) - 16, y: BY - 50, width: 32, height: 22, rx: 4, fill: INK }), s('text', { x: X(0), y: BY - 34, 'text-anchor': 'middle', 'font-size': 13, fill: '#f3d592', 'font-weight': 800, text: '정류장' }), s('line', { x1: X(0), y1: BY - 28, x2: X(0), y2: BY, stroke: INK, 'stroke-width': 3 }));
+      const stop = s('g', null, D3.shadow(X(0) + 6, BY + 4, 12, 3, .3), s('rect', { x: X(0) - 2.5, y: BY - 30, width: 5, height: 30, fill: D3.cyl('#6b5a48') }),
+        s('path', { d: lipR(X(0) - 16, BY - 50, 32, 22, 4), fill: '#000000' }), s('rect', { x: X(0) - 16, y: BY - 50, width: 32, height: 22, rx: 4, fill: D3.face('#3d2b1d') }),
+        s('rect', { x: X(0) - 16, y: BY - 50, width: 32, height: 11, rx: 4, fill: 'url(#jm-gloss)' }), s('text', { x: X(0), y: BY - 34, 'text-anchor': 'middle', 'font-size': 13, fill: '#f3d592', 'font-weight': 800, text: '정류장' }));
       const friend = s('g', { style: 'cursor:grab' }, s('circle', { r: 24, cy: BY, fill: 'transparent' }), s('circle', { r: 13, cy: BY, fill: RED, stroke: '#fff', 'stroke-width': 3 }));
-      const fT = s('text', { y: BY + 56, 'text-anchor': 'middle', 'font-size': 20, 'font-weight': 800, fill: RED });
-      svg.append(sq, sideT, areaT, stop, friend, fT);
+      const fT = s('text', { y: BY + 49, 'text-anchor': 'middle', 'font-size': 20, 'font-weight': 800, fill: RED });
+      svg.append(sqSide, sqTop, sq, sideT, areaT, stop, fSh, friend, fT);
       const rdA = h('div', { class: 'u1-read' }), rdA2 = h('div', { class: 'u1-read' }), rdS = h('div', { class: 'u1-read' }), rdC = h('div', { class: 'big' });
       const tbl = h('div'); const found = h('div', { class: 'infobox', style: { display: 'none', fontSize: '1.15rem' } });
       M.drag(svg, friend, (p) => { a = Math.max(-5, Math.min(5, Math.round((p.x - W / 2) / UN * 2) / 2)); upd(); });
       function upd() {
         const x0 = Math.min(X(0), X(a)), sz = Math.abs(a) * UN;
         sq.setAttribute('x', x0); sq.setAttribute('y', BY - sz); sq.setAttribute('width', sz); sq.setAttribute('height', sz);
-        sideT.setAttribute('x', x0 + sz / 2); sideT.setAttribute('y', BY - sz - 10); sideT.textContent = a ? '한 변 ' + M.num(Math.abs(a)) + ' m' : '';
+        const dd = sz > 0 ? Math.min(16, 6 + sz * 0.05) : 0;
+        sqTop.setAttribute('d', topF(x0, BY - sz, sz, dd)); sqSide.setAttribute('d', sideF(x0 + sz, BY - sz, sz, dd));
+        fSh.setAttribute('cx', X(a) + 3);
+        sideT.setAttribute('x', x0 + sz / 2 + 6); sideT.setAttribute('y', BY - sz - 20); sideT.textContent = a ? '한 변 ' + M.num(Math.abs(a)) + ' m' : '';
         areaT.setAttribute('x', x0 + sz / 2); areaT.setAttribute('y', BY - sz / 2 + 8); areaT.textContent = Math.abs(a) >= 1.5 ? M.num(a * a) + '㎡' : '';
         friend.querySelectorAll('circle').forEach((c) => c.setAttribute('cx', X(a)));
         fT.setAttribute('x', X(a)); fT.textContent = '친구 ' + M.minus(M.num(a));
@@ -253,8 +284,10 @@
         M.clear(g);
         const w = U0, hgt = U0 * x, X0 = 90, Y0 = 380;
         g.append(s('text', { x: X0 + w / 2, y: 26, 'text-anchor': 'middle', 'font-size': 20, 'font-weight': 800, fill: INK, text: '원래 종이' }));
-        g.append(s('rect', { x: X0, y: Y0 - hgt, width: w, height: hgt, fill: '#fff', stroke: INK, 'stroke-width': 3 }));
-        g.append(s('rect', { x: X0, y: Y0 - hgt, width: w, height: hgt / 2, fill: '#e9c27a', 'fill-opacity': .35 }));
+        [[8, '#e6dccb'], [4, '#f1eadf']].forEach(([o, c]) => g.append(s('rect', { x: X0 + o, y: Y0 - hgt + o, width: w, height: hgt, fill: c, stroke: '#c9b896', 'stroke-width': 1.2, opacity: 1 })));
+        g.append(s('rect', { x: X0, y: Y0 - hgt, width: w, height: hgt, fill: '#fff', stroke: INK, 'stroke-width': 3, filter: 'url(#jm-sh-lg)' }));
+        g.append(s('rect', { x: X0, y: Y0 - hgt, width: w, height: hgt / 2, fill: D3.face('#e9c27a'), 'fill-opacity': .5, opacity: 1 }));
+        g.append(s('rect', { x: X0, y: Y0 - hgt, width: w, height: hgt / 4, fill: 'url(#jm-gloss)' }));
         g.append(s('line', { x1: X0 - 12, y1: Y0 - hgt / 2, x2: X0 + w + 12, y2: Y0 - hgt / 2, stroke: RED, 'stroke-width': 2.5, 'stroke-dasharray': '8 6' }));
         g.append(s('text', { x: X0 + w + 16, y: Y0 - hgt / 2 + 6, 'font-size': 16, fill: RED, 'font-weight': 700, text: '접는 선' }));
         g.append(s('text', { x: X0 + w / 2, y: Y0 + 0 - hgt - 8, 'text-anchor': 'middle', class: 'tick', text: '가로 1' }));
@@ -262,7 +295,10 @@
         /* 반 접은 종이를 세워서, 짧은 변을 원래 가로와 같게 맞춰 비교 */
         const ratio2 = 2 / x, X1 = 520, w2 = U0, h2 = U0 * ratio2;
         g.append(s('text', { x: X1 + w2 / 2, y: 26, 'text-anchor': 'middle', 'font-size': 20, 'font-weight': 800, fill: INK, text: '반 접어 세운 종이 (크기 맞춤)' }));
-        g.append(s('rect', { x: X1, y: Y0 - h2, width: w2, height: h2, fill: '#e9c27a', 'fill-opacity': .35, stroke: GOLD, 'stroke-width': 3 }));
+        [[8, '#e6dccb'], [4, '#f1eadf']].forEach(([o, c]) => g.append(s('rect', { x: X1 + o, y: Y0 - h2 + o, width: w2, height: h2, fill: c, stroke: '#c9b896', 'stroke-width': 1.2, opacity: 1 })));
+        g.append(s('rect', { x: X1, y: Y0 - h2, width: w2, height: h2, fill: '#fffaf0', stroke: GOLD, 'stroke-width': 3, filter: 'url(#jm-sh-lg)' }));
+        g.append(s('rect', { x: X1, y: Y0 - h2, width: w2, height: h2, fill: D3.face('#e9c27a'), 'fill-opacity': .4, opacity: 1 }));
+        g.append(s('rect', { x: X1, y: Y0 - h2, width: w2, height: h2 / 4, fill: 'url(#jm-gloss)' }));
         g.append(s('rect', { x: X1, y: Y0 - hgt, width: w, height: hgt, fill: 'none', stroke: INK, 'stroke-width': 2, 'stroke-dasharray': '6 6' }));
         g.append(s('text', { x: X1 + w2 + 14, y: Y0 - h2 + 18, 'font-size': 16, fill: GOLD, 'font-weight': 700, text: '반 접은 종이' }));
         g.append(s('text', { x: X1 + w2 + 14, y: Y0 - hgt + 40, 'font-size': 16, fill: INK, 'font-weight': 700, text: '- - 원래 모양' }));
@@ -344,10 +380,11 @@
       let o = opts[0], st = 0, t = 0;
       const W = 960, H = 380, BY = 300, UN = 100, X = (v) => W / 2 + v * UN, Y = (v) => BY - v * UN;
       const svg = M.svg(W, H);
+      svg.append(s('rect', { x: 0, y: 0, width: W, height: H, fill: D3.face('#f2f6ea'), opacity: 1 }));
       const grid = s('g'); svg.append(grid);
       for (let i = -4; i <= 4; i++) grid.append(s('line', { x1: X(i), y1: BY, x2: X(i), y2: BY - 3 * UN, stroke: '#eadcc2' }));
       for (let j = 1; j <= 3; j++) grid.append(s('line', { x1: X(-4.7), y1: Y(j), x2: X(4.7), y2: Y(j), stroke: '#eadcc2' }));
-      svg.append(s('rect', { x: 8, y: BY - 6, width: W - 16, height: 12, rx: 6, fill: '#d9c6a2' }));
+      svg.append(s('rect', { x: 10, y: BY + 4, width: W - 20, height: 8, rx: 4, fill: '#a8916a', opacity: 1 }), s('rect', { x: 8, y: BY - 7, width: W - 16, height: 14, rx: 7, fill: D3.face('#dccaa6'), opacity: 1 }));
       svg.append(s('line', { x1: 10, y1: BY, x2: W - 10, y2: BY, stroke: '#5a4a36', 'stroke-width': 2.5 }));
       for (let k = -4; k <= 4; k++) svg.append(s('line', { x1: X(k), y1: BY - 9, x2: X(k), y2: BY + 9, stroke: '#5a4a36', 'stroke-width': 2.5 }), s('text', { x: X(k), y: BY + 34, 'text-anchor': 'middle', 'font-size': 20, fill: '#5a4a36', 'font-weight': 700, text: M.minus(k) }));
       const layer = s('g'); svg.append(layer);
@@ -369,27 +406,31 @@
         prev.disabled = st === 0; nxt.disabled = st === 4;
         layer.append(s('circle', { cx: X(x0), cy: BY, r: 8, fill: INK }));
         if (st >= 1) {
-          layer.append(s('rect', { x: Math.min(X(x0), X(x1)), y: Y(b), width: a * UN, height: b * UN, fill: '#b5c48e', 'fill-opacity': .35, stroke: '#5f7a3a', 'stroke-width': 3 }));
+          const fx0 = Math.min(X(x0), X(x1)), fw = a * UN, fh = b * UN;
+          layer.append(s('path', { d: sideF(fx0 + fw, Y(b), fh, 12), fill: '#7f9a57', opacity: 1 }), s('path', { d: topF(fx0, Y(b), fw, 12), fill: '#cfdcae', opacity: 1 }),
+            s('rect', { x: fx0, y: Y(b), width: fw, height: fh, fill: D3.face('#b5c48e'), 'fill-opacity': .6, stroke: '#5f7a3a', 'stroke-width': 3 }));
           layer.append(s('text', { x: (X(x0) + X(x1)) / 2, y: BY + 60, 'text-anchor': 'middle', 'font-size': 18, fill: '#5f7a3a', 'font-weight': 800, text: '가로 ' + a + ' m' }));
           layer.append(s('text', { x: X(x1) + dir * 14, y: Y(b / 2) + 6, 'text-anchor': dir > 0 ? 'start' : 'end', 'font-size': 18, fill: '#5f7a3a', 'font-weight': 800, text: '세로 ' + b + ' m' }));
         }
         if (st >= 2) {
-          layer.append(s('line', { x1: X(x0), y1: BY, x2: X(x1), y2: Y(b), stroke: RED, 'stroke-width': 5, 'stroke-linecap': 'round' }));
+          layer.append(s('line', { x1: X(x0) + 2, y1: BY + 3, x2: X(x1) + 2, y2: Y(b) + 3, stroke: '#3a2410', 'stroke-opacity': .22, 'stroke-width': 7, 'stroke-linecap': 'round' }), s('line', { x1: X(x0), y1: BY, x2: X(x1), y2: Y(b), stroke: RED, 'stroke-width': 5, 'stroke-linecap': 'round' }), s('line', { x1: X(x0), y1: BY - 1.5, x2: X(x1), y2: Y(b) - 1.5, stroke: '#f2a597', 'stroke-width': 1.5, 'stroke-linecap': 'round' }));
           layer.append(s('text', { x: (X(x0) + X(x1)) / 2 - dir * 18, y: Y(b / 2) - 14, 'text-anchor': 'middle', 'font-size': 24, fill: RED, 'font-weight': 800, text: '√' + (a * a + b * b) }));
         }
         if (st >= 3) {
           const ang0 = Math.atan2(b, dir * a), angEnd = dir > 0 ? 0 : Math.PI, R = d * UN;
           const sx = X(x0) + R * Math.cos(ang0), sy = BY - R * Math.sin(ang0);
           const arc = s('path', { fill: 'none', stroke: RED, 'stroke-width': 2.5, 'stroke-dasharray': '7 6' });
-          const rope = s('line', { x1: X(x0), y1: BY, stroke: '#7a5228', 'stroke-width': 4, 'stroke-linecap': 'round' });
-          layer.append(arc, rope);
+          const rope = s('line', { x1: X(x0), y1: BY, stroke: '#8a5d2e', 'stroke-width': 5, 'stroke-linecap': 'round' });
+          const ropeSh = s('line', { x1: X(x0) + 3, y1: BY + 4, stroke: '#3a2410', 'stroke-opacity': .22, 'stroke-width': 7, 'stroke-linecap': 'round' });
+          const ropeHi = s('line', { x1: X(x0), y1: BY - 1.5, stroke: '#e2bd88', 'stroke-width': 1.6, 'stroke-linecap': 'round' });
+          layer.append(arc, ropeSh, rope, ropeHi);
           const hitC = s('circle', { r: 28, fill: 'transparent' }), dotC = s('circle', { r: 12, fill: RED, stroke: '#fff', 'stroke-width': 3 });
           const tip = s('g', null, hitC, dotC);
           const setT = (tt) => {
             t = tt;
             const ang = ang0 + (angEnd - ang0) * t, px = X(x0) + R * Math.cos(ang), py = BY - R * Math.sin(ang);
             arc.setAttribute('d', `M${sx},${sy} A${R},${R} 0 0 ${dir > 0 ? 1 : 0} ${px},${py}`);
-            rope.setAttribute('x2', px); rope.setAttribute('y2', py);
+            rope.setAttribute('x2', px); rope.setAttribute('y2', py); ropeSh.setAttribute('x2', px + 3); ropeSh.setAttribute('y2', py + 4); ropeHi.setAttribute('x2', px); ropeHi.setAttribute('y2', py - 1.5);
             [hitC, dotC].forEach((c) => { c.setAttribute('cx', px); c.setAttribute('cy', py); });
           };
           setT(t);
@@ -406,7 +447,7 @@
         if (st >= 4) {
           const px = X(x0 + dir * d);
           layer.append(s('circle', { cx: px, cy: BY, r: 11, fill: RED, stroke: '#fff', 'stroke-width': 3 }));
-          layer.append(s('rect', { x: px - 58, y: BY + 44, width: 116, height: 36, rx: 10, fill: RED }));
+          layer.append(slab(px - 58, BY + 44, 116, 36, 5, RED, { rx: 10 }));
           layer.append(s('text', { x: px, y: BY + 69, 'text-anchor': 'middle', 'font-size': 22, fill: '#fff', 'font-weight': 800, text: o.k }));
         }
       }
@@ -439,10 +480,16 @@
       let hitA = false;
       const slA = M.slider({ label: '가로 배율', min: 1, max: 3.2, step: 0.01, value: 1, fmt: (v) => M.num(v, 2) + '배', onInput: (v) => { m = v; drawA(true); } });
       function photo(g, x, y, sz, label, faded) {
-        g.append(s('rect', { x, y: y - sz, width: sz, height: sz, fill: faded ? 'none' : '#fff', stroke: faded ? '#a08a6a' : INK, 'stroke-width': faded ? 2 : 3, 'stroke-dasharray': faded ? '6 5' : null }));
-        if (!faded) {
-          g.append(s('circle', { cx: x + sz * 0.3, cy: y - sz * 0.7, r: sz * 0.1, fill: '#e9c27a' }));
-          g.append(s('path', { d: `M${x} ${y} L${x + sz * 0.38} ${y - sz * 0.45} L${x + sz * 0.6} ${y - sz * 0.25} L${x + sz * 0.75} ${y - sz * 0.38} L${x + sz} ${y} Z`, fill: '#b5c48e', 'fill-opacity': .8 }));
+        if (faded) g.append(s('rect', { x, y: y - sz, width: sz, height: sz, fill: 'none', stroke: '#a08a6a', 'stroke-width': 2, 'stroke-dasharray': '6 5' }));
+        else {
+          const t = Math.max(3, Math.min(7, sz * 0.04));
+          g.append(s('path', { d: lipR(x, y - sz, sz, sz, t), fill: '#b8ab95', opacity: 1 }), s('path', { d: lipB(x, y - sz, sz, sz, t), fill: '#d2c6b1', opacity: 1 }));
+          g.append(s('rect', { x, y: y - sz, width: sz, height: sz, fill: D3.face('#d6e8f5'), filter: 'url(#jm-sh-lg)' }));
+          g.append(s('circle', { cx: x + sz * 0.3, cy: y - sz * 0.7, r: sz * 0.1, fill: '#f0c46a' }));
+          g.append(s('path', { d: `M${x} ${y} L${x + sz * 0.38} ${y - sz * 0.45} L${x + sz * 0.6} ${y - sz * 0.25} L${x + sz * 0.75} ${y - sz * 0.38} L${x + sz} ${y} Z`, fill: D3.face('#a9c27c'), opacity: 1 }));
+          g.append(s('path', { d: `M${x + sz * 0.38} ${y - sz * 0.45} L${x + sz * 0.46} ${y - sz * 0.36} L${x + sz * 0.3} ${y - sz * 0.36} Z`, fill: '#ffffff', 'fill-opacity': .7, opacity: 1 }));
+          g.append(s('rect', { x, y: y - sz, width: sz, height: sz * 0.45, fill: 'url(#jm-gloss)' }));
+          g.append(s('rect', { x, y: y - sz, width: sz, height: sz, fill: 'none', stroke: INK, 'stroke-width': 3 }));
         }
         if (label) g.append(s('text', { x: x + sz / 2, y: y - sz - 10, 'text-anchor': 'middle', 'font-size': 18, 'font-weight': 800, fill: INK, text: label }));
       }
@@ -501,12 +548,16 @@
     M.clear(side);
     const W = 520, H = 170, L = 30, R = 490, X = (v) => L + v / max * (R - L);
     const svg = M.svg(W, H);
-    svg.append(s('rect', { x: L - 14, y: 40, width: R - L + 28, height: 62, rx: 8, fill: '#f3d592', stroke: '#a8742c', 'stroke-width': 2 }));
+    svg.append(s('rect', { x: L - 10, y: 104, width: R - L + 24, height: 10, rx: 5, fill: '#3a2410', opacity: .14, filter: 'url(#jm-blur)' }));
+    svg.append(s('rect', { x: L - 12, y: 46, width: R - L + 28, height: 62, rx: 8, fill: '#b07f2e', opacity: 1 }));
+    svg.append(s('rect', { x: L - 14, y: 40, width: R - L + 28, height: 62, rx: 8, fill: D3.face('#f6dc9c'), stroke: '#a8742c', 'stroke-width': 2, opacity: 1 }));
+    svg.append(s('rect', { x: L - 14, y: 40, width: R - L + 28, height: 20, rx: 8, fill: 'url(#jm-gloss)' }));
+    svg.append(s('rect', { x: R + 12, y: 34, width: 9, height: 74, rx: 3, fill: D3.cyl('#a9a399'), opacity: 1 }));
     const minor = max / 50;
     for (let i = 0; i <= 50; i++) { const v = i * minor, big = i % 10 === 0, mid = i % 5 === 0; svg.append(s('line', { x1: X(v), y1: 40, x2: X(v), y2: 40 + (big ? 30 : mid ? 20 : 11), stroke: INK, 'stroke-width': big ? 2 : 1 })); if (big) svg.append(s('text', { x: X(v), y: 94, 'text-anchor': 'middle', 'font-size': 15, 'font-weight': 700, fill: INK, text: M.num(v, 2) + (i === 50 ? unit : '') })); }
     if (show) {
       svg.append(s('line', { x1: X(val), y1: 26, x2: X(val), y2: 110, stroke: RED, 'stroke-width': 3 }));
-      svg.append(s('path', { d: `M${X(val) - 9} 14 L${X(val) + 9} 14 L${X(val)} 28 Z`, fill: RED }));
+      svg.append(s('path', { d: `M${X(val) - 9} 14 L${X(val) + 9} 14 L${X(val)} 28 Z`, fill: D3.face(RED) }), s('circle', { cx: X(val), cy: 10, r: 6, fill: RED }));
       svg.append(s('text', { x: X(val), y: 140, 'text-anchor': 'middle', 'font-size': 20, 'font-weight': 800, fill: RED, text: label }));
     } else svg.append(s('text', { x: W / 2, y: 140, 'text-anchor': 'middle', 'font-size': 18, 'font-weight': 700, fill: '#7d6a52', text: '아직 어디에 표시할지 몰라요' }));
     side.append(h('div', { class: 'ptitle' }, '줄자에 표시하기'), h('div', { class: 'svgbox' }, svg));
@@ -590,17 +641,24 @@
         const maxS = list.reduce((m, n) => Math.max(m, Math.sqrt(n)), 1);
         const k = Math.min(70, 820 / Math.max(sum, 1), 165 / maxS);
         let x = 40; const BASE = 200;
-        g.append(s('rect', { x: 20, y: 20, width: 860, height: BASE - 10, fill: '#f6eedd' }));
+        g.append(s('rect', { x: 20, y: 20, width: 860, height: BASE - 10, fill: D3.face('#f8f1e3'), opacity: 1 }));
+        g.append(s('rect', { x: 20, y: 20, width: 860, height: 8, fill: D3.face('#d9c6a2'), opacity: 1 }), s('rect', { x: 20, y: BASE + 4, width: 860, height: 6, fill: '#cdb994', opacity: 1 }), s('rect', { x: 20, y: BASE + 10, width: 860, height: 3, fill: '#a8916a', opacity: 1 }));
         list.forEach((n) => {
           const sz = Math.sqrt(n) * k, [c, rr] = M.simpSqrt(n);
-          g.append(s('rect', { x, y: BASE - sz, width: sz, height: sz, fill: '#fff', stroke: '#7a5228', 'stroke-width': 4 }));
+          const fw = Math.max(4, Math.min(10, sz * 0.09)), ty = BASE - sz;
+          if (ty - 16 > 30) g.append(s('path', { d: `M${x + sz * 0.2},${ty + 2} L${x + sz / 2},${ty - 14} L${x + sz * 0.8},${ty + 2}`, fill: 'none', stroke: '#8a7a64', 'stroke-width': 1.5 }), s('circle', { cx: x + sz / 2, cy: ty - 15, r: 4, fill: '#8a7a64' }));
+          g.append(s('rect', { x: x + 4, y: ty + 6, width: sz, height: sz, fill: '#3a2410', opacity: .18, filter: 'url(#jm-blur)' }));
+          g.append(s('rect', { x, y: ty, width: sz, height: sz, fill: D3.face('#9a6a3a'), opacity: 1 }));
+          g.append(s('path', { d: `M${x},${ty} h${sz} l${-fw},${fw} h${-(sz - 2 * fw)} Z`, fill: '#c08d58', opacity: 1 }), s('path', { d: `M${x},${ty} v${sz} l${fw},${-fw} v${-(sz - 2 * fw)} Z`, fill: '#b07d4a', opacity: 1 }));
+          g.append(s('rect', { x: x + fw, y: ty + fw, width: sz - 2 * fw, height: sz - 2 * fw, fill: '#fffdf8', opacity: 1 }));
+          g.append(s('path', { d: `M${x + fw},${ty + fw} h${sz - 2 * fw} v3 h${-(sz - 2 * fw) + 3} v${sz - 2 * fw - 3} h-3 Z`, fill: '#d9ccb5', opacity: 1 }));
           g.append(s('text', { x: x + sz / 2, y: BASE - sz / 2 + 7, 'text-anchor': 'middle', 'font-size': Math.min(20, sz / 2.5), 'font-weight': 800, fill: INK, text: '√' + n }));
           if (split) {
             const piece = Math.sqrt(rr) * k;
-            for (let i = 0; i < c; i++) g.append(s('rect', { x: x + i * piece, y: BASE + 30, width: piece - 2, height: 26, rx: 5, fill: color[rr] || '#ccc', stroke: INK, 'stroke-width': 1 }));
+            for (let i = 0; i < c; i++) g.append(slab(x + i * piece, BASE + 30, piece - 4, 24, 4, color[rr] || '#cccccc', { rx: 5, stroke: INK, 'stroke-width': 1 }));
             g.append(s('text', { x: x + sz / 2, y: BASE + 80, 'text-anchor': 'middle', 'font-size': 17, 'font-weight': 800, fill: INK, text: c > 1 ? c + '√' + rr : '√' + rr }));
           } else {
-            g.append(s('rect', { x, y: BASE + 30, width: sz - 2, height: 26, rx: 5, fill: '#d9c6a2', stroke: INK, 'stroke-width': 1 }));
+            g.append(slab(x, BASE + 30, sz - 4, 24, 4, '#d9c6a2', { rx: 5, stroke: INK, 'stroke-width': 1 }));
             g.append(s('text', { x: x + sz / 2, y: BASE + 80, 'text-anchor': 'middle', 'font-size': 17, 'font-weight': 800, fill: INK, text: '√' + n }));
           }
           x += sz;
@@ -620,9 +678,9 @@
       const demo = h('div', { class: 'svgbox', style: { display: 'none', marginTop: '10px' } });
       const showDemo = () => {
         const W = 900, svgD = M.svg(W, 150), k = 150;
-        svgD.append(s('rect', { x: 30, y: 20, width: Math.sqrt(2) * k, height: 30, rx: 5, fill: '#e0975c' }), s('rect', { x: 30 + Math.sqrt(2) * k, y: 20, width: Math.sqrt(3) * k, height: 30, rx: 5, fill: '#7cc8b2' }));
+        svgD.append(slab(30, 20, Math.sqrt(2) * k, 28, 5, '#e0975c', { rx: 5 }), slab(30 + Math.sqrt(2) * k, 20, Math.sqrt(3) * k, 28, 5, '#7cc8b2', { rx: 5 }));
         svgD.append(s('text', { x: 40 + (Math.sqrt(2) + Math.sqrt(3)) * k, y: 42, 'font-size': 20, 'font-weight': 800, fill: INK, text: '√2 + √3 ≈ 3.146' }));
-        svgD.append(s('rect', { x: 30, y: 80, width: Math.sqrt(5) * k, height: 30, rx: 5, fill: '#a9bfea' }));
+        svgD.append(slab(30, 80, Math.sqrt(5) * k, 28, 5, '#a9bfea', { rx: 5 }));
         svgD.append(s('text', { x: 40 + Math.sqrt(5) * k, y: 102, 'font-size': 20, 'font-weight': 800, fill: INK, text: '√5 ≈ 2.236  (훨씬 짧아요!)' }));
         M.clear(demo).append(svgD); demo.style.display = 'block';
       };

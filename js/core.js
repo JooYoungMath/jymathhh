@@ -75,9 +75,110 @@
       t.parentNode.replaceChild(frag, t);
     });
   };
+
+  /* ---------- 입체감 도구 ----------
+     M.d3.ball(color)  : 빛이 왼쪽 위에서 비치는 구(공) 그라디언트 → fill 값으로 사용
+     M.d3.face(color, dir) : 면 음영(밝음→어두움) 선형 그라디언트 → 상자·기둥 면에 사용 (dir: 'v' 세로, 'h' 가로)
+     M.d3.cyl(color)   : 원기둥(막대·기둥) 가로 음영
+     M.d3.shadow(cx, cy, rx, ry, op) : 바닥에 드리우는 흐린 그림자 타원 (SVG 요소 반환)
+     filter: 'url(#jm-sh)' 작은 그림자, 'url(#jm-sh-lg)' 떠 있는 그림자, 'url(#jm-blur)' 그림자 흐림
+     M.d3.box(x, y, w, h, depth, color) : 옆면·윗면이 보이는 입체 상자 <g>
+     M.taegukgi(x, y, w, opt) : 태극기 <g> (왼쪽 위 기준, 가로 w, 세로 w×2/3) */
+  const hex2rgb = (c) => { c = String(c).trim(); if (c[0] !== '#') return null; if (c.length === 4) c = '#' + c[1] + c[1] + c[2] + c[2] + c[3] + c[3]; const n = parseInt(c.slice(1, 7), 16); return [n >> 16 & 255, n >> 8 & 255, n & 255]; };
+  const mix = (c, t, k) => { const a = hex2rgb(c), b = hex2rgb(t); if (!a || !b) return c; return '#' + a.map((v, i) => Math.round(v + (b[i] - v) * k).toString(16).padStart(2, '0')).join(''); };
+  M.mixColor = mix;
+  let defsSvg = null; const made = new Set();
+  const defs = () => {
+    if (defsSvg && defsSvg.isConnected) return defsSvg.firstChild;
+    defsSvg = document.createElementNS(NS, 'svg'); defsSvg.setAttribute('id', 'jm-defs'); defsSvg.setAttribute('aria-hidden', 'true');
+    defsSvg.style.cssText = 'position:absolute;width:0;height:0;overflow:hidden';
+    defsSvg.innerHTML = '<defs>' +
+      '<filter id="jm-sh" x="-30%" y="-30%" width="160%" height="170%"><feDropShadow dx="0" dy="2.5" stdDeviation="2.2" flood-color="#3a2410" flood-opacity=".28"/></filter>' +
+      '<filter id="jm-sh-lg" x="-40%" y="-40%" width="180%" height="190%"><feDropShadow dx="0" dy="7" stdDeviation="6" flood-color="#3a2410" flood-opacity=".3"/></filter>' +
+      '<filter id="jm-blur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3"/></filter>' +
+      '<radialGradient id="jm-ball-w" cx=".36" cy=".32" r=".75"><stop offset="0" stop-color="#ffffff"/><stop offset=".55" stop-color="#f3ede2"/><stop offset="1" stop-color="#c9bba4"/></radialGradient>' +
+      '<linearGradient id="jm-gloss" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/></linearGradient>' +
+      '</defs>';
+    document.body.appendChild(defsSvg); made.clear();
+    return defsSvg.firstChild;
+  };
+  const gid = (p, c) => p + '-' + String(c).replace(/[^\w]/g, '');
+  M.d3 = {
+    ensure: defs,
+    ball(c) {
+      if (!hex2rgb(c)) return c; const id = gid('jm-ball', c); const d = defs();
+      if (!made.has(id)) { made.add(id); d.insertAdjacentHTML('beforeend', '<radialGradient id="' + id + '" cx=".36" cy=".3" r=".78"><stop offset="0" stop-color="' + mix(c, '#ffffff', .62) + '"/><stop offset=".42" stop-color="' + c + '"/><stop offset="1" stop-color="' + mix(c, '#000000', .38) + '"/></radialGradient>'); }
+      return 'url(#' + id + ')';
+    },
+    face(c, dir = 'v') {
+      if (!hex2rgb(c)) return c; const id = gid('jm-face' + dir, c); const d = defs();
+      if (!made.has(id)) { made.add(id); d.insertAdjacentHTML('beforeend', '<linearGradient id="' + id + '" x1="0" y1="0" x2="' + (dir === 'h' ? 1 : 0) + '" y2="' + (dir === 'h' ? 0 : 1) + '"><stop offset="0" stop-color="' + mix(c, '#ffffff', .28) + '"/><stop offset="1" stop-color="' + mix(c, '#000000', .18) + '"/></linearGradient>'); }
+      return 'url(#' + id + ')';
+    },
+    cyl(c) {
+      if (!hex2rgb(c)) return c; const id = gid('jm-cyl', c); const d = defs();
+      if (!made.has(id)) { made.add(id); d.insertAdjacentHTML('beforeend', '<linearGradient id="' + id + '" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="' + mix(c, '#000000', .3) + '"/><stop offset=".35" stop-color="' + mix(c, '#ffffff', .35) + '"/><stop offset=".6" stop-color="' + c + '"/><stop offset="1" stop-color="' + mix(c, '#000000', .35) + '"/></linearGradient>'); }
+      return 'url(#' + id + ')';
+    },
+    shadow(cx, cy, rx, ry, op = .25) { defs(); return M.s('ellipse', { cx, cy, rx, ry, fill: '#2a1a0c', opacity: op, filter: 'url(#jm-blur)', 'pointer-events': 'none' }); },
+    box(x, y, w, h, dp, c) {
+      const g = M.s('g', { filter: 'url(#jm-sh)' });
+      g.append(
+        M.s('path', { d: 'M' + (x + w) + ',' + y + ' l' + dp + ',' + (-dp * .6) + ' v' + h + ' l' + (-dp) + ',' + (dp * .6) + ' Z', fill: mix(c, '#000000', .25) }),
+        M.s('path', { d: 'M' + x + ',' + y + ' l' + dp + ',' + (-dp * .6) + ' h' + w + ' l' + (-dp) + ',' + (dp * .6) + ' Z', fill: mix(c, '#ffffff', .3) }),
+        M.s('rect', { x, y, width: w, height: h, fill: M.d3.face(c) }));
+      return g;
+    },
+  };
+  M.taegukgi = (x, y, w, opt = {}) => {
+    const h = w * 2 / 3, cx = x + w / 2, cy = y + h / 2, D = h / 2, r = D / 2;
+    const al = Math.atan2(h, w) * 180 / Math.PI;
+    const RED = '#cd2e3a', BLUE = '#0047a0', BK = '#111111';
+    const g = M.s('g', { class: 'taegukgi' });
+    const clipId = 'tg-' + Math.random().toString(36).slice(2, 8);
+    g.append(M.s('rect', { x, y, width: w, height: h, fill: '#ffffff', stroke: opt.stroke || '#d8cfc0', 'stroke-width': opt.sw ?? 1 }));
+    const tg = M.s('g', { transform: 'translate(' + cx + ',' + cy + ') rotate(' + al + ')' });
+    tg.append(M.s('circle', { cx: 0, cy: 0, r, fill: BLUE }),
+      M.s('path', { d: 'M' + (-r) + ',0 A' + r + ',' + r + ' 0 0 1 ' + r + ',0 A' + (r / 2) + ',' + (r / 2) + ' 0 0 0 0,0 A' + (r / 2) + ',' + (r / 2) + ' 0 0 1 ' + (-r) + ',0 Z', fill: RED }));
+    g.append(tg);
+    const L = D / 2, T = D / 12, G = D / 24;
+    const tri = (ang, pat) => { /* pat: 안쪽부터 막대 3개, 1=이어짐 0=끊어짐 */
+      const tgr = M.s('g', { transform: 'translate(' + cx + ',' + cy + ') rotate(' + ang + ')' });
+      pat.forEach((solid, i) => {
+        const x0 = r + D / 4 + i * (T + G);
+        if (solid) tgr.append(M.s('rect', { x: x0, y: -L / 2, width: T, height: L, fill: BK }));
+        else { const p = (L - G) / 2; tgr.append(M.s('rect', { x: x0, y: -L / 2, width: T, height: p, fill: BK }), M.s('rect', { x: x0, y: G / 2, width: T, height: p, fill: BK })); }
+      });
+      g.append(tgr);
+    };
+    tri(180 + al, [1, 1, 1]); /* 건 (왼쪽 위) */
+    tri(al, [0, 0, 0]); /* 곤 (오른쪽 아래) */
+    tri(-al, [0, 1, 0]); /* 감 (오른쪽 위) */
+    tri(180 - al, [1, 0, 1]); /* 리 (왼쪽 아래) */
+    if (opt.wave !== false) { /* 바람에 펄럭이는 음영 */
+      const wid = 'tgw-' + clipId; defs().insertAdjacentHTML('beforeend', '<linearGradient id="' + wid + '" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#000" stop-opacity=".10"/><stop offset=".22" stop-color="#fff" stop-opacity=".18"/><stop offset=".45" stop-color="#000" stop-opacity=".12"/><stop offset=".7" stop-color="#fff" stop-opacity=".16"/><stop offset="1" stop-color="#000" stop-opacity=".14"/></linearGradient>');
+      g.append(M.s('rect', { x, y, width: w, height: h, fill: 'url(#' + wid + ')', 'pointer-events': 'none' }));
+    }
+    return g;
+  };
+
+  /* 화면에 새로 그려진 SVG에 입체감 자동 적용: 작은 원(점·공·손잡이)은 구 음영 */
+  const BALL_SKIP = /^(none|transparent|#fff|#ffffff|white)$/i;
+  M.autoDepth = (root) => {
+    if (document.body.classList.contains('lite')) return;
+    root.querySelectorAll('.stage svg circle:not([data-d3])').forEach((c) => {
+      c.setAttribute('data-d3', '1');
+      if (c.closest('defs, .taegukgi, [data-flat]')) return;
+      const r = +c.getAttribute('r'); const f = c.getAttribute('fill') || '';
+      if (!(r >= 4 && r <= 26)) return;
+      if (c.classList.contains('handle') || BALL_SKIP.test(f)) { if (c.classList.contains('handle') || (c.getAttribute('stroke') && c.getAttribute('stroke') !== 'none')) { c.setAttribute('fill', 'url(#jm-ball-w)'); defs(); } return; }
+      if (hex2rgb(f)) c.setAttribute('fill', M.d3.ball(f));
+    });
+  };
+
   M.addCss = (id, css) => { if (document.getElementById('css-' + id)) return; const st = document.createElement('style'); st.id = 'css-' + id; st.textContent = css; document.head.appendChild(st); };
   let supQueued = false;
-  const supPass = () => { supQueued = false; ['app', 'crumbs', 'cheer', 'plbar'].forEach((id) => { const el = document.getElementById(id); if (el) { M.unifySup(el); M.fixSup(el); } }); };
+  const supPass = () => { supQueued = false; ['app', 'crumbs', 'cheer', 'plbar'].forEach((id) => { const el = document.getElementById(id); if (el) { M.unifySup(el); M.fixSup(el); } }); const ap = document.getElementById('app'); if (ap) M.autoDepth(ap); };
   const supRun = () => { if (supQueued) supPass(); };
   new MutationObserver(() => { if (supQueued) return; supQueued = true; requestAnimationFrame(supRun); setTimeout(supRun, 60); })
     .observe(document.documentElement, { childList: true, subtree: true, characterData: true });

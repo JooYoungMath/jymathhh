@@ -86,9 +86,24 @@
       mode(m) { count = m === 'home' ? 42 : 16; },
     };
   })();
-  const applyFx = () => { fx.set(fxOn); fxBtn.classList.toggle('off', !fxOn); fxBtn.title = fxOn ? '반짝이 끄기 (느린 컴퓨터용)' : '반짝이 켜기'; fxBtn.textContent = fxOn ? '✦ 반짝이' : '✧ 반짝이 꺼짐'; };
+  const applyFx = () => { document.body.classList.toggle('lite', !fxOn); fx.set(fxOn); fxBtn.classList.toggle('off', !fxOn); fxBtn.title = fxOn ? '반짝이 끄기 (느린 컴퓨터용)' : '반짝이 켜기'; fxBtn.textContent = fxOn ? '✦ 반짝이' : '✧ 반짝이 꺼짐'; };
   fxBtn.onclick = () => { fxOn = !fxOn; LS.set('jm-fx', fxOn); applyFx(); };
   applyFx();
+
+  /* ---------- 마우스를 따라 기울어지는 카드 (입체감) ---------- */
+  const TILT = '.ucard, .hero-art .frame, .scene, .plbox';
+  let tiltEl = null;
+  document.addEventListener('pointermove', (e) => {
+    if (e.pointerType !== 'mouse' || document.body.classList.contains('lite')) return;
+    const el = e.target.closest(TILT);
+    if (tiltEl && tiltEl !== el) { tiltEl.style.transform = ''; tiltEl = null; }
+    if (!el) return;
+    tiltEl = el;
+    const r = el.getBoundingClientRect(), px = (e.clientX - r.left) / r.width - .5, py = (e.clientY - r.top) / r.height - .5;
+    const k = el.matches('.hero-art .frame') ? 10 : el.matches('.ucard') ? 7 : 2.5;
+    el.style.transform = 'perspective(900px) rotateX(' + (-py * k).toFixed(2) + 'deg) rotateY(' + (px * k).toFixed(2) + 'deg) translateZ(0)' + (el.matches('.ucard') ? ' translateY(-3px)' : '');
+  }, { passive: true });
+  document.addEventListener('pointerleave', () => { if (tiltEl) { tiltEl.style.transform = ''; tiltEl = null; } });
 
   /* ---------- 모바일 목차 서랍 ---------- */
   document.getElementById('navBtn').onclick = () => document.body.classList.toggle('nav-open');
