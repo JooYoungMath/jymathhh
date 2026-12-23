@@ -114,6 +114,11 @@
     document.body.classList.remove('nav-open');
     const parts = location.hash.replace(/^#\/?/, '').split('/').filter(Boolean);
     window.scrollTo(0, 0);
+    if (parts[0] === 'play' && parts[1] === 'snow' && M.snowClient) {
+      curAct = null; renderPlBar(); document.body.classList.remove('in-unit'); document.body.classList.add('play-mode'); crumbs.innerHTML = '';
+      cleanup = M.snowClient(app, parts[2] || ''); return;
+    }
+    document.body.classList.remove('play-mode');
     if (!parts.length) return home();
     const u = M.units.find((x) => x.id === parts[0]);
     if (!u) return home();
