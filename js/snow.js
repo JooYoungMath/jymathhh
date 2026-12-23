@@ -356,7 +356,7 @@
     return function render(st, view) {
       const W = cv.width, H = cv.height; if (!W || !H) return;
       const tm = now(), rawDt = tm - last, dt = Math.min(0.1, rawDt); last = tm;
-      if (rawDt > 0 && rawDt < 0.25) {
+      if (rawDt > 0 && rawDt < 0.25 && !document.hidden && document.hasFocus()) {
         Q.ema = Q.ema * 0.92 + rawDt * 1000 * 0.08;
         if (Q.ema > 24) { Q.slow += rawDt; Q.fast = 0; } else if (Q.ema < 17.5) { Q.fast += rawDt; Q.slow = 0; } else { Q.slow = 0; Q.fast = 0; }
         if (Q.slow > 1.5 && Q.lv < 2) { Q.lv++; Q.slow = 0; Q.lastChange = tm; Q.ema = 16; cv._q = Q.lv; cv._refit && cv._refit(); }
