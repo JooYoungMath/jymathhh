@@ -246,6 +246,12 @@
       M.isSolo && M.isSolo() ? null : h('section', { class: 'home-tools' }, [
         ['휴대폰 투표', 'O/X·객관식·숫자 답을 휴대폰으로 받아 바로 그래프로', () => (location.hash = '#/tool/poll')],
         ['전 단원 보스 레이드', '반 전체가 휴대폰으로 풀어 오답 괴물 물리치기', () => (location.hash = '#/tool/raid')],
+        ['오답 탐정', '틀린 풀이에서 처음 틀린 줄을 찾아요', () => (location.hash = '#/tool/detect')],
+        ['5분 시작 문제', '지난 시간 복습 3문제, 숫자는 열 때마다 새로', () => (location.hash = '#/tool/warm')],
+        ['출구 티켓', '수업 끝에 한 문제와 이해한 정도를 모아 봐요', () => (location.hash = '#/tool/exit')],
+        ['내가 채점관', '서술형 답안을 기준표로 직접 채점하기', () => (location.hash = '#/tool/grade')],
+        ['친구 문제 풀기', '학생이 만든 문제를 골라 반 전체에 내기', () => (location.hash = '#/tool/peer')],
+        ['모둠 방탈출', '자물쇠 네 개를 열고 마지막 문까지', () => (location.hash = '#/tool/escape')],
         ['수업 전 연결 점검', '교실 와이파이에서 휴대폰 활동이 되는지 미리 확인', () => (location.hash = '#/tool/net')],
         ['이름 뽑기 · 모둠', '반 명단으로 발표자 뽑기, 무작위 모둠 나누기', () => M.tools && M.tools.picker()],
         ['점수판 (S)', '화면 구석에 떠 있는 모둠 점수판', () => M.score && M.score.show(true)],
