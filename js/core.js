@@ -1,0 +1,297 @@
+/* 공통 도구: DOM, SVG, 수식 표기, 슬라이더, 드래그, 퀴즈, 단계 진행 */
+(function () {
+  const M = (window.M = {});
+  /* append(null)이 'null' 글자로 찍히지 않도록 */
+  const nativeAppend = Element.prototype.append;
+  Element.prototype.append = function (...kids) { return nativeAppend.apply(this, kids.filter((k) => k != null && k !== false)); };
+  M.acts = {};
+  M.reg = (id, def) => { def.id = id; M.acts[id] = def; };
+
+  /* ---------- DOM ---------- */
+  function setAttrs(el, attrs, isSvg) {
+    if (!attrs) return;
+    for (const k in attrs) {
+      const v = attrs[k];
+      if (v == null || v === false) continue;
+      if (k === 'class') isSvg ? el.setAttribute('class', v) : (el.className = v);
+      else if (k === 'html') el.innerHTML = v;
+      else if (k === 'text') el.textContent = v;
+      else if (k.startsWith('on') && typeof v === 'function') el.addEventListener(k.slice(2).toLowerCase(), v);
+      else if (k === 'style' && typeof v === 'object') { for (const p in v) { if (p.startsWith('--')) el.style.setProperty(p, v[p]); else el.style[p] = v[p]; } }
+      else el.setAttribute(k, v === true ? '' : v);
+    }
+  }
+  function append(el, kids) {
+    for (const c of kids.flat(Infinity)) {
+      if (c == null || c === false) continue;
+      el.append(c instanceof Node ? c : document.createTextNode(String(c)));
+    }
+  }
+  M.h = (tag, attrs, ...kids) => { const el = document.createElement(tag); setAttrs(el, attrs, false); append(el, kids); return el; };
+  const NS = 'http://www.w3.org/2000/svg';
+  M.s = (tag, attrs, ...kids) => { const el = document.createElementNS(NS, tag); setAttrs(el, attrs, true); append(el, kids); return el; };
+  M.clear = (el) => { while (el.firstChild) el.removeChild(el.firstChild); return el; };
+  M.btn = (label, onClick, cls = '') => M.h('button', { class: 'btn ' + cls, onclick: onClick, html: label });
+
+  /* ---------- 수식 HTML ---------- */
+  M.r = (x, coef = '') => `<span class="mx">${coef}<span class="rad"><span class="rs">√</span><span class="ri">${x}</span></span></span>`;
+  M.fr = (a, b) => `<span class="fr"><span class="fn">${a}</span><span class="fd">${b}</span></span>`;
+  M.sq = (x) => `${x}<sup>2</sup>`;
+  M.num = (v, d = 2) => { let t = (+v).toFixed(d); if (t.includes('.')) t = t.replace(/0+$/, '').replace(/\.$/, ''); if (t === '-0') t = '0'; return t.replace('-', '−'); };
+  M.minus = (s) => String(s).replace(/-/g, '−');
+  /* 다항식 표기: terms = [[계수, '문자부분'], ...] */
+  M.poly = (terms) => {
+    let out = '';
+    terms.forEach(([c, v], i) => {
+      if (c === 0) return;
+      const neg = c < 0, a = Math.abs(c);
+      const coef = v && a === 1 ? '' : (Number.isInteger(a) ? a : M.num(a, 3));
+      const body = coef + (v || '');
+      if (out === '') out += (neg ? '−' : '') + body;
+      else out += (neg ? ' − ' : ' + ') + body;
+    });
+    return out || '0';
+  };
+  M.signed = (n) => (n < 0 ? ' − ' + Math.abs(n) : ' + ' + n);
+
+  /* ---------- 수 ---------- */
+  M.gcd = (a, b) => { a = Math.abs(a); b = Math.abs(b); while (b) [a, b] = [b, a % b]; return a || 1; };
+  M.rand = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+  M.pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+  M.shuffle = (arr) => { const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  M.simpSqrt = (n) => { let c = 1, r = n; for (let k = Math.floor(Math.sqrt(n)); k > 1; k--) { if (r % (k * k) === 0) { c *= k; r /= k * k; break; } } return [c, r]; };
+  M.sqrtHTML = (n) => { const [c, r] = M.simpSqrt(n); if (r === 1) return String(c); return M.r(r, c === 1 ? '' : c); };
+  M.fracHTML = (p, q) => { if (q < 0) { p = -p; q = -q; } const g = M.gcd(p, q); p /= g; q /= g; if (q === 1) return M.minus(p); return (p < 0 ? '−' : '') + M.fr(Math.abs(p), q); };
+  M.deg = (rad) => rad * 180 / Math.PI;
+  M.rad = (deg) => deg * Math.PI / 180;
+
+  /* ---------- 슬라이더 ---------- */
+  M.slider = ({ label, min, max, step = 1, value, fmt, onInput, skip }) => {
+    const out = M.h('b', { class: 'sv' });
+    const inp = M.h('input', { type: 'range', min, max, step, value });
+    const wrap = M.h('label', { class: 'slider' }, M.h('span', { class: 'sl', html: label }), inp, out);
+    const show = () => { out.innerHTML = fmt ? fmt(+inp.value) : M.minus(inp.value); };
+    inp.addEventListener('input', () => {
+      if (skip != null && +inp.value === skip) inp.value = +inp.value + (+step);
+      show(); onInput && onInput(+inp.value);
+    });
+    show();
+    return { el: wrap, input: inp, get: () => +inp.value, set: (v) => { inp.value = v; show(); } };
+  };
+  M.stepperNum = ({ label, min, max, value, onChange }) => {
+    let v = value;
+    const val = M.h('b', { class: 'snv' }, v);
+    const upd = (d) => { v = Math.max(min, Math.min(max, v + d)); val.textContent = M.minus(v); onChange && onChange(v); };
+    const el = M.h('div', { class: 'stepnum' }, M.h('span', { class: 'sl', html: label }),
+      M.h('button', { class: 'btn round', onclick: () => upd(-1) }, '−'), val,
+      M.h('button', { class: 'btn round', onclick: () => upd(1) }, '+'));
+    return { el, get: () => v, set: (n) => { v = n; val.textContent = M.minus(v); } };
+  };
+  M.seg = (options, value, onChange) => {
+    const el = M.h('div', { class: 'seg' });
+    const btns = options.map((o) => {
+      const b = M.h('button', { class: 'segb' + (o.value === value ? ' on' : ''), html: o.label, onclick: () => { btns.forEach((x) => x.classList.remove('on')); b.classList.add('on'); onChange(o.value); } });
+      return b;
+    });
+    btns.forEach((b) => el.append(b));
+    return el;
+  };
+
+  /* ---------- SVG 도우미 ---------- */
+  M.svg = (w, h, cls = '') => M.s('svg', { viewBox: `0 0 ${w} ${h}`, class: 'stage-svg ' + cls, preserveAspectRatio: 'xMidYMid meet' });
+  M.svgPt = (svg, e) => { const p = svg.createSVGPoint(); p.x = e.clientX; p.y = e.clientY; return p.matrixTransform(svg.getScreenCTM().inverse()); };
+  M.drag = (svg, el, onMove, onEnd) => {
+    el.style.cursor = 'grab';
+    el.style.touchAction = 'none';
+    el.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      el.setPointerCapture(e.pointerId);
+      el.style.cursor = 'grabbing';
+      const mv = (ev) => onMove(M.svgPt(svg, ev), ev);
+      const up = () => { el.removeEventListener('pointermove', mv); el.removeEventListener('pointerup', up); el.removeEventListener('pointercancel', up); el.style.cursor = 'grab'; onEnd && onEnd(); };
+      el.addEventListener('pointermove', mv); el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
+    });
+  };
+  M.arcPath = (cx, cy, r, a1, a2) => { // 화면 각도(도), a1 -> a2 반시계(수학 방향)
+    let d = a2 - a1; while (d < 0) d += 360; while (d >= 360) d -= 360;
+    const p1 = [cx + r * Math.cos(M.rad(a1)), cy - r * Math.sin(M.rad(a1))];
+    const p2 = [cx + r * Math.cos(M.rad(a1 + d)), cy - r * Math.sin(M.rad(a1 + d))];
+    return `M${p1[0]},${p1[1]} A${r},${r} 0 ${d > 180 ? 1 : 0} 0 ${p2[0]},${p2[1]}`;
+  };
+  /* 좌표평면 */
+  M.plane = (svg, o) => {
+    const W = o.w, H = o.h;
+    const X = (x) => (x - o.xmin) / (o.xmax - o.xmin) * W;
+    const Y = (y) => H - (y - o.ymin) / (o.ymax - o.ymin) * H;
+    const ix = (px) => o.xmin + px / W * (o.xmax - o.xmin);
+    const iy = (py) => o.ymin + (H - py) / H * (o.ymax - o.ymin);
+    const g = M.s('g', { class: 'plane' });
+    const grid = o.grid || 1, lab = o.label || 1;
+    for (let x = Math.ceil(o.xmin / grid) * grid; x <= o.xmax + 1e-9; x += grid) g.append(M.s('line', { x1: X(x), y1: 0, x2: X(x), y2: H, class: 'gl' }));
+    for (let y = Math.ceil(o.ymin / grid) * grid; y <= o.ymax + 1e-9; y += grid) g.append(M.s('line', { x1: 0, y1: Y(y), x2: W, y2: Y(y), class: 'gl' }));
+    g.append(M.s('line', { x1: 0, y1: Y(0), x2: W, y2: Y(0), class: 'ax' }));
+    g.append(M.s('line', { x1: X(0), y1: 0, x2: X(0), y2: H, class: 'ax' }));
+    for (let x = Math.ceil(o.xmin / lab) * lab; x <= o.xmax; x += lab) if (Math.abs(x) > 1e-9 && x > o.xmin && x < o.xmax) g.append(M.s('text', { x: X(x), y: Y(0) + 18, class: 'tick', 'text-anchor': 'middle', text: M.minus(+x.toFixed(2)) }));
+    for (let y = Math.ceil(o.ymin / lab) * lab; y <= o.ymax; y += lab) if (Math.abs(y) > 1e-9 && y > o.ymin && y < o.ymax) g.append(M.s('text', { x: X(0) - 7, y: Y(y) + 5, class: 'tick', 'text-anchor': 'end', text: M.minus(+y.toFixed(2)) }));
+    g.append(M.s('text', { x: X(0) - 7, y: Y(0) + 18, class: 'tick', 'text-anchor': 'end', text: 'O' }));
+    g.append(M.s('text', { x: W - 8, y: Y(0) - 8, class: 'axl', 'text-anchor': 'end', text: o.xl || 'x' }));
+    g.append(M.s('text', { x: X(0) + 10, y: 18, class: 'axl', text: o.yl || 'y' }));
+    svg.append(g);
+    const fpath = (fn, x0 = o.xmin, x1 = o.xmax, n = 240) => {
+      let d = '', pen = false;
+      for (let i = 0; i <= n; i++) {
+        const x = x0 + (x1 - x0) * i / n, y = fn(x);
+        const py = Y(y);
+        if (!isFinite(py) || py < -2000 || py > H + 2000) { pen = false; continue; }
+        d += (pen ? 'L' : 'M') + X(x).toFixed(2) + ',' + py.toFixed(2);
+        pen = true;
+      }
+      return d;
+    };
+    return { X, Y, ix, iy, g, fpath, o };
+  };
+
+  /* ---------- 축하 / 알림 ---------- */
+  let cheerT;
+  M.cheer = (msg = '정답!', kind = 'good') => {
+    const el = document.getElementById('cheer');
+    el.className = 'cheer show ' + kind;
+    el.innerHTML = msg;
+    clearTimeout(cheerT);
+    cheerT = setTimeout(() => (el.className = 'cheer'), 1300);
+  };
+  M.shake = (el) => { el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake'); };
+
+  /* ---------- 타이머 ---------- */
+  M.timer = (sec = 60) => {
+    let left = sec, id = null;
+    const disp = M.h('b', { class: 'tm' });
+    const show = () => { const m = Math.floor(left / 60), s = left % 60; disp.textContent = `${m}:${String(s).padStart(2, '0')}`; disp.classList.toggle('low', left <= 10 && left > 0); disp.classList.toggle('done', left === 0); };
+    const start = () => { if (id) return; id = setInterval(() => { left = Math.max(0, left - 1); show(); if (left === 0) { stop(); M.cheer('시간 끝!', 'info'); } }, 1000); sb.textContent = '일시정지'; };
+    const stop = () => { clearInterval(id); id = null; sb.textContent = '시작'; };
+    const sb = M.h('button', { class: 'btn sm', onclick: () => (id ? stop() : start()) }, '시작');
+    const sel = M.h('select', { class: 'tsel', onchange: () => { stop(); left = +sel.value; show(); } },
+      [30, 60, 90, 120, 180, 300].map((v) => M.h('option', { value: v, selected: v === sec }, v < 60 ? v + '초' : v / 60 + '분')));
+    const el = M.h('div', { class: 'timer' }, M.h('span', { class: 'ti' }, '타이머'), disp, sb, M.h('button', { class: 'btn sm ghost', onclick: () => { stop(); left = +sel.value; show(); } }, '리셋'), sel);
+    show();
+    return { el, stop };
+  };
+
+  /* ---------- 레이아웃 조각 ---------- */
+  M.row = (...kids) => M.h('div', { class: 'row' }, ...kids);
+  M.col = (...kids) => M.h('div', { class: 'col' }, ...kids);
+  M.panel = (title, ...kids) => M.h('div', { class: 'panel' }, title ? M.h('div', { class: 'ptitle', html: title }) : null, ...kids);
+  M.info = (html) => M.h('div', { class: 'infobox', html });
+
+  /* ---------- 단계 진행(풀이 보기) ----------
+     problems: [{ title, steps: [{ html, note }] , onStep(i) }]  */
+  M.stepper = (problems, opts = {}) => {
+    let pi = 0, si = 0;
+    const tabs = M.h('div', { class: 'ptabs' });
+    const body = M.h('div', { class: 'stepbody' });
+    const ctrl = M.h('div', { class: 'stepctrl' });
+    const side = opts.side ? M.h('div', { class: 'stepside' }) : null;
+    const prev = M.btn('◀ 이전 단계', () => { if (si > 0) { si--; render(); } }, 'ghost');
+    const next = M.btn('다음 단계 ▶', () => { if (si < problems[pi].steps.length - 1) { si++; render(); } }, 'primary');
+    const all = M.btn('끝까지 보기', () => { si = problems[pi].steps.length - 1; render(); }, 'ghost');
+    ctrl.append(prev, next, all);
+    problems.forEach((p, i) => tabs.append(M.h('button', { class: 'ptab', html: p.title, onclick: () => { pi = i; si = 0; render(); } })));
+    function render() {
+      [...tabs.children].forEach((b, i) => b.classList.toggle('on', i === pi));
+      const p = problems[pi];
+      M.clear(body);
+      p.steps.forEach((s, i) => {
+        if (i > si) return;
+        body.append(M.h('div', { class: 'step' + (i === si ? ' cur' : '') },
+          M.h('span', { class: 'sn' }, i === 0 ? '문제' : i),
+          M.h('div', { class: 'sc' }, M.h('div', { class: 'sh', html: s.html }), s.note ? M.h('div', { class: 'snote', html: s.note }) : null)));
+      });
+      prev.disabled = si === 0; next.disabled = si === p.steps.length - 1;
+      if (p.onStep) p.onStep(si, side);
+      else if (opts.onStep) opts.onStep(pi, si, side);
+    }
+    const el = M.h('div', { class: 'stepper' + (side ? ' withside' : '') }, problems.length > 1 ? tabs : null,
+      M.h('div', { class: 'stepmain' }, M.h('div', { class: 'stepleft' }, body, ctrl), side));
+    const keyh = (e) => { if (e.target.closest('input,select,textarea')) return; if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); next.click(); } if (e.key === 'ArrowLeft') prev.click(); };
+    document.addEventListener('keydown', keyh);
+    render();
+    return { el, side, cleanup: () => document.removeEventListener('keydown', keyh) };
+  };
+
+  /* ---------- 객관식 퀴즈(수업용) ----------
+     qs: [{ q, choices: [html], a: index, ex: 해설 html, fig: html }] */
+  M.quiz = (qs, opts = {}) => {
+    let i = 0; const state = qs.map(() => ({ picked: [], solved: false, first: null }));
+    const head = M.h('div', { class: 'qhead' });
+    const box = M.h('div', { class: 'qbox' });
+    const foot = M.h('div', { class: 'qfoot' });
+    const dots = M.h('div', { class: 'qdots' });
+    const score = M.h('div', { class: 'qscore' });
+    function render() {
+      const q = qs[i], st = state[i];
+      M.clear(head).append(M.h('span', { class: 'qno' }, `문제 ${i + 1} / ${qs.length}`), score);
+      const solvedCnt = state.filter((s) => s.first === true).length;
+      score.innerHTML = `한 번에 맞힌 문제 <b>${solvedCnt}</b>개`;
+      M.clear(box);
+      box.append(M.h('div', { class: 'qq', html: q.q }));
+      if (q.fig) box.append(M.h('div', { class: 'qfig', html: q.fig }));
+      const ch = M.h('div', { class: 'qch' + (q.choices.length > 4 || q.wide ? ' many' : '') });
+      q.choices.forEach((c, k) => {
+        const cls = st.picked.includes(k) ? (k === q.a ? ' right' : ' wrong') : (st.solved && k === q.a ? ' right' : '');
+        const b = M.h('button', { class: 'qc' + cls, onclick: () => {
+          if (st.solved) return;
+          st.picked.push(k);
+          if (st.first === null) st.first = k === q.a;
+          if (k === q.a) { st.solved = true; M.cheer('정답!'); } else { M.cheer('다시 생각해 봐요', 'bad'); }
+          render();
+        } }, M.h('span', { class: 'qk' }, '①②③④⑤⑥'[k]), M.h('span', { html: c }));
+        ch.append(b);
+      });
+      box.append(ch);
+      if (st.solved && q.ex) box.append(M.h('div', { class: 'qex', html: '<b>풀이</b> ' + q.ex }));
+      M.clear(dots);
+      qs.forEach((_, k) => dots.append(M.h('button', { class: 'qd' + (k === i ? ' on' : '') + (state[k].solved ? ' ok' : ''), onclick: () => { i = k; render(); } }, k + 1)));
+      M.clear(foot).append(
+        M.btn('◀ 이전', () => { if (i > 0) { i--; render(); } }, 'ghost'),
+        M.btn('정답 보기', () => { st.solved = true; if (st.first === null) st.first = false; render(); }, 'ghost'),
+        M.btn('다음 ▶', () => { if (i < qs.length - 1) { i++; render(); } }, 'primary'));
+    }
+    render();
+    return M.h('div', { class: 'quiz' }, head, box, foot, dots);
+  };
+
+  /* ---------- 둘 중 하나 고르기 게임 ---------- */
+  M.sortGame = ({ items, bins, rounds = items.length, prompt = '' }) => {
+    let list = M.shuffle(items).slice(0, rounds), i = 0, ok = 0, streak = 0, answered = false;
+    const card = M.h('div', { class: 'bigcard' });
+    const fb = M.h('div', { class: 'fb' });
+    const binsEl = M.h('div', { class: 'bins' });
+    const stat = M.h('div', { class: 'gstat' });
+    const nextB = M.btn('다음 ▶', () => { i++; render(); }, 'primary');
+    const restart = M.btn('처음부터', () => { list = M.shuffle(items).slice(0, rounds); i = 0; ok = 0; streak = 0; render(); }, 'ghost');
+    function render() {
+      answered = false;
+      stat.innerHTML = `<span>${Math.min(i + 1, list.length)} / ${list.length}</span><span>맞힌 개수 <b>${ok}</b></span><span>연속 <b>${streak}</b></span>`;
+      M.clear(fb); nextB.style.visibility = 'hidden';
+      if (i >= list.length) {
+        card.innerHTML = `<div class="done">끝! ${list.length}문제 중 <b>${ok}</b>개 정답</div>`;
+        M.clear(binsEl); return;
+      }
+      card.innerHTML = list[i].html;
+      M.clear(binsEl);
+      bins.forEach((b) => binsEl.append(M.h('button', { class: 'bin', style: { '--c': b.color }, onclick: () => choose(b.key) }, M.h('b', { html: b.label }), b.sub ? M.h('small', { html: b.sub }) : null)));
+    }
+    function choose(k) {
+      if (answered) return; answered = true;
+      const it = list[i];
+      const good = it.bin === k;
+      if (good) { ok++; streak++; M.cheer(streak >= 3 ? `${streak}연속 정답!` : '정답!'); } else { streak = 0; M.cheer('아쉬워요', 'bad'); M.shake(card); }
+      [...binsEl.children].forEach((b, idx) => { b.classList.add(bins[idx].key === it.bin ? 'right' : 'dim'); });
+      fb.innerHTML = `<b class="${good ? 'g' : 'r'}">${good ? '정답' : '오답'}</b> ${it.why || ''}`;
+      nextB.style.visibility = 'visible';
+      stat.innerHTML = `<span>${i + 1} / ${list.length}</span><span>맞힌 개수 <b>${ok}</b></span><span>연속 <b>${streak}</b></span>`;
+    }
+    render();
+    return M.h('div', { class: 'sortgame' }, prompt ? M.h('div', { class: 'gprompt', html: prompt }) : null, stat, card, binsEl, fb, M.h('div', { class: 'gctrl' }, restart, nextB));
+  };
+})();
