@@ -331,7 +331,8 @@
       }
       /* 단계 안내 */
       if (st.phase === 'count') big3d(g, W / 2, H * 0.5, st.cnt > 0.3 ? String(Math.ceil(st.cnt - 0.3)) : '시작!', H * 0.2);
-      else if (st.phase === 'lobby') banner(g, W, H, view.lobbyMsg || '선생님이 시작하면 눈싸움이 시작돼요');
+      else if (st.phase === 'lobby') { if (view.code) codePanel(g, W, H, view.code, view.short); banner(g, W, H, view.lobbyMsg || '선생님이 시작하면 눈싸움이 시작돼요'); }
+      if (view.code && st.phase !== 'lobby') { const s = Math.max(12, H * 0.03); g.save(); g.font = FONT(s); const t = '방 코드 ' + view.code, w = g.measureText(t).width + s * 1.4; g.fillStyle = 'rgba(14,26,46,.6)'; g.beginPath(); g.roundRect ? g.roundRect(W * 0.02, H * 0.035, w, s * 1.9, s) : g.rect(W * 0.02, H * 0.035, w, s * 1.9); g.fill(); g.fillStyle = '#fff'; g.textAlign = 'left'; g.textBaseline = 'middle'; g.fillText(t, W * 0.02 + s * 0.7, H * 0.035 + s * 0.95); g.restore(); }
       else if (st.phase === 'end' && view.endMsg) big3d(g, W / 2, H * 0.47, view.endMsg, H * 0.11);
     };
   }
@@ -353,10 +354,22 @@
     const gr = g.createLinearGradient(0, y - S / 2, 0, y + S / 2); gr.addColorStop(0, '#fff6d0'); gr.addColorStop(0.5, '#ffd25a'); gr.addColorStop(1, '#f0a020');
     g.lineWidth = S * 0.06; g.strokeStyle = '#5a3608'; g.strokeText(s, x, y); g.fillStyle = gr; g.fillText(s, x, y); g.restore();
   }
+  function codePanel(g, W, H, code, short) {
+    const pw = W * 0.46, ph = H * 0.27, x = W / 2 - pw / 2, y = H * 0.17;
+    g.save();
+    g.fillStyle = 'rgba(8,16,30,.35)'; g.beginPath(); g.roundRect ? g.roundRect(x, y + H * 0.012, pw, ph, H * 0.03) : g.rect(x, y + H * 0.012, pw, ph); g.fill();
+    g.fillStyle = '#ffffff'; g.beginPath(); g.roundRect ? g.roundRect(x, y, pw, ph, H * 0.03) : g.rect(x, y, pw, ph); g.fill();
+    g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.fillStyle = '#2f6fed'; g.font = FONT(H * 0.036); g.fillText('방 코드', W / 2, y + ph * 0.17);
+    g.font = FONT(H * 0.125); g.fillStyle = '#d8e3f2'; g.fillText(code.split('').join(' '), W / 2, y + ph * 0.52 + H * 0.008);
+    g.fillStyle = '#16243a'; g.fillText(code.split('').join(' '), W / 2, y + ph * 0.52);
+    g.fillStyle = '#55657c'; g.font = FONT(H * 0.03); g.fillText(short ? short + ' 에서 코드 입력' : '휴대폰으로 입장하세요', W / 2, y + ph * 0.86);
+    g.restore();
+  }
   function banner(g, W, H, msg) {
     const S = Math.max(14, H * 0.042); g.save(); g.font = FONT(S); const w = g.measureText(msg).width + S * 2;
-    g.fillStyle = 'rgba(14,26,46,.72)'; g.beginPath(); g.roundRect ? g.roundRect(W / 2 - w / 2, H * 0.47, w, S * 2, S) : g.rect(W / 2 - w / 2, H * 0.47, w, S * 2); g.fill();
-    g.fillStyle = '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(msg, W / 2, H * 0.47 + S); g.restore();
+    g.fillStyle = 'rgba(14,26,46,.72)'; g.beginPath(); g.roundRect ? g.roundRect(W / 2 - w / 2, H * 0.5, w, S * 2, S) : g.rect(W / 2 - w / 2, H * 0.5, w, S * 2); g.fill();
+    g.fillStyle = '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(msg, W / 2, H * 0.5 + S); g.restore();
   }
   function puff(st, x, y, hh, col, n) {
     for (let i = 0; i < n; i++) { const a = Math.random() * 6.283, sp = rnd(60, 220); st.parts.push({ x, y, hh, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp * 0.6, vh: rnd(100, 320), life: rnd(0.4, 0.9), c: Math.random() < 0.5 ? '#ffffff' : col, s: rnd(3, 8) }); }
@@ -517,7 +530,8 @@
 .snow-join { text-align: center; display: flex; flex-direction: column; gap: 6px; align-items: center; justify-content: center; }
 .snow-qr { width: 170px; height: 170px; display: grid; place-items: center; background: #fff; border-radius: 10px; }
 .snow-qr svg, .snow-qr img { width: 100%; height: 100%; }
-.snow-code { font: 900 2.9rem/1 var(--sans); letter-spacing: .14em; color: #16243a; text-shadow: 0 3px 0 #d8e3f2; }
+.snow-codelbl { font-weight: 900; color: #2f6fed; font-size: 1rem; margin-top: 2px; }
+.snow-code { font: 900 3.4rem/1 var(--sans); letter-spacing: .14em; color: #16243a; text-shadow: 0 3px 0 #d8e3f2; }
 .snow-url { font-weight: 800; color: #3b4b63; font-size: .95rem; line-height: 1.3; word-break: break-all; }
 .snow-net { font-size: .88rem; font-weight: 700; color: #6b7a90; line-height: 1.35; }
 .snow-net.err { color: #c9483a; }
@@ -537,7 +551,7 @@
 .snow-bar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
 .snow-bar label { display: inline-flex; align-items: center; gap: 6px; font-weight: 700; }
 .snow-bar select { font: inherit; font-weight: 700; padding: 8px 10px; border-radius: 10px; border: 1px solid #dcc9a6; background: #fff; color: #2a1d14; }
-.snow-bar .sp { flex: 1; }
+.snow-bar .snow-gap { flex: 1; }
 .snow-go { font-size: 1.2rem !important; padding: 12px 28px !important; }
 .snow-arena { position: relative; background: #0c1526; border-radius: 18px; overflow: hidden; box-shadow: 0 8px 0 #0a101c, 0 22px 50px rgba(0,0,0,.35); display: flex; align-items: center; justify-content: center; }
 .snow-arena canvas { display: block; }
@@ -557,6 +571,7 @@
 .snow-rule { background: #fff; border-radius: 14px; padding: 12px 16px; font-size: 1.02rem; line-height: 1.6; box-shadow: 0 3px 0 #e2d5bd; }
 .snow-rule ol { margin: 0; padding-left: 1.3em; }
 .snow.playing .snow-top { display: none; }
+.snow-gap { flex: 1; }
 @media (max-width: 1100px) { .snow-top { grid-template-columns: 1fr 1fr; } .snow-join { grid-column: 1 / -1; flex-direction: row; flex-wrap: wrap; } }
 @media (max-width: 700px) { .snow-top { grid-template-columns: 1fr; } .snow-slots { grid-template-columns: repeat(2, minmax(0, 1fr)); } .snow-mvp { grid-template-columns: 1fr; } }
 /* 휴대폰 조종기 */
@@ -613,7 +628,7 @@ body.play-mode { background: #0b1322; overflow: hidden; touch-action: manipulati
 
     /* 입장 상자 */
     const qrBox = h('div', { class: 'snow-qr' }), codeEl = h('div', { class: 'snow-code' }, '····'), urlEl = h('div', { class: 'snow-url' }), netEl = h('div', { class: 'snow-net' }, '방을 여는 중…');
-    const joinBox = h('div', { class: 'snow-join' }, h('b', null, '휴대폰으로 입장'), qrBox, codeEl, urlEl, netEl);
+    const joinBox = h('div', { class: 'snow-join' }, h('b', null, '휴대폰으로 입장'), qrBox, h('div', { class: 'snow-codelbl' }, '방 코드'), codeEl, urlEl, netEl);
     const teamBox = [0, 1].map((T) => { const box = h('div', { class: 'snow-team', style: { '--tc': TEAM[T].c } }); return box; });
     const top = h('div', { class: 'snow-top' }, joinBox, teamBox[0], teamBox[1]);
 
@@ -627,7 +642,8 @@ body.play-mode { background: #0b1322; overflow: hidden; touch-action: manipulati
     const goBtn = h('button', { class: 'btn primary snow-go', onclick: () => go() }, '눈싸움 시작');
     const stopBtn = h('button', { class: 'btn', onclick: () => toLobby() }, '대기실로');
     const fullBtn = h('button', { class: 'btn', onclick: () => full() }, '전체 화면');
-    const bar = h('div', { class: 'snow-bar' }, goBtn, stopBtn, h('label', null, '로봇', botSel), h('label', null, '시간', limSel), h('label', null, '팀 체력', hpSel), kbBtn[0], kbBtn[1], h('span', { class: 'sp' }), fullBtn);
+    const newBtn = h('button', { class: 'btn', title: '방 코드를 새로 만들어요', onclick: () => newRoom() }, '새 방 열기');
+    const bar = h('div', { class: 'snow-bar' }, goBtn, stopBtn, h('label', null, '로봇', botSel), h('label', null, '시간', limSel), h('label', null, '팀 체력', hpSel), kbBtn[0], kbBtn[1], h('span', { class: 'snow-gap' }), newBtn, fullBtn);
 
     /* 경기장 */
     const cv = h('canvas', { 'aria-label': '눈싸움 경기장' });
@@ -734,6 +750,15 @@ body.play-mode { background: #0b1322; overflow: hidden; touch-action: manipulati
         go();
       });
     }
+    function newRoom() {
+      if (conns.size && !confirm('지금 접속한 학생들의 연결이 끊기고 방 코드가 바뀌어요. 새 방을 열까요?')) return;
+      for (const [cn, id] of conns) { try { cn.send({ t: 'bye' }); } catch (e) {} try { cn.close(); } catch (e) {} const c = st.chars[id]; if (c) { c.on = false; } }
+      conns.clear(); vconns.clear(); cids.clear();
+      st.chars.forEach((c) => { if (c && c.kind === 'human') game.remove(c.id); }); game.fillBots(+botSel.value);
+      try { peer && peer.destroy(); } catch (e) {} peer = null; netOk = false;
+      relays.forEach((r) => r && r.close()); relays.length = 0; relayN = 0;
+      codeEl.textContent = '····'; openRoom(); drawRoster();
+    }
     function onRelay(m) {
       if (!m || typeof m !== 'object' || !m.cid) return;
       const cid = String(m.cid).slice(0, 24); let vc = vconns.get(cid);
@@ -819,7 +844,7 @@ body.play-mode { background: #0b1322; overflow: hidden; touch-action: manipulati
       if (st.phase === 'lobby') view.lobbyMsg = view.lobbyMsg || '';
       const lm = view.lobbyMsg;
       if (st.phase === 'lobby' && !lm) view.lobbyMsg = '';
-      render(st, Object.assign({}, view, { lobbyMsg: lm || (st.chars.some(Boolean) ? '준비되면 [눈싸움 시작]을 눌러요' : '휴대폰으로 입장하거나 로봇을 채워 보세요') }));
+      render(st, Object.assign({}, view, { code: /^\d{4}$/.test(code) ? code : '', short: location.protocol.startsWith('http') ? location.host + '/snow' : '', lobbyMsg: lm || (st.chars.some(Boolean) ? '준비되면 [눈싸움 시작]을 눌러요' : '휴대폰으로 입장하거나 로봇을 채워 보세요') }));
       if (st.phase === 'end' && !shownEnd) { shownEnd = true; showEnd(); }
       if (st.phase !== 'end') shownEnd = false;
       raf = requestAnimationFrame(loop);
