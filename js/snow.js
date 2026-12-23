@@ -853,7 +853,8 @@ body.play-mode { background: #0b1322; overflow: hidden; touch-action: manipulati
     M.addCss('snow', CSS);
     document.title = '눈싸움 참가 | 주영쌤, 매쓰 주세요';
     const LSK = 'jm-snow-cid', LSN = 'jm-snow-name';
-    let cid = ''; try { cid = localStorage.getItem(LSK) || ''; if (!cid) { cid = Math.random().toString(36).slice(2, 10); localStorage.setItem(LSK, cid); } } catch (e) { cid = Math.random().toString(36).slice(2, 10); }
+    /* 탭마다 다른 학생: 새로 고침해도 같은 자리로 돌아오도록 sessionStorage에 보관 */
+    let cid = ''; try { cid = sessionStorage.getItem(LSK) || ''; if (!cid) { cid = Math.random().toString(36).slice(2, 12); sessionStorage.setItem(LSK, cid); } } catch (e) { cid = Math.random().toString(36).slice(2, 12); }
     let tr = null, hiT = 0, lastMsg = 0, welcomed = false, attempt = 0;
     const send = (m) => { if (tr) try { tr.send(m); } catch (e) {} };
     const sendHi = () => send({ t: 'hi', cid, name: nameIn.value.trim().slice(0, 8), team: joined ? team : pref });
