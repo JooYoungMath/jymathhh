@@ -4,7 +4,45 @@
 (function () {
   const { h } = M;
   const FW = 1600, FH = 900, ROW = [800, 100], CR = 34, BS = 320, CS = 420, KR = 11, SEND_MS = 66, STEP = 1 / 90;
-  const PFX = 'jymath-snow-';
+  const PFX = 'jymath-snow-', TOP = 'jymathhh/snow1/';
+  /* 직접 연결이 막힐 때 쓰는 공개 MQTT 중계 서버 (웹소켓, 보안 연결) */
+  const BROKERS = ['wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt', 'wss://test.mosquitto.org:8081/mqtt'];
+  function mqtt(url, onMsg, onUp, onDown) {
+    const enc = new TextEncoder(), dec = new TextDecoder();
+    const str = (s) => { const b = enc.encode(s); return [b.length >> 8, b.length & 255, ...b]; };
+    const vlen = (n) => { const o = []; do { let d = n % 128; n = Math.floor(n / 128); if (n > 0) d |= 128; o.push(d); } while (n > 0); return o; };
+    const packet = (type, body) => { const hd = [type, ...vlen(body.length)], out = new Uint8Array(hd.length + body.length); out.set(hd, 0); out.set(body, hd.length); return out; };
+    let ws, buf = new Uint8Array(0), up = false, pid = 1, ping = 0, dead = false; const subs = [];
+    try { ws = new WebSocket(url, ['mqtt']); } catch (e) { return null; }
+    ws.binaryType = 'arraybuffer';
+    const sendSub = (t) => { try { ws.send(packet(0x82, [(pid >> 8) & 255, pid & 255, ...str(t), 0])); } catch (e) {} pid = (pid % 65000) + 1; };
+    const api = {
+      get up() { return up; },
+      sub(t) { subs.push(t); if (up) sendSub(t); },
+      pub(t, m) { if (!up) return false; const pl = enc.encode(JSON.stringify(m)), tb = str(t), body = new Uint8Array(tb.length + pl.length); body.set(tb); body.set(pl, tb.length); try { ws.send(packet(0x30, body)); return true; } catch (e) { return false; } },
+      close() { dead = true; up = false; clearInterval(ping); try { ws.send(new Uint8Array([0xe0, 0])); } catch (e) {} try { ws.close(); } catch (e) {} },
+    };
+    ws.onopen = () => { try { ws.send(packet(0x10, [...str('MQTT'), 4, 2, 0, 40, ...str('jm' + Math.random().toString(36).slice(2, 12))])); } catch (e) {} };
+    ws.onmessage = (e) => {
+      const d = new Uint8Array(e.data), nb = new Uint8Array(buf.length + d.length); nb.set(buf); nb.set(d, buf.length); buf = nb;
+      while (buf.length >= 2) {
+        let mul = 1, n = 0, i = 1, b;
+        do { if (i >= buf.length) return; b = buf[i++]; n += (b & 127) * mul; mul *= 128; } while (b & 128);
+        if (buf.length < i + n) return;
+        const type = buf[0] >> 4, flags = buf[0] & 15, body = buf.subarray(i, i + n); buf = buf.slice(i + n);
+        if (type === 2) {
+          if (body[1] === 0) { up = true; subs.forEach(sendSub); ping = setInterval(() => { try { ws.send(new Uint8Array([0xc0, 0])); } catch (x) {} }, 25000); onUp && onUp(api); }
+          else api.close();
+        } else if (type === 3) {
+          const tl = (body[0] << 8) | body[1], topic = dec.decode(body.subarray(2, 2 + tl)); let p = 2 + tl; if ((flags >> 1) & 3) p += 2;
+          let m; try { m = JSON.parse(dec.decode(body.subarray(p))); } catch (x) { continue; }
+          try { onMsg(topic, m); } catch (x) { console.error(x); }
+        }
+      }
+    };
+    ws.onclose = ws.onerror = () => { if (dead) return; dead = true; up = false; clearInterval(ping); onDown && onDown(); };
+    return api;
+  }
   const TEAM = [
     { name: '파랑 팀', c: '#2f6fed', d: '#16409e', l: '#a8c6ff' },
     { name: '주황 팀', c: '#f07a26', d: '#a84a12', l: '#ffc996' },
@@ -661,24 +699,56 @@ body.play-mode { background: #0b1322; overflow: hidden; touch-action: manipulati
     const onKd = (e) => kd(e, 1), onKu = (e) => kd(e, 0);
     addEventListener('keydown', onKd); addEventListener('keyup', onKu);
 
-    /* 통신 */
+    /* 통신: ① WebRTC 직접 연결(PeerJS)  ② 공개 MQTT 중계(직접 연결이 막힐 때) */
+    const relays = [], vconns = new Map(); let relayN = 0, netTried = false;
+    const relayPub = (t, m) => { let ok = false; relays.forEach((r) => { if (r && r.up && r.pub(t, m)) ok = true; }); return ok; };
+    function netText() {
+      const list = [...conns.keys()], nR = list.filter((c) => c.relay).length, nP = list.length - nR, ready = netOk || relayN > 0;
+      netEl.classList.toggle('err', !ready && netTried);
+      netEl.textContent = ready ? '입장 준비 완료' + (list.length ? ` · 접속 ${list.length}명 (직접 ${nP} · 중계 ${nR})` : ` (직접 ${netOk ? '가능' : '불가'} · 중계 ${relayN}곳)`)
+        : netTried ? '인터넷 연결을 확인해 주세요. 로봇·키보드로는 할 수 있어요.' : '방을 여는 중…';
+    }
+    function showCode() {
+      codeEl.textContent = code;
+      const link = location.href.split('#')[0] + '#/play/snow/' + code;
+      const short = location.protocol.startsWith('http') ? location.host + '/snow' : '';
+      urlEl.innerHTML = short ? `${short}<br>접속 후 코드 입력` : '같은 사이트 주소에서 접속';
+      M.clear(qrBox);
+      if (typeof qrcode !== 'undefined') { const qr = qrcode(0, 'M'); qr.addData(link); qr.make(); qrBox.innerHTML = qr.createSvgTag({ cellSize: 4, margin: 2, scalable: true }); }
+    }
     function openRoom() {
-      if (typeof Peer === 'undefined') { netEl.textContent = '통신 모듈을 불러오지 못했어요. 로봇·키보드로 할 수 있어요.'; netEl.classList.add('err'); return; }
       code = String(1000 + Math.floor(Math.random() * 9000));
-      try { peer = new Peer(PFX + code, { debug: 0 }); } catch (e) { netEl.textContent = '방을 열 수 없어요: ' + e.message; netEl.classList.add('err'); return; }
-      peer.on('open', () => {
-        netOk = true; codeEl.textContent = code; netEl.classList.remove('err');
-        const base = location.href.split('#')[0], link = base + '#/play/snow/' + code;
-        const short = location.protocol.startsWith('http') ? location.host + '/snow' : '';
-        urlEl.innerHTML = short ? `${short}<br>접속 후 코드 입력` : '같은 사이트 주소에서 접속';
-        netEl.textContent = '같은 와이파이가 아니어도 돼요. 학교망이 막히면 로봇·키보드로 진행하세요.';
-        M.clear(qrBox);
-        if (typeof qrcode !== 'undefined') { const qr = qrcode(0, 'M'); qr.addData(link); qr.make(); qrBox.innerHTML = qr.createSvgTag({ cellSize: 4, margin: 2, scalable: true }); }
+      showCode(); openRelays(); openPeer(); netText();
+      setTimeout(() => { netTried = true; netText(); }, 9000);
+    }
+    function openRelays() {
+      const my = code;
+      BROKERS.forEach((url, i) => {
+        const go = () => {
+          if (!alive || code !== my) return;
+          let was = false;
+          relays[i] = mqtt(url, (t, m) => onRelay(m), (api) => { was = true; api.sub(TOP + my + '/u'); relayN = relays.filter((r) => r && r.up).length; netText(); },
+            () => { relayN = relays.filter((r) => r && r.up).length; netText(); if (alive && code === my) setTimeout(go, was ? 2000 : 15000); });
+          if (!relays[i]) setTimeout(go, 15000);
+        };
+        go();
       });
+    }
+    function onRelay(m) {
+      if (!m || typeof m !== 'object' || !m.cid) return;
+      const cid = String(m.cid).slice(0, 24); let vc = vconns.get(cid);
+      if (!vc) { if (m.t !== 'hi') return; vc = { relay: true, cid, open: true, last: now(), send: (x) => relayPub(TOP + code + '/d/' + cid, x), close() { vc.open = false; vconns.delete(cid); } }; vconns.set(cid, vc); }
+      vc.last = now();
+      if (m.t === 'bye') { vc.close(); onClose(vc); return; }
+      onData(vc, m);
+    }
+    function openPeer() {
+      if (typeof Peer === 'undefined') return;
+      try { peer = new Peer(PFX + code, { debug: 0 }); } catch (e) { return; }
+      peer.on('open', () => { netOk = true; netText(); });
       peer.on('error', (e) => {
-        if (e.type === 'unavailable-id') { try { peer.destroy(); } catch (x) {} if (alive) openRoom(); return; }
-        if (e.type === 'peer-unavailable') return;
-        if (!netOk) { netEl.textContent = '방을 열지 못했어요(' + e.type + '). 인터넷 연결을 확인하거나 로봇·키보드로 진행하세요.'; netEl.classList.add('err'); }
+        if (e.type === 'unavailable-id') { try { peer.destroy(); } catch (x) {} relays.forEach((r) => r && r.close()); relays.length = 0; relayN = 0; if (alive) openRoom(); return; }
+        netText();
       });
       peer.on('disconnected', () => { if (alive) setTimeout(() => { try { if (peer && !peer.destroyed) peer.reconnect(); } catch (e) {} }, 1500); });
       peer.on('connection', (conn) => {
@@ -705,12 +775,13 @@ body.play-mode { background: #0b1322; overflow: hidden; touch-action: manipulati
         for (const [cn, v] of conns) if (v === c.id && cn !== conn) { conns.delete(cn); try { cn.close(); } catch (e) {} }
         conns.set(conn, c.id);
         try { conn.send(initMsg(c.id)); } catch (e) {}
+        netText();
       } else if (m.t === 'd') {
         const c = st.chars[conns.get(conn)]; if (c) c.dir = clamp(Math.round(+m.d || 0), -1, 1);
       }
     }
     function onClose(conn) {
-      const id = conns.get(conn); if (id == null) return; conns.delete(conn);
+      const id = conns.get(conn); if (id == null) return; conns.delete(conn); netText();
       const c = st.chars[id]; if (!c) return;
       if ([...conns.values()].includes(id)) return;
       c.on = false; c.dir = 0; st.rosV++;
@@ -718,12 +789,14 @@ body.play-mode { background: #0b1322; overflow: hidden; touch-action: manipulati
     }
     let lastRos = 0, sendT = 0;
     function broadcast() {
+      for (const vc of [...vconns.values()]) if (now() - vc.last > 8) { vc.close(); onClose(vc); }
       if (!conns.size) { st.ev.length = 0; return; }
       const msg = { t: 's', g: +st.gtNow.toFixed(3), ph: st.phase, hp: st.hp.map((v) => +v.toFixed(3)), mx: st.maxHp, tl: +st.tl.toFixed(1), lim: st.limit, cnt: +st.cnt.toFixed(2), c: st.chars.map((c) => (c ? Math.round(c.x) : -1)), e: st.ev.splice(0) };
       if (lastRos !== st.rosV) { msg.ros = roster(); lastRos = st.rosV; }
       if (st.phase === 'end') msg.win = st.win;
-      for (const [cn, id] of conns) { if (!cn.open) continue; try { cn.send(msg); } catch (e) {} }
-      for (const [cn, id] of conns) if (!cn.open && st.chars[id]) { /* close 이벤트를 기다림 */ }
+      let anyRelay = false;
+      for (const [cn] of conns) { if (cn.relay) { anyRelay = true; continue; } if (!cn.open) continue; try { cn.send(msg); } catch (e) {} }
+      if (anyRelay) relayPub(TOP + code + '/b', msg);
     }
     sendT = setInterval(broadcast, SEND_MS);
 
@@ -770,6 +843,7 @@ body.play-mode { background: #0b1322; overflow: hidden; touch-action: manipulati
       removeEventListener('keydown', onKd); removeEventListener('keyup', onKu);
       for (const [cn] of conns) { try { cn.send({ t: 'bye' }); cn.close(); } catch (e) {} }
       try { peer && peer.destroy(); } catch (e) {}
+      relayPub(TOP + code + '/b', { t: 'bye' }); setTimeout(() => relays.forEach((r) => r && r.close()), 300);
       if (document.fullscreenElement === arena) document.exitFullscreen().catch(() => {});
     };
   }
@@ -780,7 +854,10 @@ body.play-mode { background: #0b1322; overflow: hidden; touch-action: manipulati
     document.title = '눈싸움 참가 | 주영쌤, 매쓰 주세요';
     const LSK = 'jm-snow-cid', LSN = 'jm-snow-name';
     let cid = ''; try { cid = localStorage.getItem(LSK) || ''; if (!cid) { cid = Math.random().toString(36).slice(2, 10); localStorage.setItem(LSK, cid); } } catch (e) { cid = Math.random().toString(36).slice(2, 10); }
-    let alive = true, peer = null, conn = null, raf = 0, retryT = 0, team = -1, wake = null, joined = false, code = (code0 || '').replace(/\D/g, '').slice(0, 4);
+    let tr = null, hiT = 0, lastMsg = 0, welcomed = false, attempt = 0;
+    const send = (m) => { if (tr) try { tr.send(m); } catch (e) {} };
+    const sendHi = () => send({ t: 'hi', cid, name: nameIn.value.trim().slice(0, 8), team: joined ? team : pref });
+    let alive = true, peer = null, raf = 0, retryT = 0, team = -1, wake = null, joined = false, code = (code0 || '').replace(/\D/g, '').slice(0, 4);
     const root = h('div', { class: 'sp' }), stateEl = h('div', { class: 'sp-state', hidden: true });
     M.clear(app); app.append(root, stateEl);
 
@@ -810,7 +887,7 @@ body.play-mode { background: #0b1322; overflow: hidden; touch-action: manipulati
     const sendDir = (force) => {
       let d = (held.r || held.kr ? 1 : 0) - (held.l || held.kl ? 1 : 0);
       if (team === 1) d = -d; /* 화면을 뒤집어 보므로 방향도 뒤집음 */
-      if (d !== lastDir || force) { lastDir = d; if (conn && conn.open) try { conn.send({ t: 'd', d }); } catch (e) {} }
+      if (d !== lastDir || force) { lastDir = d; send({ t: 'd', d }); }
       bL.classList.toggle('on', !!(held.l || held.kl)); bR.classList.toggle('on', !!(held.r || held.kr));
     };
     const bind = (b, k) => {
@@ -823,7 +900,7 @@ body.play-mode { background: #0b1322; overflow: hidden; touch-action: manipulati
     const onKd = (e, v) => { if (e.target.closest && e.target.closest('input')) return; if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') { held.kl = v; e.preventDefault(); sendDir(); } else if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') { held.kr = v; e.preventDefault(); sendDir(); } };
     const kdn = (e) => onKd(e, 1), kup = (e) => onKd(e, 0);
     addEventListener('keydown', kdn); addEventListener('keyup', kup);
-    const keepAlive = setInterval(() => sendDir(true), 1500);
+    const keepAlive = setInterval(() => { if (welcomed) sendDir(true); if (welcomed && tr && now() - lastMsg > 7) lost(tr); }, 1500);
 
     const layout = () => {
       const land = innerWidth > innerHeight && innerHeight < 700; root.classList.toggle('land', land);
@@ -889,52 +966,74 @@ body.play-mode { background: #0b1322; overflow: hidden; touch-action: manipulati
       code = codeIn.value.replace(/\D/g, '').slice(0, 4);
       if (code.length !== 4) { msg.textContent = '코드 4자리를 넣어 주세요.'; return; }
       try { localStorage.setItem(LSN, nameIn.value.trim()); } catch (e) {}
-      if (typeof Peer === 'undefined') { msg.textContent = '통신 모듈을 불러오지 못했어요. 새로 고침해 보세요.'; return; }
       msg.style.color = '#55657c'; msg.textContent = '연결하는 중…'; goB.disabled = true;
       connect();
       if (history.replaceState) history.replaceState(null, '', '#/play/snow/' + code);
     }
     let failT = 0;
+    function setMsg(t, err) { msg.style.color = err ? '#c9483a' : '#55657c'; msg.textContent = t; }
+    function handle(m, from) {
+      if (!m || typeof m !== 'object' || from !== tr) return;
+      lastMsg = now();
+      if (m.t === 'w') {
+        clearTimeout(failT); showState(''); welcomed = true; me = m.me; team = m.me < 15 ? 0 : 1;
+        st.balls.clear(); applyRos(m.ros); (m.balls || []).forEach(addBall);
+        onState({ hp: m.hp, mx: m.mx, ph: m.ph, g: m.g, tl: m.tl, lim: m.lim, cnt: m.cnt });
+        if (!joined) { joined = true; joinBox.remove(); root.append(gameBox); layout(); loop(); try { navigator.wakeLock && navigator.wakeLock.request('screen').then((w) => { wake = w; }).catch(() => {}); } catch (e) {} }
+        setInfo(); sendDir(true);
+      } else if (m.t === 's') { if (welcomed) onState(m); }
+      else if (m.t === 'full') { clearTimeout(failT); setMsg('자리가 꽉 찼어요 (팀당 15명).', true); goB.disabled = false; attempt++; }
+      else if (m.t === 'kick') { alive = false; showState(''); try { tr && tr.close(); } catch (e) {} M.clear(root); root.append(h('div', { class: 'sp-join' }, h('h2', null, '퇴장했어요'), h('p', null, '선생님이 자리를 정리했어요.'))); }
+      else if (m.t === 'bye') { showState('선생님이 게임을 닫았어요'); }
+    }
+    function lost(which) {
+      if (!alive || !which || which !== tr) return;
+      try { tr.close(); } catch (e) {} tr = null; welcomed = false;
+      if (joined) { showState('연결이 끊겼어요. 다시 연결하는 중…'); clearTimeout(retryT); retryT = setTimeout(() => alive && connect(), 1500); }
+    }
     function connect() {
-      clearTimeout(failT);
-      failT = setTimeout(() => { if (!joined) { msg.style.color = '#c9483a'; msg.textContent = '방을 찾지 못했어요. 코드를 확인하고 다시 눌러 주세요.'; goB.disabled = false; } else showState('다시 연결하는 중…'); }, 10000);
-      const doConn = () => {
-        try { if (conn) conn.close(); } catch (e) {}
-        conn = peer.connect(PFX + code, { reliable: true, serialization: 'json' });
-        conn.on('open', () => { conn.send({ t: 'hi', cid, name: nameIn.value.trim().slice(0, 8), team: joined ? team : pref }); });
-        conn.on('data', (m) => {
-          if (!m || typeof m !== 'object') return;
-          if (m.t === 'w') {
-            clearTimeout(failT); showState(''); me = m.me; team = m.me < 15 ? 0 : 1;
-            st.balls.clear(); applyRos(m.ros); (m.balls || []).forEach(addBall);
-            onState({ hp: m.hp, mx: m.mx, ph: m.ph, g: m.g, tl: m.tl, lim: m.lim, cnt: m.cnt });
-            if (!joined) { joined = true; joinBox.remove(); root.append(gameBox); layout(); loop(); try { navigator.wakeLock && navigator.wakeLock.request('screen').then((w) => { wake = w; }).catch(() => {}); } catch (e) {} }
-            setInfo(); sendDir(true);
-          } else if (m.t === 's') onState(m);
-          else if (m.t === 'full') { clearTimeout(failT); msg.style.color = '#c9483a'; msg.textContent = '자리가 꽉 찼어요 (팀당 15명).'; goB.disabled = false; }
-          else if (m.t === 'kick') { alive = false; showState(''); M.clear(root); root.append(h('div', { class: 'sp-join' }, h('h2', null, '퇴장했어요'), h('p', null, '선생님이 자리를 정리했어요.'))); }
-          else if (m.t === 'bye') { showState('선생님이 게임을 닫았어요'); }
-        });
-        conn.on('close', () => { if (!alive) return; if (joined) { showState('연결이 끊겼어요. 다시 연결하는 중…'); clearTimeout(retryT); retryT = setTimeout(() => { if (alive) connect(); }, 2000); } });
-        conn.on('error', () => {});
-      };
-      if (peer && !peer.destroyed && peer.open) doConn();
-      else {
-        try { if (peer) peer.destroy(); } catch (e) {}
-        peer = new Peer({ debug: 0 });
-        peer.on('open', doConn);
-        peer.on('error', (e) => {
-          if (e.type === 'peer-unavailable') { if (!joined) { clearTimeout(failT); msg.style.color = '#c9483a'; msg.textContent = '그 코드의 방이 없어요. 선생님 화면의 코드를 확인해 주세요.'; goB.disabled = false; } else { clearTimeout(retryT); retryT = setTimeout(() => alive && connect(), 2500); } }
-          else if (!joined) { msg.style.color = '#c9483a'; msg.textContent = '연결 실패(' + e.type + '). 와이파이/데이터를 확인해 주세요.'; goB.disabled = false; }
-        });
-        peer.on('disconnected', () => { if (alive) try { peer.reconnect(); } catch (e) {} });
+      const my = ++attempt; welcomed = false;
+      try { tr && tr.close(); } catch (e) {} tr = null; clearTimeout(failT); clearInterval(hiT);
+      failT = setTimeout(() => {
+        if (my !== attempt || welcomed) return;
+        if (!joined) { setMsg('방을 찾지 못했어요. 코드를 확인하고 다시 눌러 주세요.', true); goB.disabled = false; attempt++; try { tr && tr.close(); } catch (e) {} tr = null; }
+        else { clearTimeout(retryT); retryT = setTimeout(() => alive && connect(), 1000); }
+      }, 20000);
+      let settled = false, pr = null;
+      const killPeer = () => { try { pr && pr.destroy(); } catch (e) {} };
+      const relay = () => { if (settled || my !== attempt) return; settled = true; killPeer(); if (!joined) setMsg('중계 서버로 연결하는 중…'); relayTry(my, 0); };
+      const startHi = (T) => { tr = T; sendHi(); clearInterval(hiT); hiT = setInterval(() => { if (!welcomed && tr === T) sendHi(); }, 1500); };
+      if (typeof Peer === 'undefined') { relay(); return; }
+      const fb = setTimeout(relay, 5000);
+      try { pr = new Peer({ debug: 0 }); } catch (e) { clearTimeout(fb); relay(); return; }
+      peer = pr;
+      pr.on('open', () => {
+        if (settled || my !== attempt) return;
+        const c = pr.connect(PFX + code, { reliable: true, serialization: 'json' });
+        const T = { send: (m) => { if (c.open) c.send(m); }, close: () => { try { c.close(); } catch (e) {} killPeer(); } };
+        c.on('open', () => { if (settled || my !== attempt) { T.close(); return; } settled = true; clearTimeout(fb); startHi(T); });
+        c.on('data', (m) => handle(m, T));
+        c.on('close', () => lost(T));
+      });
+      pr.on('error', () => { if (!settled) { clearTimeout(fb); relay(); } });
+      function relayTry(my2, i) {
+        if (my2 !== attempt) return;
+        if (i >= BROKERS.length) { if (!joined) { setMsg('연결하지 못했어요. 와이파이나 데이터를 확인해 주세요.', true); goB.disabled = false; } else { clearTimeout(retryT); retryT = setTimeout(() => alive && connect(), 3000); } return; }
+        const b = TOP + code; let up = false, T = null;
+        const cl = mqtt(BROKERS[i], (t, m) => handle(m, T), (api) => {
+          if (my2 !== attempt) { api.close(); return; }
+          up = true; api.sub(b + '/b'); api.sub(b + '/d/' + cid);
+          T = { relay: true, send: (m) => api.pub(b + '/u', Object.assign({ cid }, m)), close: () => api.close() };
+          startHi(T);
+        }, () => { if (!up) relayTry(my2, i + 1); else lost(T); });
+        if (!cl) relayTry(my2, i + 1);
       }
     }
     if (code.length === 4) setTimeout(() => nameIn.focus(), 50);
     return () => {
-      alive = false; cancelAnimationFrame(raf); clearTimeout(retryT); clearTimeout(failT); clearInterval(keepAlive);
+      send({ t: 'bye' }); alive = false; cancelAnimationFrame(raf); clearTimeout(retryT); clearTimeout(failT); clearInterval(keepAlive); clearInterval(hiT); attempt++;
       removeEventListener('keydown', kdn); removeEventListener('keyup', kup); removeEventListener('resize', layout);
-      try { conn && conn.close(); } catch (e) {} try { peer && peer.destroy(); } catch (e) {}
+      setTimeout(() => { try { tr && tr.close(); } catch (e) {} try { peer && peer.destroy(); } catch (e) {} }, 200);
       try { wake && wake.release(); } catch (e) {}
       document.body.classList.remove('play-mode'); document.body.style.removeProperty('--tc');
     };
