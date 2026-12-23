@@ -531,3 +531,27 @@ body.lite .ucard, body.lite .scene, body.lite .plbox, body.lite .hero-art .frame
 .pl-sets { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 12px; }
 .pl-setsel { font: inherit; font-size: .9rem; padding: 6px 10px; border-radius: 999px; border: 1px solid var(--line); background: rgba(0,0,0,.25); color: var(--cream); }
 .pl-setsel option { color: #2a1d14; }
+
+/* 학년 선택 */
+.gpick { margin: 0 0 22px; }
+.gpick-t { font-family: var(--serif); font-size: 1.1rem; color: var(--gold-2); margin-bottom: 10px; }
+.gpick-row { display: flex; gap: 12px; flex-wrap: wrap; }
+.gcard { flex: 1 1 210px; max-width: 290px; display: flex; align-items: center; gap: 14px; padding: 13px 16px; border-radius: 18px; border: 1px solid rgba(217, 177, 102, .4); background: linear-gradient(160deg, rgba(60, 40, 24, .92), rgba(28, 19, 12, .92)); color: var(--cream); cursor: pointer; text-align: left; box-shadow: 0 5px 0 rgba(0, 0, 0, .38), 0 14px 30px rgba(0, 0, 0, .34), inset 0 1px 0 rgba(255, 240, 210, .16); transition: transform .18s, box-shadow .18s, border-color .18s; }
+.gcard:hover { transform: translateY(-2px); border-color: var(--gold-2); }
+.gcard:active { transform: translateY(3px); box-shadow: 0 2px 0 rgba(0, 0, 0, .38), 0 6px 14px rgba(0, 0, 0, .3), inset 0 1px 0 rgba(255, 240, 210, .16); }
+.gcard.on { border-color: var(--gold-2); background: linear-gradient(160deg, #f8dfa6, #cd8743); color: #24160b; box-shadow: 0 5px 0 #8a5626, 0 16px 34px rgba(201, 127, 61, .35), inset 0 1px 0 rgba(255, 255, 255, .6); }
+.gcard:focus-visible, .gseg button:focus-visible { outline: 3px solid var(--gold-2); outline-offset: 3px; }
+.gnum { flex: none; width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center; font-family: var(--title); font-weight: 400; font-size: 1.7rem; color: #2a1a0e; background: radial-gradient(circle at 34% 28%, #fffdf6, #ecd6ab 55%, #a97a3e); box-shadow: 0 4px 9px rgba(0, 0, 0, .42), inset 0 -3px 5px rgba(90, 50, 15, .3); }
+.gtx { display: grid; gap: 2px; min-width: 0; flex: 1; }
+.gtx strong { font-size: 1.12rem; }
+.gtx small { font-size: .84rem; opacity: .86; }
+.gck { font-style: normal; font-weight: 900; font-size: 1.15rem; min-width: 1.1rem; }
+.gseg { display: inline-flex; gap: 4px; padding: 4px; border-radius: 999px; border: 1px solid rgba(217, 177, 102, .4); background: rgba(20, 13, 8, .72); box-shadow: inset 0 2px 5px rgba(0, 0, 0, .4); }
+.gseg button { border: 0; background: transparent; color: var(--cream-2); font-weight: 700; font-size: .95rem; padding: 6px 16px; border-radius: 999px; cursor: pointer; }
+.gseg button.on { background: linear-gradient(135deg, var(--gold-2), var(--amber)); color: #1a1009; box-shadow: 0 2px 6px rgba(0, 0, 0, .35); }
+.sec-head .gseg { margin: 12px 0 4px; }
+@media (max-width: 640px) { .gcard { max-width: none; } }
+
+/* 한글은 단어 단위로 줄바꿈 */
+body{word-break:keep-all;overflow-wrap:break-word}/*g2*/
+@media(max-width:900px){.lh-top{grid-template-columns:minmax(0,1fr)}.lh-top>*{min-width:0}.lh-room{flex-wrap:wrap}}/*lh-fit*/
