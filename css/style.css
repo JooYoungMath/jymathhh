@@ -523,3 +523,11 @@ body.lite .ucard, body.lite .scene, body.lite .plbox, body.lite .hero-art .frame
 .bigcard { transform: none; max-width: 100%; }
 @keyframes cardIn { from { transform: perspective(900px) rotateX(-70deg) translateY(-20px); opacity: 0; } to { transform: none; opacity: 1; } }
 @media (max-width: 640px) { .slider input { min-width: 56px; } .bigcard { box-sizing: border-box; padding-left: 14px; padding-right: 14px; } }
+
+/* v16: 수업 도구 페이지, 수업 세트 */
+.toolwrap { position: relative; z-index: 1; max-width: 1400px; margin: 0 auto; }
+.toolwrap .main { max-width: none; }
+.tp-desc { color: var(--cream-2); margin: 4px 0 14px; font-family: var(--serif); }
+.pl-sets { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 12px; }
+.pl-setsel { font: inherit; font-size: .9rem; padding: 6px 10px; border-radius: 999px; border: 1px solid var(--line); background: rgba(0,0,0,.25); color: var(--cream); }
+.pl-setsel option { color: #2a1d14; }
