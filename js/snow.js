@@ -43,6 +43,7 @@
     ws.onclose = ws.onerror = () => { if (dead) return; dead = true; up = false; clearInterval(ping); onDown && onDown(); };
     return api;
   }
+  M.mqtt = mqtt; M.BROKERS = BROKERS;
   const TEAM = [
     { name: '파랑 팀', c: '#2f6fed', d: '#16409e', l: '#a8c6ff' },
     { name: '주황 팀', c: '#f07a26', d: '#a84a12', l: '#ffc996' },
@@ -113,9 +114,11 @@
 
   /* ---------- 눈덩이 그림: 빛 받는 구(고정) + 굴러가는 눈 결(회전) + 반사광(고정) ---------- */
   const BUCK = [16, 32, 64, 128, 256], spr = new Map();
+  let PAT = false;
+  M.snowPat = (v) => { PAT = !!v; };
   const mkC = (B) => { const c = document.createElement('canvas'); c.width = c.height = 2 * B + 4; return [c, c.getContext('2d'), B + 2]; };
   function ballParts(f, rp) {
-    const B = BUCK.find((b) => b >= rp) || 256, key = f + ':' + B;
+    const B = BUCK.find((b) => b >= rp) || 256, key = f + ':' + B + (PAT ? ':p' : '');
     let s = spr.get(key); if (s) return s;
     const F = FAM[f];
     const [base, g, o] = mkC(B);
@@ -126,6 +129,17 @@
     const rb = g.createRadialGradient(o + B * 0.3, o + B * 0.75, 0, o + B * 0.3, o + B * 0.75, B * 0.7);
     rb.addColorStop(0, 'rgba(225,238,255,.45)'); rb.addColorStop(1, 'rgba(225,238,255,0)');
     g.save(); g.beginPath(); g.arc(o, o, B, 0, 7); g.clip(); g.fillStyle = rb; g.fillRect(0, 0, 2 * o, 2 * o); g.restore();
+    /* 색약 배려 무늬: √2 빗금, √3 점, √5 격자, √7 동심원 */
+    if (PAT && f !== 1) {
+      g.save(); g.beginPath(); g.arc(o, o, B * 0.97, 0, 7); g.clip();
+      const lw = Math.max(1.2, B * 0.11); g.lineWidth = lw; g.strokeStyle = 'rgba(255,255,255,.55)'; g.fillStyle = 'rgba(255,255,255,.6)';
+      const st2 = B * 0.42;
+      if (f === 2) { for (let k = -2 * B; k < 2 * B; k += st2) { g.beginPath(); g.moveTo(o + k - B, o - B); g.lineTo(o + k + B, o + B); g.stroke(); } }
+      else if (f === 3) { for (let yy = -B; yy <= B; yy += st2) for (let xx = -B; xx <= B; xx += st2) { g.beginPath(); g.arc(o + xx + (Math.round(yy / st2) % 2 ? st2 / 2 : 0), o + yy, lw * 0.75, 0, 7); g.fill(); } }
+      else if (f === 5) { for (let k = -B; k <= B; k += st2) { g.beginPath(); g.moveTo(o + k, o - B); g.lineTo(o + k, o + B); g.moveTo(o - B, o + k); g.lineTo(o + B, o + k); g.stroke(); } }
+      else if (f === 7) { for (let rr = st2 * 0.6; rr < B; rr += st2 * 0.8) { g.beginPath(); g.arc(o, o, rr, 0, 7); g.stroke(); } }
+      g.restore();
+    }
     let speck = spr.get('sp:' + B);
     if (!speck) {
       const [c2, g2, o2] = mkC(B); const R = seeded(B * 7 + 3), n = Math.min(70, B * 1.6) | 0;
@@ -525,6 +539,12 @@
     const lim = st.txtMax || 14; if (st.txt.length > lim) st.txt.splice(0, st.txt.length - lim);
     puff(st, x, y, 90, '#fff6c8', 10);
   }
+  function mulFx(st, x, y, f, a, b, r) {
+    const c = FAM[f].m === '#e4ecf6' ? '#ffffff' : FAM[f].c;
+    if (!crowded(st, x, y)) st.txt.push({ x, y, toks: [[f, a[0], a[1]], '×', [f, b[0], b[1]], '=', [1, r[0], r[1]]], cols: [c, '#ffe27a', c, '#ffffff', '#ffffff'], t0: now(), dur: 1.6 });
+    const lim = st.txtMax || 14; if (st.txt.length > lim) st.txt.splice(0, st.txt.length - lim);
+    puff(st, x, y, 95, '#ffffff', 14);
+  }
   function hitFx(st, team, x, f, p, q) {
     st.txt.push({ x, y: ROW[team], toks: ['−', [f, p, q]], cols: '#ff6b5e', t0: now(), dur: 1.1, big: 1.15 });
     const lim = st.txtMax || 14; if (st.txt.length > lim) st.txt.splice(0, st.txt.length - lim);
@@ -536,7 +556,7 @@
 
   /* ---------- 게임 판정 (선생님 화면에서만) ---------- */
   function createGame() {
-    const st = { chars: Array(30).fill(null), balls: new Map(), hp: [100, 100], maxHp: 100, phase: 'lobby', gt: 0, gtNow: 0, tl: 180, limit: 180, cnt: 0, parts: [], txt: [], ev: [], win: -1, rosV: 1 };
+    const st = { mode: 'add', chars: Array(30).fill(null), balls: new Map(), hp: [100, 100], maxHp: 100, phase: 'lobby', gt: 0, gtNow: 0, tl: 180, limit: 180, cnt: 0, parts: [], txt: [], ev: [], win: -1, rosV: 1 };
     let nid = 1, acc = 0;
     const teamChars = (T) => st.chars.filter((c) => c && c.team === T);
     function spotX(T) {
@@ -627,7 +647,7 @@
       for (const b of st.balls.values()) { b.y = ballY(b, gt); b.r = radOf(b.f, b.p, b.q); (b.team ? B : A).push(b); }
       const kill = (b) => { b.dead = true; st.balls.delete(b.id); emit(['k', b.id]); };
       /* 합체: 우리 팀 눈덩이끼리 겹치면 동류항은 더해져 하나로 커짐 */
-      for (const L of [A, B]) {
+      for (const L of st.mode === 'mul' ? [] : [A, B]) {
         for (let i = 0; i < L.length; i++) {
           const a = L[i]; if (a.dead) continue;
           for (let j = i + 1; j < L.length; j++) {
@@ -656,6 +676,7 @@
           const va = a.p / a.q, vb = b.p / b.q, mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
           const big = va >= vb ? a : b, sm = big === a ? b : a, sv = val(sm.f, sm.p, sm.q);
           const oa = st.chars[a.own], ob = st.chars[b.own]; if (oa) oa.blk += sv; if (ob) ob.blk += sv;
+          if (st.mode === 'mul') { let xp = a.p * b.p * a.f, xq = a.q * b.q; const g2 = gcd(xp, xq); xp /= g2; xq /= g2; if (oa) oa.blk += val(big.f, big.p, big.q) - sv; if (ob) ob.blk += val(big.f, big.p, big.q) - sv; emit(['x', Math.round(mx), Math.round(my), a.f, a.p, a.q, b.p, b.q, xp, xq]); kill(a); kill(b); break; }
           if (va === vb) { emit(['c', Math.round(mx), Math.round(my), a.f, big.p, big.q, sm.p, sm.q, 0, 0]); kill(a); kill(b); break; }
           let np = big.p * sm.q - sm.p * big.q, nq = big.q * sm.q; const gg = gcd(np, nq); np /= gg; nq /= gg;
           emit(['c', Math.round(mx), Math.round(my), a.f, big.p, big.q, sm.p, sm.q, np, nq]);
@@ -770,6 +791,20 @@ body.play-mode { background: #0b1322; overflow: hidden; touch-action: manipulati
 .sp-info { display: flex; align-items: center; justify-content: center; gap: 12px; padding: 10px 12px; font-weight: 800; flex-wrap: wrap; text-align: center; }
 .sp-info .t { font-size: 1.05rem; }
 .sp-info small { display: block; color: #b8c6dc; font-weight: 700; font-size: .9rem; }
+.sp-stats { flex: 1; display: flex; flex-direction: column; gap: 8px; padding: 0 14px; min-height: 0; overflow: hidden; }
+.sp-st3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.sp-st3 div { background: rgba(255,255,255,.07); border-radius: 14px; padding: 8px 4px; display: flex; flex-direction: column; align-items: center; }
+.sp-st3 small, .sp-fr small { color: #b8c6dc; font-weight: 700; font-size: .78rem; }
+.sp-st3 b { font-size: 1.5rem; color: #fff; }
+.sp-st3 em { font-style: normal; font-size: .75rem; color: #ffd34d; font-weight: 800; }
+.sp-fr { background: rgba(255,255,255,.05); border-radius: 14px; padding: 8px 10px; }
+.sp-fr div { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+.sp-fr span { background: rgba(255,255,255,.12); border-radius: 999px; padding: 2px 10px; font-weight: 800; font-size: .9rem; }
+.sp-fr span.near { background: #ffd34d; color: #16243a; }
+.sp-fr .none { color: #8394ab; font-size: .85rem; }
+.sp.land .sp-stats { display: none; }
+.snow-mul { background: #fff3d6; border: 1px solid #efd9a2; border-radius: 12px; padding: 10px 14px; margin: 8px 0; color: #4a3520; }
+.snow-mul[hidden] { display: none; }
 .sp-pad { flex: none; height: min(26vh, 210px); display: grid; grid-template-columns: 1fr 1fr; gap: 14px; padding: 8px 14px 16px; margin-top: auto; }
 .sp-pad button { font-size: 1.7rem; font-weight: 900; border-radius: 26px; border: 0; color: #fff; background: linear-gradient(#41598a, #25385a); box-shadow: 0 9px 0 #111a2b, inset 0 2px 0 rgba(255,255,255,.2); touch-action: none; }
 .sp-pad button.on { transform: translateY(7px); box-shadow: 0 2px 0 #111a2b; background: linear-gradient(var(--tl), var(--tc)); }
@@ -812,26 +847,33 @@ body.play-mode { background: #0b1322; overflow: hidden; touch-action: manipulati
     limSel.value = '180';
     const hpSel = h('select', { title: '길게 하려면 체력을 늘려요' }, [100, 200, 300].map((v) => h('option', { value: v }, v)));
     hpSel.onchange = () => { st.maxHp = +hpSel.value; if (st.phase === 'lobby') st.hp = [st.maxHp, st.maxHp]; };
+    const modeSel = h('select', { title: '부딪힐 때 계산 규칙' }, [['add', '덧셈·뺄셈'], ['mul', '곱셈']].map(([v, t]) => h('option', { value: v }, t)));
+    modeSel.onchange = () => { st.mode = modeSel.value; ruleMode(); };
+    let patOn = !!(M.cvd && M.cvd()); M.snowPat(patOn);
+    const patBox = h('input', { type: 'checkbox', checked: patOn, onchange: () => { patOn = patBox.checked; M.snowPat(patOn); try { localStorage.setItem('jm-cvd', JSON.stringify(patOn)); document.body.classList.toggle('cvd', patOn); } catch (e) {} patLeg.hidden = !patOn; } });
     const kbBtn = [0, 1].map((T) => h('button', { class: 'btn', onclick: () => toggleKb(T) }));
     const goBtn = h('button', { class: 'btn primary snow-go', onclick: () => go() }, '눈싸움 시작');
     const stopBtn = h('button', { class: 'btn', onclick: () => toLobby() }, '대기실로');
     const fullBtn = h('button', { class: 'btn', onclick: () => full() }, '전체 화면');
     const newBtn = h('button', { class: 'btn', title: '방 코드를 새로 만들어요', onclick: () => newRoom() }, '새 방 열기');
-    const bar = h('div', { class: 'snow-bar' }, goBtn, stopBtn, h('label', null, '로봇', botSel), h('label', null, '시간', limSel), h('label', null, '팀 체력', hpSel), kbBtn[0], kbBtn[1], h('span', { class: 'snow-gap' }), newBtn, fullBtn);
+    const bar = h('div', { class: 'snow-bar' }, goBtn, stopBtn, h('label', null, '로봇', botSel), h('label', null, '시간', limSel), h('label', null, '팀 체력', hpSel), h('label', null, '규칙', modeSel), h('label', { title: '색을 구별하기 어려운 학생을 위해 눈덩이에 무늬를 넣어요' }, patBox, '무늬'), kbBtn[0], kbBtn[1], h('span', { class: 'snow-gap' }), newBtn, fullBtn);
 
     /* 경기장 */
     const cv = h('canvas', { 'aria-label': '눈싸움 경기장' });
     const over = h('div', { class: 'snow-over', hidden: true });
     const arena = h('div', { class: 'snow-arena' }, cv, over);
+    const patLeg = h('span', { hidden: !patOn, style: { fontWeight: 800 } }, '· 무늬: √2 빗금, √3 점, √5 격자, √7 동심원');
     const legend = h('div', { class: 'snow-legend' }, h('b', null, '눈 색깔'), ...[1, 2, 3, 5, 7].map((f) => h('span', { class: 'k' }, h('i', { style: chipCss(f) }), FAM[f].name)),
-      h('span', null, '· 눈 크기 = 수의 크기 · 큰 수일수록 천천히 던져요 (1이면 1초에 2개)'), h('span', null, '· 30명이면 한 판이 30초 안팎이라, 길게 하려면 팀 체력을 200·300으로 늘려요'));
+      patLeg, h('span', null, '· 눈 크기 = 수의 크기 · 큰 수일수록 천천히 던져요 (1이면 1초에 2개)'), h('span', null, '· 30명이면 한 판이 30초 안팎이라, 길게 하려면 팀 체력을 200·300으로 늘려요'));
     const rule = h('div', { class: 'snow-rule', html: `<ol>
 <li>캐릭터는 <b>좌우로만</b> 움직이고, 자기 수가 적힌 눈덩이를 자동으로 던져요.</li>
 <li>상대 줄의 캐릭터가 맞으면 그 <b>수만큼</b> 상대 팀 체력(기본 100)이 줄어요. 캐릭터는 쓰러지지 않아요.</li>
 <li>마주 오는 눈덩이가 <b>동류항</b>이면 부딪혀서 빼져요. 예) 2${M.r(2)} − ${M.r(2)} = ${M.r(2)} 만큼 남아서 계속 날아가요.</li>
 <li>동류항이 아니면(예: ${M.r(2)}와 ${M.r(3)}, ${M.r(5)}와 2) 그냥 <b>통과</b>해요. 막을 수 있는 눈과 피해야 할 눈을 구별하세요!</li>
 <li><b>합체!</b> 우리 팀 눈덩이끼리 겹치면 동류항은 <b>더해져</b> 하나로 커져요(최대 3개까지). 예) ${M.r(2)} + 2${M.r(2)} = 3${M.r(2)}. 동류항 친구 옆에 붙어서 함께 던져 보세요.</li></ol>` });
-    const root = h('div', { class: 'snow' }, top, bar, arena, legend, rule);
+    const mulLi = h('div', { class: 'snow-mul', hidden: true, html: '<b>곱셈 모드</b> 마주 오는 눈덩이가 동류항이면 부딪혀서 <b>곱해져요</b>. 동류항끼리 곱하면 언제나 유리수가 되어 두 눈덩이가 함께 사라져요. 예) 2' + M.r(3) + ' × ' + M.fr(1, 2) + M.r(3) + ' = 3, ' + M.r(5) + ' × 2' + M.r(5) + ' = 10. 동류항이 아니면(' + M.r(2) + ' × ' + M.r(3) + ' = ' + M.r(6) + ' 무리수) 그냥 통과해요. 곱셈 모드에서는 합체가 없어요.' });
+    const ruleMode = () => { mulLi.hidden = st.mode !== 'mul'; };
+    const root = h('div', { class: 'snow' }, top, bar, arena, legend, mulLi, rule);
     root._game = game;
     el.append(root);
 
@@ -908,11 +950,18 @@ body.play-mode { background: #0b1322; overflow: hidden; touch-action: manipulati
       M.clear(qrBox);
       if (typeof qrcode !== 'undefined') { const qr = qrcode(0, 'M'); qr.addData(link); qr.make(); qrBox.innerHTML = qr.createSvgTag({ cellSize: 4, margin: 2, scalable: true }); }
     }
-    function openRoom() {
-      code = String(1000 + Math.floor(Math.random() * 9000));
+    let restored = false, peerTry = 0;
+    function openRoom(fresh) {
+      let sv = null; try { sv = JSON.parse(localStorage.getItem('jm-snow-room') || 'null'); } catch (e) {}
+      if (!fresh && sv && Date.now() - sv.t < 3 * 3600e3 && /^\d{4}$/.test(sv.code)) { code = sv.code; restored = true; try { savedCids = JSON.parse(localStorage.getItem('jm-snow-cids') || '{}'); } catch (e) { savedCids = {}; } }
+      else { code = String(1000 + Math.floor(Math.random() * 9000)); restored = false; savedCids = {}; try { localStorage.removeItem('jm-snow-cids'); } catch (e) {} }
+      saveRoom(); peerTry = 0;
       showCode(); openRelays(); openPeer(); netText();
       setTimeout(() => { netTried = true; netText(); }, 9000);
     }
+    let savedCids = {};
+    const saveRoom = () => { try { localStorage.setItem('jm-snow-room', JSON.stringify({ code, t: Date.now() })); } catch (e) {} };
+    const roomT = setInterval(() => { if (alive && /^\d{4}$/.test(code)) saveRoom(); }, 30000);
     function openRelays() {
       const my = code;
       BROKERS.forEach((url, i) => {
@@ -933,7 +982,7 @@ body.play-mode { background: #0b1322; overflow: hidden; touch-action: manipulati
       st.chars.forEach((c) => { if (c && c.kind === 'human') game.remove(c.id); }); game.fillBots(+botSel.value);
       try { peer && peer.destroy(); } catch (e) {} peer = null; netOk = false;
       relays.forEach((r) => r && r.close()); relays.length = 0; relayN = 0;
-      codeEl.textContent = '····'; openRoom(); drawRoster();
+      codeEl.textContent = '····'; openRoom(true); drawRoster();
     }
     function onRelay(m) {
       if (!m || typeof m !== 'object' || !m.cid) return;
@@ -948,7 +997,7 @@ body.play-mode { background: #0b1322; overflow: hidden; touch-action: manipulati
       try { peer = new Peer(PFX + code, { debug: 0 }); } catch (e) { return; }
       peer.on('open', () => { netOk = true; netText(); });
       peer.on('error', (e) => {
-        if (e.type === 'unavailable-id') { try { peer.destroy(); } catch (x) {} relays.forEach((r) => r && r.close()); relays.length = 0; relayN = 0; if (alive) openRoom(); return; }
+        if (e.type === 'unavailable-id') { try { peer.destroy(); } catch (x) {} if (restored && peerTry++ < 8) { setTimeout(() => alive && openPeer(), 5000); return; } relays.forEach((r) => r && r.close()); relays.length = 0; relayN = 0; if (alive) openRoom(true); return; }
         netText();
       });
       peer.on('disconnected', () => { if (alive) setTimeout(() => { try { if (peer && !peer.destroyed) peer.reconnect(); } catch (e) {} }, 1500); });
@@ -959,7 +1008,7 @@ body.play-mode { background: #0b1322; overflow: hidden; touch-action: manipulati
       });
     }
     function initMsg(id) {
-      return { t: 'w', me: id, ros: roster(), balls: [...st.balls.values()].map((b) => [b.id, b.team, Math.round(b.x), +b.t0.toFixed(3), b.f, b.p, b.q, b.own]), hp: st.hp, mx: st.maxHp, ph: st.phase, g: st.gtNow, tl: st.tl, lim: st.limit, cnt: st.cnt };
+      return { t: 'w', pat: patOn ? 1 : 0, mode: st.mode, sc: st.chars.map((c) => (c ? [Math.round(c.dmg * 10) / 10, Math.round(c.blk * 10) / 10, Math.round(c.mrg * 10) / 10] : 0)), me: id, ros: roster(), balls: [...st.balls.values()].map((b) => [b.id, b.team, Math.round(b.x), +b.t0.toFixed(3), b.f, b.p, b.q, b.own]), hp: st.hp, mx: st.maxHp, ph: st.phase, g: st.gtNow, tl: st.tl, lim: st.limit, cnt: st.cnt };
     }
     const roster = () => st.chars.filter(Boolean).map((c) => [c.id, c.name, c.kind[0], c.on === false ? 0 : 1]);
     function onData(conn, m) {
@@ -974,7 +1023,12 @@ body.play-mode { background: #0b1322; overflow: hidden; touch-action: manipulati
             if (cur && cur.kind !== 'bot') { try { conn.send({ t: 'taken', s: freeInfo() }); } catch (e) {} return; }
             if (cur) game.remove(cur.id);
             c = game.add(T, 'human', nm, ix);
-          } else c = game.join(T, nm, 'human');
+          } else {
+            const sid = savedCids[m.cid], cur2 = sid != null ? st.chars[sid] : null;
+            if (sid != null && (!cur2 || cur2.kind === 'bot')) { if (cur2) game.remove(cur2.id); c = game.add(sid < 15 ? 0 : 1, 'human', nm, sid % 15); }
+            else c = game.join(T, nm, 'human');
+          }
+          if (c) { savedCids[m.cid] = c.id; try { localStorage.setItem('jm-snow-cids', JSON.stringify(savedCids)); } catch (e) {} }
           if (!c) { try { conn.send({ t: 'full' }); } catch (e) {} return; }
           cids.set(m.cid, c.id); game.fillBots(+botSel.value);
         }
@@ -998,11 +1052,14 @@ body.play-mode { background: #0b1322; overflow: hidden; touch-action: manipulati
       offT.set(id, setTimeout(() => { const cc = st.chars[id]; if (cc && cc.on === false && st.phase === 'lobby') { for (const [k, v] of cids) if (v === id) cids.delete(k); game.remove(id); game.fillBots(+botSel.value); } }, 45000));
     }
     let lastRos = 0, sendT = 0;
+    let scN = 0;
     function broadcast() {
       for (const vc of [...vconns.values()]) if (now() - vc.last > 8) { vc.close(); onClose(vc); }
       if (!conns.size) { st.ev.length = 0; return; }
       const msg = { t: 's', g: +st.gtNow.toFixed(3), ph: st.phase, hp: st.hp.map((v) => +v.toFixed(3)), mx: st.maxHp, tl: +st.tl.toFixed(1), lim: st.limit, cnt: +st.cnt.toFixed(2), c: st.chars.map((c) => (c ? Math.round(c.x) : -1)), e: st.ev.splice(0) };
       if (lastRos !== st.rosV) { msg.ros = roster(); lastRos = st.rosV; }
+      msg.pat = patOn ? 1 : 0; msg.mode = st.mode;
+      if (++scN % 15 === 0 || st.phase === 'end') msg.sc = st.chars.map((c) => (c ? [Math.round(c.dmg * 10) / 10, Math.round(c.blk * 10) / 10, Math.round(c.mrg * 10) / 10] : 0));
       if (st.phase === 'end') msg.win = st.win;
       let anyRelay = false; const brs = new Set();
       for (const [cn] of conns) { if (cn.relay) { anyRelay = true; if (cn.br >= 0) brs.add(cn.br); else brs.add(-1); continue; } if (!cn.open) continue; try { cn.send(msg); } catch (e) {} }
@@ -1015,6 +1072,7 @@ body.play-mode { background: #0b1322; overflow: hidden; touch-action: manipulati
       for (const e of ev) {
         if (e[0] === 'c') cancelFx(st, e[1], e[2], e[3], [e[4], e[5]], [e[6], e[7]], e[8] ? [e[8], e[9]] : null);
         else if (e[0] === 'm') mergeFx(st, e[7], e[8], e[9], [e[10], e[11]], [e[12], e[13]], [e[3], e[4]]);
+        else if (e[0] === 'x') mulFx(st, e[1], e[2], e[3], [e[4], e[5]], [e[6], e[7]], [e[8], e[9]]);
         else if (e[0] === 'h') { const c = st.chars[e[1]]; if (c) hitFx(st, c.team, e[2], e[3], e[4], e[5]); }
       }
     }
@@ -1037,6 +1095,7 @@ body.play-mode { background: #0b1322; overflow: hidden; touch-action: manipulati
     }
     function showEnd() {
       const w = st.win; M.clear(over);
+      try { M.rec && M.rec.add({ type: '눈싸움', title: '유리수·무리수 눈싸움' + (st.mode === 'mul' ? ' (곱셈)' : ''), summary: (w < 0 ? '무승부' : TEAM[w].name + ' 승리') + ` · 남은 체력 파랑 ${Math.ceil(st.hp[0])} : ${Math.ceil(st.hp[1])} 주황 · 사람 ${st.chars.filter((c) => c && c.kind === 'human').length}명` }); } catch (e) {}
       const top3 = (T, k) => game.teamChars(T).filter((c) => c[k] > 0).sort((a, b) => b[k] - a[k]).slice(0, 3);
       const row = (c, k) => h('p', null, chip(c.f, c.p, c.q), h('span', null, (c.kind === 'bot' ? '로봇' : c.name || '이름 없음') + ' · ' + c[k].toFixed(1)));
       const col = (T) => h('div', null, h('b', { style: { color: TEAM[T].c } }, TEAM[T].name), h('small', null, '명중왕(준 피해)'), ...top3(T, 'dmg').map((c) => row(c, 'dmg')), h('small', null, '방어왕(빼서 없앤 양)'), ...top3(T, 'blk').map((c) => row(c, 'blk')), h('small', null, '합체왕(더해서 키운 양)'), ...top3(T, 'mrg').map((c) => row(c, 'mrg')));
@@ -1050,7 +1109,7 @@ body.play-mode { background: #0b1322; overflow: hidden; touch-action: manipulati
     game.fillBots(0); st.tl = st.limit; drawRoster(); openRoom(); loop();
 
     return () => {
-      alive = false; cancelAnimationFrame(raf); clearInterval(sendT); ro.disconnect();
+      alive = false; cancelAnimationFrame(raf); clearInterval(sendT); clearInterval(roomT); ro.disconnect();
       removeEventListener('keydown', onKd); removeEventListener('keyup', onKu);
       for (const [cn] of conns) { try { cn.send({ t: 'bye' }); cn.close(); } catch (e) {} }
       try { peer && peer.destroy(); } catch (e) {}
@@ -1108,7 +1167,22 @@ body.play-mode { background: #0b1322; overflow: hidden; touch-action: manipulati
     const infoT = h('div', { class: 't' }), infoChip = h('span'), info = h('div', { class: 'sp-info' }, infoChip, infoT);
     const bL = h('button', { 'aria-label': '왼쪽' }, '◀'), bR = h('button', { 'aria-label': '오른쪽' }, '▶');
     const pad = h('div', { class: 'sp-pad' }, bL, bR);
-    const gameBox = h('div', { class: 'sp-game' }, cvW, info, pad);
+    const stats = h('div', { class: 'sp-stats' });
+    let scores = null, modeNow = 'add';
+    function drawStats() {
+      const c = me != null ? st.chars[me] : null; M.clear(stats); if (!c) return;
+      const sc = scores && scores[me] ? scores[me] : [0, 0, 0];
+      const mates = st.chars.filter((x) => x && x.team === c.team);
+      const rank = scores ? 1 + mates.filter((x) => x.id !== me && scores[x.id] && scores[x.id][0] > sc[0]).length : null;
+      stats.append(h('div', { class: 'sp-st3' },
+        h('div', null, h('small', null, '준 피해'), h('b', null, M.num(sc[0], 1)), rank && sc[0] > 0 ? h('em', null, '우리 팀 ' + rank + '위') : null),
+        h('div', null, h('small', null, '빼서 막은 양'), h('b', null, M.num(sc[1], 1))),
+        h('div', null, h('small', null, '합체로 키운 양'), h('b', null, M.num(sc[2], 1)))));
+      const fr2 = mates.filter((x) => x.id !== me && x.f === c.f);
+      stats.append(h('div', { class: 'sp-fr' }, h('small', null, FAM[c.f].name + ' 친구' + (modeNow === 'mul' ? ' (곱셈 모드: 합체 없음)' : ' (같이 던지면 합체!)')),
+        fr2.length ? h('div', null, fr2.map((x) => { let dx = x.x - c.x; if (team === 1) dx = -dx; const near = Math.abs(dx) < 120; return h('span', { class: near ? 'near' : '' }, (near ? '● ' : dx < 0 ? '◀ ' : '') + (x.kind === 'b' || x.kind === 'bot' ? '로봇' : x.name || '친구') + (near || dx < 0 ? '' : ' ▶')); })) : h('div', { class: 'none' }, '같은 동류항 친구가 없어요')));
+    }
+    const gameBox = h('div', { class: 'sp-game' }, cvW, info, stats, pad);
     const render = makeRenderer(cv);
     let held = { l: 0, r: 0, kl: 0, kr: 0 }, lastDir = 0;
     const sendDir = (force) => {
@@ -1149,7 +1223,7 @@ body.play-mode { background: #0b1322; overflow: hidden; touch-action: manipulati
       for (const [id, name, k, on] of ros) {
         keep.add(id); const [f, p, q] = NUMS[id % 15]; let c = st.chars[id];
         if (!c) c = st.chars[id] = { id, team: id < 15 ? 0 : 1, f, p, q, x: FW / 2, tx: FW / 2, lt: -9, hitT: -9 };
-        c.name = k === 'b' ? '' : name; c.on = !!on; c.kh = '';
+        c.name = k === 'b' ? '' : name; c.kind = k === 'b' ? 'bot' : 'human'; c.on = !!on; c.kh = '';
       }
       st.chars.forEach((c, i) => { if (c && !keep.has(i)) st.chars[i] = null; });
       setInfo();
@@ -1162,6 +1236,7 @@ body.play-mode { background: #0b1322; overflow: hidden; touch-action: manipulati
         else if (k === 'u') { const b = st.balls.get(e[1]); if (b) { b.p = e[2]; b.q = e[3]; } }
         else if (k === 'k') st.balls.delete(e[1]);
         else if (k === 'm') { const b = st.balls.get(e[1]); if (b) { b.p = e[3]; b.q = e[4]; b.x = e[5]; b.t0 = e[6]; } st.balls.delete(e[2]); mergeFx(st, e[7], e[8], e[9], [e[10], e[11]], [e[12], e[13]], [e[3], e[4]]); }
+        else if (k === 'x') mulFx(st, e[1], e[2], e[3], [e[4], e[5]], [e[6], e[7]], [e[8], e[9]]);
         else if (k === 'c') cancelFx(st, e[1], e[2], e[3], [e[4], e[5]], [e[6], e[7]], e[8] ? [e[8], e[9]] : null);
         else if (k === 'h') { const c = st.chars[e[1]]; if (c) { c.hitT = now(); hitFx(st, c.team, e[2], e[3], e[4], e[5]); if (navigator.vibrate && c.team === team) try { navigator.vibrate(c.id === me ? 60 : 15); } catch (x) {} } }
         else if (k === 'clr') { st.balls.clear(); st.txt.length = 0; }
@@ -1220,8 +1295,8 @@ body.play-mode { background: #0b1322; overflow: hidden; touch-action: manipulati
         st.balls.clear(); applyRos(m.ros); (m.balls || []).forEach(addBall);
         onState({ hp: m.hp, mx: m.mx, ph: m.ph, g: m.g, tl: m.tl, lim: m.lim, cnt: m.cnt });
         if (!joined) { joined = true; joinBox.remove(); root.append(gameBox); layout(); loop(); try { navigator.wakeLock && navigator.wakeLock.request('screen').then((w) => { wake = w; }).catch(() => {}); } catch (e) {} }
-        setInfo(); sendDir(true);
-      } else if (m.t === 's') { if (welcomed) onState(m); }
+        M.snowPat(!!m.pat); scores = m.sc || null; modeNow = m.mode || 'add'; setInfo(); drawStats(); sendDir(true);
+      } else if (m.t === 's') { if (welcomed) { onState(m); if (m.pat != null) M.snowPat(!!m.pat); if (m.mode && m.mode !== modeNow) { modeNow = m.mode; drawStats(); } if (m.sc) { scores = m.sc; drawStats(); } } }
       else if (m.t === 'free') { clearTimeout(failT); freeInfo = m.s; if (!wantJoin) setMsg(''); renderNums(); }
       else if (m.t === 'taken') { clearTimeout(failT); clearInterval(hiT); wantJoin = false; freeInfo = m.s || freeInfo; pickIdx = -1; renderNums(); setMsg('그 수는 방금 다른 친구가 골랐어요. 다른 수를 골라 주세요.', true); goB.disabled = false; if (startHiRef && tr) startHiRef(tr); }
       else if (m.t === 'full') { clearTimeout(failT); clearInterval(hiT); wantJoin = false; setMsg('자리가 꽉 찼어요 (팀당 15명).', true); goB.disabled = false; }

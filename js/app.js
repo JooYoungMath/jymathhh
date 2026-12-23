@@ -4,7 +4,7 @@
   const app = document.getElementById('app');
   const crumbs = document.getElementById('crumbs');
   let cleanup = null;
-  const actsOf = (uid) => Object.values(M.acts).filter((a) => a.unit === uid).sort((a, b) => a.sec - b.sec || (a.order || 0) - (b.order || 0) || (a.page || 0) - (b.page || 0));
+  const actsOf = (uid) => Object.values(M.acts).filter((a) => a.unit === uid && !(M.isSolo && M.isSolo() && (a.kind === 'team' || a.kind === 'live'))).sort((a, b) => a.sec - b.sec || (a.order || 0) - (b.order || 0) || (a.page || 0) - (b.page || 0));
   const area = (k) => M.areas.find((a) => a.key === k);
   const LS = { get: (k, d) => { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } }, set: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} } };
   const plain = (s) => String(s).replace(/<[^>]+>/g, '');
@@ -24,6 +24,7 @@
   const inPl = (id) => pl.includes(id);
   const togglePl = (id) => { pl = inPl(id) ? pl.filter((x) => x !== id) : pl.concat(id); savePl(); };
   const hrefOf = (id) => '#/' + M.acts[id].unit + '/' + id;
+  M.pl = { has: (id) => inPl(id), toggle: (id) => togglePl(id) };
   let curAct = null;
   const plBar = document.getElementById('plbar');
   function renderPlBar() {
@@ -118,13 +119,46 @@
       curAct = null; renderPlBar(); document.body.classList.remove('in-unit'); document.body.classList.add('play-mode'); crumbs.innerHTML = '';
       cleanup = M.snowClient(app, parts[2] || ''); return;
     }
+    if (parts[0] === 'play' && parts[1] === 'live' && M.liveClient) {
+      curAct = null; renderPlBar(); document.body.classList.remove('in-unit'); document.body.classList.add('play-mode'); crumbs.innerHTML = '';
+      cleanup = M.liveClient(app, parts[2] || ''); return;
+    }
+    if (parts[0] === 'solo') { try { sessionStorage.setItem('jm-solo', '1'); } catch (e) {} applySolo(); location.replace('#/' + (parts[1] || '')); return; }
     document.body.classList.remove('play-mode');
+    applySolo();
+    if (parts[0] === 'tool' && M.toolPages && M.toolPages[parts[1]]) return toolPage(parts[1]);
     if (!parts.length) return home();
     const u = M.units.find((x) => x.id === parts[0]);
     if (!u) return home();
     const list = actsOf(u.id);
     const act = list.find((a) => a.id === parts[1]) || list[0];
     unitPage(u, list, act);
+  }
+
+  /* ---------- 혼자 복습 모드 ---------- */
+  let soloBar = null;
+  function applySolo() {
+    const on = M.isSolo && M.isSolo();
+    document.body.classList.toggle('solo', !!on);
+    if (on && !soloBar) {
+      soloBar = h('div', { class: 'solo-bar' }, '혼자 복습 모드: 활동을 천천히 다시 해 보세요', h('a', { href: '#/', onclick: (e) => { e.preventDefault(); try { sessionStorage.removeItem('jm-solo'); } catch (x) {} location.hash = '#/'; location.reload(); } }, '선생님 화면으로'));
+      document.querySelector('.topbar').after(soloBar);
+    }
+  }
+
+  /* ---------- 수업 도구 페이지 ---------- */
+  function toolPage(name) {
+    const tp = M.toolPages[name];
+    curAct = null; renderPlBar(); fx.mode('unit');
+    document.body.classList.remove('in-unit');
+    document.title = tp.title + ' | 주영쌤, 매쓰 주세요';
+    crumbs.innerHTML = '';
+    crumbs.append(h('a', { href: '#/' }, '홈'), h('span', { class: 'sep' }, '›'), h('span', null, '수업 도구'), h('span', { class: 'sep' }, '›'), h('b', null, tp.title));
+    const stage = h('div', { class: 'stage' });
+    M.clear(app).append(h('div', { class: 'toolwrap' }, h('section', { class: 'main', style: { '--ac': '#b9a3f5' } },
+      h('div', { class: 'ahead tp-head' }, h('div', { class: 'ameta' }, h('span', { class: 'kbadge', style: { '--kc': '#b9a3f5' } }, '수업 도구')), h('h1', { class: 'atitle' }, tp.title), tp.desc ? h('p', { class: 'tp-desc' }, tp.desc) : null),
+      stage)));
+    try { cleanup = tp.mount(stage) || null; } catch (e) { console.error(e); stage.append(h('div', { class: 'infobox' }, '도구를 불러오지 못했어요: ' + e.message)); }
   }
 
   /* ---------- 홈 ---------- */
@@ -142,6 +176,13 @@
         pl.length ? h('div', { class: 'plbox-act' },
           h('a', { class: 'btn primary', href: hrefOf(pl[0]) }, '▶ 수업 시작'),
           M.btn('비우기', () => { pl = []; savePl(); drawPlBox(); drawCards(); }, 'sm')) : null));
+      const sets = LS.get('jm-plsets', []);
+      const setSel = h('select', { class: 'pl-setsel' }, h('option', { value: '' }, sets.length ? '저장한 수업 세트 ' + sets.length + '개' : '저장한 수업 세트 없음'), sets.map((s2, k) => h('option', { value: k }, s2.name + ' (' + s2.ids.length + '개)')));
+      plBox.append(h('div', { class: 'pl-sets' },
+        setSel,
+        M.btn('불러오기', () => { const s2 = sets[+setSel.value]; if (!setSel.value || !s2) return; pl = s2.ids.filter((id) => M.acts[id]); savePl(); drawPlBox(); drawCards(); }, 'sm'),
+        pl.length ? M.btn('지금 순서를 세트로 저장', () => { const nm = (prompt('세트 이름 (예: 3반 화요일, Ⅳ단원 2차시)') || '').trim(); if (!nm) return; const a = LS.get('jm-plsets', []).filter((x) => x.name !== nm); a.unshift({ name: nm, ids: pl.slice() }); LS.set('jm-plsets', a.slice(0, 40)); drawPlBox(); }, 'sm') : null,
+        sets.length ? M.btn('세트 지우기', () => { if (!setSel.value) return; const a = LS.get('jm-plsets', []); a.splice(+setSel.value, 1); LS.set('jm-plsets', a); drawPlBox(); }, 'sm') : null));
       if (!pl.length) { plBox.append(h('p', { class: 'plbox-empty' }, '아래 단원을 펼쳐 활동 옆의 ＋를 누르면 순서대로 담겨요. 수업 중에는 PageDown(또는 N)으로 다음 활동, PageUp(또는 B)으로 이전 활동으로 넘어가요. 프레젠터 리모컨도 그대로 쓸 수 있어요.')); return; }
       plBox.append(h('ol', { class: 'pl-list' }, pl.map((id, k) => {
         const a = M.acts[id], uu = M.units.find((x) => x.id === a.unit);
@@ -201,12 +242,23 @@
               h('a', { class: 'btn lg', href: '#units', onclick: (e) => { e.preventDefault(); document.getElementById('units').scrollIntoView({ behavior: 'smooth' }); } }, '단원 고르기'))),
           h('div', { class: 'hero-art' }, h('div', { class: 'frame' }, h('img', { src: 'assets/poster.jpg', alt: '수학 기호를 든 의사들이 병원 복도를 걷는 포스터: 주영쌤, 매쓰 주세요', width: 1024, height: 1024, decoding: 'async' }))))),
       h('section', { class: 'today' }, plBox),
+      M.searchBox ? h('section', { class: 'home-search' }, M.searchBox({ hint: false, onPl: () => { drawPlBox(); drawCards(); } }).el) : null,
+      M.isSolo && M.isSolo() ? null : h('section', { class: 'home-tools' }, [
+        ['휴대폰 투표', 'O/X·객관식·숫자 답을 휴대폰으로 받아 바로 그래프로', () => (location.hash = '#/tool/poll')],
+        ['전 단원 보스 레이드', '반 전체가 휴대폰으로 풀어 오답 괴물 물리치기', () => (location.hash = '#/tool/raid')],
+        ['수업 전 연결 점검', '교실 와이파이에서 휴대폰 활동이 되는지 미리 확인', () => (location.hash = '#/tool/net')],
+        ['이름 뽑기 · 모둠', '반 명단으로 발표자 뽑기, 무작위 모둠 나누기', () => M.tools && M.tools.picker()],
+        ['점수판 (S)', '화면 구석에 떠 있는 모둠 점수판', () => M.score && M.score.show(true)],
+        ['판서 펜 (P)', '어떤 활동 화면 위에든 쓰고 지우기', () => M.pen && M.pen.toggle(true)],
+        ['혼자 복습 QR', '학생이 집에서 다시 해 보는 단원별 QR', () => (location.hash = '#/tool/qr')],
+        ['수업 결과 기록', '퀴즈·레이드·눈싸움 결과를 반별로 모아 엑셀로', () => M.tools && M.tools.records()],
+      ].map(([t, d, f]) => h('button', { class: 'ht-card', onclick: f }, h('b', null, t), h('small', null, d)))),
       h('div', { class: 'sec-head', id: 'units' },
         h('span', { class: 'eyebrow' }, 'CHAPTERS'),
         h('h2', { class: 'sec-title' }, '오늘은 어떤 매쓰가 필요한가요?'),
         h('div', { class: 'ornament' }, '✦')),
       cardsWrap,
-      h('footer', { class: 'foot' }, '미래엔 중학교 수학 3 교과서의 단원 순서를 따라 만든 수업 보조 자료입니다. 활동 설명과 문제는 새로 만들었어요.', h('br'), '단축키  F 전체 화면 · C 개념 정리 펼치기 · ←/→ 풀이 단계 · PageDown/PageUp 오늘 수업 다음/이전 활동'));
+      h('footer', { class: 'foot' }, '미래엔 중학교 수학 3 교과서의 단원 순서를 따라 만든 수업 보조 자료입니다. 활동 설명과 문제는 새로 만들었어요.', h('br'), '단축키  F 전체 화면 · C 개념 정리 · P 판서 펜 · S 점수판 · / 활동 찾기 · ←/→ 풀이 단계 · PageDown/PageUp 오늘 수업 다음/이전 활동'));
   }
 
   /* ---------- 단원 페이지 ---------- */
@@ -259,6 +311,7 @@
     renderPlBar();
     try { cleanup = act.mount(stage) || null; }
     catch (e) { console.error(e); stage.append(h('div', { class: 'infobox' }, '활동을 불러오지 못했어요: ' + e.message)); }
+    try { M.onAct && M.onAct(act, main); } catch (e) { console.error(e); }
   }
 
   window.addEventListener('hashchange', route);

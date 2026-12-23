@@ -27,4 +27,5 @@ M.kinds = {
   step: { label: '풀이', color: '#a9bfea' },
   quiz: { label: '퀴즈', color: '#f0c46a' },
   team: { label: '협동', color: '#8fc6ee' },
+  live: { label: '휴대폰', color: '#b9a3f5' },
 };

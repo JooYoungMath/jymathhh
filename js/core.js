@@ -370,44 +370,74 @@
 
   /* ---------- 객관식 퀴즈(수업용) ----------
      qs: [{ q, choices: [html], a: index, ex: 해설 html, fig: html }] */
-  M.quiz = (qs, opts = {}) => {
-    let i = 0; const state = qs.map(() => ({ picked: [], solved: false, first: null }));
+  M.quiz = (qs0, opts = {}) => {
+    let qs = qs0.slice(), i = 0, state = qs.map(() => ({ picked: [], solved: false, first: null }));
     const head = M.h('div', { class: 'qhead' });
     const box = M.h('div', { class: 'qbox' });
     const foot = M.h('div', { class: 'qfoot' });
     const dots = M.h('div', { class: 'qdots' });
     const score = M.h('div', { class: 'qscore' });
+    const tools = M.h('div', { class: 'qtools' });
+    const livePane = M.h('div', { class: 'qlive' });
+    let live = null; const ans = new Map(); let qid = '';
+    const root = M.h('div', { class: 'quiz' });
+    M._lastQuiz = () => ({ qs, i });
+    /* 보기 순서와 문제 순서를 섞어 반마다 다르게 */
+    const shuffleAll = () => {
+      qs = M.shuffle(qs0).map((q) => { const idx = M.shuffle(q.choices.map((_, k) => k)); return Object.assign({}, q, { choices: idx.map((k) => q.choices[k]), a: idx.indexOf(q.a) }); });
+      state = qs.map(() => ({ picked: [], solved: false, first: null })); i = 0; render(); sendQ(); M.cheer('문제와 보기를 섞었어요', 'info');
+    };
+    const sendQ = () => {
+      if (!live) return; ans.clear(); const q = qs[i], st = state[i];
+      qid = 'q' + Date.now().toString(36) + i;
+      live.bcast({ t: 'q', q: { id: qid, kind: 'choice', n: q.choices.length, html: q.q, choices: q.choices, top: '문제 ' + (i + 1) + ' / ' + qs.length } });
+      if (st.solved) live.bcast({ t: 'rev', id: qid, a: q.a });
+    };
+    const startLive = () => {
+      if (live) { live.close(); live = null; M.clear(livePane); render(); return; }
+      if (!M.live) return;
+      live = M.live.host({ app: 'poll', el: root, welcome: () => ({ title: '퀴즈', q: qid ? { id: qid, kind: 'choice', n: qs[i].choices.length, html: qs[i].q, choices: qs[i].choices, top: '문제 ' + (i + 1) + ' / ' + qs.length } : null, rev: state[i].solved ? { id: qid, a: qs[i].a } : null }),
+        onMsg: (c, m) => { if (m.t === 'a' && m.id === qid && !state[i].solved) { ans.set(c.cid, m.v | 0); render(); } }, onRoster: () => render() });
+      M.clear(livePane).append(M.live.panel(live, { small: true }));
+      sendQ(); render();
+    };
     function render() {
       const q = qs[i], st = state[i];
       M.clear(head).append(M.h('span', { class: 'qno' }, `문제 ${i + 1} / ${qs.length}`), score);
       const solvedCnt = state.filter((s) => s.first === true).length;
-      score.innerHTML = `한 번에 맞힌 문제 <b>${solvedCnt}</b>개`;
+      score.innerHTML = `한 번에 맞힌 문제 <b>${solvedCnt}</b>개` + (live ? ` · 휴대폰 응답 <b>${ans.size}</b> / ${live.on.length}명` : '');
       M.clear(box);
       box.append(M.h('div', { class: 'qq', html: q.q }));
       if (q.fig) box.append(M.h('div', { class: 'qfig', html: q.fig }));
       const ch = M.h('div', { class: 'qch' + (q.choices.length > 4 || q.wide ? ' many' : '') });
+      const cnt = q.choices.map(() => 0); ans.forEach((v) => { if (cnt[v] != null) cnt[v]++; });
       q.choices.forEach((c, k) => {
         const cls = st.picked.includes(k) ? (k === q.a ? ' right' : ' wrong') : (st.solved && k === q.a ? ' right' : '');
         const b = M.h('button', { class: 'qc' + cls, onclick: () => {
           if (st.solved) return;
           st.picked.push(k);
           if (st.first === null) st.first = k === q.a;
-          if (k === q.a) { st.solved = true; M.cheer('정답!'); } else { M.cheer('다시 생각해 봐요', 'bad'); }
+          if (k === q.a) { st.solved = true; M.cheer('정답!'); if (live) live.bcast({ t: 'rev', id: qid, a: q.a }); } else { M.cheer('다시 생각해 봐요', 'bad'); }
           render();
-        } }, M.h('span', { class: 'qk' }, '①②③④⑤⑥'[k]), M.h('span', { html: c }));
+        } }, M.h('span', { class: 'qk' }, '①②③④⑤⑥'[k]), M.h('span', { html: c }), live && (st.solved || ans.size) ? M.h('em', { class: 'qcnt' }, st.solved ? cnt[k] + '명' : '') : null);
         ch.append(b);
       });
       box.append(ch);
       if (st.solved && q.ex) box.append(M.h('div', { class: 'qex', html: '<b>풀이</b> ' + q.ex }));
       M.clear(dots);
-      qs.forEach((_, k) => dots.append(M.h('button', { class: 'qd' + (k === i ? ' on' : '') + (state[k].solved ? ' ok' : ''), onclick: () => { i = k; render(); } }, k + 1)));
+      qs.forEach((_, k) => dots.append(M.h('button', { class: 'qd' + (k === i ? ' on' : '') + (state[k].solved ? ' ok' : ''), onclick: () => { i = k; render(); sendQ(); } }, k + 1)));
       M.clear(foot).append(
-        M.btn('◀ 이전', () => { if (i > 0) { i--; render(); } }, 'ghost'),
-        M.btn('정답 보기', () => { st.solved = true; if (st.first === null) st.first = false; render(); }, 'ghost'),
-        M.btn('다음 ▶', () => { if (i < qs.length - 1) { i++; render(); } }, 'primary'));
+        M.btn('◀ 이전', () => { if (i > 0) { i--; render(); sendQ(); } }, 'ghost'),
+        M.btn('정답 보기', () => { st.solved = true; if (st.first === null) st.first = false; if (live) live.bcast({ t: 'rev', id: qid, a: q.a }); render(); }, 'ghost'),
+        M.btn('다음 ▶', () => { if (i < qs.length - 1) { i++; render(); sendQ(); } }, 'primary'));
+      M.clear(tools).append(
+        M.btn('문제·보기 섞기', shuffleAll, 'sm ghost'),
+        M.live ? M.btn(live ? '휴대폰 답 받기 끄기' : '휴대폰으로 답 받기', startLive, 'sm' + (live ? ' on' : ' ghost')) : null,
+        M.btn('결과 기록', () => { const t = document.querySelector('.atitle'); M.rec && M.rec.add({ type: '퀴즈', title: t ? t.textContent : '퀴즈', summary: `한 번에 맞힌 문제 ${state.filter((s) => s.first === true).length} / ${qs.length}` }); M.cheer('기록했어요', 'info'); }, 'sm ghost'));
     }
     render();
-    return M.h('div', { class: 'quiz' }, head, box, foot, dots);
+    root.append(tools, livePane, head, box, foot, dots);
+    return root;
   };
 
   /* ---------- 둘 중 하나 고르기 게임 ---------- */
