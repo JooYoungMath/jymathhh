@@ -276,7 +276,7 @@
       for (let i = st.txt.length - 1; i >= 0; i--) {
         const t = st.txt[i], age = tm - t.t0; if (age > t.dur) { st.txt.splice(i, 1); continue; }
         const [a, b, k] = P(t.x, t.y); g.globalAlpha = Math.min(1, (t.dur - age) * 2.5);
-        const S = Math.max(14, 30 * k * (t.big || 1)) * (1 + 0.25 * Math.max(0, 0.15 - age) / 0.15);
+        const S = Math.max(H * 0.024, 30 * k * (t.big || 1)) * (1 + 0.25 * Math.max(0, 0.15 - age) / 0.15);
         drawExpr(g, t.toks, clamp(a, W * 0.12, W * 0.88), b - 140 * k - age * 50 * k, S, t.cols);
         g.globalAlpha = 1;
       }
@@ -303,7 +303,7 @@
     rr(x, y + hh * 0.16, w, hh, 'rgba(8,14,26,.55)');
     rr(x, y, w, hh, '#15213a');
     if (ratio > 0) { const gr = g.createLinearGradient(0, y, 0, y + hh); gr.addColorStop(0, C.l); gr.addColorStop(0.5, C.c); gr.addColorStop(1, C.d); rr(x + 3, y + 3, (w - 6) * ratio, hh - 6, gr); g.save(); g.globalAlpha = 0.35; rr(x + hh * 0.3, y + hh * 0.14, Math.max(0, (w - 6) * ratio - hh * 0.6), hh * 0.26, '#ffffff'); g.restore(); }
-    if (flash && now() - flash < 0.25) { g.save(); g.globalAlpha = 0.5 * (1 - (now() - flash) / 0.25); rr(x, y, w, hh, '#ff4d4d'); g.restore(); }
+    if (flash && now() - flash < 0.25) { g.save(); g.globalAlpha = 0.5 * (1 - (now() - flash) / 0.25); rr(x, y, w, hh, '#ffffff'); g.restore(); }
     g.save(); g.font = FONT(hh * 0.5); g.textBaseline = 'middle'; g.lineJoin = 'round'; g.lineWidth = hh * 0.14; g.strokeStyle = 'rgba(8,14,26,.85)'; g.fillStyle = '#fff';
     g.textAlign = 'left'; g.strokeText(label, x + hh * 0.45, y + hh / 2); g.fillText(label, x + hh * 0.45, y + hh / 2);
     const v = Math.max(0, Math.ceil(hp)) + ' / ' + mx; g.textAlign = 'right'; g.strokeText(v, x + w - hh * 0.45, y + hh / 2); g.fillText(v, x + w - hh * 0.45, y + hh / 2);
@@ -329,12 +329,12 @@
     const c = FAM[f].m === '#e4ecf6' ? '#ffffff' : FAM[f].c;
     const toks = [[f, a[0], a[1]], '−', [f, b[0], b[1]], '=', r ? [f, r[0], r[1]] : '0'];
     st.txt.push({ x, y, toks, cols: [c, '#ffffff', c, '#ffffff', r ? c : '#ffffff'], t0: now(), dur: 1.5 });
-    if (st.txt.length > 14) st.txt.splice(0, st.txt.length - 14);
+    const lim = st.txtMax || 14; if (st.txt.length > lim) st.txt.splice(0, st.txt.length - lim);
     puff(st, x, y, 80, FAM[f].m, 12);
   }
   function hitFx(st, team, x, f, p, q) {
     st.txt.push({ x, y: ROW[team], toks: ['−', [f, p, q]], cols: '#ff6b5e', t0: now(), dur: 1.1, big: 1.15 });
-    if (st.txt.length > 14) st.txt.splice(0, st.txt.length - 14);
+    const lim = st.txtMax || 14; if (st.txt.length > lim) st.txt.splice(0, st.txt.length - lim);
     puff(st, x, ROW[team], 50, FAM[f].m, 14);
     (st.flash || (st.flash = [0, 0]))[team] = now();
   }
@@ -394,8 +394,10 @@
         const like = inc.filter(([b, t]) => b.f === c.f && t > 0.35 && t < 2.2 && Math.abs(b.x - c.x) < CS * (t - 0.25)).sort((p, q) => p[1] - q[1]);
         if (like.length && Math.random() < 0.7) tx = like[0][0].x + rnd(-6, 6);
         else {
-          if (!c.aim || !st.chars[c.aim] || Math.random() < 0.08) { const en = teamChars(E); c.aim = en.length ? en[Math.floor(Math.random() * en.length)].id : null; }
-          const en = c.aim != null ? st.chars[c.aim] : null; tx = en ? en.x + rnd(-20, 20) : c.x + rnd(-200, 200);
+          /* 공격: 자기 구역(홈) 근처의 상대를 노려서 한곳에 몰리지 않게 */
+          const mates = teamChars(T).sort((p, q) => p.id - q.id), home = ((mates.indexOf(c) + 0.5) / Math.max(1, mates.length)) * (FW - 160) + 80;
+          if (!c.aim || !st.chars[c.aim] || Math.random() < 0.06) { const en = teamChars(E).filter((e) => Math.abs(e.x - home) < 260); c.aim = en.length ? en[Math.floor(Math.random() * en.length)].id : null; }
+          const en = c.aim != null ? st.chars[c.aim] : null; tx = en && Math.abs(en.x - home) < 360 ? en.x + rnd(-20, 20) : home + rnd(-60, 60);
         }
       }
       c.tx = clamp(tx, CR, FW - CR);
@@ -796,7 +798,7 @@ body.play-mode { background: #0b1322; overflow: hidden; touch-action: manipulati
     root.append(joinBox);
 
     /* 게임 화면 */
-    const st = { chars: Array(30).fill(null), balls: new Map(), hp: [100, 100], phase: 'lobby', gtNow: 0, tl: 0, limit: 0, cnt: 0, parts: [], txt: [], win: -1 };
+    const st = { txtMax: 5, chars: Array(30).fill(null), balls: new Map(), hp: [100, 100], phase: 'lobby', gtNow: 0, tl: 0, limit: 0, cnt: 0, parts: [], txt: [], win: -1 };
     let me = null, sG = 0, sAt = now(), off = null;
     const cv = h('canvas'), cvW = h('div', { class: 'sp-cv' }, cv);
     const infoT = h('div', { class: 't' }), infoChip = h('span'), info = h('div', { class: 'sp-info' }, infoChip, infoT);
