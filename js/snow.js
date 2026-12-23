@@ -58,7 +58,7 @@
   const NUMS = [[1, 2, 3], [1, 2, 1], [1, 4, 1], [2, 1, 2], [2, 1, 1], [2, 2, 1], [3, 1, 2], [3, 1, 1], [3, 2, 1], [5, 1, 2], [5, 1, 1], [5, 2, 1], [7, 1, 2], [7, 1, 1], [7, 2, 1]];
   const gcd = (a, b) => { a = Math.abs(a); b = Math.abs(b); while (b) [a, b] = [b, a % b]; return a || 1; };
   const val = (f, p, q) => p / q * Math.sqrt(f);
-  const radOf = (f, p, q) => KR * val(f, p, q);
+  const RMAX = 170, radOf = (f, p, q) => Math.min(RMAX, KR * val(f, p, q));
   const coefHTML = (f, p, q) => q === 1 ? (f > 1 && p === 1 ? '' : String(p)) : M.fr(p, q);
   const numHTML = (f, p, q) => f === 1 ? coefHTML(f, p, q) : M.r(f, coefHTML(f, p, q));
   const numTxt = (f, p, q) => { const co = q === 1 ? (f > 1 && p === 1 ? '' : String(p)) : p + '/' + q; return f === 1 ? co : co + '√' + f; };
@@ -513,9 +513,17 @@
   function cancelFx(st, x, y, f, a, b, r) {
     const c = FAM[f].m === '#e4ecf6' ? '#ffffff' : FAM[f].c;
     const toks = [[f, a[0], a[1]], '−', [f, b[0], b[1]], '=', r ? [f, r[0], r[1]] : '0'];
-    st.txt.push({ x, y, toks, cols: [c, '#ffffff', c, '#ffffff', r ? c : '#ffffff'], t0: now(), dur: 1.5 });
+    if (!crowded(st, x, y)) st.txt.push({ x, y, toks, cols: [c, '#ffffff', c, '#ffffff', r ? c : '#ffffff'], t0: now(), dur: 1.5 });
     const lim = st.txtMax || 14; if (st.txt.length > lim) st.txt.splice(0, st.txt.length - lim);
     puff(st, x, y, 80, FAM[f].m, 12);
+  }
+  /* 가까운 자리에 방금 뜬 식이 있으면 새 식은 띄우지 않음(겹침 방지) */
+  const crowded = (st, x, y) => { const t = now(); return st.txt.some((o) => t - o.t0 < 0.7 && Math.abs(o.x - x) < 260 && Math.abs(o.y - y) < 160); };
+  function mergeFx(st, x, y, f, a, b, r) {
+    const c = FAM[f].m === '#e4ecf6' ? '#ffffff' : FAM[f].c;
+    if (!crowded(st, x, y)) st.txt.push({ x, y, toks: [[f, a[0], a[1]], '+', [f, b[0], b[1]], '=', [f, r[0], r[1]]], cols: [c, '#ffe27a', c, '#ffffff', c], t0: now(), dur: 1.5 });
+    const lim = st.txtMax || 14; if (st.txt.length > lim) st.txt.splice(0, st.txt.length - lim);
+    puff(st, x, y, 90, '#fff6c8', 10);
   }
   function hitFx(st, team, x, f, p, q) {
     st.txt.push({ x, y: ROW[team], toks: ['−', [f, p, q]], cols: '#ff6b5e', t0: now(), dur: 1.1, big: 1.15 });
@@ -541,7 +549,7 @@
       if (!free.length && kind !== 'bot') { const bots = teamChars(T).filter((c) => c.kind === 'bot'); if (bots.length) { const b = bots[Math.floor(Math.random() * bots.length)]; remove(b.id); free = [b.id % 15]; } }
       if (!free.length) return null;
       const i = free[Math.floor(Math.random() * free.length)], [f, p, q] = NUMS[i], id = T * 15 + i;
-      const ch = { id, team: T, f, p, q, x: spotX(T), dir: 0, kind, name: name || '', on: true, cd: rnd(0.1, val(f, p, q) / 2 + 0.3), dmg: 0, blk: 0, lt: -9, hitT: -9, think: 0, tx: null, aim: null };
+      const ch = { id, team: T, f, p, q, x: spotX(T), dir: 0, kind, name: name || '', on: true, cd: rnd(0.1, val(f, p, q) / 2 + 0.3), dmg: 0, blk: 0, mrg: 0, lt: -9, hitT: -9, think: 0, tx: null, aim: null };
       st.chars[id] = ch; st.rosV++; return ch;
     }
     function remove(id) { if (st.chars[id]) { st.chars[id] = null; st.rosV++; } }
@@ -565,7 +573,7 @@
         bots.slice(need).forEach((b) => remove(b.id));
       }
     }
-    function reset() { st.balls.clear(); st.hp = [st.maxHp, st.maxHp]; st.gt = 0; st.tl = st.limit || 0; st.win = -1; st.parts.length = 0; st.txt.length = 0; st.chars.forEach((c) => { if (c) { c.dmg = 0; c.blk = 0; c.cd = rnd(0.1, val(c.f, c.p, c.q) / 2 + 0.3); } }); st.ev.push(['clr']); }
+    function reset() { st.balls.clear(); st.hp = [st.maxHp, st.maxHp]; st.gt = 0; st.tl = st.limit || 0; st.win = -1; st.parts.length = 0; st.txt.length = 0; st.chars.forEach((c) => { if (c) { c.dmg = 0; c.blk = 0; c.mrg = 0; c.cd = rnd(0.1, val(c.f, c.p, c.q) / 2 + 0.3); } }); st.ev.push(['clr']); }
     function start() { reset(); st.phase = 'count'; st.cnt = 3.3; }
     function emit(e) { st.ev.push(e); }
     function botThink(c) {
@@ -581,6 +589,9 @@
         const like = inc.filter(([b, t]) => b.f === c.f && t > 0.35 && t < 2.2 && Math.abs(b.x - c.x) < CS * (t - 0.25)).sort((p, q) => p[1] - q[1]);
         if (like.length && Math.random() < 0.7) tx = like[0][0].x + rnd(-6, 6);
         else {
+          /* 합체: 가끔 같은 동류항 친구 옆에 붙기 */
+          if (c.buddyT > st.gt && c.buddy != null && st.chars[c.buddy]) { c.tx = clamp(st.chars[c.buddy].x + c.buddyDx, CR, FW - CR); return; }
+          if (Math.random() < 0.06) { const mates = teamChars(T).filter((m) => m !== c && m.f === c.f); if (mates.length) { const m = mates[Math.floor(Math.random() * mates.length)]; c.buddy = m.id; c.buddyDx = (Math.random() < 0.5 ? -1 : 1) * rnd(25, 45); c.buddyT = st.gt + rnd(2, 4); } }
           /* 공격: 자기 구역(홈) 근처의 상대를 노려서 한곳에 몰리지 않게 */
           const mates = teamChars(T).sort((p, q) => p.id - q.id), home = ((mates.indexOf(c) + 0.5) / Math.max(1, mates.length)) * (FW - 160) + 80;
           if (!c.aim || !st.chars[c.aim] || Math.random() < 0.06) { const en = teamChars(E).filter((e) => Math.abs(e.x - home) < 260); c.aim = en.length ? en[Math.floor(Math.random() * en.length)].id : null; }
@@ -614,6 +625,26 @@
       const A = [], B = [];
       for (const b of st.balls.values()) { b.y = ballY(b, gt); b.r = radOf(b.f, b.p, b.q); (b.team ? B : A).push(b); }
       const kill = (b) => { b.dead = true; st.balls.delete(b.id); emit(['k', b.id]); };
+      /* 합체: 우리 팀 눈덩이끼리 겹치면 동류항은 더해져 하나로 커짐 */
+      for (const L of [A, B]) {
+        for (let i = 0; i < L.length; i++) {
+          const a = L[i]; if (a.dead) continue;
+          for (let j = i + 1; j < L.length; j++) {
+            const b = L[j]; if (b.dead || a.f !== b.f || (a.mc || 0) + (b.mc || 0) >= 2) continue;
+            const rr = a.r + b.r, dx = a.x - b.x, dy = a.y - b.y;
+            if (Math.abs(dy) > rr || Math.abs(dx) > rr || dx * dx + dy * dy > rr * rr) continue;
+            const va = val(a.f, a.p, a.q), vb = val(b.f, b.p, b.q), big = va >= vb ? a : b, sm = big === a ? b : a, sv = Math.min(va, vb);
+            const bp = big.p, bq = big.q;
+            let np = big.p * sm.q + sm.p * big.q, nq = big.q * sm.q; const gg = gcd(np, nq); np /= gg; nq /= gg;
+            const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
+            big.x = (a.x * va + b.x * vb) / (va + vb); big.t0 = (a.t0 * va + b.t0 * vb) / (va + vb); big.y = ballY(big, gt);
+            big.p = np; big.q = nq; big.r = radOf(big.f, np, nq); big.mc = (a.mc || 0) + (b.mc || 0) + 1;
+            const oa = st.chars[a.own], ob = st.chars[b.own]; if (oa) oa.mrg += sv; if (ob && ob !== oa) ob.mrg += sv;
+            emit(['m', big.id, sm.id, np, nq, Math.round(big.x), +big.t0.toFixed(3), Math.round(mx), Math.round(my), a.f, bp, bq, sm.p, sm.q]);
+            kill(sm); if (a.dead) break;
+          }
+        }
+      }
       /* 맞부딪힘: 동류항이면 큰 수 − 작은 수, 아니면 그냥 지나감 */
       for (const a of A) {
         if (a.dead) continue;
@@ -791,7 +822,8 @@ body.play-mode { background: #0b1322; overflow: hidden; touch-action: manipulati
 <li>캐릭터는 <b>좌우로만</b> 움직이고, 자기 수가 적힌 눈덩이를 자동으로 던져요.</li>
 <li>상대 줄의 캐릭터가 맞으면 그 <b>수만큼</b> 상대 팀 체력(기본 100)이 줄어요. 캐릭터는 쓰러지지 않아요.</li>
 <li>마주 오는 눈덩이가 <b>동류항</b>이면 부딪혀서 빼져요. 예) 2${M.r(2)} − ${M.r(2)} = ${M.r(2)} 만큼 남아서 계속 날아가요.</li>
-<li>동류항이 아니면(예: ${M.r(2)}와 ${M.r(3)}, ${M.r(5)}와 2) 그냥 <b>통과</b>해요. 막을 수 있는 눈과 피해야 할 눈을 구별하세요!</li></ol>` });
+<li>동류항이 아니면(예: ${M.r(2)}와 ${M.r(3)}, ${M.r(5)}와 2) 그냥 <b>통과</b>해요. 막을 수 있는 눈과 피해야 할 눈을 구별하세요!</li>
+<li><b>합체!</b> 우리 팀 눈덩이끼리 겹치면 동류항은 <b>더해져</b> 하나로 커져요(최대 3개까지). 예) ${M.r(2)} + 2${M.r(2)} = 3${M.r(2)}. 동류항 친구 옆에 붙어서 함께 던져 보세요.</li></ol>` });
     const root = h('div', { class: 'snow' }, top, bar, arena, legend, rule);
     root._game = game;
     el.append(root);
@@ -966,6 +998,7 @@ body.play-mode { background: #0b1322; overflow: hidden; touch-action: manipulati
     function localFx(ev) {
       for (const e of ev) {
         if (e[0] === 'c') cancelFx(st, e[1], e[2], e[3], [e[4], e[5]], [e[6], e[7]], e[8] ? [e[8], e[9]] : null);
+        else if (e[0] === 'm') mergeFx(st, e[7], e[8], e[9], [e[10], e[11]], [e[12], e[13]], [e[3], e[4]]);
         else if (e[0] === 'h') { const c = st.chars[e[1]]; if (c) hitFx(st, c.team, e[2], e[3], e[4], e[5]); }
       }
     }
@@ -990,7 +1023,7 @@ body.play-mode { background: #0b1322; overflow: hidden; touch-action: manipulati
       const w = st.win; M.clear(over);
       const top3 = (T, k) => game.teamChars(T).filter((c) => c[k] > 0).sort((a, b) => b[k] - a[k]).slice(0, 3);
       const row = (c, k) => h('p', null, chip(c.f, c.p, c.q), h('span', null, (c.kind === 'bot' ? '로봇' : c.name || '이름 없음') + ' · ' + c[k].toFixed(1)));
-      const col = (T) => h('div', null, h('b', { style: { color: TEAM[T].c } }, TEAM[T].name), h('small', null, '명중왕(준 피해)'), ...top3(T, 'dmg').map((c) => row(c, 'dmg')), h('small', null, '방어왕(빼서 없앤 양)'), ...top3(T, 'blk').map((c) => row(c, 'blk')));
+      const col = (T) => h('div', null, h('b', { style: { color: TEAM[T].c } }, TEAM[T].name), h('small', null, '명중왕(준 피해)'), ...top3(T, 'dmg').map((c) => row(c, 'dmg')), h('small', null, '방어왕(빼서 없앤 양)'), ...top3(T, 'blk').map((c) => row(c, 'blk')), h('small', null, '합체왕(더해서 키운 양)'), ...top3(T, 'mrg').map((c) => row(c, 'mrg')));
       over.append(h('div', { class: 'snow-card' },
         h('h3', { style: { color: w < 0 ? '#16243a' : TEAM[w].c } }, w < 0 ? '무승부!' : TEAM[w].name + ' 승리!'),
         h('div', { class: 'hp' }, `남은 체력  파랑 ${Math.ceil(st.hp[0])} : ${Math.ceil(st.hp[1])} 주황`),
@@ -1097,6 +1130,7 @@ body.play-mode { background: #0b1322; overflow: hidden; touch-action: manipulati
         if (k === 'b') { addBall(e.slice(1)); const o = st.chars[e[8]]; if (o) o.lt = now(); }
         else if (k === 'u') { const b = st.balls.get(e[1]); if (b) { b.p = e[2]; b.q = e[3]; } }
         else if (k === 'k') st.balls.delete(e[1]);
+        else if (k === 'm') { const b = st.balls.get(e[1]); if (b) { b.p = e[3]; b.q = e[4]; b.x = e[5]; b.t0 = e[6]; } st.balls.delete(e[2]); mergeFx(st, e[7], e[8], e[9], [e[10], e[11]], [e[12], e[13]], [e[3], e[4]]); }
         else if (k === 'c') cancelFx(st, e[1], e[2], e[3], [e[4], e[5]], [e[6], e[7]], e[8] ? [e[8], e[9]] : null);
         else if (k === 'h') { const c = st.chars[e[1]]; if (c) { c.hitT = now(); hitFx(st, c.team, e[2], e[3], e[4], e[5]); if (navigator.vibrate && c.team === team) try { navigator.vibrate(c.id === me ? 60 : 15); } catch (x) {} } }
         else if (k === 'clr') { st.balls.clear(); st.txt.length = 0; }
@@ -1218,10 +1252,11 @@ body.play-mode { background: #0b1322; overflow: hidden; touch-action: manipulati
     unit: 'u1', sec: 6, order: 1, kind: 'team', title: '유리수·무리수 눈싸움 (반 전체 협동)',
     scene: {
       icon: '✻', tag: '운동장 눈싸움',
-      html: `운동장에 눈이 소복이 쌓였어요. 두 팀이 똑같은 수 카드 15장을 한 장씩 나눠 가졌어요. 내 눈덩이는 내 수만큼 크고, 큰 수일수록 천천히 던져져요. 마주 오는 눈덩이가 <b>동류항</b>이면 부딪혀서 <b>큰 수 − 작은 수</b>만 남아요.`,
+      html: `운동장에 눈이 소복이 쌓였어요. 두 팀이 똑같은 수 카드 15장을 한 장씩 나눠 가졌어요. 내 눈덩이는 내 수만큼 크고, 큰 수일수록 천천히 던져져요. 마주 오는 눈덩이가 <b>동류항</b>이면 부딪혀서 <b>큰 수 − 작은 수</b>만 남고, 우리 팀 동류항 눈덩이끼리 겹치면 <b>더해져서</b> 커져요.`,
       q: '어떤 눈덩이는 막고, 어떤 눈덩이는 피해야 할까?',
     },
     concept: `<p><b>동류항</b>: 근호 안의 수가 같은 항끼리는 더하거나 뺄 수 있어요. 2${M.r(2)} − ${M.r(2)} = ${M.r(2)}, ${M.r(3)} − ${M.fr(1, 2)}${M.r(3)} = ${M.fr(1, 2)}${M.r(3)}</p>
+      <p>우리 팀 눈덩이끼리는 더해요. ${M.r(5)} + ${M.fr(1, 2)}${M.r(5)} = ${M.fr(3, 2)}${M.r(5)}, 2 + 4 = 6처럼 동류항이면 하나로 합쳐져요.</p>
       <p>근호 안의 수가 다르면 한 항으로 합칠 수 없어요. ${M.r(2)} − ${M.r(3)}은 더 간단히 할 수 없어서 두 눈덩이는 그냥 지나가요. 유리수끼리는 언제나 뺄 수 있어요. 4 − ${M.fr(2, 3)} = ${M.fr(10, 3)}</p>
       <p>눈덩이 크기는 수의 크기에 비례해요. ${M.r(7)} ≈ 2.65, 2${M.r(2)} ≈ 2.83, 2${M.r(5)} ≈ 4.47처럼 어림하면 누가 더 큰지 알 수 있어요.</p>`,
     mount(el) { return hostMount(el); },
