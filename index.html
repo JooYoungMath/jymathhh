@@ -7,45 +7,49 @@
 <meta name="description" content="중학교 수학 3 교과서 흐름을 따라 만든 수업용 조작·게임 활동 모음. 실수와 그 계산부터 통계까지.">
 <meta property="og:type" content="website">
 <meta property="og:title" content="주영쌤, 매쓰 주세요">
-<meta property="og:description" content="수술실엔 메스, 수학 시간엔 매쓰. 중학교 수학 3, 손으로 만지며 이해하는 수업 활동 44개">
+<meta property="og:description" content="수술실엔 메스, 수학 시간엔 매쓰. 중학교 수학 3, 생활 속 장면에서 개념을 발견하는 수업 활동 50개">
 <meta property="og:url" content="https://jymathhh.vercel.app/">
-<meta property="og:image" content="https://jymathhh.vercel.app/assets/og.png">
+<meta property="og:image" content="https://jymathhh.vercel.app/assets/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
-<link rel="preconnect" href="https://cdn.jsdelivr.net">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Song+Myung&family=Gowun+Batang:wght@400;700&display=swap">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/icon-192.png">
+<link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#120b07">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
-<link rel="stylesheet" href="css/style.css?v=3">
+<link rel="stylesheet" href="assets/fonts/pretendard.css">
+<link rel="stylesheet" href="assets/fonts/serif.css?v=4">
+<link rel="stylesheet" href="css/style.css?v=4">
 </head>
 <body>
 <canvas id="fx" aria-hidden="true"></canvas>
 <header class="topbar">
+  <button class="tool nav-btn" id="navBtn" title="목차 열기" aria-label="목차 열기">☰</button>
   <a class="brand" href="#/">
     <i>✦</i>
     <span>주영쌤, <b>매쓰</b> 주세요</span>
   </a>
   <nav class="crumbs" id="crumbs"></nav>
   <div class="tools">
+    <button class="tool" id="fxBtn" title="반짝이 끄기">✦ 반짝이</button>
     <button class="tool" id="zoomOut" title="글자 작게">가<sup>-</sup></button>
     <button class="tool" id="zoomIn" title="글자 크게">가<sup>+</sup></button>
     <button class="tool" id="fullBtn" title="전체 화면 (F)">⛶ 전체 화면</button>
   </div>
 </header>
+<div id="plbar" class="plbar" hidden></div>
 <main id="app"></main>
 <div id="cheer" class="cheer" aria-live="polite"></div>
 
-<script src="js/core.js?v=3"></script>
-<script src="js/data.js?v=3"></script>
-<script src="js/u1.js?v=3"></script>
-<script src="js/u2.js?v=3"></script>
-<script src="js/u3.js?v=3"></script>
-<script src="js/u4.js?v=3"></script>
-<script src="js/u5.js?v=3"></script>
-<script src="js/u6.js?v=3"></script>
-<script src="js/u7.js?v=3"></script>
-<script src="js/app.js?v=3"></script>
+<script src="js/core.js?v=4"></script>
+<script src="js/data.js?v=4"></script>
+<script src="js/u1.js?v=4"></script>
+<script src="js/u2.js?v=4"></script>
+<script src="js/u3.js?v=4"></script>
+<script src="js/u4.js?v=4"></script>
+<script src="js/u5.js?v=4"></script>
+<script src="js/u6.js?v=4"></script>
+<script src="js/u7.js?v=4"></script>
+<script src="js/app.js?v=4"></script>
 </body>
 </html>
