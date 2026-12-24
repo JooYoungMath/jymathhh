@@ -10,19 +10,20 @@
 <meta property="og:title" content="주영쌤, 매쓰 주세요">
 <meta property="og:description" content="수술실엔 메스, 수학 시간엔 매쓰. 중학교 1, 2, 3학년 수학을 생활 속 장면에서 발견하는 수업 활동 모음">
 <meta property="og:url" content="https://jymath.site/">
-<meta property="og:image" content="https://jymath.site/assets/og.jpg?v=22">
+<meta property="og:image" content="https://jymath.site/assets/og.jpg?v=23">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="assets/favicon.svg?v=22" type="image/svg+xml">
-<link rel="apple-touch-icon" href="assets/icon-192.png?v=22">
+<link rel="icon" href="assets/favicon.svg?v=23" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/icon-192.png?v=23">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#1c9bf6">
 <link rel="stylesheet" href="assets/fonts/pretendard.css">
-<link rel="stylesheet" href="assets/fonts/round.css?v=22">
-<link rel="stylesheet" href="css/style.css?v=22">
+<link rel="stylesheet" href="assets/fonts/round.css?v=23">
+<link rel="stylesheet" href="css/style.css?v=23">
 </head>
 <body>
+<a class="skip" href="#app" onclick="event.preventDefault();var a=document.querySelector('#app h1,#app h2,#app');a.setAttribute('tabindex','-1');a.focus()">본문으로 바로 가기</a>
 <canvas id="fx" aria-hidden="true"></canvas>
 <header class="topbar">
   <button class="tool nav-btn" id="navBtn" title="목차 열기" aria-label="목차 열기">☰</button>
@@ -30,55 +31,60 @@
     <i aria-hidden="true"></i>
     <span>주영쌤, <b>매쓰</b> 주세요</span>
   </a>
-  <nav class="crumbs" id="crumbs"></nav>
+  <nav class="crumbs" id="crumbs" aria-label="지금 위치"></nav>
   <div class="tools">
     <button class="tool me-btn" id="meBtn" hidden>로그인</button>
     <button class="tool" id="fxBtn" title="움직이는 구름 끄기">구름 효과</button>
-    <button class="tool" id="zoomOut" title="글자 작게">가<sup>-</sup></button>
-    <button class="tool" id="zoomIn" title="글자 크게">가<sup>+</sup></button>
+    <button class="tool" id="zoomOut" title="글자 작게" aria-label="글자 작게">가<sup>-</sup></button>
+    <button class="tool" id="zoomIn" title="글자 크게" aria-label="글자 크게">가<sup>+</sup></button>
     <button class="tool" id="fullBtn" title="전체 화면 (F)">⛶ 전체 화면</button>
   </div>
 </header>
 <div id="plbar" class="plbar" hidden></div>
 <main id="app"></main>
-<div id="cheer" class="cheer" aria-live="polite"></div>
+<div id="cheer" class="cheer" role="status" aria-live="polite"></div>
 
-<script src="js/core.js?v=22"></script>
-<script src="js/data.js?v=22"></script>
-<script src="js/u1.js?v=22"></script>
-<script src="js/u2.js?v=22"></script>
-<script src="js/u3.js?v=22"></script>
-<script src="js/u4.js?v=22"></script>
-<script src="js/u5.js?v=22"></script>
-<script src="js/u6.js?v=22"></script>
-<script src="js/u7.js?v=22"></script>
-<script src="js/extra.js?v=22"></script>
+<script src="js/core.js?v=23"></script>
+<script src="js/data.js?v=23"></script>
+<script src="js/u1.js?v=23"></script>
+<script src="js/u2.js?v=23"></script>
+<script src="js/u3.js?v=23"></script>
+<script src="js/u4.js?v=23"></script>
+<script src="js/u5.js?v=23"></script>
+<script src="js/u6.js?v=23"></script>
+<script src="js/u7.js?v=23"></script>
+<script src="js/extra.js?v=23"></script>
 <script src="assets/vendor/peerjs.min.js"></script>
 <script src="assets/vendor/qrcode.js"></script>
-<script src="js/snow.js?v=22"></script>
-<script src="js/live.js?v=22"></script>
-<script src="js/live-acts.js?v=22"></script>
-<script src="js/tools.js?v=22"></script>
-<script src="js/more.js?v=22"></script>
-<script src="js/g2u1.js?v=22"></script>
-<script src="js/g2u2.js?v=22"></script>
-<script src="js/g2u3.js?v=22"></script>
-<script src="js/g2u4.js?v=22"></script>
-<script src="js/g2u5.js?v=22"></script>
-<script src="js/g2u6.js?v=22"></script>
-<script src="js/g2u7.js?v=22"></script>
-<script src="js/g2u8.js?v=22"></script>
-<script src="js/g2-live.js?v=22"></script>
-<script src="js/g1u1.js?v=22"></script>
-<script src="js/g1u2.js?v=22"></script>
-<script src="js/g1u3.js?v=22"></script>
-<script src="js/g1u4.js?v=22"></script>
-<script src="js/g1u5.js?v=22"></script>
-<script src="js/g1u6.js?v=22"></script>
-<script src="js/g1u7.js?v=22"></script>
-<script src="js/g1u8.js?v=22"></script>
-<script src="js/g1-live.js?v=22"></script>
-<script src="js/learn.js?v=22"></script>
-<script src="js/app.js?v=22"></script>
+<script src="js/snow.js?v=23"></script>
+<script src="js/live.js?v=23"></script>
+<script src="js/live-acts.js?v=23"></script>
+<script src="js/tools.js?v=23"></script>
+<script src="js/board.js?v=23"></script>
+<script src="js/more.js?v=23"></script>
+<script src="js/g2u1.js?v=23"></script>
+<script src="js/g2u2.js?v=23"></script>
+<script src="js/g2u3.js?v=23"></script>
+<script src="js/g2u4.js?v=23"></script>
+<script src="js/g2u5.js?v=23"></script>
+<script src="js/g2u6.js?v=23"></script>
+<script src="js/g2u7.js?v=23"></script>
+<script src="js/g2u8.js?v=23"></script>
+<script src="js/g2-live.js?v=23"></script>
+<script src="js/g1u1.js?v=23"></script>
+<script src="js/g1u2.js?v=23"></script>
+<script src="js/g1u3.js?v=23"></script>
+<script src="js/g1u4.js?v=23"></script>
+<script src="js/g1u5.js?v=23"></script>
+<script src="js/g1u6.js?v=23"></script>
+<script src="js/g1u7.js?v=23"></script>
+<script src="js/g1u8.js?v=23"></script>
+<script src="js/g1-live.js?v=23"></script>
+<script src="js/u6x.js?v=23"></script>
+<script src="js/g1x.js?v=23"></script>
+<script src="js/dict.js?v=23"></script>
+<script src="js/story.js?v=23"></script>
+<script src="js/learn.js?v=23"></script>
+<script src="js/app.js?v=23"></script>
 </body>
 </html>
