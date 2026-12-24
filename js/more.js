@@ -574,8 +574,7 @@
         if (st.ph === 'end') {
           const miss = {}; rk.forEach((x) => x.bad.forEach((i) => (miss[i] = (miss[i] || 0) + 1)));
           const top3 = Object.entries(miss).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([i, n]) => [st.list[i], n + '명이 틀렸어요']); if (!top3.length) st.list.slice(0, 3).forEach((x) => top3.push([x, '함께 풀어 보기']));
-          out.append(h('div', { class: 'lh-sub' }, '함께 다시 풀어 볼 문제'), h('div', { class: 'mo-warm' }, top3.map(([x, t]) => h('div', { class: 'mo-wq' }, h('div', { class: 'mo-wt', html: `<b>${x.q}</b><small>${t}</small>` }), h('div', { class: 'mo-wt', html: '= ' + x.w + ' = <b>' + x.a + '</b>' })))),
-            h('div', { class: 'lh-row' }, M.btn('기록 저장', () => rec({ type: '암산 대결', title: 'Ⅱ 암산 대결', summary: `${st.sec}초 · 반 합계 ${sum(rk.map((x) => x.ok))}개` + (rk[0] ? ` · 1등 ${rk[0].n} ${rk[0].ok}개` : '') }), 'ghost')));
+          out.append(h('div', { class: 'lh-sub' }, '함께 다시 풀어 볼 문제'), h('div', { class: 'mo-warm' }, top3.map(([x, t]) => h('div', { class: 'mo-wq' }, h('div', { class: 'mo-wt', html: `<b>${x.q}</b><small>${t}</small>` }), h('div', { class: 'mo-wt', html: '= ' + x.w + ' = <b>' + x.a + '</b>' })))));
         }
       }
       draw();

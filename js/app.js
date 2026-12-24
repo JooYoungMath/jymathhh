@@ -128,7 +128,6 @@
     applySolo();
     const gm = /^g(\d)$/.exec(parts[0] || '');
     if (gm) { M.setGrade(gm[1]); return home(); }
-    if (parts[0] === 'tool' && M.toolPages && M.toolPages[parts[1]]) return toolPage(parts[1]);
     if (parts.length === 1 && M.pages && M.pages[parts[0]]) return toolPage(parts[0], M.pages[parts[0]]);
     if (!parts.length) return home();
     const u = M.units.find((x) => x.id === parts[0]);
@@ -255,27 +254,14 @@
       h('section', { class: 'today' }, plBox),
       M.searchBox ? h('section', { class: 'home-search' }, M.searchBox({ hint: false, onPl: () => { drawPlBox(); drawCards(); } }).el) : null,
       M.isSolo && M.isSolo() ? null : h('section', { class: 'home-tools' }, [
-        ['휴대폰 투표', 'O/X·객관식·숫자 답을 휴대폰으로 받아 바로 그래프로', () => (location.hash = '#/tool/poll')],
-        ['전 단원 보스 레이드', '반 전체가 휴대폰으로 풀어 오답 괴물 물리치기', () => (location.hash = '#/tool/raid')],
-        ['오답 탐정', '틀린 풀이에서 처음 틀린 줄을 찾아요', () => (location.hash = '#/tool/detect')],
-        ['5분 시작 문제', '지난 시간 복습 3문제, 숫자는 열 때마다 새로', () => (location.hash = '#/tool/warm')],
-        ['출구 티켓', '수업 끝에 한 문제와 이해한 정도를 모아 봐요', () => (location.hash = '#/tool/exit')],
-        ['내가 채점관', '서술형 답안을 기준표로 직접 채점하기', () => (location.hash = '#/tool/grade')],
-        ['친구 문제 풀기', '학생이 만든 문제를 골라 반 전체에 내기', () => (location.hash = '#/tool/peer')],
-        ['모둠 방탈출', '자물쇠 네 개를 열고 마지막 문까지', () => (location.hash = '#/tool/escape')],
-        ['수업 전 연결 점검', '교실 와이파이에서 휴대폰 활동이 되는지 미리 확인', () => (location.hash = '#/tool/net')],
-        ['이름 뽑기 · 모둠', '반 명단으로 발표자 뽑기, 무작위 모둠 나누기', () => M.tools && M.tools.picker()],
-        ['점수판 (S)', '화면 구석에 떠 있는 모둠 점수판', () => M.score && M.score.show(true)],
         ['판서 펜 (P)', '어떤 활동 화면 위에든 쓰고 지우기', () => M.pen && M.pen.toggle(true)],
-        ['혼자 복습 QR', '학생이 집에서 다시 해 보는 단원별 QR', () => (location.hash = '#/tool/qr')],
-        ['수업 결과 기록', '퀴즈·레이드·눈싸움 결과를 반별로 모아 엑셀로', () => M.tools && M.tools.records()],
       ].map(([t, d, f]) => h('button', { class: 'ht-card', onclick: f }, h('b', null, t), h('small', null, d)))),
       h('div', { class: 'sec-head', id: 'units' },
         h('span', { class: 'eyebrow' }, 'CHAPTERS'), M.gradeSeg(() => { const y = scrollY; if (/^#\/g\d$/.test(location.hash)) history.replaceState(null, '', '#/g' + M.grade); home(); scrollTo(0, y); }),
         h('h2', { class: 'sec-title' }, '오늘은 어떤 매쓰가 필요한가요?'),
         h('div', { class: 'ornament' }, '✦')),
       cardsWrap,
-      h('footer', { class: 'foot' }, '미래엔 중학교 수학 1, 수학 2, 수학 3 교과서의 단원 순서를 따라 만든 수업 보조 자료입니다. 활동 설명과 문제는 새로 만들었어요.', h('br'), '단축키  F 전체 화면 · C 개념 정리 · P 판서 펜 · S 점수판 · / 활동 찾기 · ←/→ 풀이 단계 · PageDown/PageUp 오늘 수업 다음/이전 활동', h('br'), h('a', { href: '#/privacy', class: 'foot-a' }, '학습 기록과 개인정보 안내')));
+      h('footer', { class: 'foot' }, '미래엔 중학교 수학 1, 수학 2, 수학 3 교과서의 단원 순서를 따라 만든 수업 보조 자료입니다. 활동 설명과 문제는 새로 만들었어요.', h('br'), '단축키  F 전체 화면 · C 개념 정리 · P 판서 펜 · / 활동 찾기 · ←/→ 풀이 단계 · PageDown/PageUp 오늘 수업 다음/이전 활동', h('br'), h('a', { href: '#/privacy', class: 'foot-a' }, '학습 기록과 개인정보 안내')));
     M.onList && M.onList();
   }
 

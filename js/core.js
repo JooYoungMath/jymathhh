@@ -439,8 +439,7 @@
       M.clear(tools).append(
         qs.length < qs0.length ? M.btn('전체 문제 풀기', () => { qs = qs0.slice(); state = qs.map(() => ({ picked: [], solved: false, first: null })); i = 0; render(); sendQ(); }, 'sm') : wr.length ? M.btn('틀린 문제만 풀기 (' + wr.length + ')', () => { onlyWrong(wr); render(); sendQ(); }, 'sm') : null,
         M.btn('문제·보기 섞기', shuffleAll, 'sm ghost'),
-        M.live ? M.btn(live ? '휴대폰 답 받기 끄기' : '휴대폰으로 답 받기', startLive, 'sm' + (live ? ' on' : ' ghost')) : null,
-        M.btn('결과 기록', () => { const t = document.querySelector('.atitle'); M.rec && M.rec.add({ type: '퀴즈', title: t ? t.textContent : '퀴즈', summary: `한 번에 맞힌 문제 ${state.filter((s) => s.first === true).length} / ${qs.length}` }); M.cheer('기록했어요', 'info'); }, 'sm ghost'));
+        M.live ? M.btn(live ? '휴대폰 답 받기 끄기' : '휴대폰으로 답 받기', startLive, 'sm' + (live ? ' on' : ' ghost')) : null);
     }
     /* '내 학습'에서 틀린 문제 다시 풀기를 눌러 온 경우 */
     try { const w = sessionStorage.getItem('jm-wrong'); if (w && location.hash.endsWith('/' + w)) { sessionStorage.removeItem('jm-wrong'); const r = M.learn && M.learn.prog[w]; const ks = r && r.q ? r.q.w : []; if (ks.length) onlyWrong(ks); } } catch (e) {}

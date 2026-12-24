@@ -1,27 +1,9 @@
-/* 수업 도구: 이름 뽑기·모둠, 점수판, 판서 펜, 활동 찾기, 교사 메모, 활동지 인쇄, 결과 기록, 색약 배려, 혼자 복습 */
+/* 수업 도구: 판서 펜, 활동 찾기, 교사 메모, 활동지 인쇄, 색약 배려, 혼자 복습 모드 */
 (function () {
   const { h } = M;
   const LS = { get: (k, d) => { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } }, set: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} } };
   const plain = (x) => String(x || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
-  const SITE = 'https://jymath.site/';
-  const siteBase = () => (location.protocol.startsWith('http') ? location.origin + '/' : SITE);
   M.isSolo = () => { try { return sessionStorage.getItem('jm-solo') === '1'; } catch (e) { return false; } };
-
-  /* ---------- 반 명단 ---------- */
-  const Cls = {
-    all: () => LS.get('jm-classes', []),
-    save: (a) => LS.set('jm-classes', a),
-    cur: () => { const id = LS.get('jm-class-cur', null); return Cls.all().find((c) => c.id === id) || null; },
-    setCur: (id) => LS.set('jm-class-cur', id),
-  };
-  M.classes = Cls;
-
-  /* ---------- 결과 기록 ---------- */
-  M.rec = {
-    all: () => LS.get('jm-records', []),
-    add(o) { const a = M.rec.all(); const c = Cls.cur(); a.unshift(Object.assign({ t: Date.now(), cls: c ? c.name : '' }, o)); LS.set('jm-records', a.slice(0, 400)); },
-    clear() { LS.set('jm-records', []); },
-  };
 
   /* ---------- 모달 ---------- */
   function modal(title, body, o = {}) {
@@ -32,106 +14,6 @@
     document.body.append(wrap); addEventListener('keydown', esc);
     return { close, wrap };
   }
-
-  /* ================= 17. 이름 뽑기 · 모둠 편성 ================= */
-  function names() { const c = Cls.cur(); if (c && c.list.length) return c.list; const n = LS.get('jm-pick-n', 30); return Array.from({ length: n }, (_, i) => (i + 1) + '번'); }
-  function openPicker(tab = 'pick') {
-    const body = h('div', { class: 'tl-pick' });
-    const m = modal('이름 뽑기 · 모둠 나누기', body, { wide: true });
-    let picked = LS.get('jm-picked', []);
-    const draw = () => {
-      M.clear(body);
-      const all = Cls.all(), cur = Cls.cur();
-      const clsSel = h('select', { class: 'tl-sel', onchange: () => { Cls.setCur(clsSel.value || null); picked = []; LS.set('jm-picked', picked); draw(); } },
-        h('option', { value: '' }, '번호로 뽑기'), all.map((c) => h('option', { value: c.id, selected: cur && cur.id === c.id }, c.name + ' (' + c.list.length + '명)')));
-      const tabs = h('div', { class: 'tl-tabs' }, [['pick', '한 명 뽑기'], ['group', '모둠 나누기'], ['list', '반 명단 관리']].map(([k, t]) => h('button', { class: tab === k ? 'on' : '', onclick: () => { tab = k; draw(); } }, t)));
-      body.append(h('div', { class: 'tl-row' }, h('span', null, '반'), clsSel, !cur ? h('label', { class: 'tl-inl' }, '인원', h('input', { type: 'number', min: 2, max: 60, value: LS.get('jm-pick-n', 30), class: 'tl-num', onchange: (e) => { LS.set('jm-pick-n', Math.max(2, Math.min(60, +e.target.value || 30))); draw(); } })) : null), tabs);
-      if (tab === 'pick') {
-        const list = names(), left = list.filter((n) => !picked.includes(n));
-        const show = h('div', { class: 'tl-big' }, picked.length ? picked[picked.length - 1] : '?');
-        const noRep = LS.get('jm-norep', true);
-        body.append(show,
-          h('div', { class: 'tl-row center' },
-            h('button', { class: 'btn primary lg', onclick: () => {
-              const pool = noRep ? list.filter((n) => !picked.includes(n)) : list;
-              if (!pool.length) { show.textContent = '모두 뽑았어요'; return; }
-              const win = M.pick(pool); let k = 0; const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-              const spin = setInterval(() => { show.textContent = M.pick(list); show.classList.add('spin'); if (++k > (reduce ? 1 : 14)) { clearInterval(spin); show.textContent = win; show.classList.remove('spin'); picked.push(win); LS.set('jm-picked', picked); draw2(); } }, 70);
-            } }, '뽑기'),
-            h('label', { class: 'tl-inl' }, h('input', { type: 'checkbox', checked: noRep, onchange: (e) => LS.set('jm-norep', e.target.checked) }), '한 번 뽑힌 사람은 빼기'),
-            h('button', { class: 'btn sm', onclick: () => { picked = []; LS.set('jm-picked', picked); draw(); } }, '처음부터')),
-          h('div', { class: 'tl-hist' }));
-        const draw2 = () => { const hb = body.querySelector('.tl-hist'); M.clear(hb).append(h('small', null, `뽑힌 사람 ${picked.length} / 남은 사람 ${list.filter((n) => !picked.includes(n)).length}`), ...picked.map((n) => h('span', null, n))); };
-        draw2(); void left;
-      } else if (tab === 'group') {
-        const gN = h('input', { type: 'number', min: 2, max: 10, value: LS.get('jm-group-n', 6), class: 'tl-num' });
-        const out = h('div', { class: 'tl-groups' });
-        const make = () => {
-          const k = Math.max(2, Math.min(10, +gN.value || 6)); LS.set('jm-group-n', k);
-          const sh = M.shuffle(names()), gs = Array.from({ length: k }, () => []);
-          sh.forEach((n, i) => gs[i % k].push(n));
-          LS.set('jm-groups', gs); drawG(gs);
-        };
-        const drawG = (gs) => { M.clear(out); gs.forEach((g, i) => out.append(h('div', { class: 'tl-g' }, h('b', null, (i + 1) + '모둠'), h('div', null, g.map((n) => h('span', null, n)))))); };
-        body.append(h('div', { class: 'tl-row' }, h('label', { class: 'tl-inl' }, '모둠 수', gN), h('button', { class: 'btn primary', onclick: make }, '무작위로 나누기'),
-          h('button', { class: 'btn sm', onclick: () => { const gs = LS.get('jm-groups', null); const k = gs ? gs.length : +gN.value; Score.set(Array.from({ length: k }, (_, i) => ({ n: (i + 1) + '모둠', s: 0 }))); Score.show(true); } }, '점수판을 이 모둠으로')), out);
-        const prev = LS.get('jm-groups', null); if (prev) drawG(prev);
-      } else {
-        const nameIn = h('input', { class: 'tl-in', placeholder: '예) 3학년 2반' });
-        const ta = h('textarea', { class: 'tl-ta', rows: 8, placeholder: '한 줄에 한 명씩, 또는 쉼표로 구분해 적어요.\n예) 1 김민지\n2 박서준' });
-        if (cur) { nameIn.value = cur.name; ta.value = cur.list.join('\n'); }
-        body.append(h('p', { class: 'tl-p' }, '명단은 이 컴퓨터의 브라우저에만 저장돼요. 서버로 보내지 않아요.'),
-          h('div', { class: 'tl-row' }, nameIn), ta,
-          h('div', { class: 'tl-row' },
-            h('button', { class: 'btn primary', onclick: () => { const nm = nameIn.value.trim(); const list = ta.value.split(/[\n,]/).map((x) => x.trim()).filter(Boolean); if (!nm || !list.length) { alert('반 이름과 명단을 적어 주세요.'); return; } const a = Cls.all(); if (cur) { const c = a.find((x) => x.id === cur.id); c.name = nm; c.list = list; } else { const id = 'c' + Date.now().toString(36); a.push({ id, name: nm, list }); Cls.setCur(id); } Cls.save(a); picked = []; LS.set('jm-picked', picked); tab = 'pick'; draw(); } }, cur ? '이 반 저장' : '새 반으로 저장'),
-            cur ? h('button', { class: 'btn sm', onclick: () => { Cls.setCur(null); draw(); } }, '새 반 만들기') : null,
-            cur ? h('button', { class: 'btn sm', onclick: () => { if (!confirm(cur.name + ' 명단을 지울까요?')) return; Cls.save(Cls.all().filter((c) => c.id !== cur.id)); Cls.setCur(null); draw(); } }, '이 반 지우기') : null));
-      }
-    };
-    draw();
-    return m;
-  }
-
-  /* ================= 18. 점수판 ================= */
-  const Score = (() => {
-    let el = null;
-    const data = () => LS.get('jm-score', [{ n: '1모둠', s: 0 }, { n: '2모둠', s: 0 }, { n: '3모둠', s: 0 }, { n: '4모둠', s: 0 }]);
-    const set = (d) => { LS.set('jm-score', d); if (el) draw(); };
-    function draw() {
-      const d = data(), mx = Math.max(...d.map((x) => x.s));
-      M.clear(el.body);
-      d.forEach((t, i) => el.body.append(h('div', { class: 'sc-t' + (t.s === mx && mx > 0 ? ' top' : '') },
-        h('input', { class: 'sc-n', value: t.n, onchange: (e) => { const dd = data(); dd[i].n = e.target.value.slice(0, 10) || (i + 1) + '모둠'; set(dd); } }),
-        h('button', { class: 'sc-b', onclick: () => { const dd = data(); dd[i].s--; set(dd); } }, '−'),
-        h('b', { class: 'sc-s' }, t.s),
-        h('button', { class: 'sc-b plus', onclick: () => { const dd = data(); dd[i].s++; set(dd); } }, '+'))));
-    }
-    function show(on) {
-      if (on === undefined) on = !el;
-      LS.set('jm-score-on', on);
-      if (!on) { if (el) { el.remove(); el = null; } return; }
-      if (el) return;
-      const pos = LS.get('jm-score-pos', null);
-      const bodyEl = h('div', { class: 'sc-body' });
-      const kSel = h('select', { class: 'sc-k', title: '팀 수', onchange: () => { const k = +kSel.value, d = data(); while (d.length < k) d.push({ n: (d.length + 1) + '모둠', s: 0 }); set(d.slice(0, k)); } }, [2, 3, 4, 5, 6, 7, 8].map((k) => h('option', { value: k, selected: k === data().length }, k + '팀')));
-      const head = h('div', { class: 'sc-head' }, h('span', null, '점수판'), kSel,
-        h('button', { title: '모두 0점', onclick: () => { if (confirm('점수를 모두 0으로 바꿀까요?')) set(data().map((x) => ({ n: x.n, s: 0 }))); } }, '0'),
-        h('button', { title: '작게', onclick: () => el.classList.toggle('mini') }, '_'),
-        h('button', { title: '닫기', onclick: () => show(false) }, '✕'));
-      el = h('div', { class: 'scoreboard' }, head, bodyEl); el.body = bodyEl;
-      if (pos) { el.style.left = pos[0] + 'px'; el.style.top = pos[1] + 'px'; el.style.right = 'auto'; el.style.bottom = 'auto'; }
-      head.addEventListener('pointerdown', (e) => {
-        if (e.target.closest('button,select')) return;
-        const r = el.getBoundingClientRect(), dx = e.clientX - r.left, dy = e.clientY - r.top;
-        const mv = (ev) => { const x = Math.max(0, Math.min(innerWidth - 80, ev.clientX - dx)), y = Math.max(0, Math.min(innerHeight - 40, ev.clientY - dy)); el.style.left = x + 'px'; el.style.top = y + 'px'; el.style.right = 'auto'; el.style.bottom = 'auto'; };
-        const up = () => { removeEventListener('pointermove', mv); removeEventListener('pointerup', up); const r2 = el.getBoundingClientRect(); LS.set('jm-score-pos', [Math.round(r2.left), Math.round(r2.top)]); };
-        addEventListener('pointermove', mv); addEventListener('pointerup', up);
-      });
-      document.body.append(el); draw();
-    }
-    return { show, set, data };
-  })();
-  M.score = Score;
 
   /* ================= 19. 판서 펜 ================= */
   const Pen = (() => {
@@ -215,32 +97,6 @@
   M.searchBox = searchBox;
   function openSearch() { const sb = searchBox({ onGo: () => m.close() }); const m = modal('활동 찾기', sb.el, { wide: true }); setTimeout(() => sb.inp.focus(), 30); }
 
-  /* ================= 25. 기록 보기 ================= */
-  function openRecords() {
-    const body = h('div');
-    const m = modal('수업 결과 기록', body, { wide: true });
-    let f = '';
-    const draw = () => {
-      M.clear(body);
-      const all = M.rec.all(), cls = [...new Set(all.map((r) => r.cls).filter(Boolean))];
-      const list = all.filter((r) => !f || r.cls === f);
-      body.append(h('p', { class: 'tl-p' }, '눈싸움, 보스 레이드, 퀴즈의 [결과 기록], 투표의 [기록 저장] 결과가 쌓여요. 이 컴퓨터에만 저장돼요. 반은 [이름 뽑기]에서 고른 반으로 기록돼요.'),
-        h('div', { class: 'tl-row' },
-          h('select', { class: 'tl-sel', onchange: (e) => { f = e.target.value; draw(); } }, h('option', { value: '' }, '모든 반'), cls.map((c) => h('option', { value: c, selected: c === f }, c))),
-          h('button', { class: 'btn sm', onclick: () => {
-            const rows = [['날짜', '시각', '반', '종류', '활동', '결과']].concat(list.map((r) => { const d = new Date(r.t); return [d.toLocaleDateString('ko-KR'), d.toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' }), r.cls || '', r.type || '', plain(r.title), plain(r.summary)]; }));
-            const csv = '\ufeff' + rows.map((r) => r.map((x) => '"' + String(x).replace(/"/g, '""') + '"').join(',')).join('\r\n');
-            const a = h('a', { href: URL.createObjectURL(new Blob([csv], { type: 'text/csv' })), download: '수업기록_' + new Date().toISOString().slice(0, 10) + '.csv' }); document.body.append(a); a.click(); a.remove();
-          } }, '엑셀(CSV)로 내려받기'),
-          h('button', { class: 'btn sm', onclick: () => { if (confirm('기록을 모두 지울까요?')) { M.rec.clear(); draw(); } } }, '모두 지우기')));
-      if (!list.length) { body.append(h('p', { class: 'sr-hint' }, '아직 기록이 없어요.')); return; }
-      body.append(h('table', { class: 'tl-tbl' }, h('tr', null, h('th', null, '날짜'), h('th', null, '반'), h('th', null, '종류'), h('th', null, '활동'), h('th', null, '결과')),
-        list.slice(0, 200).map((r) => { const d = new Date(r.t); return h('tr', null, h('td', null, d.toLocaleDateString('ko-KR', { month: 'numeric', day: 'numeric' }) + ' ' + d.toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' })), h('td', null, r.cls || '-'), h('td', null, r.type || ''), h('td', null, plain(r.title)), h('td', null, plain(r.summary))); })));
-    };
-    draw();
-    return m;
-  }
-
   /* ================= 29. 색약 배려 ================= */
   M.cvd = () => LS.get('jm-cvd', false);
   const applyCvd = () => document.body.classList.toggle('cvd', M.cvd());
@@ -311,23 +167,9 @@
   /* ================= 상단 도구 메뉴 ================= */
   function menu() {
     const items = [
-      ['이름 뽑기 · 모둠', () => openPicker('pick'), ''],
-      ['점수판', () => Score.show(), 'S'],
       ['판서 펜', () => Pen.toggle(), 'P'],
       ['활동 찾기', openSearch, '/'],
       ['-'],
-      ['휴대폰 투표', () => (location.hash = '#/tool/poll'), ''],
-      ['전 단원 보스 레이드', () => (location.hash = '#/tool/raid'), ''],
-      ['오답 탐정', () => (location.hash = '#/tool/detect'), ''],
-      ['5분 시작 문제', () => (location.hash = '#/tool/warm'), ''],
-      ['출구 티켓', () => (location.hash = '#/tool/exit'), ''],
-      ['내가 채점관', () => (location.hash = '#/tool/grade'), ''],
-      ['친구 문제 풀기', () => (location.hash = '#/tool/peer'), ''],
-      ['모둠 방탈출', () => (location.hash = '#/tool/escape'), ''],
-      ['수업 전 연결 점검', () => (location.hash = '#/tool/net'), ''],
-      ['혼자 복습 QR 만들기', () => (location.hash = '#/tool/qr'), ''],
-      ['-'],
-      ['수업 결과 기록', openRecords, ''],
       [M.cvd() ? '색약 배려 무늬 끄기' : '색약 배려 무늬 켜기', () => { LS.set('jm-cvd', !M.cvd()); applyCvd(); M.cheer(M.cvd() ? '눈덩이·막대에 무늬를 넣어요' : '무늬를 껐어요', 'info'); }, ''],
     ];
     const box = h('div', { class: 'tm-menu' }, items.map(([t, f, k]) => (t === '-' ? h('hr') : h('button', { onclick: () => { close(); f(); } }, h('span', null, t), k ? h('kbd', null, k) : null))));
@@ -346,27 +188,11 @@
     if (e.ctrlKey || e.metaKey || e.altKey) return;
     if (document.body.classList.contains('play-mode')) return;
     if (e.key === 'p' || e.key === 'P') { if (!M.isSolo()) Pen.toggle(); }
-    else if (e.key === 's' || e.key === 'S') { if (!M.isSolo()) Score.show(); }
     else if (e.key === '/') { e.preventDefault(); openSearch(); }
     else if (e.key === 'Escape' && Pen.on) Pen.toggle(false);
   });
 
-  /* ================= 28. 혼자 복습 QR ================= */
-  M.toolPages = M.toolPages || {};
-  M.toolPages.qr = {
-    title: '혼자 복습 QR', byGrade: true, desc: '학생이 집에서 혼자 활동을 다시 해 볼 수 있는 단원별 QR이에요. 혼자 복습 모드에서는 수업 도구와 휴대폰 활동이 숨겨져요.',
-    mount(el) {
-      const link = (u) => siteBase() + '#/solo' + (u ? '/' + u : '');
-      const card = (t, sub, url) => h('div', { class: 'qr-card' }, h('div', { class: 'qr-img', html: M.qrSvg ? M.qrSvg(url, 5) : '' }), h('b', null, t), h('small', null, sub), h('a', { href: url, target: '_blank', rel: 'noopener' }, '열어 보기'));
-      el.append(h('div', { class: 'lh-row' }, M.btn('이 화면 인쇄', () => window.print(), 'primary'), h('span', { class: 'lh-p' }, '인쇄해서 교실 뒤에 붙이거나 학습지에 붙여 주세요.')),
-        h('div', { class: 'qr-grid' }, card('전체 단원', M.gradeInfo().book + ' 활동 모음', link('g' + M.grade)), M.gradeUnits().map((u) => card(u.no + '. ' + u.title, '교과서 ' + u.pages, link(u.id)))));
-      document.body.classList.add('print-qr');
-      return () => document.body.classList.remove('print-qr');
-    },
-  };
-
-  M.tools = { picker: openPicker, records: openRecords, search: openSearch };
-  if (LS.get('jm-score-on', false)) setTimeout(() => Score.show(true), 300);
+  M.tools = { search: openSearch };
   applyCvd();
 
   M.addCss('tools', `
@@ -389,35 +215,6 @@
 .tl-num { width: 80px; } .tl-in { flex: 1; min-width: 200px; } .tl-ta { width: 100%; box-sizing: border-box; }
 .tl-inl { display: inline-flex; gap: 6px; align-items: center; font-weight: 700; }
 .tl-p { color: #7d6a52; margin: 4px 0; }
-.tl-tabs { display: flex; gap: 6px; margin: 6px 0 10px; }
-.tl-tabs button { font: inherit; border: 1px solid #dcc9a6; background: #fff; border-radius: 999px; padding: 6px 16px; cursor: pointer; font-weight: 700; color: #7d6a52; }
-.tl-tabs button.on { background: #2a1d14; color: #f3d592; border-color: #2a1d14; }
-.tl-big { font-family: var(--title); font-size: clamp(3rem, 11vw, 7rem); text-align: center; padding: 20px 0; color: #2a1d14; min-height: 1.4em; }
-.tl-big.spin { color: #b7791f; }
-.tl-hist { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
-.tl-hist small { width: 100%; color: #7d6a52; font-weight: 700; }
-.tl-hist span { background: #efe3cc; border-radius: 999px; padding: 2px 10px; font-weight: 700; }
-.tl-groups { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px; }
-.tl-g { background: #fff; border: 1px solid #e2d1b1; border-radius: 16px; padding: 12px 14px; }
-.tl-g b { font-size: 1.3rem; color: #a8742c; display: block; margin-bottom: 6px; }
-.tl-g div { display: flex; flex-wrap: wrap; gap: 6px; font-size: 1.15rem; font-weight: 700; }
-.tl-g span { background: #f6eedd; border-radius: 8px; padding: 2px 8px; }
-.tl-tbl { width: 100%; border-collapse: collapse; background: #fff; border-radius: 12px; overflow: hidden; font-size: .95rem; }
-.tl-tbl th, .tl-tbl td { text-align: left; padding: 7px 10px; border-bottom: 1px solid #efe3cc; }
-.tl-tbl th { background: #f6eedd; }
-.scoreboard { position: fixed; right: 18px; bottom: 18px; z-index: 55; background: rgba(28,19,12,.95); border: 1px solid var(--gold); border-radius: 18px; box-shadow: 0 20px 50px rgba(0,0,0,.5); min-width: 260px; color: var(--cream); }
-.sc-head { display: flex; align-items: center; gap: 6px; padding: 8px 10px; border-bottom: 1px solid var(--line-2); cursor: move; user-select: none; }
-.sc-head span { font-family: var(--title); color: var(--gold-2); flex: 1; font-size: 1.1rem; }
-.sc-head button, .sc-k { border: 1px solid var(--line); background: rgba(217,177,102,.08); color: var(--gold-2); border-radius: 8px; padding: 2px 8px; cursor: pointer; font: inherit; font-size: .85rem; }
-.sc-k option { color: #2a1d14; }
-.sc-body { padding: 8px 10px 10px; display: flex; flex-direction: column; gap: 6px; }
-.scoreboard.mini .sc-body { display: none; }
-.sc-t { display: grid; grid-template-columns: 1fr 40px 64px 40px; gap: 6px; align-items: center; }
-.sc-n { font: inherit; background: transparent; border: 0; color: var(--cream); font-weight: 700; width: 100%; min-width: 0; }
-.sc-s { text-align: center; font-size: 1.8rem; font-family: var(--title); color: var(--gold-2); font-variant-numeric: tabular-nums; }
-.sc-t.top .sc-s { color: #ffd34d; text-shadow: 0 0 14px rgba(255,211,77,.6); }
-.sc-b { height: 40px; border-radius: 12px; border: 1px solid var(--line); background: rgba(217,177,102,.1); color: var(--gold-2); font-size: 1.4rem; font-weight: 900; cursor: pointer; }
-.sc-b.plus { background: linear-gradient(135deg, var(--gold-2), var(--amber)); color: #1a1009; border: 0; }
 .pen-cv { position: absolute; left: 0; top: 0; z-index: 58; touch-action: none; cursor: crosshair; }
 .pen-cv.pass { pointer-events: none; }
 .pen-cv[hidden], .pen-bar[hidden] { display: none; }
@@ -449,7 +246,7 @@
 .home-search .sr-in { background: rgba(0,0,0,.25); color: var(--cream); border-color: var(--line); }
 .home-search .sr-k { background: transparent; color: var(--cream-2); border-color: var(--line); }
 .home-search .sr-r .plus { background: transparent; color: var(--gold-2); border-color: var(--line); }
-.home-tools { max-width: 1180px; margin: 0 auto; padding: 10px 28px 20px; position: relative; z-index: 1; display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 14px; }
+.home-tools { max-width: 1180px; margin: 0 auto; padding: 10px 28px 20px; position: relative; z-index: 1; display: grid; gap: 14px; }
 .ht-card { display: flex; flex-direction: column; gap: 6px; background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 16px 18px; box-shadow: var(--sh); color: var(--cream); cursor: pointer; text-align: left; font: inherit; }
 .ht-card:hover { border-color: var(--gold); }
 .ht-card b { font-family: var(--title); font-weight: 400; color: var(--gold-2); font-size: 1.2rem; }
@@ -462,10 +259,6 @@
 .nt-dim { color: var(--muted); }
 .nt-ta { font: inherit; width: 100%; box-sizing: border-box; margin-top: 10px; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--line); background: rgba(0,0,0,.25); color: var(--cream); }
 .btn.on { background: rgba(124,200,178,.16); border-color: #7cc8b2; color: #bfeadd; }
-.qr-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 14px; margin-top: 14px; }
-.qr-card { background: #fff; border: 1px solid #e2d1b1; border-radius: 16px; padding: 14px; display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center; color: #2a1d14; break-inside: avoid; }
-.qr-img { width: 160px; height: 160px; } .qr-img svg { width: 100%; height: 100%; }
-.qr-card small { color: #7d6a52; } .qr-card a { color: #a8742c; font-weight: 700; font-size: .9rem; }
 .solo-bar { position: relative; z-index: 2; background: #2a1d14; color: var(--gold-2); text-align: center; padding: 6px 12px; font-weight: 700; font-size: .95rem; }
 .solo-bar a { text-decoration: underline; margin-left: 10px; color: var(--cream-2); }
 body.solo #toolBtn, body.solo #plbar, body.solo .pl-add, body.solo .plbox, body.solo .today, body.solo .home-tools, body.solo .ulist .plus { display: none !important; }
@@ -496,11 +289,6 @@ body.solo #toolBtn, body.solo #plbar, body.solo .pl-add, body.solo .plbox, body.
   #printSheet .ps-ch .ans { font-weight: 800; text-decoration: underline; }
   #printSheet .ps-ex { color: #333; font-size: 9.5pt; }
   #printSheet .ps-concept { margin-top: 14px; border-top: 1px dashed #999; padding-top: 8px; }
-  body.print-qr > *:not(#app) { display: none !important; }
-  body.print-qr > #app { display: block !important; }
-  body.print-qr .side, body.print-qr .lh-row, body.print-qr .scene, body.print-qr .tp-head { display: none !important; }
-  body.print-qr .qr-grid { grid-template-columns: repeat(3, 1fr); }
-  body.print-qr .stage { box-shadow: none !important; background: #fff !important; }
 }
 `);
 })();
