@@ -2,7 +2,7 @@
 (function () {
   const { h, s, fr } = M;
   const U = 'g1u3';
-  const INK = '#2a1d14', CA = '#c8452f', CB = '#2a62d4', CG = '#0f7f55', CV = '#7446c9';
+  const INK = '#112135', CA = '#c8452f', CB = '#2a62d4', CG = '#0f7f55', CV = '#7446c9';
   const R = M.rand, P = M.pick, mn = M.minus;
   /* 숫자를 읽는 소리에 맞는 조사 */
   const lastD = (n) => String(n).replace(/[^0-9a-z]/g, '').slice(-1);
@@ -24,7 +24,7 @@
     return t;
   };
   const sup2svg = (t) => String(t).replace(/<sup>(.*?)<\/sup>/g, '^{$1}');
-  const floor = (w, ht, y, wall = '#f3ead8', gr = '#d9bd92') => s('g', { 'pointer-events': 'none' }, s('rect', { x: 0, y: 0, width: w, height: y, fill: M.d3.face(wall) }), s('rect', { x: 0, y, width: w, height: ht - y, fill: M.d3.face(gr) }), s('rect', { x: 0, y, width: w, height: 3, fill: '#8f6c3c', opacity: .4 }));
+  const floor = (w, ht, y, wall = '#ddeefa', gr = '#9cc8e5') => s('g', { 'pointer-events': 'none' }, s('rect', { x: 0, y: 0, width: w, height: y, fill: M.d3.face(wall) }), s('rect', { x: 0, y, width: w, height: ht - y, fill: M.d3.face(gr) }), s('rect', { x: 0, y, width: w, height: 3, fill: '#8f6c3c', opacity: .4 }));
   const rod = (x1, y1, x2, y2, w, c) => s('g', { 'stroke-linecap': 'round' },
     s('line', { x1, y1, x2, y2, stroke: M.mixColor(c, '#000000', .42), 'stroke-width': w + 2.5 }),
     s('line', { x1, y1, x2, y2, stroke: c, 'stroke-width': w }),
@@ -79,66 +79,66 @@
     .m3-wrap { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(290px, 1fr); gap: 18px; align-items: start; }
     .m3-side { display: grid; gap: 11px; min-width: 0; }
     .m3-side .slider { margin: 0; }
-    .m3-side .svgbox { border-radius: 18px; overflow: hidden; box-shadow: 0 5px 0 #e2d2b4, 0 14px 24px rgba(120, 80, 30, .16); }
-    .m3-eq { background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 11px 16px; font-size: 1.5rem; font-weight: 800; line-height: 1.5; text-align: center; box-shadow: 0 4px 12px rgba(120, 80, 30, .12); overflow-wrap: anywhere; }
-    .m3-eq small { display: block; font-size: 1.05rem; font-weight: 600; color: #6f5c46; }
+    .m3-side .svgbox { border-radius: 18px; overflow: hidden; box-shadow: 0 5px 0 #bbd9ed, 0 14px 24px rgba(29, 93, 145, .16); }
+    .m3-eq { background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 11px 16px; font-size: 1.5rem; font-weight: 800; line-height: 1.5; text-align: center; box-shadow: 0 4px 12px rgba(29, 93, 145, .12); overflow-wrap: anywhere; }
+    .m3-eq small { display: block; font-size: 1.05rem; font-weight: 600; color: #4b6377; }
     .m3-read { display: grid; gap: 7px; }
     .m3-read > div { display: flex; justify-content: space-between; align-items: center; gap: 12px; background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 7px 14px; font-size: 1.08rem; }
     .m3-read b { font-size: 1.3rem; text-align: right; }
     .m3-act { display: flex; flex-wrap: wrap; gap: 9px; align-items: center; }
-    .m3-find { background: #fff3d6; border: 2px solid #e3c27a; border-radius: 14px; padding: 11px 15px; font-size: 1.12rem; line-height: 1.6; }
-    .m3-find b { color: #8a4a12; }
+    .m3-find { background: #eaf6fe; border: 2px solid #97ccfe; border-radius: 14px; padding: 11px 15px; font-size: 1.12rem; line-height: 1.6; }
+    .m3-find b { color: #00619f; }
     .m3-ask { font-size: 1.14rem; font-weight: 700; line-height: 1.5; }
     .m3-askbox { display: grid; gap: 9px; }
     .m3-hint { background: #fdeae4; border: 1px solid #e6b3a5; color: #8a2f1b; border-radius: 12px; padding: 9px 13px; font-size: 1.06rem; line-height: 1.55; }
     .m3-a { color: ${CA}; } .m3-b { color: ${CB}; } .m3-g { color: ${CG}; } .m3-v { color: ${CV}; }
     .m3-drill { max-width: 860px; margin: 0 auto; display: grid; gap: 14px; }
-    .m3-dtop { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; font-size: 1.05rem; color: #6f5c46; }
-    .m3-dq { background: linear-gradient(#fff, #fdf6e8); border: 1px solid var(--line); border-radius: 20px; box-shadow: 0 6px 0 #e2d2b4, 0 14px 26px rgba(120, 80, 30, .16); padding: 24px 16px; font-size: 1.9rem; font-weight: 800; text-align: center; line-height: 1.6; }
-    .m3-dq small { display: block; font-size: 1.15rem; font-weight: 600; color: #6f5c46; }
+    .m3-dtop { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; font-size: 1.05rem; color: #4b6377; }
+    .m3-dq { background: linear-gradient(#fff, #eff8ff); border: 1px solid var(--line); border-radius: 20px; box-shadow: 0 6px 0 #bbd9ed, 0 14px 26px rgba(29, 93, 145, .16); padding: 24px 16px; font-size: 1.9rem; font-weight: 800; text-align: center; line-height: 1.6; }
+    .m3-dq small { display: block; font-size: 1.15rem; font-weight: 600; color: #4b6377; }
     .m3-dc { display: grid; grid-template-columns: 1fr 1fr; gap: 13px; }
     .m3-dc.one { grid-template-columns: 1fr; gap: 11px; }
-    .m3-opt { border: 1px solid #dcc8a4; background: linear-gradient(#fffefa, #f8ecd4); border-radius: 16px; padding: 14px 10px; font-size: 1.5rem; font-weight: 800; color: #2a1d14; cursor: pointer; box-shadow: 0 5px 0 #d6bf96, 0 9px 16px rgba(120, 80, 30, .16); transition: transform .12s, box-shadow .12s; min-width: 0; }
+    .m3-opt { border: 1px solid #add0e8; background: linear-gradient(#fefefd, #def0fd); border-radius: 16px; padding: 14px 10px; font-size: 1.5rem; font-weight: 800; color: #112135; cursor: pointer; box-shadow: 0 5px 0 #a0c8e4, 0 9px 16px rgba(29, 93, 145, .16); transition: transform .12s, box-shadow .12s; min-width: 0; }
     .m3-opt.sm { font-size: 1.2rem; padding: 10px 8px; }
-    .m3-opt:active { transform: translateY(4px); box-shadow: 0 1px 0 #d6bf96; }
+    .m3-opt:active { transform: translateY(4px); box-shadow: 0 1px 0 #a0c8e4; }
     .m3-opt.ok { background: linear-gradient(#e6f8ee, #bfe8d1); border-color: #4bb07f; box-shadow: 0 5px 0 #4bb07f; }
     .m3-opt.no { background: #fbe3dd; border-color: #d98c7d; box-shadow: 0 2px 0 #d98c7d; color: #97351f; }
     .m3-ex { background: #eef7f1; border: 1px solid #b9dcc8; border-radius: 14px; padding: 11px 15px; font-size: 1.12rem; line-height: 1.7; }
     .m3-log { width: 100%; border-collapse: collapse; background: #fff; border-radius: 12px; overflow: hidden; text-align: center; }
-    .m3-log td, .m3-log th { font-size: 1.05rem; padding: 6px 4px; border: 1px solid #ead9b8; }
-    .m3-log th { background: #f8ecd4; }
+    .m3-log td, .m3-log th { font-size: 1.05rem; padding: 6px 4px; border: 1px solid #c0e0f6; }
+    .m3-log th { background: #def0fd; }
     .m3-tok { transition: transform .7s cubic-bezier(.3, .9, .35, 1), opacity .5s; }
-    .m3-led { background: linear-gradient(#2b211b, #120c08); border: 9px solid #6d5237; border-radius: 20px; box-shadow: 0 7px 0 #45311e, 0 18px 30px rgba(60, 35, 10, .35), inset 0 0 28px rgba(0, 0, 0, .8); color: #ffc45c; text-align: center; padding: 18px 12px; font-size: 2.6rem; font-weight: 800; line-height: 1.4; min-height: 128px; display: grid; align-content: center; text-shadow: 0 0 14px rgba(255, 170, 50, .55); overflow-wrap: anywhere; }
-    .m3-led small { display: block; font-size: 1.1rem; color: #e8cfa2; text-shadow: none; font-weight: 600; }
+    .m3-led { background: linear-gradient(#142439, #020d20); border: 9px solid #375b7c; border-radius: 20px; box-shadow: 0 7px 0 #213654, 0 18px 30px rgba(13, 41, 77, .35), inset 0 0 28px rgba(0, 0, 0, .8); color: #ffc45c; text-align: center; padding: 18px 12px; font-size: 2.6rem; font-weight: 800; line-height: 1.4; min-height: 128px; display: grid; align-content: center; text-shadow: 0 0 14px rgba(255, 170, 50, .55); overflow-wrap: anywhere; }
+    .m3-led small { display: block; font-size: 1.1rem; color: #b1d8f3; text-shadow: none; font-weight: 600; }
     .m3-tiles { display: flex; flex-wrap: wrap; gap: 13px; justify-content: center; align-items: center; font-size: 1.6rem; font-weight: 800; }
     .m3-tile { text-align: center; border: 0; min-width: 72px; padding: 14px 16px; border-radius: 14px; font-size: 1.8rem; font-weight: 800; color: #fff; cursor: pointer; background: linear-gradient(#5f8df0, #2a55bd); box-shadow: 0 6px 0 #1c3c8a, 0 12px 18px rgba(30, 40, 90, .28), inset 0 2px 0 rgba(255, 255, 255, .4); transition: transform .15s, box-shadow .15s, opacity .2s; }
-    .m3-tile.n { background: linear-gradient(#f0a144, #c26a17); box-shadow: 0 6px 0 #87470b, 0 12px 18px rgba(90, 50, 10, .28), inset 0 2px 0 rgba(255, 255, 255, .4); }
+    .m3-tile.n { background: linear-gradient(#f0a144, #c26a17); box-shadow: 0 6px 0 #045e9a, 0 12px 18px rgba(26, 61, 107, .28), inset 0 2px 0 rgba(255, 255, 255, .4); }
     .m3-tile.p { background: linear-gradient(#a27be6, #6a3fbd); box-shadow: 0 6px 0 #472887, 0 12px 18px rgba(60, 30, 90, .28), inset 0 2px 0 rgba(255, 255, 255, .4); }
     .m3-tile.r { background: linear-gradient(#e8745e, #b23a24); box-shadow: 0 6px 0 #7c2413, 0 12px 18px rgba(90, 30, 10, .28), inset 0 2px 0 rgba(255, 255, 255, .4); }
     .m3-tile:active { transform: translateY(5px); box-shadow: 0 1px 0 rgba(0, 0, 0, .5); }
     .m3-tile:disabled { opacity: .25; cursor: default; }
-    .m3-tile.sel { outline: 4px solid #f0c46a; outline-offset: 3px; }
+    .m3-tile.sel { outline: 4px solid #9fd1ff; outline-offset: 3px; }
     .m3-tile.turn { animation: m3turn .45s; }
     @keyframes m3turn { 0% { transform: rotateY(90deg); } 100% { transform: rotateY(0); } }
     .m3-place { display: grid; gap: 9px; justify-items: center; }
-    .m3-sw { display: flex; gap: 0; border-radius: 10px; overflow: hidden; box-shadow: 0 3px 0 #d6bf96; }
-    .m3-sw button { border: 1px solid #dcc8a4; background: #fffaf0; padding: 8px 14px; font-size: 1.08rem; font-weight: 800; cursor: pointer; color: #6f5c46; }
-    .m3-sw button.on { background: #2a1d14; color: #f3d592; }
+    .m3-sw { display: flex; gap: 0; border-radius: 10px; overflow: hidden; box-shadow: 0 3px 0 #a0c8e4; }
+    .m3-sw button { border: 1px solid #add0e8; background: #f8fbfd; padding: 8px 14px; font-size: 1.08rem; font-weight: 800; cursor: pointer; color: #4b6377; }
+    .m3-sw button.on { background: #112135; color: #b2dffe; }
     .m3-balls { display: flex; flex-wrap: wrap; gap: 9px; justify-content: center; }
     .m3-ball { width: 54px; height: 54px; border: 0; border-radius: 50%; font-size: 1.3rem; font-weight: 800; color: #fff; cursor: pointer; background: radial-gradient(circle at 34% 28%, #bcd2ff, #3b6fdc 45%, #1b3c86); box-shadow: 0 5px 9px rgba(20, 30, 70, .38); transition: transform .15s; text-shadow: 0 1px 3px rgba(0, 0, 0, .5); }
     .m3-ball.neg { background: radial-gradient(circle at 34% 28%, #ffc8bb, #d9533a 45%, #7d2413); }
-    .m3-ball.zero { background: radial-gradient(circle at 34% 28%, #e4dccf, #8f8069 45%, #4b4030); }
+    .m3-ball.zero { background: radial-gradient(circle at 34% 28%, #d2dfe8, #6f8599 45%, #32435a); }
     .m3-ball:hover { transform: translateY(-3px); } .m3-ball:disabled { opacity: .35; transform: none; cursor: default; }
     .m3-big { font-size: 1.9rem; }
-    .m3-line { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; align-items: center; background: linear-gradient(#fffefa, #f8ecd4); border: 1px solid #e2cfa8; border-radius: 20px; padding: 24px 12px; box-shadow: 0 7px 0 #dcc8a0, 0 16px 26px rgba(120, 80, 30, .18); font-size: 2.2rem; font-weight: 800; }
-    .m3-half { display: flex; flex-wrap: wrap; gap: 11px; justify-content: center; align-items: center; min-width: 170px; min-height: 76px; padding: 6px 12px; border-radius: 14px; background: rgba(217, 177, 102, .18); box-shadow: inset 0 3px 8px rgba(120, 80, 30, .2); }
+    .m3-line { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; align-items: center; background: linear-gradient(#fefefd, #def0fd); border: 1px solid #b5d6ed; border-radius: 20px; padding: 24px 12px; box-shadow: 0 7px 0 #aad0ea, 0 16px 26px rgba(29, 93, 145, .18); font-size: 2.2rem; font-weight: 800; }
+    .m3-half { display: flex; flex-wrap: wrap; gap: 11px; justify-content: center; align-items: center; min-width: 170px; min-height: 76px; padding: 6px 12px; border-radius: 14px; background: rgba(120, 190, 254, .18); box-shadow: inset 0 3px 8px rgba(29, 93, 145, .2); }
     .m3-stairs { display: grid; gap: 0; padding: 6px 0 14px; }
-    .m3-stair { position: relative; margin-left: calc(var(--i) * 34px); background: linear-gradient(#fffdf7, #efddbb); border: 1px solid #d9c194; border-top: 5px solid #fff; padding: 11px 16px 13px 62px; border-radius: 10px 10px 0 0; box-shadow: 0 9px 0 #b9925a, 0 17px 18px rgba(90, 55, 15, .2); margin-bottom: 13px; font-size: 1.65rem; font-weight: 800; line-height: 1.45; animation: fadein .35s; }
-    .m3-stair small { display: block; font-size: 1.02rem; font-weight: 600; color: #7a5a30; }
+    .m3-stair { position: relative; margin-left: calc(var(--i) * 34px); background: linear-gradient(#fcfdfe, #c4e4fa); border: 1px solid #9fcbe8; border-top: 5px solid #fff; padding: 11px 16px 13px 62px; border-radius: 10px 10px 0 0; box-shadow: 0 9px 0 #5e9fd9, 0 17px 18px rgba(28, 64, 111, .2); margin-bottom: 13px; font-size: 1.65rem; font-weight: 800; line-height: 1.45; animation: fadein .35s; }
+    .m3-stair small { display: block; font-size: 1.02rem; font-weight: 600; color: #326591; }
     .m3-stair.end { background: linear-gradient(#e9f9f0, #b5e2ca); box-shadow: 0 9px 0 #3f9a6d, 0 17px 18px rgba(20, 80, 50, .22); }
-    .m3-stair i { position: absolute; left: 13px; top: 50%; width: 36px; height: 36px; margin-top: -18px; border-radius: 50%; background: radial-gradient(circle at 34% 28%, #ffd9c4, #e2623f 45%, #872a12); box-shadow: 0 6px 7px rgba(70, 30, 10, .4); animation: m3drop .5s cubic-bezier(.3, 1.5, .5, 1); }
+    .m3-stair i { position: absolute; left: 13px; top: 50%; width: 36px; height: 36px; margin-top: -18px; border-radius: 50%; background: radial-gradient(circle at 34% 28%, #c8e7fc, #e2623f 45%, #872a12); box-shadow: 0 6px 7px rgba(70, 30, 10, .4); animation: m3drop .5s cubic-bezier(.3, 1.5, .5, 1); }
     @keyframes m3drop { 0% { transform: translate(-34px, -62px); } 100% { transform: none; } }
-    .m3-story { background: #fff; border-left: 7px solid #e0a44c; border-radius: 12px; padding: 11px 16px; font-size: 1.2rem; line-height: 1.65; box-shadow: 0 4px 12px rgba(120, 80, 30, .12); }
+    .m3-story { background: #fff; border-left: 7px solid #68b8fe; border-radius: 12px; padding: 11px 16px; font-size: 1.2rem; line-height: 1.65; box-shadow: 0 4px 12px rgba(29, 93, 145, .12); }
     .m3-strike { text-decoration: line-through; text-decoration-thickness: 3px; color: ${CA}; }
     @media (max-width: 900px) { .m3-wrap { grid-template-columns: minmax(0, 1fr); } }
     @media (max-width: 640px) { .m3-dq { font-size: 1.35rem; padding: 18px 10px; } .m3-opt { font-size: 1.12rem; padding: 12px 6px; } .m3-opt.sm { font-size: 1.05rem; } .m3-eq { font-size: 1.2rem; } .m3-led { font-size: 1.7rem; min-height: 100px; } .m3-tile { min-width: 54px; padding: 11px 10px; font-size: 1.35rem; } .m3-tiles { gap: 9px; font-size: 1.2rem; } .m3-line { font-size: 1.5rem; padding: 14px 6px; } .m3-half { min-width: 120px; } .m3-stair { margin-left: calc(var(--i) * 9px); font-size: 1.2rem; padding-left: 52px; } .m3-ball { width: 46px; height: 46px; font-size: 1.1rem; } .m3-modes .segb { padding: 8px 10px; font-size: .92rem; } .m3-story { font-size: 1.08rem; } .m3-side .stepnum { flex-wrap: wrap; } }
@@ -291,10 +291,10 @@
         const tw = tween(); let ei = 0, res = {}, left = 3, busy = false, cur = null, found = false;
         const svg = M.svg(820, 390), g = s('g'), mv = s('g'); svg.append(floor(820, 390, 285, '#e9e2f2', '#c9b0dc'), g, mv);
         const best = () => Math.max(...[-4, -3, -2, -1, 0, 1, 2, 3, 4].map(EX[ei].f));
-        const ball = (x, y, v, r = 27) => { const G = s('g'); G.append(M.d3.shadow(x, y + r + 3, r * .8, 5, .25), s('circle', { cx: x, cy: y, r, fill: M.d3.ball(v < 0 ? '#d9533a' : v > 0 ? '#3b6fdc' : '#8f8069'), 'data-d3': 1 }), tx(x, y + 8, mn(v), { sz: r * .85, c: '#fff' })); return G; };
+        const ball = (x, y, v, r = 27) => { const G = s('g'); G.append(M.d3.shadow(x, y + r + 3, r * .8, 5, .25), s('circle', { cx: x, cy: y, r, fill: M.d3.ball(v < 0 ? '#d9533a' : v > 0 ? '#3b6fdc' : '#6f8599'), 'data-d3': 1 }), tx(x, y + 8, mn(v), { sz: r * .85, c: '#fff' })); return G; };
         const draw = (l1, l2, out) => {
           M.clear(g).append(M.d3.shadow(410, 338, 230, 15, .32), M.d3.box(205, 105, 390, 228, 46, '#6b8f7d'),
-            s('path', { d: 'M330,86 L490,86 L446,34 L374,34 Z', transform: 'matrix(1 0 0 -1 0 120)', fill: M.d3.face('#d9a54b') }), s('ellipse', { cx: 410, cy: 34, rx: 80, ry: 11, fill: '#7a531b' }), s('ellipse', { cx: 410, cy: 36, rx: 66, ry: 7, fill: '#2f1e0a' }),
+            s('path', { d: 'M330,86 L490,86 L446,34 L374,34 Z', transform: 'matrix(1 0 0 -1 0 120)', fill: M.d3.face('#d9a54b') }), s('ellipse', { cx: 410, cy: 34, rx: 80, ry: 11, fill: '#7a531b' }), s('ellipse', { cx: 410, cy: 36, rx: 66, ry: 7, fill: '#0e223d' }),
             s('rect', { x: 226, y: 128, width: 348, height: 150, rx: 14, fill: '#1c2a24' }), s('rect', { x: 232, y: 134, width: 336, height: 26, rx: 10, fill: '#ffffff', opacity: .08 }),
             tx(400, 172, '점수 = ' + sup2svg(EX[ei].e), { sz: 28, c: '#ffd98a' }), tx(400, 218, sup2svg(l1 || ''), { sz: 28, c: '#c8f2d9' }), tx(400, 262, sup2svg(l2 || ''), { sz: 28, c: '#c8f2d9' }),
             s('path', { d: 'M560,292 h70 l64,34 h-70 Z', fill: M.d3.face('#d9a54b') }), s('circle', { cx: 250, cy: 306, r: 9, fill: '#d2452f' }), s('circle', { cx: 280, cy: 306, r: 9, fill: '#e8b23c' }), s('circle', { cx: 310, cy: 306, r: 9, fill: '#3fa46f' }));
@@ -372,7 +372,7 @@
         const place = (it, dealt) => { const [X, Y] = xy(it, dealt); it.el.style.transform = 'translate(' + X + 'px,' + Y + 'px)'; it.d = dealt; };
         const gen = () => {
           T.stop(); k = R(2, 4); a = R(1, 3); b = R(1, 4); if (a === b) b = a % 4 + 1; items = []; M.clear(g); g.append(tx(410, 32, '창고에서 꺼낸 매트', { sz: 20 }));
-          for (let t = 0; t < k; t++) { const w = 790 / k; g.append(s('rect', { x: 21 + w * t, y: 186, width: w - 12, height: 186, rx: 16, fill: M.d3.face('#f8edd2'), stroke: '#c9a565', 'stroke-width': 2 }), tx(15 + w * t + w / 2, 222, (t + 1) + '팀', { sz: 21 })); }
+          for (let t = 0; t < k; t++) { const w = 790 / k; g.append(s('rect', { x: 21 + w * t, y: 186, width: w - 12, height: 186, rx: 16, fill: M.d3.face('#def1fe'), stroke: '#c9a565', 'stroke-width': 2 }), tx(15 + w * t + w / 2, 222, (t + 1) + '팀', { sz: 21 })); }
           for (let i = 0; i < k * a; i++) items.push({ v: 1, i }); for (let i = 0; i < k * b; i++) items.push({ v: 0, i });
           items.forEach((it) => { it.el = s('g', { class: 'm3-tok' }, it.v ? slab(0, 0, 57, 36, CX, 'x') : slab(0, 0, 34, 36, C1, '1')); g.append(it.el); place(it, false); });
           eq.innerHTML = '(' + lin(k * a, k * b) + ') ÷ ' + k + ' = ?';
@@ -404,7 +404,7 @@
     mount(el) {
       const m1 = (box) => {
         const T = timers(); let kinds, cards, sel = -1, phase = 0, fade = false;
-        const svg = M.svg(820, 420), g = s('g'); svg.append(floor(820, 420, 150, '#f3ead8', '#cfae7c'), g); const eq = h('div', { class: 'm3-eq' }), act = h('div', { class: 'm3-side' });
+        const svg = M.svg(820, 420), g = s('g'); svg.append(floor(820, 420, 150, '#ddeefa', '#cfae7c'), g); const eq = h('div', { class: 'm3-eq' }), act = h('div', { class: 'm3-side' });
         const TW = () => 790 / kinds.length, sum = (v) => cards.filter((c) => c.v === v).reduce((t, c) => t + c.c, 0);
         const gen = () => {
           T.stop(); kinds = P([['x', ''], ['a', 'b', ''], ['x²', 'x', '']]); cards = [];
@@ -417,7 +417,7 @@
         const draw = () => {
           M.clear(g); const w = TW();
           kinds.forEach((v, i) => {
-            const x = 15 + i * w; g.append(s('rect', { x: x + 6, y: 172, width: w - 12, height: 232, rx: 16, fill: '#8a6534' }), s('rect', { x: x + 6, y: 166, width: w - 12, height: 232, rx: 16, fill: M.d3.face('#faf1dc'), stroke: '#c9a565', 'stroke-width': 2 }), tx(x + w / 2, 196, v ? vs(v) + '항 칸' : '상수항 칸', { sz: 21, c: M.mixColor(KC[v], '#000000', .35) }));
+            const x = 15 + i * w; g.append(s('rect', { x: x + 6, y: 172, width: w - 12, height: 232, rx: 16, fill: '#8a6534' }), s('rect', { x: x + 6, y: 166, width: w - 12, height: 232, rx: 16, fill: M.d3.face('#e5f4ff'), stroke: '#c9a565', 'stroke-width': 2 }), tx(x + w / 2, 196, v ? vs(v) + '항 칸' : '상수항 칸', { sz: 21, c: M.mixColor(KC[v], '#000000', .35) }));
             const inn = cards.filter((c) => c.in && c.v === v), p = inn.filter((c) => c.c > 0).reduce((t, c) => t + c.c, 0), n = -inn.filter((c) => c.c < 0).reduce((t, c) => t + c.c, 0), st = v === 'x²' ? 51 : v ? 28 : 30, m = Math.min(p, n), hh = v === 'x²' ? 46 : v ? 54 : 25;
             const row = (cnt, y, pos) => { for (let j = 0; j < cnt; j++) g.append(tile(x + w / 2 - cnt * st / 2 + j * st, y, v, pos, j >= cnt - m)); };
             row(p, 216, true); row(n, 216 + hh + 18, false);
@@ -476,7 +476,7 @@
   /* ================= 6. 모빌 ================= */
   const mobile = () => {
     const svg = M.svg(820, 400), g = s('g'); const tw = tween(); let th = 0;
-    svg.append(floor(820, 400, 352, '#e6eef2', '#c9a26a'), s('path', { d: 'M385,0 h50 v12 a25,14 0 0 1 -50,0 Z', fill: M.d3.face('#8a6a42') }), rod(410, 14, 410, 58, 4, '#7d6b55'), g);
+    svg.append(floor(820, 400, 352, '#e6eef2', '#c9a26a'), s('path', { d: 'M385,0 h50 v12 a25,14 0 0 1 -50,0 Z', fill: M.d3.face('#8a6a42') }), rod(410, 14, 410, 58, 4, '#5a7185'), g);
     const load = (cx, y, it) => { /* it: {x, n, w} */
       const G = s('g'); const pw = 250, rows = []; for (let i = 0; i < it.x; i += 5) rows.push(['x', Math.min(5, it.x - i)]); for (let i = 0; i < it.n; i += 8) rows.push(['1', Math.min(8, it.n - i)]);
       let yy = y - 2; rows.forEach(([t, n]) => { const st = t === 'x' ? 48 : 30, ht = t === 'x' ? 52 : 30; for (let i = 0; i < n; i++) { const X = cx - n * st / 2 + st / 2 + i * st; if (t === 'x') { G.append(s('path', { d: 'M' + (X - 11) + ',' + (yy - 40) + ' C' + (X - 32) + ',' + (yy - 22) + ' ' + (X - 24) + ',' + yy + ' ' + (X - 14) + ',' + yy + ' H' + (X + 14) + ' C' + (X + 24) + ',' + yy + ' ' + (X + 32) + ',' + (yy - 22) + ' ' + (X + 11) + ',' + (yy - 40) + ' Z', fill: M.d3.ball('#8a5bd0') }), s('path', { d: 'M' + (X - 13) + ',' + (yy - 50) + ' L' + (X + 13) + ',' + (yy - 50) + ' L' + (X + 9) + ',' + (yy - 38) + ' H' + (X - 9) + ' Z', fill: M.d3.face('#8a5bd0') }), rod(X - 9, yy - 39, X + 9, yy - 39, 3, '#e8b23c'), tx(X, yy - 11, 'x', { sz: 23, c: '#fff' })); } else G.append(s('circle', { cx: X, cy: yy - 14, r: 14, fill: M.d3.ball('#e58a35'), 'data-d3': 1 }), tx(X, yy - 8, '1', { sz: 17 })); } yy -= ht; });
@@ -487,7 +487,7 @@
       M.clear(g); const a = th * Math.PI / 180, dx = 215 * Math.cos(a), dy = 215 * Math.sin(a), y0 = 62;
       g.append(rod(410 - dx, y0 - dy, 410 + dx, y0 + dy, 11, '#c98d4a'), s('circle', { cx: 410, cy: y0, r: 11, fill: M.d3.ball('#e8b23c'), 'data-d3': 1 }));
       [[410 - dx, y0 - dy, L, el], [410 + dx, y0 + dy, Rr, er]].forEach(([X, Y, it, t]) => {
-        const py = Y + 200; g.append(M.d3.shadow(X, 374, 110, 9, .22), s('path', { d: 'M' + X + ',' + Y + ' L' + (X - 118) + ',' + py + ' M' + X + ',' + Y + ' L' + (X + 118) + ',' + py, stroke: '#7d6b55', 'stroke-width': 2.5, fill: 'none' }), s('ellipse', { cx: X, cy: py + 9, rx: 128, ry: 13, fill: '#7a4c1c' }), s('ellipse', { cx: X, cy: py + 2, rx: 128, ry: 13, fill: M.d3.cyl('#d9a45b') }), load(X, py + 3, it), tx(X, py + 46, sup2svg(t), { sz: 27 }));
+        const py = Y + 200; g.append(M.d3.shadow(X, 374, 110, 9, .22), s('path', { d: 'M' + X + ',' + Y + ' L' + (X - 118) + ',' + py + ' M' + X + ',' + Y + ' L' + (X + 118) + ',' + py, stroke: '#5a7185', 'stroke-width': 2.5, fill: 'none' }), s('ellipse', { cx: X, cy: py + 9, rx: 128, ry: 13, fill: '#7a4c1c' }), s('ellipse', { cx: X, cy: py + 2, rx: 128, ry: 13, fill: M.d3.cyl('#d9a45b') }), load(X, py + 3, it), tx(X, py + 46, sup2svg(t), { sz: 27 }));
       });
       const f = Math.abs(th) < .4; g.append(s('rect', { x: 345, y: 92, width: 130, height: 38, rx: 19, fill: f ? '#15804f' : '#b63a22' }), tx(410, 118, f ? '수평' : '기울어짐', { sz: 20, c: '#fff' }));
     };
@@ -645,7 +645,7 @@
       story: (p) => '집에서 도서관까지 갈 때는 자전거를 타고 시속 ' + p.u + ' km로 가고, 올 때는 같은 길을 걸어서 시속 ' + p.v + ' km로 왔더니 모두 ' + p.T + '시간이 걸렸어요. 집에서 도서관까지의 <b>거리</b>는 몇 km일까요?', xis: '집에서 도서관까지의 거리',
       eqs: (p) => [fr('x', p.u) + ' + ' + fr('x', p.v) + ' = ' + p.T, p.u + 'x + ' + p.v + 'x = ' + p.T, fr('x', p.u) + ' − ' + fr('x', p.v) + ' = ' + p.T],
       lines: (p) => ['양변에 ' + jo(p.u, '을', '를') + ' 곱하면 &nbsp; x + ' + p.u / p.v + 'x = ' + p.u * p.T, (1 + p.u / p.v) + 'x = ' + p.u * p.T, 'x = ' + p.x], lr: (p, x) => [x / p.u + x / p.v, p.T], lab: ['걸린 시간', '알고 있는 전체 시간'], u: '시간', slab: '거리 x',
-      draw(g, p, x) { const X0 = 90, X1 = 150 + x * 38; g.append(s('path', { d: 'M40,238 H790 L812,286 H18 Z', fill: M.d3.face('#8d8a86') }), s('path', { d: 'M40,262 H790', stroke: '#fff', 'stroke-width': 3, 'stroke-dasharray': '22 16', fill: 'none' }));
+      draw(g, p, x) { const X0 = 90, X1 = 150 + x * 38; g.append(s('path', { d: 'M40,238 H790 L812,286 H18 Z', fill: M.d3.face('#878b8f') }), s('path', { d: 'M40,262 H790', stroke: '#fff', 'stroke-width': 3, 'stroke-dasharray': '22 16', fill: 'none' }));
         g.append(M.d3.box(X0 - 45, 168, 78, 66, 22, '#e6c08a'), s('path', { d: 'M' + (X0 - 54) + ',168 L' + (X0 - 6) + ',128 L' + (X0 + 42) + ',168 Z', fill: M.d3.face('#c8553a') }), tx(X0 - 6, 212, '집', { sz: 21 }), M.d3.box(X1 - 40, 142, 96, 92, 24, '#7ea6c9'), tx(X1 + 8, 196, '도서관', { sz: 21 }));
         g.append(tx((X0 + X1) / 2, 100, '거리 ' + x + ' km', { sz: 25 }), s('path', { d: 'M' + X0 + ',116 H' + X1, stroke: INK, 'stroke-width': 3, fill: 'none' }));
         const tm = 740 / (15 / p.u + 15 / p.v), a = x / p.u, b = x / p.v; g.append(slab(40, 316, Math.max(3, a * tm), 26, '#3f78d0', '', { r: 4 }), slab(40 + a * tm, 316, Math.max(3, b * tm), 26, '#3fa46f', '', { r: 4 }), rod(40 + p.T * tm, 306, 40 + p.T * tm, 352, 4, '#c8452f'), tx(40, 380, '파랑: 갈 때, 초록: 올 때, 빨간 막대: ' + p.T + '시간', { a: 'start', sz: 20 })); } },
@@ -657,7 +657,7 @@
     concept: '<p><b>일차방정식을 활용하여 문제를 해결하는 순서</b></p><p>① 미지수 정하기: 문제의 뜻을 이해하고 구하려는 것을 x로 놓아요.</p><p>② 방정식 세우기: 문제의 뜻에 맞게 x에 대한 일차방정식을 세워요.</p><p>③ 방정식 풀기: 일차방정식을 풀어요.</p><p>④ 확인하기: 구한 해가 문제의 뜻에 맞는지 확인해요.</p><p>거리, 속력, 시간 문제에서는 (시간) = ' + fr('(거리)', '(속력)') + '를 이용해요.</p>',
     notes: { ask: ['문제에서 서로 같은 두 양은 무엇인가요?', '무엇을 x로 놓으면 식이 가장 간단할까요?', '구한 답을 문제에 넣어 보면 이야기가 맞나요?'], err: ['남는 것과 모자라는 것의 부호를 반대로 씀', '갈 때와 올 때의 시간을 더해야 하는데 속력을 더함'], min: 15 },
     mount(el) {
-      let si = 0, p, x, locked = false, solved = false, found = false, shown = false; const svg = M.svg(820, 400), g = s('g'); svg.append(floor(820, 400, 300, '#eaf1ee', '#d9bd92'), g);
+      let si = 0, p, x, locked = false, solved = false, found = false, shown = false; const svg = M.svg(820, 400), g = s('g'); svg.append(floor(820, 400, 300, '#eaf1ee', '#9cc8e5'), g);
       const story = h('div', { class: 'm3-story' }), read = h('div', { class: 'm3-read' }), side = h('div', { class: 'm3-side' }), segB = h('div');
       const S = () => SITS[si], f1 = (v) => M.num(v, 2);
       const pic = () => { M.clear(g); if (locked && !shown) { g.append(M.d3.box(300, 130, 200, 160, 50, '#a98452'), tx(400, 225, '?', { sz: 80, c: '#fff' }), tx(410, 372, '그림이 잠겨 있어요. 방정식으로 답을 구해요.', { sz: 22 })); M.clear(read); return; }

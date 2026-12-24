@@ -2,7 +2,7 @@
 (function () {
   const { h, s, fr } = M;
   const U = 'g1u8';
-  const INK = '#2a1d14', SUB = '#6f5c45', RED = '#d23f3a', BLUE = '#2a62d4', GREEN = '#11895c', ORG = '#d9691f';
+  const INK = '#112135', SUB = '#4a6378', RED = '#d23f3a', BLUE = '#2a62d4', GREEN = '#11895c', ORG = '#d9691f';
   const mix = M.mixColor;
   const T = (g, x, y, t, o = {}) => { const e = s('text', { x, y, 'text-anchor': o.a || 'middle', 'font-size': o.sz || 18, 'font-weight': o.w || 800, fill: o.c || INK, 'pointer-events': 'none', text: t }); if (o.halo) { e.setAttribute('stroke', o.halo); e.setAttribute('stroke-width', 5); e.setAttribute('stroke-linejoin', 'round'); } g.append(e); return e; };
   const near = (v, d = 1) => (Math.abs(v * 10 ** d - Math.round(v * 10 ** d)) < 1e-9 ? '' : '약 ') + M.num(v, d);
@@ -46,33 +46,33 @@
     .m8-main { flex: 1.75; min-width: 0; flex-basis: 460px; }
     .m8-side { flex: 1; min-width: 0; flex-basis: 300px; display: flex; flex-direction: column; gap: 12px; }
     .m8-side p, .m8-eq, .m8-ask, .m8-mis, .m8-c { word-break: keep-all; }
-    .m8-eq { background: linear-gradient(180deg, #fffdf8, #fff4dc); border: 2px solid #e3c27a; border-radius: 16px; padding: 12px 16px; font-size: 1.15rem; line-height: 1.65; box-shadow: 0 4px 0 #ecd9ae, 0 10px 20px rgba(120, 80, 30, .12); }
-    .m8-eq b { color: #8a4a12; }
-    .m8-ask { background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 12px 14px; box-shadow: 0 3px 0 #e6d8bf, 0 8px 18px rgba(120, 80, 30, .1); }
+    .m8-eq { background: linear-gradient(180deg, #fdfdfd, #edf7fd); border: 2px solid #97ccfe; border-radius: 16px; padding: 12px 16px; font-size: 1.15rem; line-height: 1.65; box-shadow: 0 4px 0 #bce0f9, 0 10px 20px rgba(29, 93, 145, .12); }
+    .m8-eq b { color: #00619f; }
+    .m8-ask { background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 12px 14px; box-shadow: 0 3px 0 #c5deef, 0 8px 18px rgba(29, 93, 145, .1); }
     .m8-q { font-size: 1.15rem; font-weight: 800; line-height: 1.5; margin-bottom: 9px; }
     .m8-ch { display: flex; flex-wrap: wrap; gap: 9px; }
-    .m8-c { border: 1px solid #dcc9a6; background: linear-gradient(180deg, #fff, #f8eed9); border-radius: 12px; padding: 9px 15px; font-weight: 700; font-size: 1.08rem; color: var(--ink); cursor: pointer; text-align: left; box-shadow: 0 3px 0 #d9c49c; line-height: 1.4; }
-    .m8-c:active { transform: translateY(2px); box-shadow: 0 1px 0 #d9c49c; }
+    .m8-c { border: 1px solid #afd1e8; background: linear-gradient(180deg, #fff, #e0f2fe); border-radius: 12px; padding: 9px 15px; font-weight: 700; font-size: 1.08rem; color: var(--ink); cursor: pointer; text-align: left; box-shadow: 0 3px 0 #a6cde7; line-height: 1.4; }
+    .m8-c:active { transform: translateY(2px); box-shadow: 0 1px 0 #a6cde7; }
     .m8-c.ok { background: linear-gradient(180deg, #dff6e8, #b8e6cb); border-color: #4fae7b; box-shadow: 0 3px 0 #4fae7b; color: #0a5338; }
     .m8-c.no { background: #fbe6e2; border-color: #dba79d; box-shadow: 0 3px 0 #dba79d; color: #8c3a30; }
-    .m8-c.on { background: linear-gradient(180deg, #4a3423, #2a1d14); color: #f3d592; border-color: #2a1d14; box-shadow: 0 3px 0 #000; }
+    .m8-c.on { background: linear-gradient(180deg, #243a58, #112135); color: #b2dffe; border-color: #112135; box-shadow: 0 3px 0 #000; }
     .m8-fb { font-size: 1.05rem; line-height: 1.55; margin-top: 8px; } .m8-fb:empty { display: none; }
     .m8-fb .g { color: #0b7a4f; } .m8-fb .r { color: #b5362f; }
     .m8-mis { display: flex; align-items: center; gap: 10px; padding: 8px 12px; border-radius: 12px; background: #fff; border: 1px solid var(--line); font-weight: 700; font-size: 1.05rem; }
-    .m8-mis i { flex: none; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font-style: normal; background: #efe4cd; color: #6f5c45; }
+    .m8-mis i { flex: none; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font-style: normal; background: #d3e9f8; color: #4a6378; }
     .m8-mis.ok { background: #e0f4e8; border-color: #7cc79c; color: #0b6b45; } .m8-mis.ok i { background: #11895c; color: #fff; }
-    .m8-fake { margin: 10px 2px 0; font-size: .95rem; color: #6f5c45; }
-    .m8-tb { width: 100%; border-collapse: separate; border-spacing: 0; background: #fff; border-radius: 12px; overflow: hidden; border: 1px solid #dcc9a6; font-size: 1.05rem; box-shadow: 0 3px 0 #e6d8bf; }
-    .m8-tb th { background: linear-gradient(180deg, #6b4a2e, #4b321e); color: #fbe7bd; padding: 7px 6px; font-size: 1rem; }
-    .m8-tb td { padding: 5px 8px; text-align: center; border-top: 1px solid #eee2ca; font-weight: 700; }
-    .m8-tb tr.sum td { background: #f8eed9; }
-    .m8-tb tr.on td { background: #ffe9ae; }
+    .m8-fake { margin: 10px 2px 0; font-size: .95rem; color: #4a6378; }
+    .m8-tb { width: 100%; border-collapse: separate; border-spacing: 0; background: #fff; border-radius: 12px; overflow: hidden; border: 1px solid #afd1e8; font-size: 1.05rem; box-shadow: 0 3px 0 #c5deef; }
+    .m8-tb th { background: linear-gradient(180deg, #2c567a, #1f395b); color: #d4edfe; padding: 7px 6px; font-size: 1rem; }
+    .m8-tb td { padding: 5px 8px; text-align: center; border-top: 1px solid #d0e7f7; font-weight: 700; }
+    .m8-tb tr.sum td { background: #e0f2fe; }
+    .m8-tb tr.on td { background: #d8eefd; }
     .m8-tb th, .m8-tb td { white-space: nowrap; } .m8-tb.m8-t6 { font-size: 1rem; } .m8-t6 th { font-size: .95rem; padding: 6px 3px; } .m8-t6 td { padding: 5px 3px; }
     .m8-scroll { max-height: 316px; overflow-y: auto; border-radius: 12px; }
     .m8-mv { transition: transform .55s cubic-bezier(.3, .9, .4, 1); }
     .m8-lines { display: grid; gap: 9px; } .m8-lines .m8-c { width: 100%; }
     .m8-stage7 { display: grid; gap: 14px; }
-    .m8-sl { border-collapse: collapse; margin: 0 auto; font-size: 1.25rem; font-weight: 800; } .m8-sl td, .m8-sl th { padding: 4px 14px; } .m8-sl tr > :first-child { border-right: 3px solid #a8742c; } .m8-sl td:last-child { text-align: left; letter-spacing: 6px; }
+    .m8-sl { border-collapse: collapse; margin: 0 auto; font-size: 1.25rem; font-weight: 800; } .m8-sl td, .m8-sl th { padding: 4px 14px; } .m8-sl tr > :first-child { border-right: 3px solid #2c85cc; } .m8-sl td:last-child { text-align: left; letter-spacing: 6px; }
     @media (max-width: 640px) { .m8-main, .m8-side { flex-basis: 100%; } .m8-main .ctrls .slider { flex: 1 1 100%; } .m8-eq { font-size: 1.05rem; } .m8-tb { font-size: .98rem; } .m8-tb td { padding: 5px 4px; } }
   `);
 
@@ -80,7 +80,7 @@
   /* 나무틀에 끼운 종이: 모든 그래프의 바탕 */
   function board(g, W, H) {
     M.d3.ensure();
-    g.append(s('rect', { x: 0, y: 0, width: W, height: H, rx: 14, fill: M.d3.face('#a9753e') }), s('rect', { x: 3, y: 3, width: W - 6, height: 5, rx: 2.5, fill: '#fff', opacity: .28 }), s('rect', { x: 11, y: 11, width: W - 22, height: H - 22, rx: 8, fill: '#fffcf4' }), s('rect', { x: 11, y: 11, width: W - 22, height: 7, rx: 4, fill: '#3a2410', opacity: .1 }));
+    g.append(s('rect', { x: 0, y: 0, width: W, height: H, rx: 14, fill: M.d3.face('#a9753e') }), s('rect', { x: 3, y: 3, width: W - 6, height: 5, rx: 2.5, fill: '#fff', opacity: .28 }), s('rect', { x: 11, y: 11, width: W - 22, height: H - 22, rx: 8, fill: '#f9fdff' }), s('rect', { x: 11, y: 11, width: W - 22, height: 7, rx: 4, fill: '#122a49', opacity: .1 }));
   }
   /* 앞면의 윗변이 정확한 값이고, 윗면과 옆면은 두께만 나타내는 막대 */
   function bar(g, x, yTop, w, yBase, c, dp = 7) {
@@ -89,11 +89,11 @@
     b.append(s('path', { d: `M${x + w},${yTop} l${dp},${-dp * .6} V${yBase - dp * .6} L${x + w},${yBase} Z`, fill: mix(c, '#000000', .28) }), s('path', { d: `M${x},${yTop} l${dp},${-dp * .6} h${w} l${-dp},${dp * .6} Z`, fill: mix(c, '#ffffff', .45) }), s('rect', { x, y: yTop, width: w, height: hh, fill: M.d3.face(c), stroke: mix(c, '#000000', .35), 'stroke-width': 1.3 }), s('rect', { x: x + 2, y: yTop + 2, width: Math.max(1, Math.min(6, w * .14)), height: Math.max(1, hh - 4), fill: '#fff', opacity: .25 }));
     g.append(b); return b;
   }
-  const line = (g, x1, y1, x2, y2, c = '#e6d9bf', w = 1.5, d) => { const e = s('line', { x1, y1, x2, y2, stroke: c, 'stroke-width': w, 'stroke-dasharray': d || null, 'stroke-linecap': 'round' }); g.append(e); return e; };
+  const line = (g, x1, y1, x2, y2, c = '#c6def0', w = 1.5, d) => { const e = s('line', { x1, y1, x2, y2, stroke: c, 'stroke-width': w, 'stroke-dasharray': d || null, 'stroke-linecap': 'round' }); g.append(e); return e; };
   /* 도수분포다각형 모양의 선: 두께와 하이라이트 */
   function poly(g, pts, c) {
     const p = pts.map((q) => q.join(',')).join(' ');
-    g.append(s('polyline', { points: p, fill: 'none', stroke: '#3a2410', 'stroke-width': 6, opacity: .16, transform: 'translate(2,4)', 'stroke-linejoin': 'round' }), s('polyline', { points: p, fill: 'none', stroke: c, 'stroke-width': 5, 'stroke-linejoin': 'round', 'stroke-linecap': 'round' }), s('polyline', { points: p, fill: 'none', stroke: mix(c, '#ffffff', .55), 'stroke-width': 1.6, 'stroke-linejoin': 'round', transform: 'translate(0,-1.2)' }));
+    g.append(s('polyline', { points: p, fill: 'none', stroke: '#122a49', 'stroke-width': 6, opacity: .16, transform: 'translate(2,4)', 'stroke-linejoin': 'round' }), s('polyline', { points: p, fill: 'none', stroke: c, 'stroke-width': 5, 'stroke-linejoin': 'round', 'stroke-linecap': 'round' }), s('polyline', { points: p, fill: 'none', stroke: mix(c, '#ffffff', .55), 'stroke-width': 1.6, 'stroke-linejoin': 'round', transform: 'translate(0,-1.2)' }));
     pts.forEach(([x, y]) => g.append(s('circle', { cx: x, cy: y, r: 7, fill: M.d3.ball(c), 'data-d3': 1 })));
   }
 
@@ -114,14 +114,14 @@
       /* 널빤지 자 */
       beam.append(s('path', { d: 'M34,' + BY + ' l12,-9 h680 l-12,9 Z', fill: '#e8bd83' }), s('path', { d: 'M714,' + BY + ' l12,-9 v26 l-12,9 Z', fill: '#7d5227' }), s('rect', { x: 34, y: BY, width: 680, height: 26, fill: M.d3.face('#c98f4e') }));
       for (let i = 0; i <= 40; i++) line(beam, X(i), BY + 1, X(i), BY + (i % 5 ? 6 : 10), '#5b3a1a', i % 5 ? 1.2 : 2.2);
-      for (let i = 0; i <= 40; i += 5) T(beam, X(i), BY + 24, i, { sz: 16, c: '#2f1c0a' });
+      for (let i = 0; i <= 40; i += 5) T(beam, X(i), BY + 24, i, { sz: 16, c: '#0c213c' });
       const fl = T(flag, 0, 47, '', { sz: 18, c: '#fff' });
       flag.prepend(s('rect', { x: -3, y: 28, width: 6, height: BY - 28, rx: 3, fill: M.d3.cyl('#9aa3ad') }), s('rect', { x: -68, y: 24, width: 136, height: 34, rx: 8, fill: M.d3.face(GREEN) }));
       ful.append(s('path', { d: 'M0,' + (BY + 27) + ' L-26,340 H26 Z', fill: M.d3.face('#d9691f') }), s('path', { d: 'M0,' + (BY + 27) + ' L26,340 l9,-6 Z', fill: '#8d3e0d' }));
       const flt = T(ful, 0, 364, '', { sz: 19, c: '#a34410' });
       const tk = v.map((_, i) => {
         const g = s('g', { style: { cursor: 'grab' } }), pl = s('g', { transform: 'translate(0,-29) scale(.82)' });
-        pl.append(s('path', { d: 'M-17,-5 L18,0 L-8,2 Z', fill: '#ffffff', stroke: '#a99d8a', 'stroke-width': 1 }), s('path', { d: 'M18,0 L-8,2 L-10,11 Z', fill: mix(COL[i], '#ffffff', .35), stroke: '#8a7a66', 'stroke-width': 1 }), s('path', { d: 'M18,0 L-17,8 L-8,2 Z', fill: '#e9e1d2', stroke: '#a99d8a', 'stroke-width': 1 }));
+        pl.append(s('path', { d: 'M-17,-5 L18,0 L-8,2 Z', fill: '#ffffff', stroke: '#8fa1b2', 'stroke-width': 1 }), s('path', { d: 'M18,0 L-8,2 L-10,11 Z', fill: mix(COL[i], '#ffffff', .35), stroke: '#6b8092', 'stroke-width': 1 }), s('path', { d: 'M18,0 L-17,8 L-8,2 Z', fill: '#d6e4ee', stroke: '#8fa1b2', 'stroke-width': 1 }));
         const b = s('circle', { r: 15, 'data-d3': 1, class: 'handle', style: { fill: M.d3.ball(COL[i]), stroke: mix(COL[i], '#000000', .4), strokeWidth: 1.5 } });
         const t = T(g, 0, 6, '', { sz: 17, c: '#fff' }); t.setAttribute('stroke', 'rgba(0,0,0,.45)'); t.setAttribute('stroke-width', 3);
         g.prepend(pl, b); toks.append(g);
@@ -161,7 +161,7 @@
   /* 2. 신발 가게 : 최빈값 */
   const SHOP = [
     { name: '어른 신발 치수', d: [250, 235, 255, 230, 250, 240, 250, 235, 245, 230, 250, 255], unit: ' mm', c: '#c98f4e', ask: '내일 가장 많이 준비할 치수', end: '평균은 243.75 mm, 중앙값은 247.5 mm인데 그런 치수의 신발은 가게에 없어요. 가장 많이 팔린 <b>250 mm</b>를 준비하는 것이 알맞아요.' },
-    { name: '운동화 색깔', d: ['흰색', '검정', '흰색', '파랑', '검정', '흰색', '빨강', '검정', '흰색', '파랑', '검정', '흰색'], unit: '', cols: { '흰색': '#efe9dd', '검정': '#4a4a52', '파랑': '#3f7fd8', '빨강': '#d8534f' }, ask: '내일 가장 많이 준비할 색깔', end: '색깔은 더하거나 크기순으로 나열할 수 없어서 평균과 중앙값을 구할 수 없어요. 수가 아닌 자료에서는 <b>최빈값</b>이 대푯값으로 알맞아요.' },
+    { name: '운동화 색깔', d: ['흰색', '검정', '흰색', '파랑', '검정', '흰색', '빨강', '검정', '흰색', '파랑', '검정', '흰색'], unit: '', cols: { '흰색': '#e0ecf4', '검정': '#4a4a52', '파랑': '#3f7fd8', '빨강': '#d8534f' }, ask: '내일 가장 많이 준비할 색깔', end: '색깔은 더하거나 크기순으로 나열할 수 없어서 평균과 중앙값을 구할 수 없어요. 수가 아닌 자료에서는 <b>최빈값</b>이 대푯값으로 알맞아요.' },
     { name: '어린이 신발 치수', d: [205, 195, 190, 205, 195, 210, 195, 205, 200, 195, 190, 205], unit: ' mm', c: '#5fa8a0', ask: '내일 가장 많이 준비할 치수', end: '195 mm와 205 mm가 네 켤레씩 팔렸어요. 최빈값은 자료에 따라 <b>두 개 이상</b>일 수도 있어요.' },
   ];
   M.reg('g1u8a2', {
@@ -197,7 +197,7 @@
         T(svg, 32, 42, '오늘 팔린 신발 상자', { a: 'start', sz: 19, c: SUB });
         svg.append(s('rect', { x: 24, y: 100, width: 712, height: 12, rx: 4, fill: M.d3.face('#8a5a30') }));
         /* 선반 */
-        svg.append(s('rect', { x: 30, y: 168, width: 700, height: 222, fill: '#ecd9b6' }), s('rect', { x: 30, y: 168, width: 700, height: 16, fill: '#3a2410', opacity: .16 }), s('path', { d: 'M22,384 l10,-8 h696 l10,8 Z', fill: '#e2b679' }), s('rect', { x: 22, y: 384, width: 716, height: 14, rx: 2, fill: M.d3.face('#a9713a') }));
+        svg.append(s('rect', { x: 30, y: 168, width: 700, height: 222, fill: '#ecd9b6' }), s('rect', { x: 30, y: 168, width: 700, height: 16, fill: '#122a49', opacity: .16 }), s('path', { d: 'M22,384 l10,-8 h696 l10,8 Z', fill: '#e2b679' }), s('rect', { x: 22, y: 384, width: 716, height: 14, rx: 2, fill: M.d3.face('#a9713a') }));
         for (let i = 0; i <= keys.length; i++) svg.append(s('rect', { x: 27 + cw * i, y: 164, width: 8, height: 222, fill: M.d3.cyl('#b57c42') }));
         hits = keys.map((q, i) => { const r = s('rect', { x: 36 + cw * i, y: 168, width: cw - 10, height: 214, fill: '#ffffff', 'fill-opacity': .01, style: { cursor: 'pointer' }, onclick: () => { if (put.length < 12 || fin) return; sel.has(q) ? sel.delete(q) : sel.add(q); paint(); } }); svg.append(r); return r; });
         keys.forEach((q, i) => T(svg, colX(i), 420, q + D.unit, { sz: 19 }));
@@ -241,7 +241,7 @@
         ['다섯째로 많이 딴 포기의 개수는?', [['14개', false, '작은 값부터 센 다섯째예요. 큰 값부터 세어 봐요.'], ['26개', true, '큰 값부터 40, 35, 31, 29, 26이에요.'], ['29개', false, '29는 큰 값부터 넷째예요.']], () => mark([26])],
       ];
       function quiz(i) { M.clear(qs); mark([]); if (i >= Q.length) { qs.append(M.info('<b>완성!</b> 줄기와 잎 그림에서는 원래의 변량과 분포 상태를 함께 읽을 수 있어요.')); return; } const nx = M.btn(i < 3 ? '다음 질문 ▶' : '마무리 ▶', () => quiz(i + 1), 'primary'); nx.style.display = 'none'; qs.append(ask('질문 ' + (i + 1) + '. ' + Q[i][0], Q[i][1], () => { Q[i][2](); nx.style.display = ''; }, i === 3 ? '덩굴을 모두 읽었어요!' : '맞아요!'), nx); }
-      function tray() { left.forEach((i, j) => { pos(i, 52 + j * 47, 62); nodes[i].card.setAttribute('fill', i === cur ? '#ffd873' : '#fff8e6'); nodes[i].card.setAttribute('stroke-width', i === cur ? 3.5 : 1.5); }); }
+      function tray() { left.forEach((i, j) => { pos(i, 52 + j * 47, 62); nodes[i].card.setAttribute('fill', i === cur ? '#ffd873' : '#f3f9fe'); nodes[i].card.setAttribute('stroke-width', i === cur ? 3.5 : 1.5); }); }
       function put(i, r, quiet) {
         if (!left.includes(i)) return;
         if (Math.floor(D[i] / 10) !== r) { M.cheer('십의 자리 숫자를 다시 봐요', 'bad'); tray(); return; }
@@ -261,7 +261,7 @@
           svg.append(s('rect', { x: 26, y: y - 28, width: 706, height: 56, rx: 12, fill: '#ffffff', 'fill-opacity': .01, style: { cursor: 'pointer' }, onclick: () => { if (cur != null) put(cur, r); } }));
         });
         nodes = D.map((v, i) => {
-          const g = s('g'), card = s('rect', { x: -21, y: -22, width: 42, height: 42, rx: 7, fill: '#fff8e6', stroke: '#c9a35c', 'stroke-width': 1.5 }), ct = T(g, 0, 6, v, { sz: 21 });
+          const g = s('g'), card = s('rect', { x: -21, y: -22, width: 42, height: 42, rx: 7, fill: '#f3f9fe', stroke: '#c9a35c', 'stroke-width': 1.5 }), ct = T(g, 0, 6, v, { sz: 21 });
           const lf = s('path', { d: 'M-26,10 C-24,-18 6,-26 28,-14 C26,12 2,26 -26,10 Z', fill: M.d3.face('#69ad4f'), stroke: '#2c6b32', 'stroke-width': 1.5 }), leaf = s('g', { style: { display: 'none' } });
           leaf.append(lf, s('path', { d: 'M-25,10 C-8,4 10,-4 26,-13', fill: 'none', stroke: '#d6efb4', 'stroke-width': 1.6 })); T(leaf, 0, 8, v % 10, { sz: 25, halo: '#e9f7d8' });
           g.prepend(card); g.append(leaf); svg.append(g);
@@ -288,7 +288,7 @@
       const W = 760, H = 440, svg = M.svg(W, H), X = (v) => 74 + (v - 8) * 10.1, Y = (v) => 384 - v * 18.2;
       board(svg, W, H); const grid = s('g'), bars = s('g'), balls = s('g'), top = s('g'); svg.append(grid, bars, balls, top);
       for (let v = 2; v <= 18; v += 2) { line(grid, 58, Y(v), 726, Y(v)); T(grid, 48, Y(v) + 6, v, { a: 'end', sz: 16, c: SUB }); }
-      line(grid, 58, 40, 58, 384, '#4b321e', 3); grid.append(s('path', { d: 'M58,384 H76 l5,-9 l7,18 l5,-9 H730', fill: 'none', stroke: '#4b321e', 'stroke-width': 3, 'stroke-linejoin': 'round' }));
+      line(grid, 58, 40, 58, 384, '#1f395b', 3); grid.append(s('path', { d: 'M58,384 H76 l5,-9 l7,18 l5,-9 H730', fill: 'none', stroke: '#1f395b', 'stroke-width': 3, 'stroke-linejoin': 'round' }));
       T(grid, 48, 402, 0, { a: 'end', sz: 16, c: SUB }); T(grid, 24, 32, '(마리)', { a: 'start', sz: 16, c: SUB }); T(grid, 738, 426, '(cm)', { a: 'end', sz: 16, c: SUB });
       const nd = D.map((v) => { const g = s('g', { class: 'm8-mv', style: { pointerEvents: 'none' } }); g.append(s('circle', { r: 7.4, fill: M.d3.ball('#d98a3a'), 'data-d3': 1 }), s('path', { d: 'M-3,0 a3,3 0 1 1 3,3', fill: 'none', stroke: '#fff', 'stroke-width': 1.3, opacity: .75 })); balls.append(g); return g; });
       const counts = () => { const n = 40 / z; return Array.from({ length: n }, (_, i) => D.filter((v) => v >= 20 + i * z && v < 20 + (i + 1) * z).length); };
@@ -302,7 +302,7 @@
       function draw(keep) {
         const c = counts(), n = c.length; M.clear(bars); M.clear(top);
         c.forEach((v, i) => { const x = X(20 + i * z), w = z * 10.1; const b = bar(bars, x, Y(v), w, 384, i === sel ? '#f0b63c' : '#8fc3a4', 5); if (b) { b.style.cursor = 'pointer'; b.addEventListener('click', () => { sel = sel === i ? -1 : i; draw(true); }); } });
-        for (let i = 0; i <= n; i++) { const e = 20 + i * z; line(top, X(e), 384, X(e), 390, '#4b321e', 2); if (z > 2 || i % 2 === 0) T(top, X(e), 408, e, { sz: 16 }); }
+        for (let i = 0; i <= n; i++) { const e = 20 + i * z; line(top, X(e), 384, X(e), 390, '#1f395b', 2); if (z > 2 || i % 2 === 0) T(top, X(e), 408, e, { sz: 16 }); }
         const seen = {}; D.forEach((v, i) => { const k = Math.floor((v - 20) / z), lv = seen[k] = (seen[k] || 0) + 1; nd[i].style.transform = 'translate(' + X(20 + (k + .5) * z) + 'px,' + (Y(lv) + 9.1) + 'px)'; nd[i].style.opacity = step ? .28 : 1; });
         if (step) {
           const pts = c.map((v, i) => [X(20 + (i + .5) * z), Y(v)]), ends = [[X(20 - z / 2), 384], [X(60 + z / 2), 384]];
@@ -342,7 +342,7 @@
       const A = anims(); let k = 0, t = 0; const solved = new Set();
       const low = h('div', { style: 'margin-top:12px' });
       const W = 760, H = 430, svg = M.svg(W, H), side = h('div', { class: 'm8-side' }), tabs = h('div', { class: 'seg' }), B = 372, TOP = 96, HH = B - TOP;
-      const axis = (g, un) => { line(g, 82, 84, 82, B, '#4b321e', 3); line(g, 82, B, 722, B, '#4b321e', 3); T(g, 72, 76, un[0], { a: 'end', sz: 16, c: SUB }); if (un[1]) T(g, 734, 402, un[1], { a: 'end', sz: 16, c: SUB }); };
+      const axis = (g, un) => { line(g, 82, 84, 82, B, '#1f395b', 3); line(g, 82, B, 722, B, '#1f395b', 3); T(g, 72, 76, un[0], { a: 'end', sz: 16, c: SUB }); if (un[1]) T(g, 734, 402, un[1], { a: 'end', sz: 16, c: SUB }); };
       const tick = (g, y, v, o = 1) => { const q = s('g', { opacity: o }); line(q, 82, y, 722, y); T(q, 72, y + 6, v, { a: 'end', sz: 17, c: SUB }); g.append(q); };
       function draw() {
         const C = CASES[k]; M.clear(svg); board(svg, W, H); T(svg, 380, 52, C.head, { sz: 23, c: '#8a2f18' });
@@ -350,7 +350,7 @@
         if (k === 0) {
           const lo = 80 * (1 - t), hi = 88 + 12 * t, Y = (v) => B - (v - lo) / (hi - lo) * HH, st = [2, 5, 10, 20].find((q) => q / (hi - lo) * HH >= 26);
           for (let v = Math.ceil(lo / st - 1e-9) * st; v <= hi + 1e-9; v += st) tick(g, Y(v), v);
-          axis(g, C.un); [['지난달', 82, '#8fb6d9'], ['이번 달', 86, '#e0762a']].forEach(([n, v, c], i) => { bar(g, 200 + i * 250, Y(v), 120, B, c, 12); T(g, 262 + i * 250, Y(v) - 14, v + '점', { sz: 21, halo: '#fffcf4' }); T(g, 260 + i * 250, 402, n, { sz: 19 }); });
+          axis(g, C.un); [['지난달', 82, '#8fb6d9'], ['이번 달', 86, '#e0762a']].forEach(([n, v, c], i) => { bar(g, 200 + i * 250, Y(v), 120, B, c, 12); T(g, 262 + i * 250, Y(v) - 14, v + '점', { sz: 21, halo: '#f9fdff' }); T(g, 260 + i * 250, 402, n, { sz: 19 }); });
         } else if (k === 1) {
           const Y = (v) => B - v / 16 * HH, X = (v) => 112 + v * 9.6; for (let v = 0; v <= 16; v += 4) tick(g, Y(v), v); axis(g, C.un);
           [6, 9].forEach((v, i) => bar(g, X(i * 10), Y(v), 96, B, '#8fc3a4'));
@@ -361,7 +361,7 @@
           const L = [0, 2, 4, 8, 24], f = (v) => { let i = 0; while (i < 3 && v > L[i + 1]) i++; return (i + (v - L[i]) / (L[i + 1] - L[i])) / 4; }, Y = (v) => B - ((1 - t) * f(v) + t * v / 24) * HH, X = (v) => 82 + v * 8.2;
           L.forEach((v) => tick(g, Y(v), v)); if (t > .5) [12, 16, 20].forEach((v) => tick(g, Y(v), v, (t - .5) * 2)); axis(g, C.un);
           const V = [4, 8, 24, 6, 2]; poly(g, [[X(5), B], ...V.map((v, i) => [X(15 + i * 10), Y(v)]), [X(65), B]], '#7a52c0');
-          V.forEach((v, i) => T(g, X(15 + i * 10) + (i > 2 ? 24 : i < 2 ? -24 : 0), Y(v) - 13, v + '명', { sz: 18, halo: '#fffcf4' })); [0, 10, 20, 30, 40, 50, 60, 70].forEach((v) => v && T(g, X(v), 402, v, { sz: 17 }));
+          V.forEach((v, i) => T(g, X(15 + i * 10) + (i > 2 ? 24 : i < 2 ? -24 : 0), Y(v) - 13, v + '명', { sz: 18, halo: '#f9fdff' })); [0, 10, 20, 30, 40, 50, 60, 70].forEach((v) => v && T(g, X(v), 402, v, { sz: 17 }));
         } else {
           const Y = (v) => B - v / 12 * HH, X = (v) => 112 + v * 23; for (let v = 0; v <= 12; v += 2) tick(g, Y(v), v); axis(g, C.un);
           [2, 6, 11, 7, 4].forEach((v, i) => bar(g, X(i * 5), Y(v), 115, B, '#c98f4e')); [0, 5, 10, 15, 20, 25].forEach((v) => T(g, X(v), 402, v, { sz: 17 }));
@@ -402,8 +402,8 @@
         M.clear(svg); board(svg, W, H); const g = s('g'); svg.append(g);
         const mx = [16, 32, 48, 64][mul - 1], yc = (v) => B - v / mx * HH, yr = (v) => B - v / .4 * HH, r = t > .5;
         for (let i = 1; i <= 4; i++) { const y = B - i / 4 * HH; line(g, 80, y, 726, y); T(g, 70, y + 6, r ? M.num(i / 10, 1) : mx / 4 * i, { a: 'end', sz: 17, c: SUB }); }
-        line(g, 80, 56, 80, B, '#4b321e', 3); line(g, 80, B, 726, B, '#4b321e', 3); T(g, 70, B + 6, 0, { a: 'end', sz: 17, c: SUB }); T(g, 24, 40, r ? '(상대도수)' : '(명)', { a: 'start', sz: 17, c: SUB });
-        [10, 20, 30, 40, 50, 60].forEach((v) => { line(g, X(v), B, X(v), B + 6, '#4b321e', 2); T(g, X(v), B + 25, v, { sz: 17 }); }); T(g, 736, B + 25, '(m)', { a: 'end', sz: 17, c: SUB });
+        line(g, 80, 56, 80, B, '#1f395b', 3); line(g, 80, B, 726, B, '#1f395b', 3); T(g, 70, B + 6, 0, { a: 'end', sz: 17, c: SUB }); T(g, 24, 40, r ? '(상대도수)' : '(명)', { a: 'start', sz: 17, c: SUB });
+        [10, 20, 30, 40, 50, 60].forEach((v) => { line(g, X(v), B, X(v), B + 6, '#1f395b', 2); T(g, X(v), B + 25, v, { sz: 17 }); }); T(g, 736, B + 25, '(m)', { a: 'end', sz: 17, c: SUB });
         const y = (a, i, m) => yc(a[i] * m) * (1 - t) + yr(rel(a, i)) * t;
         const pts = (a, m) => [[X(5), B], ...a.map((_, i) => [X(15 + i * 10), y(a, i, m)]), [X(65), B]];
         [[Q, CQ, mul], [P, CP, 1]].forEach(([a, c, m]) => { const p = pts(a, m); g.append(s('polygon', { points: p.map((q) => q.join(',')).join(' '), fill: c, opacity: .12 })); poly(g, p, c); });
@@ -444,7 +444,7 @@
       const way = M.svg(760, 118), body = h('div', { class: 'm8-stage7' }), CX = (i) => 95 + i * 190;
       function road() {
         M.clear(way); M.d3.ensure(); way.append(s('rect', { x: 0, y: 0, width: 760, height: 118, rx: 14, fill: M.d3.face('#dcebd2') }), s('path', { d: 'M60,70 H700', stroke: '#8a6a45', 'stroke-width': 26, 'stroke-linecap': 'round' }), s('path', { d: 'M60,66 H700', stroke: '#e6cfa3', 'stroke-width': 22, 'stroke-linecap': 'round' }), s('path', { d: 'M70,66 H690', stroke: '#fff', 'stroke-width': 2.5, 'stroke-dasharray': '10 12' }));
-        NM.forEach((n, i) => { const c = i < st ? '#3da36b' : i === st ? '#e0a52c' : '#b9ad99', x = CX(i); way.append(s('ellipse', { cx: x, cy: 73, rx: 32, ry: 15, fill: mix(c, '#000000', .35) }), s('ellipse', { cx: x, cy: 66, rx: 32, ry: 15, fill: M.d3.face(c) })); T(way, x, 108, (i + 1) + '. ' + n, { sz: 19, c: i <= st ? INK : '#5f5444' }); });
+        NM.forEach((n, i) => { const c = i < st ? '#3da36b' : i === st ? '#e0a52c' : '#9eb1c2', x = CX(i); way.append(s('ellipse', { cx: x, cy: 73, rx: 32, ry: 15, fill: mix(c, '#000000', .35) }), s('ellipse', { cx: x, cy: 66, rx: 32, ry: 15, fill: M.d3.face(c) })); T(way, x, 108, (i + 1) + '. ' + n, { sz: 19, c: i <= st ? INK : '#485866' }); });
         way.append(M.d3.shadow(px, 68, 13, 5, .4), s('circle', { cx: px, cy: 47, r: 17, fill: M.d3.ball(RED), 'data-d3': 1 }), s('ellipse', { cx: px - 5, cy: 40, rx: 5, ry: 3.4, fill: '#fff', opacity: .6 }));
       }
       const goto = (i) => { st = i; const a = px; A.run(700, (k) => { px = a + (CX(Math.min(3, i)) - a) * k; road(); }); [s0, s1, s2, s3][Math.min(3, i)](); };
@@ -452,7 +452,7 @@
       const lines = (a) => { a.querySelector('.m8-ch').className = 'm8-lines'; return a; };
       function chart(w, big) {
         const g = M.svg(560, 300), Y = (v) => 250 - v * 14, X = (v) => 76 + v * 16.6; board(g, 560, 300);
-        for (let v = 0; v <= 14; v += 2) { line(g, 76, Y(v), 530, Y(v)); T(g, 66, Y(v) + 6, v, { a: 'end', sz: 16, c: SUB }); } line(g, 76, 40, 76, 250, '#4b321e', 3); line(g, 76, 250, 530, 250, '#4b321e', 3); T(g, 24, 36, '(명)', { a: 'start', sz: 16, c: SUB });
+        for (let v = 0; v <= 14; v += 2) { line(g, 76, Y(v), 530, Y(v)); T(g, 66, Y(v) + 6, v, { a: 'end', sz: 16, c: SUB }); } line(g, 76, 40, 76, 250, '#1f395b', 3); line(g, 76, 250, 530, 250, '#1f395b', 3); T(g, 24, 36, '(명)', { a: 'start', sz: 16, c: SUB });
         w.d.forEach((v, i) => { const b = bar(g, X(i * 5), Y(v), 83, 250, big && i > 1 ? '#e8b04a' : w.c); if (v) T(g, X(i * 5) + 42, Y(v) + (v > 1 ? 24 : -8), v, { sz: 18 }); return b; });
         [0, 5, 10, 15, 20, 25].forEach((v) => T(g, X(v), 274, v, { sz: 16 })); T(g, 545, 274, '(분)', { a: 'end', sz: 16, c: SUB }); return h('div', { class: 'svgbox' }, g);
       }

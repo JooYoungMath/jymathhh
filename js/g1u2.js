@@ -2,51 +2,51 @@
 (function () {
   const { h, s, fr } = M;
   const U = 'g1u2', D3 = M.d3;
-  const INK = '#2a1d14', SUB = '#6d5a43', BLUE = '#2f6fd6', ORG = '#d9641f', GRN = '#12905c', RED = '#cf3f34', VIO = '#7a4ff0';
+  const INK = '#112135', SUB = '#486176', BLUE = '#2f6fd6', ORG = '#d9641f', GRN = '#12905c', RED = '#cf3f34', VIO = '#7a4ff0';
 
   M.addCss('g1u2', `
     .m2-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
     .m2-tabs button { border: 1px solid var(--line); background: #fff; border-radius: 999px; padding: 8px 18px; font-weight: 800; font-size: 1.05rem; cursor: pointer; color: var(--ink); }
-    .m2-tabs button.on { background: #2a1d14; color: #f3d592; border-color: #2a1d14; }
-    .m2-res { background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 12px 18px; font-size: 1.3rem; font-weight: 800; line-height: 1.6; box-shadow: 0 5px 14px rgba(120, 80, 30, .1); }
-    .m2-res small { display: block; font-size: 1.05rem; font-weight: 600; color: #5c4934; }
-    .m2-task { background: linear-gradient(160deg, #fffefa, #f6ead2); border: 1px solid #e2cfa9; border-radius: 18px; padding: 14px 18px; font-size: 1.25rem; font-weight: 800; line-height: 1.5; box-shadow: 0 5px 0 #dcc69a, 0 12px 22px rgba(120, 80, 30, .16); margin-bottom: 6px; }
-    .m2-task small { display: block; font-size: 1rem; font-weight: 600; color: #6d5a43; }
+    .m2-tabs button.on { background: #112135; color: #b2dffe; border-color: #112135; }
+    .m2-res { background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 12px 18px; font-size: 1.3rem; font-weight: 800; line-height: 1.6; box-shadow: 0 5px 14px rgba(29, 93, 145, .1); }
+    .m2-res small { display: block; font-size: 1.05rem; font-weight: 600; color: #384e6c; }
+    .m2-task { background: linear-gradient(160deg, #fefefd, #d8efff); border: 1px solid #b6d6ed; border-radius: 18px; padding: 14px 18px; font-size: 1.25rem; font-weight: 800; line-height: 1.5; box-shadow: 0 5px 0 #a5cfec, 0 12px 22px rgba(29, 93, 145, .16); margin-bottom: 6px; }
+    .m2-task small { display: block; font-size: 1rem; font-weight: 600; color: #486176; }
     .m2-task .big { font-size: 1.9rem; }
     .m2-pick { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
     .m2-pick.one { grid-template-columns: 1fr; }
-    .m2-pick button { border: 2px solid var(--line); background: linear-gradient(#fff, #fbf3e2); border-radius: 16px; padding: 12px 16px; min-height: 62px; font-size: 1.3rem; font-weight: 800; cursor: pointer; color: var(--ink); box-shadow: 0 4px 0 #e2cfa9; }
-    .m2-pick button:active { transform: translateY(3px); box-shadow: 0 1px 0 #e2cfa9; }
+    .m2-pick button { border: 2px solid var(--line); background: linear-gradient(#fff, #eaf6fe); border-radius: 16px; padding: 12px 16px; min-height: 62px; font-size: 1.3rem; font-weight: 800; cursor: pointer; color: var(--ink); box-shadow: 0 4px 0 #b6d6ed; }
+    .m2-pick button:active { transform: translateY(3px); box-shadow: 0 1px 0 #b6d6ed; }
     .m2-pick button.ok { background: #dcf3e6; border-color: #12905c; } .m2-pick button.no { background: #fde2dc; border-color: #cf3f34; opacity: .75; }
     .m2-sg { display: inline-flex; gap: 8px; }
     .m2-sg button { width: 62px; height: 54px; border-radius: 14px; border: 2px solid var(--c); background: #fff; color: var(--c); font-size: 1.9rem; font-weight: 900; line-height: 1; cursor: pointer; box-shadow: 0 4px 0 var(--c); }
     .m2-sg button.on { background: var(--c); color: #fff; }
     .m2-tog { display: flex; flex-wrap: wrap; gap: 8px; }
-    .m2-tog button { border: 2px solid #dcc9a6; background: #fff; border-radius: 999px; padding: 9px 18px; font-size: 1.12rem; font-weight: 800; cursor: pointer; color: var(--ink); }
+    .m2-tog button { border: 2px solid #afd1e8; background: #fff; border-radius: 999px; padding: 9px 18px; font-size: 1.12rem; font-weight: 800; cursor: pointer; color: var(--ink); }
     .m2-tog button.on { background: #2f6fd6; border-color: #2f6fd6; color: #fff; }
     .m2-tog button.bad { outline: 3px solid #cf3f34; outline-offset: 2px; }
     .m2-tb { width: 100%; border-collapse: separate; border-spacing: 5px; font-size: 1.1rem; font-weight: 800; table-layout: fixed; }
-    .m2-tb th { font-size: 1rem; color: #6d5a43; padding: 4px; }
+    .m2-tb th { font-size: 1rem; color: #486176; padding: 4px; }
     .m2-tb td { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 9px 3px; font-size: 1rem; text-align: center; min-height: 48px; }
-    .m2-tb td.p { background: #ffe9d8; color: #b04c10; } .m2-tb td.n { background: #e2edff; color: #1f55b0; }
-    .m2-ex { background: #fff3d6; border: 1px solid #efd9a2; border-radius: 12px; padding: 10px 16px; font-size: 1.12rem; line-height: 1.6; }
+    .m2-tb td.p { background: #ddf1ff; color: #b04c10; } .m2-tb td.n { background: #e2edff; color: #1f55b0; }
+    .m2-ex { background: #eaf6fe; border: 1px solid #b6e2ff; border-radius: 12px; padding: 10px 16px; font-size: 1.12rem; line-height: 1.6; }
     .m2-hint { color: #b8321f; font-weight: 700; font-size: 1.1rem; min-height: 1.6em; }
     .m2-hint.g { color: #0b7a50; }
-    .m2-nc { position: relative; min-width: 112px; padding: 16px 14px; border-radius: 16px; border: 0; font-size: 1.7rem; font-weight: 900; color: #fff; cursor: pointer; background: var(--c); box-shadow: 0 6px 0 rgba(40, 20, 5, .35), 0 12px 18px rgba(40, 20, 5, .2), inset 0 2px 0 rgba(255, 255, 255, .45); }
+    .m2-nc { position: relative; min-width: 112px; padding: 16px 14px; border-radius: 16px; border: 0; font-size: 1.7rem; font-weight: 900; color: #fff; cursor: pointer; background: var(--c); box-shadow: 0 6px 0 rgba(5, 25, 52, .35), 0 12px 18px rgba(5, 25, 52, .2), inset 0 2px 0 rgba(255, 255, 255, .45); }
     .m2-nc.sel { outline: 5px solid #f0b429; transform: translateY(-5px); }
-    .m2-nc.pos { --c: linear-gradient(#f39b5c, #cc5a17); } .m2-nc.neg { --c: linear-gradient(#6ea2f3, #2a62cc); } .m2-nc.zero { --c: linear-gradient(#a99c8b, #74695b); }
+    .m2-nc.pos { --c: linear-gradient(#f39b5c, #cc5a17); } .m2-nc.neg { --c: linear-gradient(#6ea2f3, #2a62cc); } .m2-nc.zero { --c: linear-gradient(#8fa1b0, #5e6d7a); }
     .m2-cards { display: flex; flex-wrap: wrap; gap: 14px; justify-content: center; align-items: center; min-height: 104px; padding: 14px; }
     .m2-safe { background: linear-gradient(160deg, #5b6a77, #2c3742); border-radius: 22px; padding: 24px 18px; min-height: 190px; display: flex; align-items: center; justify-content: center; box-shadow: 0 8px 0 #1b232b, 0 20px 34px rgba(30, 20, 10, .35), inset 0 2px 0 rgba(255, 255, 255, .3); }
-    .m2-scr { background: #14202a; color: #ffe9b0; border-radius: 14px; padding: 20px 16px; font-size: 2.15rem; font-weight: 800; line-height: 2; text-align: center; width: 100%; box-shadow: inset 0 4px 12px rgba(0, 0, 0, .6); }
-    .m2-scr button { font: inherit; line-height: 1; min-width: 50px; height: 50px; margin: 0 5px; border: 0; border-radius: 12px; color: #2a1d14; background: linear-gradient(#ffe9b0, #d9a441); cursor: pointer; box-shadow: 0 4px 0 #8a5f1a; vertical-align: middle; padding: 0 8px; }
+    .m2-scr { background: #14202a; color: #d8eefe; border-radius: 14px; padding: 20px 16px; font-size: 2.15rem; font-weight: 800; line-height: 2; text-align: center; width: 100%; box-shadow: inset 0 4px 12px rgba(0, 0, 0, .6); }
+    .m2-scr button { font: inherit; line-height: 1; min-width: 50px; height: 50px; margin: 0 5px; border: 0; border-radius: 12px; color: #112135; background: linear-gradient(#ffe9b0, #d9a441); cursor: pointer; box-shadow: 0 4px 0 #1b6dab; vertical-align: middle; padding: 0 8px; }
     .m2-scr button.hot { background: linear-gradient(#a9f0cb, #2fa873); box-shadow: 0 4px 0 #12613f; }
     .m2-scr button.pw { font-size: 1.05rem; min-width: 40px; height: 38px; vertical-align: super; border-radius: 10px; margin: 0 3px; }
     .m2-scr .nb { white-space: nowrap; }
     .m2-locks { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin: 12px 0; }
-    .m2-locks i { width: 38px; height: 38px; border-radius: 50%; font-style: normal; display: grid; place-items: center; font-weight: 900; color: #fff; background: radial-gradient(circle at 35% 30%, #d2c7b8, #85786a); box-shadow: 0 3px 6px rgba(40, 20, 5, .3); }
+    .m2-locks i { width: 38px; height: 38px; border-radius: 50%; font-style: normal; display: grid; place-items: center; font-weight: 900; color: #fff; background: radial-gradient(circle at 35% 30%, #bccbd8, #6d7d8a); box-shadow: 0 3px 6px rgba(5, 25, 52, .3); }
     .m2-locks i.on { background: radial-gradient(circle at 35% 30%, #a9f0cb, #12905c); }
     .m2-board { position: relative; height: 150px; perspective: 800px; max-width: 420px; margin: 0 auto; width: 100%; }
-    .m2-board i { position: absolute; inset: 8px 0; border-radius: 22px; display: grid; place-items: center; font-style: normal; font-weight: 900; font-size: 2.1rem; color: #fff; backface-visibility: hidden; -webkit-backface-visibility: hidden; transition: transform .55s; box-shadow: 0 12px 24px rgba(40, 20, 5, .3), inset 0 3px 0 rgba(255, 255, 255, .45); }
+    .m2-board i { position: absolute; inset: 8px 0; border-radius: 22px; display: grid; place-items: center; font-style: normal; font-weight: 900; font-size: 2.1rem; color: #fff; backface-visibility: hidden; -webkit-backface-visibility: hidden; transition: transform .55s; box-shadow: 0 12px 24px rgba(5, 25, 52, .3), inset 0 3px 0 rgba(255, 255, 255, .45); }
     .m2-board i.f { background: linear-gradient(#f39b5c, #cc5a17); } .m2-board i.b { background: linear-gradient(#6ea2f3, #2a62cc); }
     .m2-n { white-space: nowrap; }
     @media (max-width: 640px) {
@@ -149,10 +149,10 @@
         const ledge = (g, c) => g.append(s('path', { d: 'M-50,14 l8,-7 h84 l-8,7 Z', fill: M.mixColor(c, '#ffffff', .35) }), s('rect', { x: -50, y: 14, width: 84, height: 7, fill: D3.face(c) }));
         at(50, (g) => { ledge(g, '#a87b45'); g.append(s('path', { d: 'M-24,12 q22,16 44,0 l-5,-7 h-34 Z', fill: D3.face('#8a5a28') }), s('ellipse', { cx: -2, cy: -4, rx: 17, ry: 10, fill: D3.ball('#f3f3f3') }), s('circle', { cx: 13, cy: -13, r: 8, fill: D3.ball('#f7f7f7') }), s('path', { d: 'M20,-14 l11,3 l-11,3 Z', fill: '#f0a326' }), s('circle', { cx: 15, cy: -15, r: 1.6, fill: INK, 'data-d3': 1 })); });
         at(30, (g) => { ledge(g, '#8fa1af'); g.append(D3.box(-32, -13, 50, 24, 9, '#e8825a'), s('rect', { x: -26, y: -7, width: 12, height: 10, fill: '#ffe9b0' }), s('rect', { x: -8, y: -7, width: 12, height: 10, fill: '#ffe9b0' })); });
-        at(10, (g) => { g.append(D3.box(-14, -14, 26, 13, 6, '#f7f2e6'), s('path', { d: 'M-46,0 H42 L30,26 H-34 Z', fill: D3.face('#cf4a3c'), filter: 'url(#jm-sh)' })); });
+        at(10, (g) => { g.append(D3.box(-14, -14, 26, 13, 6, '#e9f4fc'), s('path', { d: 'M-46,0 H42 L30,26 H-34 Z', fill: D3.face('#cf4a3c'), filter: 'url(#jm-sh)' })); });
         at(-20, (g) => { ledge(g, '#6b8a7a'); [-26, -8, 10].forEach((x, i) => g.append(s('path', { d: `M${x},12 q-9,-12 0,-20 q9,-9 2,-20`, fill: 'none', stroke: ['#4fc07a', '#2f9e62', '#6ad08e'][i], 'stroke-width': 6, 'stroke-linecap': 'round' }))); });
         at(-40, (g) => { ledge(g, '#6b7a8a'); [-20, -10, 0, 10].forEach((x) => g.append(s('path', { d: `M${x},0 q-6,8 0,13`, fill: 'none', stroke: '#c04f7c', 'stroke-width': 6, 'stroke-linecap': 'round' }))); g.append(s('circle', { cx: -5, cy: -8, r: 18, fill: D3.ball('#e86a9c') })); [-11, 2].forEach((x) => g.append(s('circle', { cx: x, cy: -8, r: 4, fill: '#fff', 'data-d3': 1 }), s('circle', { cx: x + 1, cy: -7, r: 2, fill: INK, 'data-d3': 1 }))); });
-        at(-60, (g) => { g.append(s('g', { transform: 'rotate(-7)' }, s('path', { d: 'M-46,-4 H36 L24,20 H-32 Z', fill: D3.face('#7a5230') }), s('rect', { x: -9, y: -32, width: 5, height: 29, fill: '#5a3a1e' }), s('path', { d: 'M-4,-30 l22,9 l-22,8 Z', fill: '#cbbfa4' }))); });
+        at(-60, (g) => { g.append(s('g', { transform: 'rotate(-7)' }, s('path', { d: 'M-46,-4 H36 L24,20 H-32 Z', fill: D3.face('#7a5230') }), s('rect', { x: -9, y: -32, width: 5, height: 29, fill: '#5a3a1e' }), s('path', { d: 'M-4,-30 l22,9 l-22,8 Z', fill: '#abc4d9' }))); });
         lift.append(s('g', { filter: 'url(#jm-sh)' }, D3.box(194, -17, 56, 34, 10, '#f0b429'), s('rect', { x: 201, y: -10, width: 18, height: 21, rx: 2, fill: '#dff1fb' }), s('rect', { x: 225, y: -10, width: 18, height: 21, rx: 2, fill: '#dff1fb' })));
         const put = (m) => lift.setAttribute('transform', `translate(0,${Y(m)})`); put(0);
         const labels = (b, show) => {
@@ -229,7 +229,7 @@
       bg.append(s('line', { x1: 14, x2: 966, y1: RY + 3, y2: RY + 3, stroke: '#000', 'stroke-width': 5, opacity: .14 }), s('line', { x1: 10, x2: 970, y1: RY, y2: RY, stroke: '#7a4a1c', 'stroke-width': 5 }), s('line', { x1: 10, x2: 970, y1: RY - 1.5, y2: RY - 1.5, stroke: '#e6b877', 'stroke-width': 1.6 }));
       const head = h('div', { class: 'm2-task', style: { textAlign: 'center' } }), panel = h('div'), fb = h('div', { class: 'm2-hint' });
       const drawTicks = () => { M.clear(tk); for (let k = -5 * div; k <= 5 * div; k++) if (k % div) tk.append(s('line', { x1: X(k / div), x2: X(k / div), y1: RY - 9, y2: RY + 9, stroke: VIO, 'stroke-width': 3 })); for (let v = -5; v <= 5; v++) { tk.append(s('circle', { cx: X(v), cy: RY, r: 7.5, fill: D3.ball(v ? '#b9803f' : '#cf3f34') })); T(tk, X(v), RY - 20, sg(v), { m: 1, sz: 20, c: v ? INK : '#b8321f', halo: '#d6ebf4' }); } };
-      const cardG = (c, small) => { const g = s('g'), w = small ? (c.t && c.t.length > 4 ? 54 : 42) : 68, hh = small ? 48 : 66; g.append(s('line', { x1: 0, x2: 0, y1: 0, y2: 24, stroke: '#7a4a1c', 'stroke-width': 3 }), s('g', { filter: 'url(#jm-sh)' }, s('rect', { x: -w / 2, y: 22, width: w, height: hh, rx: 8, fill: D3.face(c.v > 0 ? '#ffd9b8' : c.v < 0 ? '#cfe0ff' : '#eee6d6') })), s('rect', { x: -5, y: -9, width: 10, height: 34, rx: 3, fill: D3.cyl('#f0b429') })); const sz = small ? 17 : 23; if (c.t) T(g, 0, 22 + hh / 2 + sz * .36, c.t, { sz }); else g.append(fracG(0, 22 + hh / 2 + 1, c.neg ? '−' : '+', c.n, c.d, { sz })); return g; };
+      const cardG = (c, small) => { const g = s('g'), w = small ? (c.t && c.t.length > 4 ? 54 : 42) : 68, hh = small ? 48 : 66; g.append(s('line', { x1: 0, x2: 0, y1: 0, y2: 24, stroke: '#7a4a1c', 'stroke-width': 3 }), s('g', { filter: 'url(#jm-sh)' }, s('rect', { x: -w / 2, y: 22, width: w, height: hh, rx: 8, fill: D3.face(c.v > 0 ? '#ffd9b8' : c.v < 0 ? '#cfe0ff' : '#dae9f4') })), s('rect', { x: -5, y: -9, width: 10, height: 34, rx: 3, fill: D3.cyl('#f0b429') })); const sz = small ? 17 : 23; if (c.t) T(g, 0, 22 + hh / 2 + sz * .36, c.t, { sz }); else g.append(fracG(0, 22 + hh / 2 + 1, c.neg ? '−' : '+', c.n, c.d, { sz })); return g; };
       const handle = s('g', { class: 'handle' }); cur.append(handle);
       const place = () => handle.setAttribute('transform', `translate(${X(pos)},${RY})`);
       const snap = (v) => { pos = cl(Math.round(v * div) / div, -5, 5); place(); };
@@ -278,7 +278,7 @@
         svg.append(s('rect', { width: W, height: HH, fill: D3.face('#d5ecf5') }), s('path', { d: 'M0,150 Q200,112 430,146 T980,130 V310 H0 Z', fill: D3.face('#a5cf87') }), s('path', { d: 'M0,192 L20,180 H980 V192 Z', fill: '#f4dfb4' }), s('rect', { x: 0, y: 192, width: W, height: 34, fill: D3.face('#dfbb7c') }), s('rect', { y: 226, width: W, height: 84, fill: D3.face('#7fae62') }), s('line', { x1: 12, x2: 968, y1: GY, y2: GY, stroke: '#6b4a22', 'stroke-width': 3 }));
         for (let v = -8; v <= 8; v++) { svg.append(s('line', { x1: X(v), x2: X(v), y1: GY - 9, y2: GY + 9, stroke: v ? '#6b4a22' : '#cf3f34', 'stroke-width': v ? 3 : 5 })); T(svg, X(v), 254, sg(v), { m: 1, sz: 21, c: '#fff' }); }
       };
-      const dogG = (c) => { const g = s('g'); g.append(D3.shadow(0, 4, 27, 5, .35)); [-15, -8, 8, 15].forEach((x) => g.append(s('rect', { x: x - 3, y: -16, width: 6, height: 19, rx: 3, fill: D3.cyl(M.mixColor(c, '#000000', .12)) }))); g.append(s('path', { d: 'M-22,-26 q-14,-4 -12,-18', stroke: c, 'stroke-width': 6, fill: 'none', 'stroke-linecap': 'round' }), s('ellipse', { cy: -24, rx: 25, ry: 13, fill: D3.ball(c) }), s('circle', { cx: 23, cy: -39, r: 14, fill: D3.ball(c) }), s('path', { d: 'M14,-50 q-9,4 -5,17 q8,-2 9,-13 Z', fill: M.mixColor(c, '#000000', .3) }), s('ellipse', { cx: 34, cy: -34, rx: 7, ry: 5, fill: '#fff1da' }), s('circle', { cx: 39, cy: -36, r: 3, fill: INK, 'data-d3': 1 }), s('circle', { cx: 27, cy: -42, r: 2.3, fill: INK, 'data-d3': 1 }), s('rect', { x: 8, y: -33, width: 7, height: 13, rx: 3, fill: '#cf3f34', transform: 'rotate(24 11 -27)' })); return g; };
+      const dogG = (c) => { const g = s('g'); g.append(D3.shadow(0, 4, 27, 5, .35)); [-15, -8, 8, 15].forEach((x) => g.append(s('rect', { x: x - 3, y: -16, width: 6, height: 19, rx: 3, fill: D3.cyl(M.mixColor(c, '#000000', .12)) }))); g.append(s('path', { d: 'M-22,-26 q-14,-4 -12,-18', stroke: c, 'stroke-width': 6, fill: 'none', 'stroke-linecap': 'round' }), s('ellipse', { cy: -24, rx: 25, ry: 13, fill: D3.ball(c) }), s('circle', { cx: 23, cy: -39, r: 14, fill: D3.ball(c) }), s('path', { d: 'M14,-50 q-9,4 -5,17 q8,-2 9,-13 Z', fill: M.mixColor(c, '#000000', .3) }), s('ellipse', { cx: 34, cy: -34, rx: 7, ry: 5, fill: '#e9f5fd' }), s('circle', { cx: 39, cy: -36, r: 3, fill: INK, 'data-d3': 1 }), s('circle', { cx: 27, cy: -42, r: 2.3, fill: INK, 'data-d3': 1 }), s('rect', { x: 8, y: -33, width: 7, height: 13, rx: 3, fill: '#cf3f34', transform: 'rotate(24 11 -27)' })); return g; };
       const leash = (box) => {
         const svg = M.svg(W, HH); ground(svg); const lv = s('g'), fl = s('g'), dog = dogG('#d9964a'); svg.append(fl, lv, D3.box(484, 146, 12, 62, 5, '#8a5a28'), dog);
         dog.classList.add('handle'); dog.prepend(s('rect', { x: -42, y: -66, width: 90, height: 76, fill: '#fff', opacity: .01 }));
@@ -345,7 +345,7 @@
       const bowl = () => {
         const W = 980, HH = 350, svg = M.svg(W, HH), bg = s('g'), g = s('g'); svg.append(bg, g);
         bg.append(s('rect', { width: W, height: HH, fill: D3.face('#efdcb9') }), s('path', { d: 'M0,300 H980 V350 H0 Z', fill: D3.face('#b9803f') }));
-        [250, 730].forEach((x) => bg.append(D3.shadow(x, 142, 205, 9, .28), s('path', { d: `M${x - 205},38 l14,-9 h396 l-14,9 Z`, fill: '#fffaf0' }), s('rect', { x: x - 205, y: 38, width: 396, height: 98, rx: 10, fill: D3.face('#f7ead0') }), s('rect', { x: x - 196, y: 46, width: 378, height: 82, rx: 8, fill: '#e2c995', opacity: .55 })));
+        [250, 730].forEach((x) => bg.append(D3.shadow(x, 142, 205, 9, .28), s('path', { d: `M${x - 205},38 l14,-9 h396 l-14,9 Z`, fill: '#f8fbfd' }), s('rect', { x: x - 205, y: 38, width: 396, height: 98, rx: 10, fill: D3.face('#d8efff') }), s('rect', { x: x - 196, y: 46, width: 378, height: 82, rx: 8, fill: '#e2c995', opacity: .55 })));
         bg.append(D3.shadow(490, 322, 330, 12, .35), s('path', { d: 'M150,190 Q170,322 490,322 T830,190 Z', fill: D3.cyl('#a5673a') }), s('ellipse', { cx: 490, cy: 190, rx: 340, ry: 28, fill: '#d59a63' }), s('ellipse', { cx: 490, cy: 193, rx: 322, ry: 22, fill: '#7a4523' }), s('path', { d: 'M168,193 Q190,308 490,308 T812,193 Z', fill: '#8f5630', opacity: .55 }));
         T(bg, 490, 94, '+', { sz: 46, w: 900 });
         return { svg, g };
@@ -434,8 +434,8 @@
         const craft = (g, x, y, nb, ns, hotB, hotS, fade) => {
           M.clear(g); const q = s('g', { transform: `translate(${x},${y})` }); g.append(q);
           const bal = (i) => { const row = Math.floor(i / 5), n = Math.min(5, nb - row * 5); return [((i % 5) - (n - 1) / 2) * 29, -56 - row * 30]; };
-          for (let i = 0; i < nb; i++) { const [bx, by] = bal(i), hot = i >= nb - hotB; const b = s('g', { opacity: hot ? fade : 1 }); b.append(s('path', { d: `M${bx},${by + 14} L${bx * .28},-14`, stroke: '#6b5a48', 'stroke-width': 1.4 }), s('ellipse', { cx: bx, cy: by, rx: 13.5, ry: 15.5, fill: D3.ball(COL[i % 5]), stroke: hot ? '#fff' : 'none', 'stroke-width': 3 }), s('ellipse', { cx: bx - 4, cy: by - 6, rx: 3.6, ry: 5, fill: '#fff', opacity: .6 })); q.append(b); }
-          for (let i = 0; i < ns; i++) { const row = Math.floor(i / 5), n = Math.min(5, ns - row * 5), sx = ((i % 5) - (n - 1) / 2) * 27, sy = 34 + row * 27, hot = i >= ns - hotS; const b = s('g', { opacity: hot ? fade : 1 }); b.append(s('line', { x1: sx * .5, x2: sx, y1: 12, y2: sy - 8, stroke: '#6b5a48', 'stroke-width': 1.6 }), s('path', { d: `M${sx - 5},${sy - 9} h10 q8,8 6,17 q-11,6 -22,0 q-2,-9 6,-17 Z`, fill: D3.cyl('#4d74b8'), stroke: hot ? '#fff' : 'none', 'stroke-width': 3 })); q.append(b); }
+          for (let i = 0; i < nb; i++) { const [bx, by] = bal(i), hot = i >= nb - hotB; const b = s('g', { opacity: hot ? fade : 1 }); b.append(s('path', { d: `M${bx},${by + 14} L${bx * .28},-14`, stroke: '#4c6071', 'stroke-width': 1.4 }), s('ellipse', { cx: bx, cy: by, rx: 13.5, ry: 15.5, fill: D3.ball(COL[i % 5]), stroke: hot ? '#fff' : 'none', 'stroke-width': 3 }), s('ellipse', { cx: bx - 4, cy: by - 6, rx: 3.6, ry: 5, fill: '#fff', opacity: .6 })); q.append(b); }
+          for (let i = 0; i < ns; i++) { const row = Math.floor(i / 5), n = Math.min(5, ns - row * 5), sx = ((i % 5) - (n - 1) / 2) * 27, sy = 34 + row * 27, hot = i >= ns - hotS; const b = s('g', { opacity: hot ? fade : 1 }); b.append(s('line', { x1: sx * .5, x2: sx, y1: 12, y2: sy - 8, stroke: '#4c6071', 'stroke-width': 1.6 }), s('path', { d: `M${sx - 5},${sy - 9} h10 q8,8 6,17 q-11,6 -22,0 q-2,-9 6,-17 Z`, fill: D3.cyl('#4d74b8'), stroke: hot ? '#fff' : 'none', 'stroke-width': 3 })); q.append(b); }
           q.append(s('g', { filter: 'url(#jm-sh)' }, s('path', { d: 'M-32,-14 H32 L26,14 H-26 Z', fill: D3.face('#b9803f') }), s('rect', { x: -35, y: -18, width: 70, height: 8, rx: 4, fill: D3.face('#e0a860') })), s('path', { d: 'M-28,-2 H28', stroke: '#7a4a1c', 'stroke-width': 2, opacity: .6 }));
         };
         let a = 1, b = -3, guess = 0, stp = 0; const done = new Set(), log = [];
@@ -497,14 +497,14 @@
       const A = animator();
       const film = (box) => {
         const W = 980, HH = 372, X = (v) => 490 + v * 34, TX = (t) => 490 + t * 88, svg = M.svg(W, HH), bg = s('g'), gh = s('g'), rb = s('g'), tl = s('g'); svg.append(bg, gh, rb, tl);
-        bg.append(s('rect', { width: W, height: HH, fill: '#1c2631' }), s('rect', { x: 14, y: 12, width: 952, height: 236, rx: 12, fill: D3.face('#e9dcc4') }), s('path', { d: 'M14,158 H966 V236 Q966,248 954,248 H26 Q14,248 14,236 Z', fill: D3.face('#b99667') }));
+        bg.append(s('rect', { width: W, height: HH, fill: '#1c2631' }), s('rect', { x: 14, y: 12, width: 952, height: 236, rx: 12, fill: D3.face('#cae1f1') }), s('path', { d: 'M14,158 H966 V236 Q966,248 954,248 H26 Q14,248 14,236 Z', fill: D3.face('#b99667') }));
         [120, 300, 680, 860].forEach((x) => bg.append(D3.box(x - 34, 52, 68, 104, 8, '#8fa9b8'), s('circle', { cx: x + 22, cy: 108, r: 4.5, fill: D3.ball('#f0c45a') })));
         bg.append(s('line', { x1: 40, x2: 940, y1: 196, y2: 196, stroke: '#5a3a1e', 'stroke-width': 3 })); for (let v = -12; v <= 12; v++) { bg.append(s('line', { x1: X(v), x2: X(v), y1: v % 3 ? 191 : 186, y2: v % 3 ? 201 : 206, stroke: v ? '#5a3a1e' : '#cf3f34', 'stroke-width': v ? 2.5 : 5 })); if (v % 3 === 0) T(bg, X(v), 230, sg(v), { m: 1, sz: 21, c: v ? INK : '#8f1d12' }); }
         T(bg, 34, 40, '왼쪽 (−)', { m: 1, sz: 19, a: 'start', c: BLUE }); T(bg, 946, 40, '오른쪽 (+)', { m: 1, sz: 19, a: 'end', c: ORG });
         bg.append(s('rect', { x: 100, y: 296, width: 780, height: 12, rx: 6, fill: '#46586a' })); for (let t = -4; t <= 4; t++) { bg.append(s('line', { x1: TX(t), x2: TX(t), y1: 290, y2: 314, stroke: t ? '#9fb2c2' : '#ffd46b', 'stroke-width': 3 })); T(bg, TX(t), 346, t === 0 ? '0초' : sg(t) + '초', { m: 1, sz: 19, c: t ? '#dfe9f1' : '#ffd46b' }); }
         T(bg, 58, 309, '되감기', { m: 1, sz: 18, c: '#a8c8ff' }); T(bg, 922, 309, '재생', { m: 1, sz: 18, c: '#ffc49a' });
         let v = -3, t = -2, now = 0, ans = null, lock = false; const cell = {};
-        const bot = () => { M.clear(rb); const d = v < 0 ? -1 : 1, g = s('g', { transform: `translate(${X(v * now)},186) scale(${d},1)` }); g.append(D3.shadow(0, 10, 36, 6, .4), s('circle', { cx: -17, cy: 3, r: 8, fill: D3.ball('#3a3f48') }), s('circle', { cx: 17, cy: 3, r: 8, fill: D3.ball('#3a3f48') }), s('path', { d: 'M-31,1 V-16 Q-31,-38 0,-38 T31,-16 V1 Z', fill: D3.ball('#2fb0a0'), filter: 'url(#jm-sh)' }), s('rect', { x: 2, y: -28, width: 25, height: 13, rx: 6, fill: '#12303a' }), s('circle', { cx: 11, cy: -21.5, r: 3, fill: '#9ff7e4', 'data-d3': 1 }), s('circle', { cx: 20, cy: -21.5, r: 3, fill: '#9ff7e4', 'data-d3': 1 }), s('line', { x1: -10, x2: -14, y1: -36, y2: -54, stroke: '#38505a', 'stroke-width': 3 }), s('circle', { cx: -14, cy: -56, r: 5, fill: D3.ball('#ef6a55') })); rb.append(g); T(rb, X(v * now), 118, `${v > 0 ? '오른쪽으로' : '왼쪽으로'} 가는 로봇`, { m: 1, sz: 18, halo: '#e9dcc4' }).setAttribute('x', cl(X(v * now), 120, 860)); knob.setAttribute('transform', `translate(${TX(now)},302)`); };
+        const bot = () => { M.clear(rb); const d = v < 0 ? -1 : 1, g = s('g', { transform: `translate(${X(v * now)},186) scale(${d},1)` }); g.append(D3.shadow(0, 10, 36, 6, .4), s('circle', { cx: -17, cy: 3, r: 8, fill: D3.ball('#3a3f48') }), s('circle', { cx: 17, cy: 3, r: 8, fill: D3.ball('#3a3f48') }), s('path', { d: 'M-31,1 V-16 Q-31,-38 0,-38 T31,-16 V1 Z', fill: D3.ball('#2fb0a0'), filter: 'url(#jm-sh)' }), s('rect', { x: 2, y: -28, width: 25, height: 13, rx: 6, fill: '#12303a' }), s('circle', { cx: 11, cy: -21.5, r: 3, fill: '#9ff7e4', 'data-d3': 1 }), s('circle', { cx: 20, cy: -21.5, r: 3, fill: '#9ff7e4', 'data-d3': 1 }), s('line', { x1: -10, x2: -14, y1: -36, y2: -54, stroke: '#38505a', 'stroke-width': 3 }), s('circle', { cx: -14, cy: -56, r: 5, fill: D3.ball('#ef6a55') })); rb.append(g); T(rb, X(v * now), 118, `${v > 0 ? '오른쪽으로' : '왼쪽으로'} 가는 로봇`, { m: 1, sz: 18, halo: '#cae1f1' }).setAttribute('x', cl(X(v * now), 120, 860)); knob.setAttribute('transform', `translate(${TX(now)},302)`); };
         const knob = s('g', { class: 'handle' }, s('circle', { r: 20, fill: '#fff', opacity: .01, 'data-d3': 1 }), s('circle', { r: 15, class: 'handle', fill: 'url(#jm-ball-w)', stroke: '#f0b429', 'stroke-width': 4 })); tl.append(knob);
         const res = h('div', { class: 'm2-res' }), pk = h('div', { class: 'ctrls m2-c' }), tb = h('table', { class: 'm2-tb' }), pat = h('div');
         const seek = (x) => { now = cl(x, -4, 4); bot(); };
@@ -567,7 +567,7 @@
           M.clear(g); const [a, b] = OP[k], n = len * b, w = U1 / b, y = 92, hh = 64;
           g.append(D3.shadow(x0 + len * U1 / 2, y + hh + 16, len * U1 / 2, 8, .3)); const lb = [];
           if (stp < 2) g.append(s('path', { d: `M${x0},${y} l7,-6 h${len * U1} l-7,6 Z`, fill: '#ffd6dc' }), s('rect', { x: x0, y, width: len * U1, height: hh, fill: D3.face('#ef6a7e'), filter: 'url(#jm-sh)' }));
-          else { const q = Math.floor(n / a), rest = n - q * a; for (let i = 0; i < q + (rest ? 1 : 0); i++) { const m = i < q ? a : rest, dy = p * (i % 2 ? 7 : -7), gx = x0 + i * a * w; g.append(s('rect', { x: gx + 1.5, y: y + dy, width: m * w - 3, height: hh, rx: 4, fill: D3.face(i < q ? COL[i % 6] : '#b9ad9c'), filter: 'url(#jm-sh)' }), s('rect', { x: gx + 3, y: y + dy + 5, width: Math.max(0, m * w - 6), height: 9, rx: 4, fill: '#fff', opacity: .35 })); if (m * w > 24) lb.push([gx + m * w / 2, y + dy + 44, i < q ? i + 1 : '남음', { sz: i < q ? 24 : 18, c: '#fff', halo: i < q ? M.mixColor(COL[i % 6], '#000000', .12) : '#8d8375' }]); } }
+          else { const q = Math.floor(n / a), rest = n - q * a; for (let i = 0; i < q + (rest ? 1 : 0); i++) { const m = i < q ? a : rest, dy = p * (i % 2 ? 7 : -7), gx = x0 + i * a * w; g.append(s('rect', { x: gx + 1.5, y: y + dy, width: m * w - 3, height: hh, rx: 4, fill: D3.face(i < q ? COL[i % 6] : '#a0b1c0'), filter: 'url(#jm-sh)' }), s('rect', { x: gx + 3, y: y + dy + 5, width: Math.max(0, m * w - 6), height: 9, rx: 4, fill: '#fff', opacity: .35 })); if (m * w > 24) lb.push([gx + m * w / 2, y + dy + 44, i < q ? i + 1 : '남음', { sz: i < q ? 24 : 18, c: '#fff', halo: i < q ? M.mixColor(COL[i % 6], '#000000', .12) : '#798793' }]); } }
           if (stp >= 1) for (let i = 1; i < n; i++) g.append(s('line', { x1: x0 + i * w, x2: x0 + i * w, y1: y + 6, y2: y + 6 + (hh - 12) * (stp === 1 ? p : 1), stroke: '#fff', 'stroke-width': 2, 'stroke-dasharray': '5 4', opacity: .85 }));
           lb.forEach((l) => T(g, ...l));
           g.append(s('path', { d: `M${x0 - 14},208 l9,-7 h908 l-9,7 Z`, fill: '#ffe9ae' }), s('rect', { x: x0 - 14, y: 208, width: 908, height: 46, rx: 3, fill: D3.face('#f3c969'), filter: 'url(#jm-sh)' }));

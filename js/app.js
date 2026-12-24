@@ -53,7 +53,7 @@
     else if (e.key === 'Escape') document.body.classList.remove('nav-open');
   });
 
-  /* ---------- 금빛 반짝이 (끄기/저사양 배려) ---------- */
+  /* ---------- 떠다니는 구름과 종이비행기 (끄기/저사양 배려) ---------- */
   const lowSpec = (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 4) || (navigator.deviceMemory && navigator.deviceMemory <= 4);
   let fxOn = LS.get('jm-fx', !lowSpec);
   const fxBtn = document.getElementById('fxBtn');
@@ -62,37 +62,46 @@
     const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (!cv || reduce) return { set() {}, mode() {} };
     const ctx = cv.getContext('2d');
-    let W, H, dpr, raf = 0, last = 0, busy = false, count = 42; const ps = [];
-    const size = () => { dpr = Math.min(1.5, devicePixelRatio || 1); W = cv.width = innerWidth * dpr; H = cv.height = innerHeight * dpr; };
+    let W, H, dpr, raf = 0, last = 0, busy = false, home = true;
+    const size = () => { dpr = Math.min(1.25, devicePixelRatio || 1); W = cv.width = innerWidth * dpr; H = cv.height = innerHeight * dpr; };
     size(); addEventListener('resize', size);
-    for (let i = 0; i < 42; i++) ps.push({ x: Math.random(), y: Math.random(), r: .6 + Math.random() * 1.6, vy: .00012 + Math.random() * .0003, vx: (Math.random() - .5) * .0001, t: Math.random() * 6.28, sp: .02 + Math.random() * .04 });
-    /* 미리 그려 둔 빛 점 하나를 복사해서 쓰면 매 프레임 그라디언트를 만들 필요가 없다 */
-    const dot = document.createElement('canvas'); dot.width = dot.height = 32; const dc = dot.getContext('2d'); const g = dc.createRadialGradient(16, 16, 0, 16, 16, 16); g.addColorStop(0, 'rgba(243,213,146,1)'); g.addColorStop(1, 'rgba(243,213,146,0)'); dc.fillStyle = g; dc.fillRect(0, 0, 32, 32);
+    const cloud = new Image(); cloud.src = 'assets/bg/cloud.webp';
+    const cl = [[.1, .13, .62], [.5, .24, .4], [.8, .5, .7], [.3, .5, .34], [.66, .72, .5]].map(([x, y, s]) => ({ x, y, s, v: .00006 + s * .00007 }));
+    const pl2 = { t: -.15 };
+    const trail = [];
+    function plane() {
+      pl2.t += .0021; if (pl2.t > 1.5) { pl2.t = -.12; trail.length = 0; }
+      const t = pl2.t; if (t > 1.15) return;
+      const at = (u) => [u * W, H * (.8 - .62 * u) + Math.sin(u * 9) * H * .06], p = at(t), q = at(t + .01), a = Math.atan2(q[1] - p[1], q[0] - p[0]), z = 15 * dpr;
+      trail.push(p); if (trail.length > 70) trail.shift();
+      ctx.strokeStyle = 'rgba(255,255,255,.75)'; ctx.lineWidth = 2.2 * dpr; ctx.lineCap = 'round'; ctx.setLineDash([2 * dpr, 9 * dpr]); ctx.lineDashOffset = 0;
+      ctx.beginPath(); for (let i = trail.length - 6; i >= 0; i--) i === trail.length - 6 ? ctx.moveTo(trail[i][0], trail[i][1]) : ctx.lineTo(trail[i][0], trail[i][1]); ctx.stroke(); ctx.setLineDash([]);
+      ctx.save(); ctx.translate(p[0], p[1]); ctx.rotate(a);
+      ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.moveTo(1.5 * z, 0); ctx.lineTo(-1.2 * z, -.95 * z); ctx.lineTo(-.7 * z, -.08 * z); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = '#d3eafc'; ctx.beginPath(); ctx.moveTo(1.5 * z, 0); ctx.lineTo(-.7 * z, -.08 * z); ctx.lineTo(-.95 * z, .72 * z); ctx.closePath(); ctx.fill();
+      ctx.restore();
+    }
     function loop(ts) {
       raf = requestAnimationFrame(loop);
       if (busy || ts - last < 33) return; /* 30fps로 충분 */
       last = ts; ctx.clearRect(0, 0, W, H);
-      for (let k = 0; k < count; k++) {
-        const p = ps[k]; p.y -= p.vy; p.x += p.vx; p.t += p.sp;
-        if (p.y < -0.02) { p.y = 1.02; p.x = Math.random(); }
-        ctx.globalAlpha = .25 + .55 * (0.5 + 0.5 * Math.sin(p.t));
-        const s = p.r * dpr * 8; ctx.drawImage(dot, p.x * W - s / 2, p.y * H - s / 2, s, s);
-      }
+      cl.forEach((c, i) => { c.x += c.v; const w = 330 * c.s * dpr, x = c.x * (W + w) - w; if (c.x > 1) c.x = 0; if (!home && i > 2) return; if (!cloud.complete || !cloud.naturalWidth) return; ctx.globalAlpha = home ? .82 : .6; ctx.drawImage(cloud, x, c.y * H, w, w * .477); });
+      ctx.globalAlpha = 1; if (home) plane();
     }
     /* 활동을 조작하는 동안에는 잠깐 멈춤 */
     addEventListener('pointerdown', (e) => { if (e.target.closest('.stage')) { busy = true; } });
     addEventListener('pointerup', () => { busy = false; });
     return {
       set(on) { cancelAnimationFrame(raf); raf = 0; ctx.clearRect(0, 0, W, H); cv.style.display = on ? '' : 'none'; if (on) raf = requestAnimationFrame(loop); },
-      mode(m) { count = m === 'home' ? 42 : 16; },
+      mode(m) { home = m === 'home'; if (!home) { pl2.t = -.12; trail.length = 0; } },
     };
   })();
-  const applyFx = () => { document.body.classList.toggle('lite', !fxOn); fx.set(fxOn); fxBtn.classList.toggle('off', !fxOn); fxBtn.title = fxOn ? '반짝이 끄기 (느린 컴퓨터용)' : '반짝이 켜기'; fxBtn.textContent = fxOn ? '✦ 반짝이' : '✧ 반짝이 꺼짐'; };
+  const applyFx = () => { document.body.classList.toggle('lite', !fxOn); fx.set(fxOn); fxBtn.classList.toggle('off', !fxOn); fxBtn.title = fxOn ? '움직이는 구름 끄기 (느린 컴퓨터용)' : '움직이는 구름 켜기'; fxBtn.textContent = fxOn ? '구름 효과' : '구름 꺼짐'; };
   fxBtn.onclick = () => { fxOn = !fxOn; LS.set('jm-fx', fxOn); applyFx(); };
   applyFx();
 
   /* ---------- 마우스를 따라 기울어지는 카드 (입체감) ---------- */
-  const TILT = '.ucard, .hero-art .frame, .scene, .plbox';
+  const TILT = '.ucard-wrap, .hero-art .frame';
   let tiltEl = null;
   document.addEventListener('pointermove', (e) => {
     if (e.pointerType !== 'mouse' || document.body.classList.contains('lite')) return;
@@ -101,8 +110,8 @@
     if (!el) return;
     tiltEl = el;
     const r = el.getBoundingClientRect(), px = (e.clientX - r.left) / r.width - .5, py = (e.clientY - r.top) / r.height - .5;
-    const k = el.matches('.hero-art .frame') ? 10 : el.matches('.ucard') ? 7 : 2.5;
-    el.style.transform = 'perspective(900px) rotateX(' + (-py * k).toFixed(2) + 'deg) rotateY(' + (px * k).toFixed(2) + 'deg) translateZ(0)' + (el.matches('.ucard') ? ' translateY(-3px)' : '');
+    const k = el.matches('.hero-art .frame') ? 6 : 2.5;
+    el.style.transform = 'perspective(900px) rotateX(' + (-py * k).toFixed(2) + 'deg) rotateY(' + (px * k).toFixed(2) + 'deg) translateZ(0)' + (el.matches('.ucard-wrap') ? ' translateY(-3px)' : ' rotate(2deg)');
   }, { passive: true });
   document.addEventListener('pointerleave', () => { if (tiltEl) { tiltEl.style.transform = ''; tiltEl = null; } });
 
@@ -112,7 +121,7 @@
 
   function route() {
     if (cleanup) { try { cleanup(); } catch (e) { console.error(e); } cleanup = null; }
-    document.body.classList.remove('nav-open');
+    document.body.classList.remove('nav-open', 'sub-page');
     const parts = location.hash.replace(/^#\/?/, '').split('/').filter(Boolean);
     window.scrollTo(0, 0);
     if (parts[0] === 'play' && parts[1] === 'snow' && M.snowClient) {
@@ -153,7 +162,7 @@
   function toolPage(name, page) {
     const tp = page || M.toolPages[name];
     curAct = null; renderPlBar(); fx.mode('unit');
-    document.body.classList.remove('in-unit');
+    document.body.classList.remove('in-unit'); document.body.classList.add('sub-page');
     document.title = tp.title + ' | 주영쌤, 매쓰 주세요';
     crumbs.innerHTML = '';
     crumbs.append(h('a', { href: '#/' }, '홈'), h('span', { class: 'sep' }, '›'), page ? null : h('span', null, '수업 도구'), page ? null : h('span', { class: 'sep' }, '›'), h('b', null, tp.title));
@@ -238,18 +247,18 @@
           h('div', { class: 'hero-text' },
             h('span', { class: 'eyebrow' }, '중학교 수학 · 수업용 활동 모음'),
             h('h1', { html: '주영쌤,<br><em>매쓰</em> 주세요<span class="star">✦</span>' }),
-            h('p', { class: 'lead', html: '수술실에는 <b>메스</b>, 수학 시간에는 <b>매쓰</b>.<br>생활 속 장면에서 직접 만지고 맞혀 보며 개념을 발견하는 시간.' }),
+            h('div', { class: 'hero-paper' }, h('p', { class: 'lead', html: '수술실에는 <b>메스</b>, 수학 시간에는 <b>매쓰</b>.<br>생활 속 장면에서 직접 만지고 맞혀 보며 개념을 발견하는 시간.' }),
             h('div', { class: 'gpick', role: 'group', 'aria-label': '학년 선택' },
               h('div', { class: 'gpick-t' }, '몇 학년 수업인가요?'),
               h('div', { class: 'gpick-row' }, M.grades.map((x) => { const us = M.gradeUnits(x.g), on = x.g === M.grade; return h('button', { class: 'gcard' + (on ? ' on' : ''), 'aria-pressed': on ? 'true' : 'false', onclick: () => { M.setGrade(x.g); if (location.hash === '#/g' + x.g) { const y = scrollY; home(); scrollTo(0, y); } else location.hash = '#/g' + x.g; } },
-                h('b', { class: 'gnum' }, x.g), h('span', { class: 'gtx' }, h('strong', null, x.name), h('small', null, us[0].no + '~' + us[us.length - 1].no + '단원 · 활동 ' + M.gradeActs(x.g).length + '개')), h('i', { class: 'gck', 'aria-hidden': 'true' }, on ? '✓' : '')); }))),
+                h('b', { class: 'gnum' }, x.g), h('span', { class: 'gtx' }, h('strong', null, x.short), h('small', null, us[0].no + '~' + us[us.length - 1].no + '단원'), h('small', null, '활동 ' + M.gradeActs(x.g).length + '개')), h('i', { class: 'gck', 'aria-hidden': 'true' }, on ? '✓' : '')); }))),
             h('ul', { class: 'hero-info' },
               h('li', null, h('b', null, '교과'), '미래엔 ' + gi.book + ' · ' + gus[0].no + '~' + gus[gus.length - 1].no + '단원'),
               h('li', null, h('b', null, '활동'), '조작 · 게임 · 단계 풀이 · 퀴즈 ' + total + '개'),
               h('li', null, h('b', null, '사용'), '로그인 없이, 인터넷이 끊겨도 바로 수업에')),
             h('div', { class: 'hero-cta' },
               h('a', { class: 'btn primary lg', href: pl.length ? hrefOf(pl[0]) : '#/' + gus[0].id }, pl.length ? '오늘 수업 시작하기' : gi.short + ' Ⅰ단원부터 시작하기'),
-              h('a', { class: 'btn lg', href: '#units', onclick: (e) => { e.preventDefault(); document.getElementById('units').scrollIntoView({ behavior: 'smooth' }); } }, '단원 고르기'))),
+              h('a', { class: 'btn lg', href: '#units', onclick: (e) => { e.preventDefault(); document.getElementById('units').scrollIntoView({ behavior: 'smooth' }); } }, '단원 고르기')))),
           h('div', { class: 'hero-art' }, h('div', { class: 'frame' }, h('img', { src: 'assets/poster.jpg', alt: '수학 기호를 든 의사들이 병원 복도를 걷는 포스터: 주영쌤, 매쓰 주세요', width: 1024, height: 1024, decoding: 'async' }))))),
       h('section', { class: 'today' }, plBox),
       M.searchBox ? h('section', { class: 'home-search' }, M.searchBox({ hint: false, onPl: () => { drawPlBox(); drawCards(); } }).el) : null,
@@ -272,7 +281,7 @@
     const ar = area(u.area);
     document.title = plain(M.gradeInfo(u.grade).short + ' ' + u.no + '. ' + u.title + ' · ' + act.title) + ' | 주영쌤, 매쓰 주세요';
     crumbs.innerHTML = '';
-    crumbs.append(h('a', { href: '#/' }, '홈'), h('span', { class: 'sep' }, '›'), h('a', { href: '#/g' + u.grade }, M.gradeInfo(u.grade).short), h('span', { class: 'sep' }, '›'), h('span', { style: { color: ar.color } }, ar.name), h('span', { class: 'sep' }, '›'), h('b', null, u.no + '. ' + u.title));
+    crumbs.append(h('a', { href: '#/' }, '홈'), h('span', { class: 'sep' }, '›'), h('a', { href: '#/g' + u.grade }, M.gradeInfo(u.grade).short), h('span', { class: 'sep' }, '›'), h('span', { style: { color: ar.color, fontWeight: 700 } }, ar.name), h('span', { class: 'sep' }, '›'), h('b', null, u.no + '. ' + u.title));
 
     const nav = h('aside', { class: 'side', id: 'side' });
     nav.append(h('div', { class: 'side-head', style: { '--ac': ar.color } }, h('div', { class: 'side-no' }, u.no), h('div', null, h('div', { class: 'side-t' }, u.title), h('div', { class: 'side-p' }, M.gradeInfo(u.grade).short + ' · 교과서 ' + u.pages))));

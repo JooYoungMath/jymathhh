@@ -2,7 +2,7 @@
 (function () {
   const { h, s } = M;
   const fr = M.fr, L = M.liveApps, S = (x) => M.safeHTML(x), mn = (v) => M.minus(String(v));
-  const INK = '#2a1d14', SUB = '#7d6a52', GOLD = '#d99a2b', BLUE = '#2f6fed', ORANGE = '#dd7420', GREEN = '#12a36d', RED = '#e5484d';
+  const INK = '#112135', SUB = '#587186', GOLD = '#d99a2b', BLUE = '#2f6fed', ORANGE = '#dd7420', GREEN = '#12a36d', RED = '#e5484d';
   const nameOf = (c) => (c ? c.name || '학생 ' + c.no : '나간 학생');
   const fmtT = (sec) => Math.floor(sec / 60) + ':' + String(Math.floor(sec % 60)).padStart(2, '0');
   const rec = (o) => { try { M.rec && M.rec.add(o); } catch (e) {} };
@@ -16,25 +16,25 @@
 
   /* 캔버스 그리기 도우미 */
   const ball = (c, x, y, r, col, ring) => {
-    c.save(); c.fillStyle = 'rgba(42,26,12,.22)'; c.beginPath(); c.ellipse(x + r * .12, y + r * .95, r * .85, r * .28, 0, 0, 7); c.fill();
+    c.save(); c.fillStyle = 'rgba(13,30,53,.22)'; c.beginPath(); c.ellipse(x + r * .12, y + r * .95, r * .85, r * .28, 0, 0, 7); c.fill();
     const g = c.createRadialGradient(x - r * .35, y - r * .4, r * .1, x, y, r * 1.05); g.addColorStop(0, M.mixColor(col, '#ffffff', .72)); g.addColorStop(.45, col); g.addColorStop(1, M.mixColor(col, '#000000', .36));
     c.fillStyle = g; c.beginPath(); c.arc(x, y, r, 0, 7); c.fill();
     if (ring) { c.lineWidth = Math.max(2, r * .2); c.strokeStyle = ring; c.stroke(); }
     c.restore();
   };
-  const paper = (c, W, H) => { const g = c.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#fffefa'); g.addColorStop(1, '#fbf3e2'); c.fillStyle = g; c.fillRect(0, 0, W, H); };
+  const paper = (c, W, H) => { const g = c.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#fefefd'); g.addColorStop(1, '#eaf6fe'); c.fillStyle = g; c.fillRect(0, 0, W, H); };
   /* 가운데가 원점인 좌표평면 */
   const plane = (c, W, H, X, Y, rx, ry, fs) => {
-    paper(c, W, H); c.strokeStyle = '#eadfca'; c.lineWidth = 1.2;
+    paper(c, W, H); c.strokeStyle = '#cfe4f2'; c.lineWidth = 1.2;
     for (let i = -rx; i <= rx; i++) { c.beginPath(); c.moveTo(X(i), 0); c.lineTo(X(i), H); c.stroke(); }
     for (let i = -ry; i <= ry; i++) { c.beginPath(); c.moveTo(0, Y(i)); c.lineTo(W, Y(i)); c.stroke(); }
-    c.strokeStyle = '#7f6d54'; c.lineWidth = 3; c.beginPath(); c.moveTo(0, Y(0)); c.lineTo(W, Y(0)); c.moveTo(X(0), 0); c.lineTo(X(0), H); c.stroke();
+    c.strokeStyle = '#5a7389'; c.lineWidth = 3; c.beginPath(); c.moveTo(0, Y(0)); c.lineTo(W, Y(0)); c.moveTo(X(0), 0); c.lineTo(X(0), H); c.stroke();
     ticks(c, W, H, X, Y, rx, ry, fs);
   };
   /* 눈금 글자: 직선을 그린 뒤 한 번 더 불러 글자가 가려지지 않게 한다 */
   const ticks = (c, W, H, X, Y, rx, ry, fs) => {
-    const put = (t, x, y) => { c.lineJoin = 'round'; c.lineWidth = fs * .3; c.strokeStyle = '#fdf7ea'; c.strokeText(t, x, y); c.fillText(t, x, y); };
-    c.fillStyle = '#5c4b36'; c.font = '700 ' + fs + 'px Pretendard, sans-serif'; c.textAlign = 'center';
+    const put = (t, x, y) => { c.lineJoin = 'round'; c.lineWidth = fs * .3; c.strokeStyle = '#f1f9fe'; c.strokeText(t, x, y); c.fillText(t, x, y); };
+    c.fillStyle = '#3b5164'; c.font = '700 ' + fs + 'px Pretendard, sans-serif'; c.textAlign = 'center';
     for (let i = -rx; i <= rx; i++) if (i && (fs > 18 || i % 2 === 0) && X(i) > fs && X(i) < W - fs) put(mn(i), X(i), Y(0) + fs * 1.2);
     c.textAlign = 'right'; for (let i = -ry; i <= ry; i++) if (i && (fs > 18 || i % 2 === 0) && Y(i) > fs && Y(i) < H - fs * .4) put(mn(i), X(0) - fs * .4, Y(i) + fs * .36);
     put('O', X(0) - fs * .4, Y(0) + fs * 1.2);
@@ -103,7 +103,7 @@
     const svg = M.s('svg', { viewBox: `0 0 ${W} ${H}`, class: 'g2l-tri' }); M.d3.ensure();
     const d = 'M' + P.map((p) => p.map((v) => v.toFixed(1)).join(',')).join('L') + 'Z';
     svg.append(s('path', { d, transform: 'translate(3,7)', fill: '#5b3d1c', opacity: .28, filter: 'url(#jm-blur)' }), s('path', { d, transform: 'translate(0,4)', fill: '#a8672c' }), s('path', { d, fill: M.d3.face('#f0bf74'), stroke: '#8a5626', 'stroke-width': 2.5, 'stroke-linejoin': 'round' }));
-    const lab = (x, y, tx) => svg.append(s('text', { x, y: y + 7, 'text-anchor': 'middle', 'font-size': 21, 'font-weight': 800, fill: INK, stroke: '#fffdf7', 'stroke-width': 4, 'paint-order': 'stroke', text: tx }));
+    const lab = (x, y, tx) => svg.append(s('text', { x, y: y + 7, 'text-anchor': 'middle', 'font-size': 21, 'font-weight': 800, fill: INK, stroke: '#fcfdfe', 'stroke-width': 4, 'paint-order': 'stroke', text: tx }));
     const side = (i, j, tx) => { const mxx = (P[i][0] + P[j][0]) / 2, myy = (P[i][1] + P[j][1]) / 2; let nx = -(P[j][1] - P[i][1]), ny = P[j][0] - P[i][0]; const n = Math.hypot(nx, ny) || 1; nx /= n; ny /= n; if ((mxx + nx - G[0]) ** 2 + (myy + ny - G[1]) ** 2 < (mxx - G[0]) ** 2 + (myy - G[1]) ** 2) { nx = -nx; ny = -ny; } lab(mxx + nx * 22, myy + ny * 18, tx); };
     const ang = (i, tx) => { const [u, v] = [0, 1, 2].filter((m) => m !== i).map((m) => { const dx = P[m][0] - P[i][0], dy = P[m][1] - P[i][1], n = Math.hypot(dx, dy); return [dx / n, dy / n]; }); const r = 19; const cr = u[0] * v[1] - u[1] * v[0]; svg.append(s('path', { d: `M${P[i][0] + u[0] * r},${P[i][1] + u[1] * r}A${r},${r} 0 0 ${cr > 0 ? 1 : 0} ${P[i][0] + v[0] * r},${P[i][1] + v[1] * r}`, fill: 'none', stroke: '#c2410c', 'stroke-width': 3 })); const ox = P[i][0] - G[0], oy = P[i][1] - G[1], n = Math.hypot(ox, oy) || 1; lab(P[i][0] + ox / n * 25, P[i][1] + oy / n * 20, tx); };
     const u = (v) => String(v).slice(0, 4);
@@ -296,21 +296,21 @@
         if (!dirty && !anim) return; dirty = false;
         const c = cv.getContext('2d'), W = 1240, H = 420, X = (x) => W / 2 + x * 88, y0 = 330; paper(c, W, H);
         /* 나무 받침대 */
-        const g = c.createLinearGradient(0, y0 - 8, 0, y0 + 34); g.addColorStop(0, '#e7bd80'); g.addColorStop(.35, '#c98d4a'); g.addColorStop(1, '#7c4d20'); c.fillStyle = 'rgba(42,26,12,.18)'; c.beginPath(); c.ellipse(W / 2, y0 + 44, 590, 14, 0, 0, 7); c.fill(); c.fillStyle = g; c.beginPath(); c.roundRect(26, y0 - 8, W - 52, 42, 14); c.fill(); c.fillStyle = 'rgba(255,255,255,.35)'; c.fillRect(40, y0 - 5, W - 80, 4);
+        const g = c.createLinearGradient(0, y0 - 8, 0, y0 + 34); g.addColorStop(0, '#e7bd80'); g.addColorStop(.35, '#c98d4a'); g.addColorStop(1, '#7c4d20'); c.fillStyle = 'rgba(13,30,53,.18)'; c.beginPath(); c.ellipse(W / 2, y0 + 44, 590, 14, 0, 0, 7); c.fill(); c.fillStyle = g; c.beginPath(); c.roundRect(26, y0 - 8, W - 52, 42, 14); c.fill(); c.fillStyle = 'rgba(255,255,255,.35)'; c.fillRect(40, y0 - 5, W - 80, 4);
         c.font = '800 28px Pretendard, sans-serif'; c.textAlign = 'center';
         for (let i = -6; i <= 6; i++) { c.strokeStyle = '#4a2d12'; c.lineWidth = 3; c.beginPath(); c.moveTo(X(i), y0 - 8); c.lineTo(X(i), y0 + 6); c.stroke(); c.fillStyle = INK; c.fillText(mn(i), X(i), y0 + 76); }
         if (st.q && st.sol) {
           const q = st.q, right = q.dir === '>' || q.dir === '≥', inc = q.dir === '≤' || q.dir === '≥', x0 = X(q.c), x1 = right ? W - 34 : 34, yy = 34;
           c.strokeStyle = RED; c.lineWidth = 8; c.lineCap = 'round'; c.beginPath(); c.moveTo(x0, yy); c.lineTo(x1 + (right ? -14 : 14), yy); c.stroke(); c.beginPath(); c.moveTo(x1 + (right ? -18 : 18), yy - 13); c.lineTo(x1, yy); c.lineTo(x1 + (right ? -18 : 18), yy + 13); c.stroke();
           c.setLineDash([7, 8]); c.lineWidth = 2.5; c.beginPath(); c.moveTo(x0, yy); c.lineTo(x0, y0 - 8); c.stroke(); c.setLineDash([]);
-          c.beginPath(); c.arc(x0, yy, 13, 0, 7); c.fillStyle = inc ? RED : '#fffdf7'; c.fill(); c.lineWidth = 5; c.stroke();
+          c.beginPath(); c.arc(x0, yy, 13, 0, 7); c.fillStyle = inc ? RED : '#fcfdfe'; c.fill(); c.lineWidth = 5; c.stroke();
         }
         const col = {}; st.nums.forEach((n, cid) => { (col[n] = col[n] || []).push(cid); });
         Object.entries(col).forEach(([n, ids]) => { const r = ids.length > 5 ? 20 : ids.length > 3 ? 26 : 31, gap = r * 2 + 4; ids.forEach((cid, k) => {
           const x = X(+n), y = y0 - 10 - r - k * gap, l = lit.get(cid) || 0, v = st.ans.get(cid), cl = api.clients.get(cid);
           if (l > .02) { const gg = c.createRadialGradient(x, y, r * .5, x, y, r * 1.75); gg.addColorStop(0, `rgba(255,196,60,${.6 * l})`); gg.addColorStop(1, 'rgba(255,196,60,0)'); c.fillStyle = gg; c.fillRect(x - r * 2, y - r * 2, r * 4, r * 4); }
           const wrong = st.rev && v != null && v !== (st.q.test(+n) ? 1 : 0);
-          ball(c, x, y, r, M.mixColor(v === 0 ? '#5f7f9f' : '#b9ad9b', '#f2a51e', l), wrong ? RED : null);
+          ball(c, x, y, r, M.mixColor(v === 0 ? '#5f7f9f' : '#a0b1c1', '#f2a51e', l), wrong ? RED : null);
           c.fillStyle = v === 0 ? '#fff' : INK; c.font = '800 ' + (r > 25 ? 15 : 12) + 'px Pretendard, sans-serif'; c.fillText(nameOf(cl).slice(0, 4), x, y + 5);
         }); });
       }
@@ -341,7 +341,7 @@
       cv.addEventListener('pointerdown', (e) => { if (!q) return; const r = cv.getBoundingClientRect(), x = Math.round(((e.clientX - r.left) / r.width * 660 - 330) / U), y = Math.round((330 - (e.clientY - r.top) / r.height * 660) / U); if (Math.abs(x) > R5 || Math.abs(y) > R5) return; pt = [x, y]; res = null; draw(); });
       function draw() {
         const c = cv.getContext('2d'); plane(c, 660, 660, X, Y, R5, R5, 22);
-        if (pt) { c.strokeStyle = '#c9b48f'; c.setLineDash([8, 7]); c.lineWidth = 2.5; c.beginPath(); c.moveTo(X(pt[0]), Y(0)); c.lineTo(X(pt[0]), Y(pt[1])); c.lineTo(X(0), Y(pt[1])); c.stroke(); c.setLineDash([]); ball(c, X(pt[0]), Y(pt[1]), 17, res ? (res.ok ? '#12a36d' : '#e5484d') : '#f2a51e'); }
+        if (pt) { c.strokeStyle = '#98bcd5'; c.setLineDash([8, 7]); c.lineWidth = 2.5; c.beginPath(); c.moveTo(X(pt[0]), Y(0)); c.lineTo(X(pt[0]), Y(pt[1])); c.lineTo(X(0), Y(pt[1])); c.stroke(); c.setLineDash([]); ball(c, X(pt[0]), Y(pt[1]), 17, res ? (res.ok ? '#12a36d' : '#e5484d') : '#f2a51e'); }
         eq.innerHTML = q ? q.eqs.map((t) => '<b>' + S(t) + '</b>').join('<br>') : '선생님이 식을 낼 때까지 기다려요';
         at.textContent = pt ? '(' + mn(pt[0]) + ', ' + mn(pt[1]) + ')' : '점을 눌러 자리를 골라요'; at.className = 'lv-ban' + (res && res.ok ? ' good' : '');
         go.disabled = !pt || !q; note.innerHTML = res ? S(res.why) : q ? (q.eqs.length > 1 ? '두 식을 모두 참이 되게 하는 점을 찾아요.' : '이 식을 참이 되게 하는 점을 하나 골라요. 친구와 다른 점이면 더 좋아요.') : '';
@@ -384,7 +384,7 @@
           if (st.mode < 2) st.pts.forEach((p) => { if (onL(st.sys.L[st.mode], p[0], p[1]) && !st.trail[st.mode].some((t) => t[0] === p[0] && t[1] === p[1])) st.trail[st.mode].push(p); });
           c.globalAlpha = .34; st.trail.forEach((t, i) => t.forEach((p) => ball(c, X(p[0]), Y(p[1]), 13, i ? ORANGE : BLUE))); c.globalAlpha = 1;
           const cnt = {}; st.pts.forEach((p) => { const k = p.join(); cnt[k] = (cnt[k] || 0) + 1; });
-          Object.entries(cnt).forEach(([k, n]) => { const [x, y] = k.split(',').map(Number), a = onL(st.sys.L[0], x, y), b = onL(st.sys.L[1], x, y); const col = st.mode === 2 ? (a && b ? '#f2a51e' : a ? BLUE : b ? ORANGE : '#a79b89') : (st.mode === 0 ? a : b) ? (st.mode ? ORANGE : BLUE) : '#a79b89'; const r = Math.min(30, 17 + n * 1.5); ball(c, X(x), Y(y), r, col); if (n > 1) { c.fillStyle = '#fff'; c.font = '800 19px Pretendard, sans-serif'; c.textAlign = 'center'; c.fillText(n, X(x), Y(y) + 7); } });
+          Object.entries(cnt).forEach(([k, n]) => { const [x, y] = k.split(',').map(Number), a = onL(st.sys.L[0], x, y), b = onL(st.sys.L[1], x, y); const col = st.mode === 2 ? (a && b ? '#f2a51e' : a ? BLUE : b ? ORANGE : '#8e9faf') : (st.mode === 0 ? a : b) ? (st.mode ? ORANGE : BLUE) : '#8e9faf'; const r = Math.min(30, 17 + n * 1.5); ball(c, X(x), Y(y), r, col); if (n > 1) { c.fillStyle = '#fff'; c.font = '800 19px Pretendard, sans-serif'; c.textAlign = 'center'; c.fillText(n, X(x), Y(y) + 7); } });
         }
         const ok = [...st.pts.values()].filter((p) => st.sys && judge(p[0], p[1]).ok).length;
         M.clear(side).append(sub(`찍은 학생 ${st.pts.size} / ${api.on.length}명`), h('div', { class: 'bg-r' }, h('b', null, ok + '명'), h('span', null, '식을 참이 되게 했어요')));
@@ -408,7 +408,7 @@
       let pushT = 0, lastS = 0; const push = () => { clearTimeout(pushT); pushT = setTimeout(() => { lastS = Date.now(); api.send({ t: 'v', a: st.a, b: st.b }); }, Math.max(0, 180 - (Date.now() - lastS))); };
       function draw() {
         eq.textContent = linEq(st.a, st.b); const c = cv.getContext('2d'), W = 600, U = W / 14, X = (x) => W / 2 + x * U, Y = (y) => W / 2 - y * U; plane(c, W, W, X, Y, 7, 7, 17);
-        c.lineCap = 'round'; c.strokeStyle = 'rgba(42,26,12,.2)'; c.lineWidth = 7; c.beginPath(); c.moveTo(X(-8), Y(-8 * st.a + st.b) + 5); c.lineTo(X(8), Y(8 * st.a + st.b) + 5); c.stroke(); c.strokeStyle = BLUE; c.beginPath(); c.moveTo(X(-8), Y(-8 * st.a + st.b)); c.lineTo(X(8), Y(8 * st.a + st.b)); c.stroke();
+        c.lineCap = 'round'; c.strokeStyle = 'rgba(13,30,53,.2)'; c.lineWidth = 7; c.beginPath(); c.moveTo(X(-8), Y(-8 * st.a + st.b) + 5); c.lineTo(X(8), Y(8 * st.a + st.b) + 5); c.stroke(); c.strokeStyle = BLUE; c.beginPath(); c.moveTo(X(-8), Y(-8 * st.a + st.b)); c.lineTo(X(8), Y(8 * st.a + st.b)); c.stroke();
         c.strokeStyle = '#c2410c'; c.lineWidth = 4; c.setLineDash([8, 6]); c.beginPath(); c.moveTo(X(0), Y(st.b)); c.lineTo(X(1), Y(st.b)); c.lineTo(X(1), Y(st.b + st.a)); c.stroke(); c.setLineDash([]); ticks(c, W, W, X, Y, 7, 7, 17); ball(c, X(0), Y(st.b), 12, '#e5484d');
       }
       const sa = mk('a', 'a', -3, 3, .5), sb = mk('b', 'b', -5, 5, 1); el.append(ban, eq, cv, sa.el, sb.el, h('div', { class: 'lv-note' }, '선생님 화면의 목표 직선과 똑같이 맞춰요. 빨간 점은 y절편, 점선 계단은 기울기예요.')); draw(); setTimeout(push, 300);
@@ -438,7 +438,7 @@
         const c = cv.getContext('2d'), W = 1100, H = 760, U = 47, X = (x) => W / 2 + x * U, Y = (y) => H / 2 - y * U; plane(c, W, H, X, Y, 11, 8, 20); c.lineCap = 'round';
         const ln = (a, b, col, w, al) => { c.globalAlpha = al; c.strokeStyle = col; c.lineWidth = w; c.beginPath(); c.moveTo(X(-13), Y(-13 * a + b)); c.lineTo(X(13), Y(13 * a + b)); c.stroke(); c.globalAlpha = 1; };
         let i = 0; api.clients.forEach((cl, cid) => { const v = st.vals.get(cid), k = i++; if (v && cl.on) ln(v.a, v.b, st.ok.includes(cid) ? GREEN : COL[k % COL.length], 4, .42); });
-        if (st.tgt && st.reveal) { c.save(); c.shadowColor = 'rgba(217,120,30,.75)'; c.shadowBlur = 22; ln(st.tgt.a, st.tgt.b, '#e08a1e', 11, 1); c.restore(); ln(st.tgt.a, st.tgt.b, '#fff2cf', 4, 1); }
+        if (st.tgt && st.reveal) { c.save(); c.shadowColor = 'rgba(217,120,30,.75)'; c.shadowBlur = 22; ln(st.tgt.a, st.tgt.b, '#e08a1e', 11, 1); c.restore(); ln(st.tgt.a, st.tgt.b, '#e8f5fe', 4, 1); }
         ticks(c, W, H, X, Y, 11, 8, 20);
       }
       side(); paint();
@@ -464,13 +464,13 @@
   /* 사각형 그림(캔버스) */
   function quadPaint(cv, v, me, ok) {
     const c = cv.getContext('2d'), W = cv.width, H = cv.height, U = Math.min((W - 96) / GX, (H - 96) / GY), ox = (W - GX * U) / 2, oy = (H - GY * U) / 2, X = (x) => ox + x * U, Y = (y) => H - oy - y * U; paper(c, W, H);
-    c.strokeStyle = '#e6dac2'; c.lineWidth = 1.5; for (let i = 0; i <= GX; i++) { c.beginPath(); c.moveTo(X(i), Y(0)); c.lineTo(X(i), Y(GY)); c.stroke(); } for (let i = 0; i <= GY; i++) { c.beginPath(); c.moveTo(X(0), Y(i)); c.lineTo(X(GX), Y(i)); c.stroke(); }
+    c.strokeStyle = '#c8dfef'; c.lineWidth = 1.5; for (let i = 0; i <= GX; i++) { c.beginPath(); c.moveTo(X(i), Y(0)); c.lineTo(X(i), Y(GY)); c.stroke(); } for (let i = 0; i <= GY; i++) { c.beginPath(); c.moveTo(X(0), Y(i)); c.lineTo(X(GX), Y(i)); c.stroke(); }
     const path = (d) => { c.beginPath(); v.forEach((p, i) => (i ? c.lineTo(X(p[0]), Y(p[1]) + d) : c.moveTo(X(p[0]), Y(p[1]) + d))); c.closePath(); };
-    c.save(); c.shadowColor = 'rgba(42,26,12,.35)'; c.shadowBlur = 14; c.shadowOffsetY = 8; path(6); c.fillStyle = ok ? '#0b7a50' : '#9c6630'; c.fill(); c.restore();
+    c.save(); c.shadowColor = 'rgba(13,30,53,.35)'; c.shadowBlur = 14; c.shadowOffsetY = 8; path(6); c.fillStyle = ok ? '#0b7a50' : '#9c6630'; c.fill(); c.restore();
     const g = c.createLinearGradient(0, Y(GY), 0, Y(0)); g.addColorStop(0, ok ? '#a5ecc8' : '#fbe0ab'); g.addColorStop(1, ok ? '#46bf8a' : '#e2a558'); path(0); c.fillStyle = g; c.fill(); c.strokeStyle = ok ? '#0b6a45' : '#7c4d20'; c.lineWidth = 4; c.lineJoin = 'round'; c.stroke();
-    c.save(); path(0); c.clip(); c.strokeStyle = 'rgba(80,45,10,.26)'; c.lineWidth = 1.5; for (let i = 0; i <= GX; i++) { c.beginPath(); c.moveTo(X(i), Y(0)); c.lineTo(X(i), Y(GY)); c.stroke(); } for (let i = 0; i <= GY; i++) { c.beginPath(); c.moveTo(X(0), Y(i)); c.lineTo(X(GX), Y(i)); c.stroke(); } c.restore();
+    c.save(); path(0); c.clip(); c.strokeStyle = 'rgba(18,54,100,.26)'; c.lineWidth = 1.5; for (let i = 0; i <= GX; i++) { c.beginPath(); c.moveTo(X(i), Y(0)); c.lineTo(X(i), Y(GY)); c.stroke(); } for (let i = 0; i <= GY; i++) { c.beginPath(); c.moveTo(X(0), Y(i)); c.lineTo(X(GX), Y(i)); c.stroke(); } c.restore();
     const G = [0, 1].map((k) => v.reduce((a, p) => a + p[k], 0) / 4), r = Math.max(10, U * .27);
-    v.forEach((p, i) => { ball(c, X(p[0]), Y(p[1]), me && me.includes(i) ? r * 1.25 : r, VC[i], me && me.includes(i) ? '#2a1d14' : null); let dx = p[0] - G[0], dy = p[1] - G[1]; const n = Math.hypot(dx, dy) || 1; const lx = Math.max(14, Math.min(W - 14, X(p[0]) + dx / n * r * 2.3)), ly = Math.max(20, Math.min(H - 6, Y(p[1]) - dy / n * r * 2.3 + 8)); c.font = '900 ' + Math.round(U * .62) + 'px Pretendard, sans-serif'; c.textAlign = 'center'; c.lineWidth = 5; c.strokeStyle = '#fffdf7'; c.strokeText(VN[i], lx, ly); c.fillStyle = VC[i]; c.fillText(VN[i], lx, ly); });
+    v.forEach((p, i) => { ball(c, X(p[0]), Y(p[1]), me && me.includes(i) ? r * 1.25 : r, VC[i], me && me.includes(i) ? '#112135' : null); let dx = p[0] - G[0], dy = p[1] - G[1]; const n = Math.hypot(dx, dy) || 1; const lx = Math.max(14, Math.min(W - 14, X(p[0]) + dx / n * r * 2.3)), ly = Math.max(20, Math.min(H - 6, Y(p[1]) - dy / n * r * 2.3 + 8)); c.font = '900 ' + Math.round(U * .62) + 'px Pretendard, sans-serif'; c.textAlign = 'center'; c.lineWidth = 5; c.strokeStyle = '#fcfdfe'; c.strokeText(VN[i], lx, ly); c.fillStyle = VC[i]; c.fillText(VN[i], lx, ly); });
   }
   L.quad = {
     title: '넷이서 만드는 사각형',
@@ -548,10 +548,10 @@
   };
   /* 주사위·동전 그림 */
   function face(c, x, y, z, kind, v, spin) {
-    c.save(); c.translate(x, y); c.fillStyle = 'rgba(42,26,12,.25)'; c.beginPath(); c.ellipse(6, z * .66, z * .62, z * .15, 0, 0, 7); c.fill(); c.rotate(spin || 0);
-    if (kind === 'coin') { const g = c.createLinearGradient(-z / 2, -z / 2, z / 2, z / 2); g.addColorStop(0, '#fff3c4'); g.addColorStop(.5, '#e4b44d'); g.addColorStop(1, '#9c6a1c'); c.fillStyle = '#85560f'; c.beginPath(); c.arc(0, 7, z / 2, 0, 7); c.fill(); c.fillStyle = g; c.beginPath(); c.arc(0, 0, z / 2, 0, 7); c.fill(); c.strokeStyle = 'rgba(120,75,15,.6)'; c.lineWidth = 4; c.beginPath(); c.arc(0, 0, z * .41, 0, 7); c.stroke(); c.fillStyle = '#5b3a0c'; c.font = '900 ' + z * .34 + 'px Pretendard, sans-serif'; c.textAlign = 'center'; c.fillText(v === 0 ? '앞' : '뒤', 0, z * .12); }
-    else { const d = z * .16, a = z / 2; c.fillStyle = '#c8ad84'; c.beginPath(); c.roundRect(-a + d * .5, -a + d, z, z, z * .16); c.fill(); const g = c.createLinearGradient(-a, -a, a, a); g.addColorStop(0, '#ffffff'); g.addColorStop(1, '#eadfca'); c.fillStyle = g; c.beginPath(); c.roundRect(-a, -a, z, z, z * .16); c.fill(); c.strokeStyle = 'rgba(120,90,50,.35)'; c.lineWidth = 2; c.stroke();
-      const q = z * .27, P = { 1: [[0, 0]], 2: [[-q, -q], [q, q]], 3: [[-q, -q], [0, 0], [q, q]], 4: [[-q, -q], [q, -q], [-q, q], [q, q]], 5: [[-q, -q], [q, -q], [0, 0], [-q, q], [q, q]], 6: [[-q, -q], [q, -q], [-q, 0], [q, 0], [-q, q], [q, q]] }[v + 1]; P.forEach(([px, py]) => { const r = v === 0 ? z * .13 : z * .085, gg = c.createRadialGradient(px - r * .2, py - r * .3, r * .1, px, py, r); const k = v === 0 ? '#d8342c' : '#2a1d14'; gg.addColorStop(0, M.mixColor(k, '#000000', .35)); gg.addColorStop(1, k); c.fillStyle = gg; c.beginPath(); c.arc(px, py, r, 0, 7); c.fill(); }); }
+    c.save(); c.translate(x, y); c.fillStyle = 'rgba(13,30,53,.25)'; c.beginPath(); c.ellipse(6, z * .66, z * .62, z * .15, 0, 0, 7); c.fill(); c.rotate(spin || 0);
+    if (kind === 'coin') { const g = c.createLinearGradient(-z / 2, -z / 2, z / 2, z / 2); g.addColorStop(0, '#fff3c4'); g.addColorStop(.5, '#e4b44d'); g.addColorStop(1, '#9c6a1c'); c.fillStyle = '#85560f'; c.beginPath(); c.arc(0, 7, z / 2, 0, 7); c.fill(); c.fillStyle = g; c.beginPath(); c.arc(0, 0, z / 2, 0, 7); c.fill(); c.strokeStyle = 'rgba(7,90,147,.6)'; c.lineWidth = 4; c.beginPath(); c.arc(0, 0, z * .41, 0, 7); c.stroke(); c.fillStyle = '#5b3a0c'; c.font = '900 ' + z * .34 + 'px Pretendard, sans-serif'; c.textAlign = 'center'; c.fillText(v === 0 ? '앞' : '뒤', 0, z * .12); }
+    else { const d = z * .16, a = z / 2; c.fillStyle = '#8eb8d4'; c.beginPath(); c.roundRect(-a + d * .5, -a + d, z, z, z * .16); c.fill(); const g = c.createLinearGradient(-a, -a, a, a); g.addColorStop(0, '#ffffff'); g.addColorStop(1, '#cfe4f2'); c.fillStyle = g; c.beginPath(); c.roundRect(-a, -a, z, z, z * .16); c.fill(); c.strokeStyle = 'rgba(52,100,142,.35)'; c.lineWidth = 2; c.stroke();
+      const q = z * .27, P = { 1: [[0, 0]], 2: [[-q, -q], [q, q]], 3: [[-q, -q], [0, 0], [q, q]], 4: [[-q, -q], [q, -q], [-q, q], [q, q]], 5: [[-q, -q], [q, -q], [0, 0], [-q, q], [q, q]], 6: [[-q, -q], [q, -q], [-q, 0], [q, 0], [-q, q], [q, q]] }[v + 1]; P.forEach(([px, py]) => { const r = v === 0 ? z * .13 : z * .085, gg = c.createRadialGradient(px - r * .2, py - r * .3, r * .1, px, py, r); const k = v === 0 ? '#d8342c' : '#112135'; gg.addColorStop(0, M.mixColor(k, '#000000', .35)); gg.addColorStop(1, k); c.fillStyle = gg; c.beginPath(); c.arc(px, py, r, 0, 7); c.fill(); }); }
     c.restore();
   }
   L.toss = {
@@ -600,12 +600,12 @@
         const o = tot(), n = o.reduce((a, b) => a + b, 0), m = Math.max(1, ...o), f = n ? o[st.ev] / n : 0;
         inf.innerHTML = `접속 ${api.on.length}명 · 던진 횟수 <b>${n}</b>번 · ${T().lab(st.ev)} <b>${o[st.ev]}</b>번 · 상대도수 <b>${n ? f.toFixed(3) : '-'}</b>` + (st.th && T().p ? ` · 확률 ${fr(...T().pt[st.ev])} ${st.k === 'coin' ? '= 0.5' : '= 약 ' + T().p[st.ev].toFixed(3)}` : '');
         let c = c1.getContext('2d'); const W = 620, H = 470; paper(c, W, H); const k = o.length, bw = Math.min(110, (W - 60) / k * .66), y0 = H - 62;
-        c.fillStyle = 'rgba(42,26,12,.14)'; c.fillRect(20, y0, W - 40, 6);
+        c.fillStyle = 'rgba(13,30,53,.14)'; c.fillRect(20, y0, W - 40, 6);
         o.forEach((v, i) => { const x = 30 + (W - 60) * (i + .5) / k, hh = v / m * (y0 - 66), d = Math.min(16, bw * .25), col = i === st.ev ? '#e08a1e' : '#7fa3cf'; if (hh > 0) { const g = c.createLinearGradient(x - bw / 2, 0, x + bw / 2, 0); g.addColorStop(0, M.mixColor(col, '#ffffff', .35)); g.addColorStop(1, col); c.fillStyle = g; c.fillRect(x - bw / 2, y0 - hh, bw, hh); c.fillStyle = M.mixColor(col, '#000000', .28); c.beginPath(); c.moveTo(x + bw / 2, y0 - hh); c.lineTo(x + bw / 2 + d, y0 - hh - d * .6); c.lineTo(x + bw / 2 + d, y0 - d * .6); c.lineTo(x + bw / 2, y0); c.fill(); c.fillStyle = M.mixColor(col, '#ffffff', .55); c.beginPath(); c.moveTo(x - bw / 2, y0 - hh); c.lineTo(x - bw / 2 + d, y0 - hh - d * .6); c.lineTo(x + bw / 2 + d, y0 - hh - d * .6); c.lineTo(x + bw / 2, y0 - hh); c.fill(); }
           c.fillStyle = INK; c.textAlign = 'center'; c.font = '800 ' + (k > 8 ? 20 : 24) + 'px Pretendard, sans-serif'; c.fillText(v, x + 4, y0 - hh - 18); c.font = '800 ' + (st.k === 'real' ? 21 : 25) + 'px Pretendard, sans-serif'; c.fillText(T().out[i], x, y0 + 38); });
         c = c2.getContext('2d'); paper(c, W, H); const L0 = 66, B0 = H - 54, R0 = W - 24, T0 = 26, pt = T().p ? T().p[st.ev] : .5, mx = Math.min(1, Math.max(.2, Math.ceil(Math.max(pt * 2, ...st.hist.slice(-200).filter((q) => q.n >= 8).map((q) => q.o[st.ev] / q.n * 1.15)) * 10) / 10)), nn = Math.max(20, n), X = (v) => L0 + (R0 - L0) * v / nn, Y = (v) => B0 - (B0 - T0) * Math.min(1, v / mx);
-        c.strokeStyle = '#e6dac2'; c.lineWidth = 1.5; c.fillStyle = '#6b5a44'; c.font = '700 19px Pretendard, sans-serif'; const stp = mx <= .4 ? .1 : .2; for (let v = 0; v <= mx + 1e-9; v += stp) { c.beginPath(); c.moveTo(L0, Y(v)); c.lineTo(R0, Y(v)); c.stroke(); c.textAlign = 'right'; c.fillText(v.toFixed(1), L0 - 10, Y(v) + 6); }
-        c.textAlign = 'center'; [0, .25, .5, .75, 1].forEach((q) => c.fillText(Math.round(nn * q), Math.min(R0 - 14, X(nn * q)), B0 + 26)); c.textAlign = 'right'; c.fillText('(번)', R0, B0 + 48); c.strokeStyle = '#7f6d54'; c.lineWidth = 3; c.beginPath(); c.moveTo(L0, T0 - 8); c.lineTo(L0, B0); c.lineTo(R0, B0); c.stroke();
+        c.strokeStyle = '#c8dfef'; c.lineWidth = 1.5; c.fillStyle = '#496074'; c.font = '700 19px Pretendard, sans-serif'; const stp = mx <= .4 ? .1 : .2; for (let v = 0; v <= mx + 1e-9; v += stp) { c.beginPath(); c.moveTo(L0, Y(v)); c.lineTo(R0, Y(v)); c.stroke(); c.textAlign = 'right'; c.fillText(v.toFixed(1), L0 - 10, Y(v) + 6); }
+        c.textAlign = 'center'; [0, .25, .5, .75, 1].forEach((q) => c.fillText(Math.round(nn * q), Math.min(R0 - 14, X(nn * q)), B0 + 26)); c.textAlign = 'right'; c.fillText('(번)', R0, B0 + 48); c.strokeStyle = '#5a7389'; c.lineWidth = 3; c.beginPath(); c.moveTo(L0, T0 - 8); c.lineTo(L0, B0); c.lineTo(R0, B0); c.stroke();
         if (st.th && T().p) { c.strokeStyle = GREEN; c.lineWidth = 4; c.setLineDash([12, 9]); c.beginPath(); c.moveTo(L0, Y(pt)); c.lineTo(R0, Y(pt)); c.stroke(); c.setLineDash([]); c.fillStyle = '#0b7a50'; c.textAlign = 'right'; c.font = '800 21px Pretendard, sans-serif'; c.fillText('확률 ' + T().pt[st.ev].join('/'), R0 - 4, Y(pt) - 12); }
         if (st.hist.length) { c.lineJoin = 'round'; c.strokeStyle = '#e08a1e'; c.lineWidth = 5; c.beginPath(); st.hist.forEach((q, i) => { const x = X(q.n), y = Y(q.o[st.ev] / q.n); i ? c.lineTo(x, y) : c.moveTo(x, y); }); c.stroke(); const q = st.hist[st.hist.length - 1]; ball(c, X(q.n), Y(q.o[st.ev] / q.n), 11, '#e08a1e'); }
         else { c.fillStyle = SUB; c.textAlign = 'center'; c.font = '700 22px Pretendard, sans-serif'; c.fillText('던지면 여기에 꺾은선이 그려져요', (L0 + R0) / 2, 200); }
@@ -634,13 +634,13 @@
 .g2l-why { flex-basis: 100%; text-align: center; font-size: 1.05rem; color: #0b5c3d; font-weight: 700; }
 .g2l-mate { margin-top: 10px; }
 .g2l-qs { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 14px; }
-.g2l-q { background: #fff; border: 2px solid #e2d1b1; border-radius: 18px; padding: 10px; box-shadow: 0 5px 0 #e2d1b1; color: ${INK}; }
+.g2l-q { background: #fff; border: 2px solid #b9d8ed; border-radius: 18px; padding: 10px; box-shadow: 0 5px 0 #b9d8ed; color: ${INK}; }
 .g2l-q.ok { border-color: ${GREEN}; box-shadow: 0 5px 0 #0b7a50; background: #f0fbf5; }
 .g2l-q canvas { width: 100%; display: block; border-radius: 12px; }
 .g2l-q small { display: block; margin-top: 6px; color: ${SUB}; font-weight: 700; }
 .g2l-qh { display: flex; justify-content: space-between; font-weight: 800; padding: 0 4px 8px; }
 .g2l-qh b { font-size: 1.2rem; }
-.g2l-me { text-align: center; padding: 14px; border-radius: 22px; background: linear-gradient(160deg, #fbe0ab, #dd9a42); color: #2a1a0e; box-shadow: 0 6px 0 #97602270, 0 14px 26px rgba(0,0,0,.25); margin-bottom: 14px; }
+.g2l-me { text-align: center; padding: 14px; border-radius: 22px; background: linear-gradient(160deg, #fbe0ab, #dd9a42); color: #0f1f34; box-shadow: 0 6px 0 #97602270, 0 14px 26px rgba(0,0,0,.25); margin-bottom: 14px; }
 .g2l-me small { display: block; font-weight: 700; }
 .g2l-me b { font-size: 3.6rem; line-height: 1.1; }
 .g2l-yn { min-height: 84px; font-size: 1.25rem; justify-content: center; }
@@ -650,8 +650,8 @@
 .g2l-vs button { flex: 1; font: inherit; font-weight: 800; padding: 10px 0; border-radius: 14px; border: 3px solid var(--c); background: #fff; color: var(--c); }
 .g2l-vs button.on { background: var(--c); color: #fff; }
 .g2l-pad { display: grid; grid-template-areas: ". u ." "l . r" ". d ."; grid-template-columns: repeat(3, 84px); gap: 6px; justify-content: center; margin-top: 10px; touch-action: manipulation; }
-.g2l-pad button { height: 62px; font-size: 1.5rem; border: 0; border-radius: 16px; background: linear-gradient(180deg, #f8dfa6, #cd8743); color: #24160b; box-shadow: 0 5px 0 #8a5626; }
-.g2l-pad button:active { transform: translateY(4px); box-shadow: 0 1px 0 #8a5626; }
+.g2l-pad button { height: 62px; font-size: 1.5rem; border: 0; border-radius: 16px; background: linear-gradient(180deg, #c5e7ff, #459fea); color: #0b1a2e; box-shadow: 0 5px 0 #1d68a2; }
+.g2l-pad button:active { transform: translateY(4px); box-shadow: 0 1px 0 #1d68a2; }
 @media (max-width: 1000px) { .g2l-two { grid-template-columns: 1fr; } .g2l-trig { grid-template-columns: 1fr; } }
 `);
 })();

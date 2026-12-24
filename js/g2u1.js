@@ -2,14 +2,14 @@
 (function () {
   const { h, s, fr } = M;
   const U = 'g2u1', D3 = M.d3;
-  const INK = '#2a1d14', SUB = '#6d5a43', BLUE = '#2f6fd6', ORG = '#e0762f', GRN = '#12905c', RED = '#cf3f34', VIO = '#7a4ff0', GOLD = '#d9a441';
+  const INK = '#112135', SUB = '#486176', BLUE = '#2f6fd6', ORG = '#e0762f', GRN = '#12905c', RED = '#cf3f34', VIO = '#7a4ff0', GOLD = '#d9a441';
 
   M.addCss('g2u1', `
     .g1-dot { position: relative; display: inline-block; line-height: 1; }
     .g1-dot::before { content: ""; position: absolute; left: 50%; top: -.18em; width: .17em; height: .17em; margin-left: -.085em; border-radius: 50%; background: currentColor; }
     .g1-n { white-space: nowrap; font-variant-numeric: tabular-nums; }
-    .g1-res { background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 12px 18px; font-size: 1.35rem; font-weight: 800; line-height: 1.6; box-shadow: 0 5px 14px rgba(120, 80, 30, .1); }
-    .g1-res small { display: block; font-size: 1.05rem; font-weight: 600; color: #5c4934; }
+    .g1-res { background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 12px 18px; font-size: 1.35rem; font-weight: 800; line-height: 1.6; box-shadow: 0 5px 14px rgba(29, 93, 145, .1); }
+    .g1-res small { display: block; font-size: 1.05rem; font-weight: 600; color: #384e6c; }
     .g1-two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
     .g1-bin { border-radius: 14px; padding: 10px 14px; background: #fff; border: 2px solid var(--c); min-height: 84px; }
     .g1-bin > b { color: var(--c); font-size: 1.05rem; }
@@ -17,11 +17,11 @@
     @keyframes g1pop { from { opacity: 0; transform: translateY(-16px) scale(.6); } to { opacity: 1; transform: none; } }
     .g1-pop { animation: g1pop .42s cubic-bezier(.3, 1.4, .5, 1) both; transform-box: fill-box; transform-origin: center; }
     .g1-row { cursor: pointer; }
-    .g1-cube { display: inline-grid; place-items: center; min-width: 46px; height: 46px; padding: 0 8px; border-radius: 9px; color: #fff; font-weight: 900; font-size: 1.35rem; box-shadow: 0 5px 0 rgba(40, 20, 5, .35), 0 9px 14px rgba(40, 20, 5, .2), inset 0 2px 0 rgba(255, 255, 255, .45); margin: 0 3px 6px; }
+    .g1-cube { display: inline-grid; place-items: center; min-width: 46px; height: 46px; padding: 0 8px; border-radius: 9px; color: #fff; font-weight: 900; font-size: 1.35rem; box-shadow: 0 5px 0 rgba(5, 25, 52, .35), 0 9px 14px rgba(5, 25, 52, .2), inset 0 2px 0 rgba(255, 255, 255, .45); margin: 0 3px 6px; }
     .g1-cube.c2 { background: linear-gradient(#6ea2f3, #2a62cc); } .g1-cube.c5 { background: linear-gradient(#f6a266, #d3641f); } .g1-cube.cx { background: linear-gradient(#a98af5, #6a3fdc); }
     .g1-cube.off { opacity: .32; text-decoration: line-through; box-shadow: none; }
-    .g1-card { position: relative; background: linear-gradient(160deg, #fffefa, #f6ead2); border: 1px solid #e2cfa9; border-radius: 22px; padding: 20px 26px; text-align: center; box-shadow: 0 7px 0 #dcc69a, 0 18px 32px rgba(120, 80, 30, .2); }
-    .g1-card .ctx { font-size: 1.25rem; font-weight: 700; color: #5c4934; }
+    .g1-card { position: relative; background: linear-gradient(160deg, #fefefd, #d8efff); border: 1px solid #b6d6ed; border-radius: 22px; padding: 20px 26px; text-align: center; box-shadow: 0 7px 0 #a5cfec, 0 18px 32px rgba(29, 93, 145, .2); }
+    .g1-card .ctx { font-size: 1.25rem; font-weight: 700; color: #384e6c; }
     .g1-card .num { font-size: 3.4rem; font-weight: 900; line-height: 1.15; margin: 8px 0 4px; }
     .g1-stamp { position: absolute; right: 26px; top: 26px; border: 5px solid var(--c); color: var(--c); border-radius: 12px; padding: 5px 14px; font-weight: 900; font-size: 1.5rem; transform: rotate(9deg); background: rgba(255, 255, 255, .7); animation: g1st .3s both; }
     @keyframes g1st { from { opacity: 0; transform: rotate(9deg) scale(2); } to { opacity: 1; transform: rotate(9deg); } }
@@ -31,29 +31,29 @@
     .g1-judge button.on { background: var(--c); color: #fff; } .g1-judge button.dim { opacity: .4; }
     .g1-judge button small { display: block; font-size: .95rem; font-weight: 700; }
     .g1-why { display: grid; gap: 10px; margin-top: 8px; }
-    .g1-why button { text-align: left; background: #fff; border: 2px solid var(--line); border-radius: 14px; padding: 12px 18px; font-size: 1.2rem; font-weight: 700; color: var(--ink, #2a1d14); cursor: pointer; }
+    .g1-why button { text-align: left; background: #fff; border: 2px solid var(--line); border-radius: 14px; padding: 12px 18px; font-size: 1.2rem; font-weight: 700; color: var(--ink, #112135); cursor: pointer; }
     .g1-why button.ok { background: #dcf3e6; border-color: #12905c; } .g1-why button.no { background: #fde2dc; border-color: #cf3f34; }
     .g1-stat { display: flex; gap: 18px; flex-wrap: wrap; justify-content: center; font-size: 1.1rem; margin-bottom: 10px; }
     .g1-mem { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; max-width: 820px; margin: 0 auto; }
     .g1-mc { position: relative; height: 104px; border: 0; padding: 0; background: none; perspective: 700px; cursor: pointer; }
     .g1-mc i { position: absolute; inset: 0; display: grid; place-items: center; border-radius: 16px; font-style: normal; font-weight: 900; backface-visibility: hidden; -webkit-backface-visibility: hidden; transition: transform .45s; }
-    .g1-mc i.bk { background: radial-gradient(circle at 34% 24%, #ffe9b4, #d99a4a 60%, #a8662a); color: #4a2a10; font-size: 1.8rem; box-shadow: 0 5px 0 #7d4a1c, 0 12px 18px rgba(90, 50, 15, .28), inset 0 2px 0 rgba(255, 255, 255, .6); }
-    .g1-mc i.ft { background: linear-gradient(#fff, #f8efdc); color: #2a1d14; font-size: 1.75rem; border: 2px solid #e2cfa9; box-shadow: 0 5px 0 #dcc69a, 0 12px 18px rgba(90, 50, 15, .18); transform: rotateY(180deg); }
+    .g1-mc i.bk { background: radial-gradient(circle at 34% 24%, #d8effe, #56affb 60%, #1b7dc5); color: #11335d; font-size: 1.8rem; box-shadow: 0 5px 0 #0f5c94, 0 12px 18px rgba(26, 61, 107, .28), inset 0 2px 0 rgba(255, 255, 255, .6); }
+    .g1-mc i.ft { background: linear-gradient(#fff, #e3f2fe); color: #112135; font-size: 1.75rem; border: 2px solid #b6d6ed; box-shadow: 0 5px 0 #a5cfec, 0 12px 18px rgba(26, 61, 107, .18); transform: rotateY(180deg); }
     .g1-mc.up i.bk { transform: rotateY(180deg); } .g1-mc.up i.ft { transform: rotateY(360deg); }
     .g1-mc.t0 i.ft { background: linear-gradient(#e6f0ff, #c8ddff); border-color: #2f6fd6; box-shadow: 0 5px 0 #2f6fd6; }
-    .g1-mc.t1 i.ft { background: linear-gradient(#fff0e3, #ffd9b8); border-color: #e0762f; box-shadow: 0 5px 0 #e0762f; }
+    .g1-mc.t1 i.ft { background: linear-gradient(#e7f5ff, #c4e7fe); border-color: #e0762f; box-shadow: 0 5px 0 #e0762f; }
     .g1-mc.sel i.ft { border-color: #7a4ff0; background: linear-gradient(#fff, #e9dfff); }
     .g1-team { padding: 6px 18px; border-radius: 999px; font-weight: 800; border: 2px solid var(--c); color: var(--c); background: #fff; }
     .g1-team.on { background: var(--c); color: #fff; box-shadow: 0 4px 12px rgba(0, 0, 0, .2); }
     .g1-vs { display: grid; grid-template-columns: 1fr auto 1fr; gap: 14px; align-items: center; }
     .g1-vs .g1-card .num { font-size: 2.7rem; }
-    .g1-sg { width: 86px; height: 86px; border-radius: 50%; display: grid; place-items: center; font-size: 2.6rem; font-weight: 900; color: #4a2a10; background: radial-gradient(circle at 34% 28%, #fffdf6, #ecd6ab 55%, #a97a3e); box-shadow: 0 6px 14px rgba(60, 30, 5, .35), inset 0 -4px 7px rgba(90, 50, 15, .3); }
+    .g1-sg { width: 86px; height: 86px; border-radius: 50%; display: grid; place-items: center; font-size: 2.6rem; font-weight: 900; color: #11335d; background: radial-gradient(circle at 34% 28%, #fbfdff, #badef8 55%, #408ac9); box-shadow: 0 6px 14px rgba(5, 38, 78, .35), inset 0 -4px 7px rgba(26, 61, 107, .3); }
     .g1-dig { overflow-x: auto; }
     .g1-dig table { border-collapse: separate; border-spacing: 4px; margin: 0 auto; font-size: 1.35rem; font-weight: 800; }
     .g1-dig td { min-width: 34px; height: 40px; text-align: center; background: #fff; border-radius: 8px; border: 1px solid var(--line); }
     .g1-dig td.p { min-width: 10px; background: none; border: 0; } .g1-dig td.hot { background: #ffdf94; border-color: #d99a2a; } .g1-dig td.lab { background: none; border: 0; padding-right: 10px; }
     .g1-sub { font-variant-numeric: tabular-nums; border-collapse: collapse; font-size: 1.3rem; font-weight: 800; }
-    .g1-sub td { padding: 2px 6px; text-align: right; } .g1-sub td.l { text-align: left; } .g1-sub tr.ln td { border-top: 3px solid #2a1d14; }
+    .g1-sub td { padding: 2px 6px; text-align: right; } .g1-sub td.l { text-align: left; } .g1-sub tr.ln td { border-top: 3px solid #112135; }
     .g1-cut { color: #12905c; text-decoration: line-through; }
     @media (max-width: 640px) {
       .g1-rw > .col { flex: 1 1 100%; max-width: none !important; }
@@ -108,7 +108,7 @@
       const tried = new Map();
       const W = 980, H = 476, svg = M.svg(W, H);
       const bg = s('g'), lay = s('g'); svg.append(bg, lay);
-      bg.append(s('rect', { x: 0, y: 0, width: W, height: H, fill: D3.face('#f7ecd6') }));
+      bg.append(s('rect', { x: 0, y: 0, width: W, height: H, fill: D3.face('#ddf0fd') }));
       /* 기계 몸통 */
       bg.append(D3.shadow(490, 124, 460, 9, .3), s('path', { d: 'M24,24 L40,10 H956 L940,24 Z', fill: '#e8eef2' }), s('path', { d: 'M940,24 L956,10 V104 L940,120 Z', fill: '#5c6b78' }),
         s('rect', { x: 24, y: 24, width: 916, height: 96, rx: 6, fill: D3.face('#8fa1af') }), s('rect', { x: 44, y: 34, width: 876, height: 74, rx: 10, fill: '#182430' }), s('rect', { x: 46, y: 36, width: 872, height: 26, rx: 9, fill: '#ffffff', opacity: .07 }));
@@ -202,7 +202,7 @@
       let i = 0, num, den, hist, state;
       const okSet = new Map();
       const W = 980, H = 390, svg = M.svg(W, H), lay = s('g');
-      svg.append(s('rect', { x: 0, y: 0, width: W, height: H, fill: D3.face('#f6ead3') }), s('rect', { x: 0, y: 322, width: W, height: 68, fill: D3.face('#d8a96a') }), s('rect', { x: 0, y: 318, width: W, height: 6, fill: '#f0cd98' }), lay);
+      svg.append(s('rect', { x: 0, y: 0, width: W, height: H, fill: D3.face('#d9effe') }), s('rect', { x: 0, y: 322, width: W, height: 68, fill: D3.face('#d8a96a') }), s('rect', { x: 0, y: 318, width: W, height: 6, fill: '#f0cd98' }), lay);
       const chips = h('div', { class: 'ctrls', style: { marginTop: 0 } }), eq = h('div', { class: 'g1-res' }), msg = h('div', { class: 'infobox', style: { fontSize: '1.15rem' } }), bins = h('div', { class: 'g1-two' });
       const cnt = (p) => factor(den).filter((x) => x === p).length, oth = () => factor(den).filter((x) => x !== 2 && x !== 5);
       const ok = () => !oth().length && cnt(2) === cnt(5) && den > 1;
@@ -239,7 +239,7 @@
         const cx = (k) => 96 + k * 94;
         for (let k = 0; k < slots; k++) {
           const pair = k < a && k < b;
-          lay.append(s('rect', { x: cx(k) - 11, y: 70, width: 86, height: 196, rx: 18, fill: pair ? D3.face('#cfeedd') : '#fffaf0', stroke: pair ? GRN : '#c9ab7c', 'stroke-width': 3, 'stroke-dasharray': pair ? null : '8 6', filter: pair ? 'url(#jm-sh)' : null }));
+          lay.append(s('rect', { x: cx(k) - 11, y: 70, width: 86, height: 196, rx: 18, fill: pair ? D3.face('#cfeedd') : '#f8fbfd', stroke: pair ? GRN : '#c9ab7c', 'stroke-width': 3, 'stroke-dasharray': pair ? null : '8 6', filter: pair ? 'url(#jm-sh)' : null }));
           T(lay, cx(k) + 32, 296, pair ? '10' : '빈자리', { sz: pair ? 27 : 18, c: pair ? GRN : '#a07a48' });
         }
         if (!slots) T(lay, 230, 170, '2 블록도 5 블록도 없어요', { sz: 20, c: SUB });
@@ -247,14 +247,14 @@
         for (let k = 0; k < a; k++) cube(lay, cx(k), 92, 2, '#4c84e6', popP === 2 && k === a - 1);
         for (let k = 0; k < b; k++) cube(lay, cx(k), 186, 5, '#ec8440', popP === 5 && k === b - 1);
         /* 다른 소인수 */
-        lay.append(s('rect', { x: 486, y: 70, width: 116, height: 196, rx: 18, fill: o.length ? '#efe6ff' : '#fffaf0', stroke: o.length ? VIO : '#d8c5a2', 'stroke-width': 3 }));
+        lay.append(s('rect', { x: 486, y: 70, width: 116, height: 196, rx: 18, fill: o.length ? '#efe6ff' : '#f8fbfd', stroke: o.length ? VIO : '#abcde4', 'stroke-width': 3 }));
         T(lay, 544, 42, '2, 5 이외', { sz: 20, c: o.length ? VIO : SUB });
         o.forEach((p, k) => cube(lay, 508, 92 + k * 94, p, '#8a62ee'));
         T(lay, 544, 296, o.length ? '짝이 없어요' : '비어 있어요', { sz: 18, c: o.length ? VIO : '#a07a48' });
         /* 저울 */
         const X = 640; lay.append(D3.shadow(X + 160, 364, 158, 10, .35));
         lay.append(s('path', { d: `M${X + 4},250 L${X + 34},228 H${X + 288} L${X + 318},250 Z`, fill: '#f4f7f9' }), s('rect', { x: X + 4, y: 250, width: 314, height: 13, rx: 3, fill: D3.face('#b7c3cc') }), s('path', { d: `M${X + 24},263 H${X + 298} L${X + 314},358 H${X + 8} Z`, fill: D3.face('#8fa0ae') }), s('rect', { x: X + 50, y: 276, width: 222, height: 66, rx: 10, fill: '#13211a', stroke: '#5d6d79', 'stroke-width': 3 }));
-        const bag = s('g', { filter: 'url(#jm-sh)' }); bag.append(s('path', { d: `M${X + 104},236 C${X + 88},190 ${X + 96},126 ${X + 112},104 H${X + 210} C${X + 226},126 ${X + 234},190 ${X + 218},236 Z`, fill: D3.cyl('#f1dfbd') }), s('path', { d: `M${X + 112},104 L${X + 122},84 H${X + 200} L${X + 210},104 Z`, fill: '#d9bd8c' }), s('rect', { x: X + 122, y: 144, width: 78, height: 44, rx: 8, fill: '#fffdf6', stroke: '#c79a55', 'stroke-width': 2 })); T(bag, X + 161, 174, '밀가루', { sz: 21, c: '#7c4f18' }); lay.append(bag);
+        const bag = s('g', { filter: 'url(#jm-sh)' }); bag.append(s('path', { d: `M${X + 104},236 C${X + 88},190 ${X + 96},126 ${X + 112},104 H${X + 210} C${X + 226},126 ${X + 234},190 ${X + 218},236 Z`, fill: D3.cyl('#c6e6fc') }), s('path', { d: `M${X + 112},104 L${X + 122},84 H${X + 200} L${X + 210},104 Z`, fill: '#d9bd8c' }), s('rect', { x: X + 122, y: 144, width: 78, height: 44, rx: 8, fill: '#fbfdff', stroke: '#c79a55', 'stroke-width': 2 })); T(bag, X + 161, 174, '밀가루', { sz: 21, c: '#7c4f18' }); lay.append(bag);
         T(lay, X + 161, 322, state === 'ok' ? (num / den) + ' kg' : state === 'no' ? '표시 못 함' : '- - -', { sz: state === 'no' ? 29 : 36, c: state === 'no' ? '#ff9a86' : '#8dffb0' });
         T(lay, X + 161, 42, '디지털 저울', { sz: 21, c: SUB });
         eq.innerHTML = hist.join(' = ') + (state === 'ok' ? ' = ' + num / den : '');
@@ -352,7 +352,7 @@
         if (L > 1) lay.append(s('path', { d: dd, transform: 'translate(4,7)', fill: 'none', stroke: '#4a2a10', 'stroke-opacity': .25, 'stroke-width': 7, 'stroke-linejoin': 'round' }), s('path', { d: dd, fill: 'none', stroke: '#a3261d', 'stroke-width': 7, 'stroke-linejoin': 'round', 'stroke-linecap': 'round' }), s('path', { d: dd, fill: 'none', stroke: '#f0776a', 'stroke-width': 2.6, 'stroke-linejoin': 'round', 'stroke-linecap': 'round' }));
         if (showAx) { const c = axis(); if (c >= 0) { const p = pt(c / 2, 250), r = pt(c / 2 + 5, 250); lay.append(s('line', { x1: p[0], y1: p[1], x2: r[0], y2: r[1], stroke: BLUE, 'stroke-width': 4, 'stroke-dasharray': '12 8' })); } }
         const used = new Set(rep); const goal = +rep[(q - 1) % L];
-        for (let k = 0; k < 10; k++) { const [x, y] = pt(k), on = used.has(String(k)), hit = open && k === goal; lay.append(D3.shadow(x + 3, y + 8, 12, 6, .35), s('circle', { cx: x, cy: y, r: hit ? 19 : on ? 14 : 10, fill: D3.ball(hit ? '#2f9e62' : on ? '#e8a93c' : '#b9b2a6') })); if (!anim && on && k === +rep[0] && !hit) lay.append(s('circle', { cx: x, cy: y, r: 20, fill: 'none', stroke: BLUE, 'stroke-width': 4, 'data-d3': 1 })); }
+        for (let k = 0; k < 10; k++) { const [x, y] = pt(k), on = used.has(String(k)), hit = open && k === goal; lay.append(D3.shadow(x + 3, y + 8, 12, 6, .35), s('circle', { cx: x, cy: y, r: hit ? 19 : on ? 14 : 10, fill: D3.ball(hit ? '#2f9e62' : on ? '#e8a93c' : '#a9b5bf') })); if (!anim && on && k === +rep[0] && !hit) lay.append(s('circle', { cx: x, cy: y, r: 20, fill: 'none', stroke: BLUE, 'stroke-width': 4, 'data-d3': 1 })); }
         if (anim && draw.t === n + '/' + d) return; draw.t = n + '/' + d; side();
       }
       function side() {
@@ -389,7 +389,7 @@
       const SET = [[0, '', '7'], [0, '', '36'], [0, '2', '7'], [1, '', '4'], [0, '5', '81'], [0, '', '216'], [0, '41', '6'], [2, '1', '3']];
       let x = SET[0], rows, sel, cutRes, raf = 0; const found = [];
       const W = 980, CW = 56, PX = 398, RH = 76, H = 4 * RH + 34, svg = M.svg(W, H), bg = s('g'), lay = s('g'); svg.append(bg, lay);
-      bg.append(s('rect', { x: 0, y: 0, width: W, height: H, fill: D3.face('#efe0c4') }));
+      bg.append(s('rect', { x: 0, y: 0, width: W, height: H, fill: D3.face('#cbe6f9') }));
       for (let i = 0; i < 6; i++) bg.append(s('rect', { x: 0, y: i * 58, width: W, height: 2, fill: '#c9a873', opacity: .28 }));
       bg.append(s('rect', { x: PX - 5, y: 6, width: 10, height: H - 12, rx: 5, fill: D3.cyl('#d9534a'), filter: 'url(#jm-sh)' }));
       const dig = (k) => (k < x[1].length ? x[1][k] : x[2][(k - x[1].length) % x[2].length]);
@@ -420,7 +420,7 @@
           T(g, 146, y + 40, '=', { sz: 27 });
           const strip = s('g'); g.append(strip);
           const x0 = PX - it.length * CW - 8, cut = cutRes && on;
-          const stripC = on ? '#fff3cf' : '#fffdf6';
+          const stripC = on ? '#e9f5fe' : '#fbfdff';
           strip.append(s('rect', { x: x0, y, width: (cut ? PX - 6 : W + 20) - x0, height: 58, rx: 7, fill: D3.face(stripC), filter: 'url(#jm-sh)' }), s('rect', { x: x0 + 4, y: y + 4, width: (cut ? PX - 14 : W + 12) - x0, height: 12, rx: 5, fill: '#fff', opacity: .7 }));
           [...it].forEach((c, i) => T(strip, PX - (it.length - i) * CW + CW / 2 - 6, y + 42, c, { sz: 35, w: 900 }));
           if (!cut) for (let k = 0; k * CW < W - PX; k++) { const xx = PX + k * CW + CW / 2 + 6; let col = '#fff', tc = INK; if (two && on) { const eq = dig(sel[0] + k) === dig(sel[1] + k); col = eq ? '#cdeedb' : '#fbd0c8'; tc = eq ? '#0b6d45' : '#a8281b'; strip.append(s('rect', { x: xx - 24, y: y + 6, width: 48, height: 46, rx: 8, fill: D3.face(col) })); } T(strip, xx, y + 42, dig(m + k), { sz: 35, w: 900, c: tc }); }
@@ -512,7 +512,7 @@
 
       function nineG() {
         let z = 1, raf = 0, an = 1; const W = 980, H = 250, svg = M.svg(W, H), lay = s('g');
-        svg.append(s('rect', { x: 0, y: 0, width: W, height: H, fill: D3.face('#f4ead6') }), lay);
+        svg.append(s('rect', { x: 0, y: 0, width: W, height: H, fill: D3.face('#dbeefc') }), lay);
         const X = (t) => 90 + t * 800, cap = h('div', { class: 'g1-res' }), pf = h('div');
         const nin = (k) => '0.' + '9'.repeat(k), low = (k) => (k ? '0.' + '9'.repeat(k) : '0');
         function draw() {

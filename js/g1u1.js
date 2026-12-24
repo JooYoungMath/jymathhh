@@ -2,14 +2,14 @@
 (function () {
   const { h, s, fr } = M;
   const U = 'g1u1', D3 = M.d3;
-  const INK = '#2a1d14', SUB = '#6d5a43', BLUE = '#2f6fd6', ORG = '#d9661f', GRN = '#12905c', RED = '#cf3f34', VIO = '#7a4ff0';
+  const INK = '#112135', SUB = '#486176', BLUE = '#2f6fd6', ORG = '#d9661f', GRN = '#12905c', RED = '#cf3f34', VIO = '#7a4ff0';
   /* 소인수마다 정해 둔 색 (단원 내내 같다) */
   const PC = { 2: '#4c84e6', 3: '#ec8440', 5: '#2fa56c', 7: '#8a62ee', 11: '#d9548a', 13: '#2b9fb3' };
   const pc = (p) => PC[p] || '#8b7355';
 
   M.addCss(U, `
-    .m1-res { background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 12px 18px; font-size: 1.35rem; font-weight: 800; line-height: 1.6; box-shadow: 0 5px 14px rgba(120, 80, 30, .1); }
-    .m1-res small { display: block; font-size: 1.08rem; font-weight: 600; color: #5c4934; }
+    .m1-res { background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 12px 18px; font-size: 1.35rem; font-weight: 800; line-height: 1.6; box-shadow: 0 5px 14px rgba(29, 93, 145, .1); }
+    .m1-res small { display: block; font-size: 1.08rem; font-weight: 600; color: #384e6c; }
     .m1-msg { font-size: 1.15rem; font-weight: 600; line-height: 1.6; }
     .m1-gap { margin-top: 12px; }
     .m1-two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
@@ -23,35 +23,35 @@
     .m1-tap:hover { filter: brightness(1.07); }
     /* 체 */
     .m1-sieve { display: grid; grid-template-columns: minmax(0, 590px) minmax(0, 1fr); gap: 20px; align-items: start; }
-    .m1-net { position: relative; padding: 14px; border-radius: 26px; background: linear-gradient(145deg, #c98d4a, #8a5623); box-shadow: 0 8px 0 #6b3f16, 0 22px 30px rgba(70, 40, 10, .32), inset 0 2px 0 rgba(255, 255, 255, .45); }
-    .m1-in { display: grid; grid-template-columns: repeat(10, 1fr); gap: 5px; padding: 9px; border-radius: 16px; background-color: #efe0c0; background-image: repeating-linear-gradient(0deg, rgba(120, 80, 30, .18) 0 1px, transparent 1px 9px), repeating-linear-gradient(90deg, rgba(120, 80, 30, .18) 0 1px, transparent 1px 9px); box-shadow: inset 0 5px 12px rgba(80, 45, 10, .38); }
-    .m1-b { position: relative; aspect-ratio: 1; max-height: 47px; width: 100%; max-width: 47px; margin: auto; border: 0; padding: 0; border-radius: 50%; cursor: pointer; font: inherit; font-weight: 800; font-size: 1.12rem; color: #2a1d14; background: radial-gradient(circle at 35% 28%, #fff, #f6e6c4 48%, #c8a469); box-shadow: 0 4px 6px rgba(70, 40, 10, .38), inset 0 -3px 5px rgba(110, 70, 20, .25); transition: transform .45s cubic-bezier(.4, 0, .7, 1), background .3s, box-shadow .3s; }
+    .m1-net { position: relative; padding: 14px; border-radius: 26px; background: linear-gradient(145deg, #49a1ec, #1b68a3); box-shadow: 0 8px 0 #284c7b, 0 22px 30px rgba(14, 48, 90, .32), inset 0 2px 0 rgba(255, 255, 255, .45); }
+    .m1-in { display: grid; grid-template-columns: repeat(10, 1fr); gap: 5px; padding: 9px; border-radius: 16px; background-color: #c8e6fb; background-image: repeating-linear-gradient(0deg, rgba(29, 93, 145, .18) 0 1px, transparent 1px 9px), repeating-linear-gradient(90deg, rgba(29, 93, 145, .18) 0 1px, transparent 1px 9px); box-shadow: inset 0 5px 12px rgba(18, 54, 100, .38); }
+    .m1-b { position: relative; aspect-ratio: 1; max-height: 47px; width: 100%; max-width: 47px; margin: auto; border: 0; padding: 0; border-radius: 50%; cursor: pointer; font: inherit; font-weight: 800; font-size: 1.12rem; color: #112135; background: radial-gradient(circle at 35% 28%, #fff, #d2ecfd 48%, #6fb0ec); box-shadow: 0 4px 6px rgba(14, 48, 90, .38), inset 0 -3px 5px rgba(16, 83, 134, .25); transition: transform .45s cubic-bezier(.4, 0, .7, 1), background .3s, box-shadow .3s; }
     .m1-b.out { background: var(--c); color: #fff; opacity: .5; transform: scale(.72); box-shadow: inset 0 4px 7px rgba(0, 0, 0, .45); cursor: default; }
-    .m1-b.pr { background: radial-gradient(circle at 35% 28%, #fff7d6, #ffc83c 50%, #bd7b0c); box-shadow: 0 0 0 3px var(--c), 0 5px 8px rgba(70, 40, 10, .4); }
+    .m1-b.pr { background: radial-gradient(circle at 35% 28%, #fff7d6, #ffc83c 50%, #bd7b0c); box-shadow: 0 0 0 3px var(--c), 0 5px 8px rgba(14, 48, 90, .4); }
     .m1-log { display: grid; gap: 7px; }
-    .m1-log > div { display: flex; align-items: center; gap: 12px; background: #fff; border-radius: 12px; padding: 7px 14px; font-size: 1.1rem; font-weight: 700; box-shadow: 0 3px 8px rgba(120, 80, 30, .12); }
+    .m1-log > div { display: flex; align-items: center; gap: 12px; background: #fff; border-radius: 12px; padding: 7px 14px; font-size: 1.1rem; font-weight: 700; box-shadow: 0 3px 8px rgba(29, 93, 145, .12); }
     /* 소인수 블록 */
-    .m1-cube { display: inline-grid; place-items: center; width: 42px; height: 42px; border-radius: 9px; color: #fff; font-weight: 900; font-size: 1.35rem; background: linear-gradient(rgba(255, 255, 255, .32), rgba(0, 0, 0, .14)), var(--c); box-shadow: 0 5px 0 rgba(40, 20, 5, .4), 0 9px 12px rgba(40, 20, 5, .2), inset 0 2px 0 rgba(255, 255, 255, .5); margin: 0 3px 7px; text-shadow: 0 1px 2px rgba(0, 0, 0, .35); transition: opacity .25s, transform .25s; }
+    .m1-cube { display: inline-grid; place-items: center; width: 42px; height: 42px; border-radius: 9px; color: #fff; font-weight: 900; font-size: 1.35rem; background: linear-gradient(rgba(255, 255, 255, .32), rgba(0, 0, 0, .14)), var(--c); box-shadow: 0 5px 0 rgba(5, 25, 52, .4), 0 9px 12px rgba(5, 25, 52, .2), inset 0 2px 0 rgba(255, 255, 255, .5); margin: 0 3px 7px; text-shadow: 0 1px 2px rgba(0, 0, 0, .35); transition: opacity .25s, transform .25s; }
     .m1-cube.dim { opacity: .42; box-shadow: none; }
     .m1-cube.need { background: #fff; color: #cf3f34; border: 3px dashed #cf3f34; box-shadow: none; text-shadow: none; }
     .m1-bd { display: grid; gap: 10px; }
-    .m1-br { display: grid; grid-template-columns: 150px minmax(0, 1fr) 300px; gap: 12px; align-items: center; background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 10px 16px; box-shadow: 0 5px 12px rgba(120, 80, 30, .1); }
-    .m1-br.made { background: linear-gradient(#fff6db, #ffe9b3); border: 2px solid #d9a441; }
-    .m1-br .lab { font-size: 1.6rem; font-weight: 900; line-height: 1.2; } .m1-br .lab small { display: block; font-size: 1rem; font-weight: 700; color: #5c4934; }
+    .m1-br { display: grid; grid-template-columns: 150px minmax(0, 1fr) 300px; gap: 12px; align-items: center; background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 10px 16px; box-shadow: 0 5px 12px rgba(29, 93, 145, .1); }
+    .m1-br.made { background: linear-gradient(#eef8ff, #d8effe); border: 2px solid #d9a441; }
+    .m1-br .lab { font-size: 1.6rem; font-weight: 900; line-height: 1.2; } .m1-br .lab small { display: block; font-size: 1rem; font-weight: 700; color: #384e6c; }
     .m1-br .cells { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 8px; }
-    .m1-br .cell { min-height: 58px; border-radius: 12px; background: rgba(120, 80, 30, .06); padding: 7px 4px 1px; text-align: center; }
+    .m1-br .cell { min-height: 58px; border-radius: 12px; background: rgba(29, 93, 145, .06); padding: 7px 4px 1px; text-align: center; }
     .m1-br .cell .pm { display: flex; gap: 8px; justify-content: center; margin-bottom: 6px; }
     .m1-br .st { font-size: 1.12rem; font-weight: 700; line-height: 1.45; } .m1-br .st.g { color: #0b7a50; } .m1-br .st.r { color: #b8321f; }
     /* 약수표 */
     .m1-tb { overflow-x: auto; }
     .m1-tb table { border-collapse: separate; border-spacing: 6px; margin: 0 auto; }
-    .m1-tb th { min-width: 58px; height: 46px; border-radius: 11px; color: #fff; font-size: 1.3rem; font-weight: 900; background: linear-gradient(rgba(255, 255, 255, .28), rgba(0, 0, 0, .14)), var(--c); box-shadow: 0 3px 0 rgba(40, 20, 5, .3); }
-    .m1-tb th.x { background: none; box-shadow: none; color: #6d5a43; }
-    .m1-tb td { width: 78px; height: 56px; text-align: center; font-size: 1.45rem; font-weight: 900; border-radius: 12px; background: #f1e6d0; box-shadow: inset 0 3px 6px rgba(90, 55, 15, .24); color: #b39b75; }
-    .m1-tb td.on { background: linear-gradient(#fffdf4, #ffe8ae); color: #2a1d14; box-shadow: 0 4px 0 #d9b166, 0 8px 12px rgba(120, 80, 30, .2); }
+    .m1-tb th { min-width: 58px; height: 46px; border-radius: 11px; color: #fff; font-size: 1.3rem; font-weight: 900; background: linear-gradient(rgba(255, 255, 255, .28), rgba(0, 0, 0, .14)), var(--c); box-shadow: 0 3px 0 rgba(5, 25, 52, .3); }
+    .m1-tb th.x { background: none; box-shadow: none; color: #486176; }
+    .m1-tb td { width: 78px; height: 56px; text-align: center; font-size: 1.45rem; font-weight: 900; border-radius: 12px; background: #d6ebf9; box-shadow: inset 0 3px 6px rgba(28, 64, 111, .24); color: #7ea4be; }
+    .m1-tb td.on { background: linear-gradient(#fbfdfe, #d6eefe); color: #112135; box-shadow: 0 4px 0 #78befe, 0 8px 12px rgba(29, 93, 145, .2); }
     .m1-tb td.now { outline: 4px solid #7a4ff0; outline-offset: -1px; }
     .m1-ask { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
-    .m1-ask > div { background: #fff; border: 2px solid #dcc9a6; border-radius: 14px; padding: 9px; text-align: center; font-size: 1.35rem; font-weight: 800; }
+    .m1-ask > div { background: #fff; border: 2px solid #afd1e8; border-radius: 14px; padding: 9px; text-align: center; font-size: 1.35rem; font-weight: 800; }
     .m1-ask > div.ok { border-color: #12905c; background: #e5f6ec; } .m1-ask > div.no { border-color: #cf3f34; background: #fde9e4; }
     .m1-ask .btn { margin: 6px 3px 0; padding: 5px 13px; font-size: 1rem; }
     @media (max-width: 1000px) { .m1-sieve { grid-template-columns: minmax(0, 1fr); } .m1-br { grid-template-columns: 100px minmax(0, 1fr); } .m1-br .st { grid-column: 1 / -1; } }
@@ -108,7 +108,7 @@
       let n = 12, rows = 1, found, done, guess = null;
       const tower = {};
       const W = 980, H = 478, svg = M.svg(W, H, 'm1-pan'), lay = s('g'), tw = s('g');
-      svg.append(s('rect', { x: 0, y: 0, width: W, height: H, fill: D3.face('#f8ecd8') }), s('rect', { x: 0, y: 304, width: W, height: 174, fill: D3.face('#e3c496') }), s('rect', { x: 0, y: 300, width: W, height: 6, fill: '#fbe6c4' }), lay, tw);
+      svg.append(s('rect', { x: 0, y: 0, width: W, height: H, fill: D3.face('#ddf1ff') }), s('rect', { x: 0, y: 304, width: W, height: 174, fill: D3.face('#e3c496') }), s('rect', { x: 0, y: 300, width: W, height: 6, fill: '#fbe6c4' }), lay, tw);
       const msg = h('div', { class: 'infobox m1-msg' }), bins = h('div', { class: 'm1-two' }), gs = h('div', { class: 'seg' });
       const ways = (k) => divs(k).filter((d) => d * d <= k);
       const COL = ['#f3a6b4', '#a9d8b0', '#f5d487', '#bba7ec', '#f2b98a'];
@@ -136,7 +136,7 @@
         M.clear(lay);
         const c = Math.ceil(n / rows), miss = c * rows - n, cell = Math.min(860 / c, 208 / rows, 66), bw = c * cell, bh = rows * cell, x0 = 490 - bw / 2, y0 = 160 - bh / 2, okk = miss === 0;
         T(lay, 490, 30, okk ? `${rows} × ${c} 상자` : `${rows}줄로 놓으면 빈칸 ${miss}개`, { sz: 23, c: okk ? GRN : RED });
-        lay.append(D3.shadow(490, y0 + bh + 24, bw / 2 + 22, 9, .3), s('rect', { x: x0 - 14, y: y0 - 14, width: bw + 28, height: bh + 34, rx: 14, fill: '#9a6a3c' }), s('rect', { x: x0 - 14, y: y0 - 14, width: bw + 28, height: bh + 28, rx: 14, fill: D3.face('#d7a769'), filter: 'url(#jm-sh)' }), s('rect', { x: x0 - 5, y: y0 - 5, width: bw + 10, height: bh + 10, rx: 8, fill: '#6f4a26' }), s('rect', { x: x0 - 5, y: y0 - 1, width: bw + 10, height: bh + 6, rx: 8, fill: D3.face('#f7ead2') }));
+        lay.append(D3.shadow(490, y0 + bh + 24, bw / 2 + 22, 9, .3), s('rect', { x: x0 - 14, y: y0 - 14, width: bw + 28, height: bh + 34, rx: 14, fill: '#9a6a3c' }), s('rect', { x: x0 - 14, y: y0 - 14, width: bw + 28, height: bh + 28, rx: 14, fill: D3.face('#d7a769'), filter: 'url(#jm-sh)' }), s('rect', { x: x0 - 5, y: y0 - 5, width: bw + 10, height: bh + 10, rx: 8, fill: '#6f4a26' }), s('rect', { x: x0 - 5, y: y0 - 1, width: bw + 10, height: bh + 6, rx: 8, fill: D3.face('#daeffe') }));
         for (let i = 0; i < c * rows; i++) {
           const rr = Math.floor(i / c), cx = x0 + (i % c + .5) * cell, cy = y0 + (rr + .5) * cell, r = cell * .39;
           if (i >= n) { lay.append(s('circle', { cx, cy, r: r * .92, fill: '#fde2dc', stroke: RED, 'stroke-width': 2.5, 'stroke-dasharray': '5 4', 'data-d3': 1 })); continue; }
@@ -147,10 +147,10 @@
         T(tw, 24, 334, '상자 모양의 수만큼 쌓은 탑', { sz: 19, c: '#5a3a14', a: 'start' });
         for (let k = 1; k <= 30; k++) {
           const x = 27 + (k - 1) * 31.3, t = tower[k];
-          if (k === n) tw.append(s('rect', { x: x - 3, y: 432, width: 31, height: 30, rx: 8, fill: '#2a1d14' }));
+          if (k === n) tw.append(s('rect', { x: x - 3, y: 432, width: 31, height: 30, rx: 8, fill: '#112135' }));
           T(tw, x + 12.5, 453, k, { sz: 17, c: k === n ? '#ffe9b0' : '#4a2f10' });
           tw.append(s('rect', { x: x - 1, y: 424, width: 27, height: 4, rx: 2, fill: '#a87a42' }));
-          for (let j = 0; j < (t || 0); j++) tw.append(D3.box(x + 1, 406 - j * 20, 20, 17, 7, k === 1 ? '#a79c8d' : t === 1 ? '#f0b429' : '#5b8fe0'));
+          for (let j = 0; j < (t || 0); j++) tw.append(D3.box(x + 1, 406 - j * 20, 20, 17, 7, k === 1 ? '#91a0ad' : t === 1 ? '#f0b429' : '#5b8fe0'));
         }
         const ls = (f) => Object.keys(tower).map(Number).filter(f).join(', ');
         M.clear(bins).append(h('div', { class: 'm1-bin', style: { '--c': '#b57a08' } }, h('b', null, '1층 탑: 소수'), h('div', null, ls((k) => k > 1 && tower[k] === 1) || '아직 없어요')), h('div', { class: 'm1-bin', style: { '--c': BLUE } }, h('b', null, '2층 이상인 탑: 합성수'), h('div', null, ls((k) => tower[k] > 1) || '아직 없어요')));
@@ -213,7 +213,7 @@
         say(`맞아요. ${q}의 배수까지만 걸러도 소수만 남아요. 남은 구슬이 1부터 ${N}까지의 소수예요.`); M.cheer(`소수 ${left().length}개를 모두 찾았어요!`); draw();
       }
       function draw() {
-        for (let k = 1; k <= N; k++) { const b = bs[k]; b.className = 'm1-b' + (out[k] ? ' out' : mark[k] ? ' pr' : ''); b.style.setProperty('--c', out[k] ? (k === 1 ? '#8b8175' : pc(out[k])) : pc(k)); b.setAttribute('aria-label', k + (out[k] ? ', 떨어진 구슬' : mark[k] ? ', 소수' : '')); }
+        for (let k = 1; k <= N; k++) { const b = bs[k]; b.className = 'm1-b' + (out[k] ? ' out' : mark[k] ? ' pr' : ''); b.style.setProperty('--c', out[k] ? (k === 1 ? '#788590' : pc(out[k])) : pc(k)); b.setAttribute('aria-label', k + (out[k] ? ', 떨어진 구슬' : mark[k] ? ', 소수' : '')); }
         M.clear(logEl).append(...log.map(([q, f]) => h('div', null, cubeEl(q), h('span', { html: f.length ? `새로 떨어진 수 <b>${f.length}개</b><br>가장 작은 수 ${Math.min(...f)} = ${q} × ${Math.min(...f) / q}` : '새로 떨어진 수가 없어요' }))));
         const l = left();
         res.innerHTML = phase === 'end' ? `소수 ${l.length}개<small>${l.join(', ')}</small>` : `체 위에 남은 구슬 ${l.length + (out[1] ? 0 : 1)}개<small>동그라미 한 소수: ${Object.keys(mark).join(', ') || '아직 없어요'}</small>`;
@@ -277,8 +277,8 @@
         (function node(t) {
           const pr = isP(t.v), w = bw(t.v), y = yy(t.d), g = s('g', { class: (t.n ? 'm1-pop ' : '') + (t.k ? '' : 'm1-tap') });
           if (t === sel) g.append(s('rect', { x: t.x - w / 2 - 8, y: y - 15, width: w + 26, height: 67, rx: 12, fill: '#fff3c4', stroke: '#e09a1a', 'stroke-width': 4 }));
-          g.append(D3.box(t.x - w / 2, y, w, 44, 11, t.k ? '#b9b2a6' : pr ? pc(t.v) : '#a9743d'), s('rect', { x: t.x - w / 2 + 4, y: y + 4, width: w - 8, height: 12, rx: 4, fill: '#fff', opacity: .25 }));
-          T(g, t.x, y + 32, t.v, { sz: 27, c: t.k ? '#fffaf0' : '#fff', w: 900 });
+          g.append(D3.box(t.x - w / 2, y, w, 44, 11, t.k ? '#a9b5bf' : pr ? pc(t.v) : '#a9743d'), s('rect', { x: t.x - w / 2 + 4, y: y + 4, width: w - 8, height: 12, rx: 4, fill: '#fff', opacity: .25 }));
+          T(g, t.x, y + 32, t.v, { sz: 27, c: t.k ? '#f8fbfd' : '#fff', w: 900 });
           if (!t.k) g.addEventListener('click', () => { if (pr) { msg.innerHTML = `${t.v}${J(t.v, '은', '는')} 소수라서 더 쪼갤 수 없어요.`; return; } sel = t; msg.innerHTML = `${t.v} 블록을 골랐어요. 쪼개는 방법을 골라요.`; draw(); });
           lay.append(g); (t.k || []).forEach(node);
         })(root);
@@ -356,16 +356,16 @@
         /* 봉투 */
         P.forEach((p, k) => {
           const hv = k ? B : A, us = k ? b : a, x = P.length === 1 ? 280 : 146 + k * 268;
-          lay.append(D3.shadow(x, 418, 120, 8, .35), s('path', { d: `M${x - 118},338 L${x - 106},324 H${x + 106} L${x + 118},338 Z`, fill: '#f8efdc' }), s('path', { d: `M${x - 118},338 H${x + 118} L${x + 108},414 H${x - 108} Z`, fill: D3.face(M.mixColor(pc(p), '#ffffff', .72)), filter: 'url(#jm-sh)' }));
+          lay.append(D3.shadow(x, 418, 120, 8, .35), s('path', { d: `M${x - 118},338 L${x - 106},324 H${x + 106} L${x + 118},338 Z`, fill: '#e3f2fe' }), s('path', { d: `M${x - 118},338 H${x + 118} L${x + 108},414 H${x - 108} Z`, fill: D3.face(M.mixColor(pc(p), '#ffffff', .72)), filter: 'url(#jm-sh)' }));
           for (let q = 0; q < hv - us; q++) bead(x + (q - (hv - us - 1) / 2) * 55, 363, p, false, 23);
-          T(lay, x, us === hv ? 384 : 409, us === hv ? '모두 꿰었어요' : `남은 ${p} 구슬 ${hv - us}개`, { sz: 17, c: '#4a3520' });
+          T(lay, x, us === hv ? 384 : 409, us === hv ? '모두 꿰었어요' : `남은 ${p} 구슬 ${hv - us}개`, { sz: 17, c: '#233b5a' });
         });
         M.clear(top).append(chipsRow('봉투 고르기', NS, i, (x) => `${x} = ${facHTML(x)}`, load));
         const st = (p, get, max, set) => h('div', { class: 'stepnum' }, h('b', null, p + ' 구슬'), h('button', { class: 'btn round', 'aria-label': p + ' 구슬 빼기', onclick: () => { if (get() > 0) { set(get() - 1); draw(); } } }, '−'), h('b', { class: 'snv' }, get()), h('button', { class: 'btn round', 'aria-label': p + ' 구슬 꿰기', onclick: () => { if (get() < max) { set(get() + 1); draw(); } } }, '+'));
         M.clear(cEl).append(st(P[0], () => a, A, (v) => (a = v)), P[1] ? st(P[1], () => b, B, (v) => (b = v)) : null, M.btn('표에 적기', add, 'primary'));
         /* 표 */
         const t = h('table'), hd = h('tr', null, h('th', { class: 'x' }, '×')); for (let x = 0; x <= A; x++) hd.append(h('th', { style: { '--c': pc(P[0]) }, html: x ? pw(P[0], x) : '1' })); t.append(hd);
-        for (let y = 0; y <= B; y++) { const r = h('tr', null, h('th', { style: { '--c': P[1] ? pc(P[1]) : '#a79c8d' }, html: y ? pw(P[1], y) : '1' })); for (let x = 0; x <= A; x++) { const on = rec.has(x + '|' + y); r.append(h('td', { class: (on ? 'on' : '') + (x === a && y === b ? ' now' : '') }, on ? P[0] ** x * (P[1] ? P[1] ** y : 1) : '?')); } t.append(r); }
+        for (let y = 0; y <= B; y++) { const r = h('tr', null, h('th', { style: { '--c': P[1] ? pc(P[1]) : '#91a0ad' }, html: y ? pw(P[1], y) : '1' })); for (let x = 0; x <= A; x++) { const on = rec.has(x + '|' + y); r.append(h('td', { class: (on ? 'on' : '') + (x === a && y === b ? ' now' : '') }, on ? P[0] ** x * (P[1] ? P[1] ** y : 1) : '?')); } t.append(r); }
         M.clear(tb).append(t);
         const ds = [...rec].map((k) => { const [x, y] = k.split('|').map(Number); return P[0] ** x * (P[1] ? P[1] ** y : 1); }).sort((x, y) => x - y);
         info.innerHTML = over ? `${NS[i]} = ${facHTML(NS[i])}<small>가로 ${A + 1}칸, 세로 ${B + 1}칸이므로 약수는 ${A + 1} × ${B + 1} = ${tot()}(개)</small><small>${ds.join(', ')}</small>` : `찾은 약수 ${rec.size}개<small>${ds.join(', ') || '첫 팔찌를 만들어 표에 적어 봐요.'}</small>`;
@@ -442,7 +442,7 @@
         else { g.append(s('ellipse', { cx: x + 1, cy: y + r * .55, rx: r, ry: r * .75, fill: '#5a3514', opacity: .25 })); for (let q = 0; q < 6; q++) { const t1 = q * Math.PI / 3; g.append(s('circle', { cx: x + Math.cos(t1) * r * .56, cy: y + Math.sin(t1) * r * .56, r: r * .46, fill: D3.ball('#b8692a'), 'data-d3': 1 })); } g.append(s('circle', { cx: x, cy: y, r: r * .55, fill: D3.ball('#cf8136'), 'data-d3': 1 }), s('circle', { cx: x, cy: y, r: r * .16, fill: '#7c3f12', 'data-d3': 1 })); }
       };
       const grid = (n, w, hh, mx) => { let best = [1, 0]; for (let c = 1; c <= n; c++) { const z = Math.min(w / c, hh / Math.ceil(n / c), mx); if (z > best[1] + 1e-6) best = [c, z]; } return best; };
-      const pouch = (g, x, y, z) => { const u = z / 100, p = s('g', { transform: `translate(${x},${y}) scale(${u})` }); p.append(s('ellipse', { cx: 50, cy: 92, rx: 38, ry: 7, fill: '#2a1a0c', opacity: .22 }), s('path', { d: 'M18,90 C6,66 24,46 40,38 H60 C76,46 94,66 82,90 C70,96 30,96 18,90 Z', fill: D3.ball('#e46f86'), 'data-d3': 1 }), s('path', { d: 'M34,14 C42,24 40,32 40,38 H60 C60,32 58,24 66,14 C58,20 54,12 50,16 C46,12 42,20 34,14 Z', fill: D3.face('#f3a3b2') }), s('rect', { x: 37, y: 34, width: 26, height: 8, rx: 4, fill: '#ffd35c' }), s('path', { d: 'M28,62 C34,52 42,50 46,49', stroke: '#fff', 'stroke-width': 5, 'stroke-linecap': 'round', fill: 'none', opacity: .5 })); g.append(p); };
+      const pouch = (g, x, y, z) => { const u = z / 100, p = s('g', { transform: `translate(${x},${y}) scale(${u})` }); p.append(s('ellipse', { cx: 50, cy: 92, rx: 38, ry: 7, fill: '#0d1e35', opacity: .22 }), s('path', { d: 'M18,90 C6,66 24,46 40,38 H60 C76,46 94,66 82,90 C70,96 30,96 18,90 Z', fill: D3.ball('#e46f86'), 'data-d3': 1 }), s('path', { d: 'M34,14 C42,24 40,32 40,38 H60 C60,32 58,24 66,14 C58,20 54,12 50,16 C46,12 42,20 34,14 Z', fill: D3.face('#f3a3b2') }), s('rect', { x: 37, y: 34, width: 26, height: 8, rx: 4, fill: '#ffd35c' }), s('path', { d: 'M28,62 C34,52 42,50 46,49', stroke: '#fff', 'stroke-width': 5, 'stroke-linecap': 'round', fill: 'none', opacity: .5 })); g.append(p); };
       function load(q) { i = q; k = 1; hit = new Set(); guess = null; won = false; sK.range(1, Math.min(...SET[q])); sK.set(1); msg.innerHTML = '꾸러미 수를 바꿔 가며 상 위에 남는 간식이 없는 때를 찾아요.'; show(); }
       function judge() {
         const [a, b] = SET[i], g = M.gcd(a, b);
@@ -459,13 +459,13 @@
         const [c, z] = grid(k, 600, 250, 118), rw = Math.ceil(k / c), x0 = 325 - c * z / 2, y0 = 184 - rw * z / 2;
         for (let q = 0; q < k; q++) pouch(lay, x0 + (q % c) * z, y0 + Math.floor(q / c) * z, z);
         /* 꾸러미 하나를 열어 본 모습 */
-        lay.append(s('rect', { x: 664, y: 14, width: 298, height: 296, rx: 26, fill: D3.face('#f6c3cd'), filter: 'url(#jm-sh-lg)' }), s('rect', { x: 676, y: 48, width: 274, height: 250, rx: 18, fill: D3.face('#fffaf3') }));
+        lay.append(s('rect', { x: 664, y: 14, width: 298, height: 296, rx: 26, fill: D3.face('#f6c3cd'), filter: 'url(#jm-sh-lg)' }), s('rect', { x: 676, y: 48, width: 274, height: 250, rx: 18, fill: D3.face('#f8fbfd') }));
         T(lay, 813, 39, '꾸러미 하나를 열면', { sz: 19, c: '#8c2f45' });
         [['g', qa, '귤', 54], ['y', qb, '약과', 178]].forEach(([t, n, nn, y]) => { T(lay, 813, y + 22, `${nn} ${n}개`, { sz: 20 }); if (!n) return; const [cc, zz] = grid(n, 250, 82, 44), r2 = Math.ceil(n / cc); for (let q = 0; q < n; q++) { const rr = Math.floor(q / cc), inR = Math.min(cc, n - rr * cc); food(lay, t, 813 + (q % cc - (inR - 1) / 2) * zz, y + 74 + (rr - (r2 - 1) / 2) * zz, zz * .38); } });
         lay.append(s('line', { x1: 694, y1: 174, x2: 932, y2: 174, stroke: '#eacfae', 'stroke-width': 2 }));
         /* 남은 간식 */
         if (okk) T(lay, 490, 382, '상 위에 남은 간식이 없어요', { sz: 24, c: '#0a5c38' });
-        else [['g', ra, '귤', 356], ['y', rb, '약과', 394]].forEach(([t, n, nn, y]) => { T(lay, 30, y + 7, `남은 ${nn} ${n}개`, { sz: 20, a: 'start', c: n ? '#8a1c12' : '#3d2a12' }); const sp = Math.min(34, 740 / Math.max(n, 1)); for (let q = 0; q < n; q++) food(lay, t, 206 + q * sp, y, Math.min(13, sp * .46)); });
+        else [['g', ra, '귤', 356], ['y', rb, '약과', 394]].forEach(([t, n, nn, y]) => { T(lay, 30, y + 7, `남은 ${nn} ${n}개`, { sz: 20, a: 'start', c: n ? '#8a1c12' : '#172f4e' }); const sp = Math.min(34, 740 / Math.max(n, 1)); for (let q = 0; q < n; q++) food(lay, t, 206 + q * sp, y, Math.min(13, sp * .46)); });
         res.innerHTML = `남김없이 담긴 꾸러미 수 (${a}, ${b}의 공약수)<small style="font-size:1.35rem;font-weight:800">${[...hit].sort((x, y) => x - y).join(', ')}</small>`;
         M.clear(gB).append(guess ? h('b', null, `예상: ${guess}개`) : M.btn(`${k}개가 가장 많다고 예상하기`, () => { guess = k; draw(); }), M.btn('이게 가장 많아요', judge, 'primary'));
       }
@@ -503,12 +503,12 @@
       svg.append(s('rect', { x: 0, y: 0, width: W, height: H, fill: D3.face('#22334a') }), s('rect', { x: 0, y: 340, width: W, height: 56, fill: D3.face('#b3793d') }), s('rect', { x: 0, y: 336, width: W, height: 6, fill: '#e9bd80' }), back, lay, insA, insB, head);
       [YA, YB].forEach((y) => back.append(s('rect', { x: 160, y: y - 9, width: 800, height: 18, rx: 9, fill: D3.face('#5b6f8a') }), s('rect', { x: 164, y: y - 7, width: 792, height: 5, rx: 2.5, fill: '#fff', opacity: .25 })));
       for (let v = 0; v <= END; v++) back.append(s('line', { x1: X(v), y1: 326, x2: X(v), y2: v % 10 ? 333 : 318, stroke: '#a9bdd6', 'stroke-width': v % 10 ? 1.5 : 3 }));
-      for (let v = 0; v <= 70; v += 10) T(back, X(v), 382, v, { sz: 19, c: '#fff3dc' });
-      T(back, 950, 382, '(박)', { sz: 18, c: '#fff3dc' });
+      for (let v = 0; v <= 70; v += 10) T(back, X(v), 382, v, { sz: 19, c: '#ebf6fe' });
+      T(back, 950, 382, '(박)', { sz: 18, c: '#ebf6fe' });
       /* 북 */
-      insA.append(D3.shadow(76, YA + 52, 48, 7, .5), s('path', { d: `M34,${YA - 26} C24,${YA} 24,${YA + 20} 34,${YA + 42} A42,12 0 0 0 118,${YA + 42} C128,${YA + 20} 128,${YA} 118,${YA - 26} Z`, fill: D3.cyl('#c23b32') }), s('ellipse', { cx: 76, cy: YA - 26, rx: 43, ry: 14, fill: D3.face('#f7ead0'), stroke: '#8a5a24', 'stroke-width': 4 }), s('path', { d: `M34,${YA + 6} C60,${YA + 20} 92,${YA + 20} 118,${YA + 6}`, stroke: '#f0c65a', 'stroke-width': 5, fill: 'none' }));
+      insA.append(D3.shadow(76, YA + 52, 48, 7, .5), s('path', { d: `M34,${YA - 26} C24,${YA} 24,${YA + 20} 34,${YA + 42} A42,12 0 0 0 118,${YA + 42} C128,${YA + 20} 128,${YA} 118,${YA - 26} Z`, fill: D3.cyl('#c23b32') }), s('ellipse', { cx: 76, cy: YA - 26, rx: 43, ry: 14, fill: D3.face('#d8efff'), stroke: '#8a5a24', 'stroke-width': 4 }), s('path', { d: `M34,${YA + 6} C60,${YA + 20} 92,${YA + 20} 118,${YA + 6}`, stroke: '#f0c65a', 'stroke-width': 5, fill: 'none' }));
       /* 징 */
-      insB.append(s('path', { d: `M52,${YB - 40} L76,${YB - 62} L100,${YB - 40}`, stroke: '#e9dcc0', 'stroke-width': 4, fill: 'none' }), D3.shadow(76, YB + 56, 44, 7, .5), s('circle', { cx: 78, cy: YB + 7, r: 46, fill: '#7d5410', 'data-d3': 1 }), s('circle', { cx: 76, cy: YB + 2, r: 46, fill: D3.ball('#e0ab35'), 'data-d3': 1 }), s('circle', { cx: 76, cy: YB + 2, r: 31, fill: 'none', stroke: '#a87516', 'stroke-width': 3, 'data-d3': 1 }), s('circle', { cx: 76, cy: YB + 2, r: 14, fill: D3.ball('#f0c65a'), 'data-d3': 1 }));
+      insB.append(s('path', { d: `M52,${YB - 40} L76,${YB - 62} L100,${YB - 40}`, stroke: '#c7e2f4', 'stroke-width': 4, fill: 'none' }), D3.shadow(76, YB + 56, 44, 7, .5), s('circle', { cx: 78, cy: YB + 7, r: 46, fill: '#7d5410', 'data-d3': 1 }), s('circle', { cx: 76, cy: YB + 2, r: 46, fill: D3.ball('#e0ab35'), 'data-d3': 1 }), s('circle', { cx: 76, cy: YB + 2, r: 31, fill: 'none', stroke: '#a87516', 'stroke-width': 3, 'data-d3': 1 }), s('circle', { cx: 76, cy: YB + 2, r: 14, fill: D3.ball('#f0c65a'), 'data-d3': 1 }));
       insA.style.transformBox = insB.style.transformBox = 'fill-box'; insA.style.transformOrigin = insB.style.transformOrigin = 'center';
       /* 지금 박 */
       const hl = s('line', { x1: 0, y1: 46, x2: 0, y2: 336, stroke: '#ffe28a', 'stroke-width': 4 }), knob = s('circle', { cx: 0, cy: 340, r: 15, class: 'handle', stroke: '#d9661f', fill: '#fff' }), tag = s('g');

@@ -2,7 +2,7 @@
 (function () {
   const { h, s, fr } = M;
   const U = 'g1u6';
-  const C1 = '#d23f3a', C2 = '#2a62d4', C3 = '#11895c', C4 = '#7a4ff0', C5 = '#d9741f', INK = '#2a1d14', PAPER = '#fffdf8', WOOD = '#ead6ae';
+  const C1 = '#d23f3a', C2 = '#2a62d4', C3 = '#11895c', C4 = '#7a4ff0', C5 = '#d9741f', INK = '#112135', PAPER = '#fdfdfd', WOOD = '#ead6ae';
   const PAL = ['#e0584f', '#3f7be0', '#22a06b', '#f0a52e', '#8b62e8', '#17a2b8', '#e0689f', '#8aa83a', '#b9793a'];
   const NM = { 3: '삼', 4: '사', 5: '오', 6: '육', 7: '칠', 8: '팔', 9: '구', 10: '십', 11: '십일', 12: '십이' };
   const gon = (n) => NM[n] + '각형', reg = (n) => '정' + NM[n] + '각형';
@@ -13,20 +13,20 @@
     .m6-wide .stage-svg { touch-action: pan-y; }
     .m6-read { display: grid; gap: 7px; }
     .m6-two { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
-    .m6-rr { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 2px 10px; background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 7px 14px; font-size: 1.08rem; box-shadow: 0 2px 5px rgba(90, 60, 20, .08); }
+    .m6-rr { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 2px 10px; background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 7px 14px; font-size: 1.08rem; box-shadow: 0 2px 5px rgba(31, 67, 114, .08); }
     .m6-rr b { font-size: 1.28rem; font-variant-numeric: tabular-nums; }
     .m6-rr.same { background: #e5f6ec; border-color: #9fd6b7; }
-    .m6-find { background: linear-gradient(180deg, #fff6de, #ffeec4); border: 2px solid #e3c27a; border-radius: 14px; padding: 11px 16px; font-size: 1.1rem; line-height: 1.6; color: #3a2817; box-shadow: 0 4px 10px rgba(140, 95, 20, .14); }
-    .m6-find b { color: #8a5a12; }
+    .m6-find { background: linear-gradient(180deg, #eff8fe, #e1f2fe); border: 2px solid #97ccfe; border-radius: 14px; padding: 11px 16px; font-size: 1.1rem; line-height: 1.6; color: #192d47; box-shadow: 0 4px 10px rgba(21, 109, 174, .14); }
+    .m6-find b { color: #0e6aaa; }
     .m6-ask { font-weight: 800; font-size: 1.14rem; }
     .m6-tw { overflow-x: auto; }
     .m6-tw .tbl td, .m6-tw .tbl th { padding: 5px 7px; font-size: 1rem; }
     .m6-ok { background: #dcf3e6 !important; color: #0b7a50; font-weight: 800; }
     .m6-no { background: #fde2dc !important; color: #b8321f; font-weight: 800; }
     .m6-cards { display: flex; flex-wrap: wrap; gap: 8px; }
-    .m6-card { border: 2px solid #dcc9a3; background: linear-gradient(180deg, #ffffff, #f6ebd4); border-radius: 13px; padding: 9px 14px; font-size: 1.06rem; font-weight: 800; color: #3a2817; cursor: pointer; box-shadow: 0 4px 0 #d6bf93, 0 7px 12px rgba(90, 60, 20, .14); transition: transform .15s, box-shadow .15s; line-height: 1.35; word-break: keep-all; }
+    .m6-card { border: 2px solid #acd1ea; background: linear-gradient(180deg, #ffffff, #daf0ff); border-radius: 13px; padding: 9px 14px; font-size: 1.06rem; font-weight: 800; color: #192d47; cursor: pointer; box-shadow: 0 4px 0 #9ec8e5, 0 7px 12px rgba(31, 67, 114, .14); transition: transform .15s, box-shadow .15s; line-height: 1.35; word-break: keep-all; }
     .m6-card:hover { transform: translateY(-2px); }
-    .m6-card.on { background: linear-gradient(180deg, #3b2a1c, #24170d); border-color: #24170d; color: #f7dc9c; box-shadow: 0 2px 0 #120a04; transform: translateY(2px); }
+    .m6-card.on { background: linear-gradient(180deg, #1d2f46, #0b1b2f); border-color: #0b1b2f; color: #c0e5fe; box-shadow: 0 2px 0 #010c1e; transform: translateY(2px); }
     .m6-card.good { background: #e5f6ec; border-color: #58b384; color: #0b7a50; }
     .m6-card.bad { background: #fdeae5; border-color: #e3937f; color: #b8321f; }
     .m6-card small { display: block; font-size: .92rem; font-weight: 700; }
@@ -62,7 +62,7 @@
   /* 꼭짓점 v에서 두 반직선 사이의 각을 색칠 */
   const angle = (g, v, a, b, r, col, label, o) => { let x = hd(v, a), y = hd(v, b); if (norm(y - x) > 180) [x, y] = [y, x]; wedge(g, v, r, x, x + norm(y - x), col, label, o); };
   const stick = (g, a, b, c, w = 13) => {
-    line(g, add(a, [3, 7]), add(b, [3, 7]), '#2a1a0c', w, { opacity: .2, filter: 'url(#jm-blur)' });
+    line(g, add(a, [3, 7]), add(b, [3, 7]), '#0d1e35', w, { opacity: .2, filter: 'url(#jm-blur)' });
     line(g, a, b, M.mixColor(c, '#000000', .36), w); line(g, add(a, [-.5, -1]), add(b, [-.5, -1]), c, w * .74); line(g, add(a, [-1, -w * .2]), add(b, [-1, -w * .2]), M.mixColor(c, '#ffffff', .6), w * .2, { opacity: .85 });
   };
   const ball = (g, p, r, c) => g.append(s('circle', { cx: p[0], cy: p[1], r, fill: M.d3.ball(c), 'data-d3': 1 }));
@@ -70,7 +70,7 @@
   const tween = (ms, fn, done) => { let id = 0, t0 = 0, dead = false; if (document.hidden) { fn(1); done && done(); return () => {}; } const late = setTimeout(() => { if (dead) return; dead = true; cancelAnimationFrame(id); fn(1); done && done(); }, ms + 700); const st = (t) => { if (dead) return; if (!t0) t0 = t; const k = Math.min(1, (t - t0) / ms); fn(k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2); if (dead) return; if (k < 1) id = requestAnimationFrame(st); else { dead = true; clearTimeout(late); done && done(); } }; id = requestAnimationFrame(st); return () => { dead = true; clearTimeout(late); cancelAnimationFrame(id); }; };
   const grad = (id, stops, o = {}) => { const l = s('linearGradient', Object.assign({ id, x1: 0, y1: 0, x2: 0, y2: 1 }, o)); stops.forEach(([f, c]) => l.append(s('stop', { offset: f, 'stop-color': c }))); return l; };
   let uid = 0; const nid = () => 'm6x' + (++uid);
-  const table = (svg, W, H, cs = ['#f3e4c4', '#ead6ae', '#dcc190'], vein = '#a77b3f') => { const id = nid(), d = s('defs'); d.append(grad(id, [[0, cs[0]], [.5, cs[1]], [1, cs[2]]])); svg.append(s('rect', { x: 0, y: 0, width: W, height: H, fill: 'url(#' + id + ')' }), d); for (let i = 0; i < 9; i++) svg.append(s('path', { d: 'M0,' + (26 + i * 54) + ' C200,' + (14 + i * 54 + (i % 3) * 9) + ' 480,' + (44 + i * 54 - (i % 2) * 12) + ' ' + W + ',' + (24 + i * 54), fill: 'none', stroke: vein, 'stroke-opacity': .15, 'stroke-width': 2 + (i % 3) })); };
+  const table = (svg, W, H, cs = ['#ceeafd', '#ead6ae', '#dcc190'], vein = '#a77b3f') => { const id = nid(), d = s('defs'); d.append(grad(id, [[0, cs[0]], [.5, cs[1]], [1, cs[2]]])); svg.append(s('rect', { x: 0, y: 0, width: W, height: H, fill: 'url(#' + id + ')' }), d); for (let i = 0; i < 9; i++) svg.append(s('path', { d: 'M0,' + (26 + i * 54) + ' C200,' + (14 + i * 54 + (i % 3) * 9) + ' 480,' + (44 + i * 54 - (i % 2) * 12) + ' ' + W + ',' + (24 + i * 54), fill: 'none', stroke: vein, 'stroke-opacity': .15, 'stroke-width': 2 + (i % 3) })); };
   const rr = (label, val, cls = '') => h('div', { class: 'm6-rr ' + cls }, h('span', { html: label }), h('b', { html: val }));
   const lay = (el, left, side) => el.append(M.row(h('div', { class: 'col m6-wide' }, left), h('div', { class: 'col m6-side' }, side)));
   const card = (label, on, f, cls = '') => h('button', { class: 'm6-card ' + cls + (on ? ' on' : ''), 'aria-pressed': on ? 'true' : 'false', html: label, onclick: f });
@@ -145,7 +145,7 @@
         const hs = 'ABCDE'.split('').map((nm, i) => handle(svg, PAL[i], '꼭짓점 ' + nm, (q) => { k = i; if (put(i, q)) { const a = angleAt(p[i], p[(i + 4) % 5], p[(i + 1) % 5]); if (Math.abs(a - 90) < 1.6) setA(90); } draw(); }));
         function draw() {
           M.clear(g); const n = 5, v = p[k], a = p[(k + 4) % n], b = p[(k + 1) % n], c = cen(p);
-          poly(g, p.map((q) => add(q, [6, 10])), { fill: '#3a2410', opacity: .24, filter: 'url(#jm-blur)' }); poly(g, p.map((q) => add(q, [2, 5])), { fill: '#c99a3c' }); poly(g, p, { fill: M.d3.face('#ffe3a0'), stroke: '#b97a20', 'stroke-width': 3 });
+          poly(g, p.map((q) => add(q, [6, 10])), { fill: '#122a49', opacity: .24, filter: 'url(#jm-blur)' }); poly(g, p.map((q) => add(q, [2, 5])), { fill: '#c99a3c' }); poly(g, p, { fill: M.d3.face('#ffe3a0'), stroke: '#b97a20', 'stroke-width': 3 });
           const ea = add(v, mul(unit(sub(v, a)), 105)), eb = add(v, mul(unit(sub(v, b)), 105)), I = cur(), E = 180 - I;
           line(g, v, ea, '#7a4a10', 4, { 'stroke-dasharray': '10 8' }); if (both) line(g, v, eb, '#7a4a10', 4, { 'stroke-dasharray': '10 8' });
           angle(g, v, a, b, 52, C2, I + '°', { halo: '#ffe9b8', op: .4 }); angle(g, v, ea, b, 60, C1, E + '°', { halo: WOOD, op: .42 }); if (both) angle(g, v, eb, a, 60, C4, E + '°', { halo: WOOD, op: .36 });
@@ -309,9 +309,9 @@
           M.clear(g); const [e, k] = ext();
           poly(g, p, { fill: '#ffffff', opacity: .35 }); p.forEach((q, i) => stick(g, q, p[(i + 1) % n], '#b08a5a', 16));
           const f = Math.min(n - 1e-6, t * n), i = Math.floor(f), w = f - i, turn = Math.max(0, (w - .6) / .4), h0 = hd(p[0], p[1]);
-          g.append(s('circle', { cx: O[0], cy: O[1] + 6, r: 122, fill: '#2a1a0c', opacity: .2, filter: 'url(#jm-blur)', 'data-d3': 1 }), s('circle', { cx: O[0], cy: O[1], r: 120, fill: M.d3.face('#caa35c'), 'data-d3': 1 }), s('circle', { cx: O[0], cy: O[1], r: 107, fill: '#fffaf0', stroke: '#a57b35', 'stroke-width': 2, 'data-d3': 1 }));
+          g.append(s('circle', { cx: O[0], cy: O[1] + 6, r: 122, fill: '#0d1e35', opacity: .2, filter: 'url(#jm-blur)', 'data-d3': 1 }), s('circle', { cx: O[0], cy: O[1], r: 120, fill: M.d3.face('#caa35c'), 'data-d3': 1 }), s('circle', { cx: O[0], cy: O[1], r: 107, fill: '#f8fbfd', stroke: '#a57b35', 'stroke-width': 2, 'data-d3': 1 }));
           let a = h0, tot = 0; const used = [];
-          for (let j = 0; j <= i; j++) { const part = t >= 1 || j < i ? 1 : turn; if (part <= 0) break; const v = p[(j + 1) % n], hh = hd(p[j], v); wedge(g, O, 104, a, a + e[j] * part, PAL[j % 9], part === 1 && e[j] > 17 ? k[j] + '°' : null, { lr: 74, sz: 17, op: .5, halo: '#fffaf0' }); line(g, v, add(v, mul(dir(hh), 74)), '#6d4a1d', 3, { 'stroke-dasharray': '7 7' }); wedge(g, v, 44, hh, hh + e[j] * part, PAL[j % 9], part === 1 ? k[j] + '°' : null, { op: .55, halo: FL, sz: 19, lr: 66 }); a += e[j] * part; tot += k[j] * part; used.push(Math.round(k[j] * part)); }
+          for (let j = 0; j <= i; j++) { const part = t >= 1 || j < i ? 1 : turn; if (part <= 0) break; const v = p[(j + 1) % n], hh = hd(p[j], v); wedge(g, O, 104, a, a + e[j] * part, PAL[j % 9], part === 1 && e[j] > 17 ? k[j] + '°' : null, { lr: 74, sz: 17, op: .5, halo: '#f8fbfd' }); line(g, v, add(v, mul(dir(hh), 74)), '#6d4a1d', 3, { 'stroke-dasharray': '7 7' }); wedge(g, v, 44, hh, hh + e[j] * part, PAL[j % 9], part === 1 ? k[j] + '°' : null, { op: .55, halo: FL, sz: 19, lr: 66 }); a += e[j] * part; tot += k[j] * part; used.push(Math.round(k[j] * part)); }
           line(g, O, add(O, mul(dir(h0), 104)), INK, 3, { 'stroke-dasharray': '6 6' }); const tip = add(O, mul(dir(a), 98)); stick(g, O, tip, '#d23f3a', 8); ball(g, O, 10, '#d9b166');
           T(g, O[0], 60, '로봇이 보는 방향', { sz: 21, halo: FL }); T(g, O[0], 388, '지금까지 ' + (t >= 1 ? 360 : Math.min(359, Math.round(tot))) + '°', { sz: 27, halo: FL, c: '#a2281f' });
           const pos = t >= 1 ? p[0] : lerp(p[i], p[(i + 1) % n], Math.min(1, w / .6)); robot(g, pos, t >= 1 ? h0 : hd(p[i], p[(i + 1) % n]) + e[i] * turn);
@@ -360,7 +360,7 @@
     mount(el) {
       const SH = [3, 4, 5, 6, 8, 12], COL = { 3: '#f0a52e', 4: '#e0584f', 5: '#8b62e8', 6: '#22a06b', 8: '#3f7be0', 12: '#c98a5a' }, SZ = { 3: 125, 4: 112, 5: 104, 6: 100, 8: 82, 12: 60 }, al = (n) => 180 * (n - 2) / n; const O = [390, 240];
       let ts = [], wide = false, grow = 1, stop = () => {}; const known = new Set(), one = new Map(), mixes = []; let fin = false;
-      const svg = M.svg(780, 480); table(svg, 780, 480, ['#e9e2d6', '#d9cfbe', '#c4b69f'], '#8b7a5e'); const g = s('g'); svg.append(g); const BG = '#ddd3c3';
+      const svg = M.svg(780, 480); table(svg, 780, 480, ['#d9e5ed', '#c2d3df', '#a5bbcf'], '#658098'); const g = s('g'); svg.append(g); const BG = '#c7d7e2';
       const out = h('div', { class: 'm6-read' }), mx = h('div'), cs = h('div', { class: 'm6-tiles' }), sum = () => ts.reduce((x, n) => x + al(n), 0);
       const tile = (n, a, L) => { const q = [O]; let d = a; for (let i = 0; i < n - 1; i++) { q.push(add(q[i], mul(dir(d), L))); d += 180 - al(n); } return q; };
       const paint = (gg, q, col, op = 1) => { const t = s('g', op < 1 ? { opacity: op } : {}); gg.append(t); poly(t, q.map((z) => add(z, [2, 7])), { fill: M.mixColor(col, '#000000', .45), stroke: M.mixColor(col, '#000000', .45), 'stroke-width': 1 }); poly(t, q, { fill: M.d3.face(col), stroke: M.mixColor(col, '#000000', .35), 'stroke-width': 2 }); const c = cen(q); poly(t, q.map((z) => lerp(z, c, .1)), { fill: 'none', stroke: '#ffffff', 'stroke-opacity': .5, 'stroke-width': 2.5 }); };
@@ -372,9 +372,9 @@
         M.clear(g); const S = sum(), L = ts.length ? Math.min(...ts.map((n) => SZ[n])) : 100, full = Math.abs(S - 360) < .01, over = S > 360.01;
         if (wide && full) spread(ts[0], L).forEach(([z], i) => paint(g, z, M.mixColor(COL[ts[0]], '#ffffff', [.12, .34, .55][i % 3])));
         let a = -90; const lab = []; if (!(wide && full)) ts.forEach((n, i) => { const last = i === ts.length - 1, bad = last && over; let q = tile(n, a, L); if (last && grow < 1) { const off = mul(dir(a + al(n) / 2), 60 * (1 - grow)); q = q.map((z) => add(z, off)); } paint(g, q, bad ? '#d23f3a' : M.mixColor(COL[n], '#ffffff', i % 2 ? .16 : 0), bad ? .72 : 1); lab.push([a, al(n), bad]); a += al(n); });
-        lab.forEach(([b, w, bad]) => wedge(g, O, 30, b, b + w, '#fff6d8', w + '°', { op: .75, lr: 56, sz: 19, tc: bad ? '#ffffff' : '#2a1d14', halo: bad ? '#8f1f1a' : '#fff6e0' }));
+        lab.forEach(([b, w, bad]) => wedge(g, O, 30, b, b + w, '#eef8ff', w + '°', { op: .75, lr: 56, sz: 19, tc: bad ? '#ffffff' : '#112135', halo: bad ? '#8f1f1a' : '#eef8ff' }));
         if (ts.length && S < 359.9) { wedge(g, O, 78, a, 270, '#8a5a12', '틈 ' + (360 - S) + '°', { op: .16, lr: 360 - S < 50 ? 122 : 104, halo: BG }); }
-        ball(g, O, 9, '#2a1d14'); if (!ts.length) T(g, O[0], O[1] - 28, '이 점 둘레를 채워요', { halo: BG, sz: 24 });
+        ball(g, O, 9, '#112135'); if (!ts.length) T(g, O[0], O[1] - 28, '이 점 둘레를 채워요', { halo: BG, sz: 24 });
         M.clear(cs).append(...SH.map((n) => { const r = one.get(n); return h('button', { class: 'm6-card' + (r === true ? ' good' : r === false ? ' bad' : ''), onclick: () => put(n), html: reg(n) + '<small>' + (known.has(n) ? '한 내각 ' + al(n) + '°' : '한 내각 ?') + '</small>' + (r === true ? '<small>혼자 채움</small>' : r === false ? '<small>혼자는 틈</small>' : '') }); }));
         M.clear(out).append(rr('모인 각의 합', ts.length ? S + '°' : '0°', full ? 'same' : ''));
         if (full) { out.append(find(nameMix(ts) + (new Set(ts).size > 1 ? '로 한 점 둘레를 꼭 맞게 채웠어요. 각의 합이 <b>360°</b>예요.' : '로 채웠어요. ' + al(ts[0]) + '° × ' + ts.length + ' = <b>360°</b>'))); if (new Set(ts).size === 1) out.append(ctr(M.btn('바닥 전체로 넓히기 / 줄이기', () => { wide = !wide; draw(); }, 'primary'))); }
@@ -394,7 +394,7 @@
     notes: { ask: ['큰 부채꼴 안에 작은 부채꼴이 몇 개 들어가나요?', '작은 현을 이어 붙인 길과 큰 현 가운데 어느 쪽이 더 짧은가요? 왜 그런가요?', '크기가 다른 두 원에서도 중심각이 같으면 호의 길이가 같을까요?'], err: ['중심각의 크기가 2배이면 현의 길이도 2배라고 생각함', '부채꼴과 활꼴을 서로 바꿔 부름'], min: 13 },
     mount(el) {
       function bg(svg, H) { const id = nid(), d = s('defs'); d.append(grad(id, [[0, '#3a2b4a'], [1, '#1d1428']])); svg.append(s('rect', { x: 0, y: 0, width: 780, height: H, fill: 'url(#' + id + ')' }), d); }
-      const DK = '#281c37', LT = '#fff3d6';
+      const DK = '#281c37', LT = '#eaf6fe';
       function light(box) {
         const O = [195, 235], r = 158; let a = 40, k = 2, f = 0, stop = () => {}, shown = false; const pred = {}; const svg = M.svg(780, 470); bg(svg, 470); const g = s('g'); svg.append(g); const pq = h('div', { class: 'm6-read' }), out = h('div', { class: 'm6-read' });
         const sa = M.slider({ label: '처음 각', min: 20, max: 60, step: 5, value: a, fmt: (v) => v + '°', onInput: (v) => { a = v; draw(); } });
@@ -413,9 +413,9 @@
           const X = 408, W = 318, val = [a / 360, a / 360, chord(a)], big = [sw / 360, sw / 360, chord(sw)], col = ['#ff7a5c', '#ffd25e', '#6f9dff'];
           IT.forEach((it, i) => { const y = 34 + i * 146, u = W / k, w = big[i] / val[i] * u, open = pred[i] != null || shown; T(g, X, y + 4, it[0], { a: 'start', c: LT, halo: DK, sz: 22 });
             const bar = (yy, ww, c2) => g.append(s('rect', { x: X + 2, y: yy + 5, width: ww, height: 26, rx: 8, fill: '#000', opacity: .45 }), s('rect', { x: X, y: yy, width: ww, height: 26, rx: 8, fill: M.d3.face(c2) }), s('rect', { x: X + 4, y: yy + 3, width: Math.max(1, ww - 8), height: 6, rx: 3, fill: '#fff', opacity: .4 }));
-            bar(y + 18, u, M.mixColor(col[i], '#ffffff', .35)); if (f > 0 && open) { bar(y + 54, w, col[i]); for (let m = 1; m < k; m++) line(g, [X + u * m, y + 52], [X + u * m, y + 82], '#2a1d14', 2.5, { 'stroke-dasharray': '5 4' }); }
+            bar(y + 18, u, M.mixColor(col[i], '#ffffff', .35)); if (f > 0 && open) { bar(y + 54, w, col[i]); for (let m = 1; m < k; m++) line(g, [X + u * m, y + 52], [X + u * m, y + 82], '#112135', 2.5, { 'stroke-dasharray': '5 4' }); }
             line(g, [X + W, y + 12], [X + W, y + 88], '#ffffff', 3, { 'stroke-dasharray': '4 6' }); T(g, X + W, y + 5, k + '배 자리', { sz: 17, c: LT, halo: DK });
-            if (end && open) { const R = big[i] / val[i], ex = Math.abs(R - Math.round(R)) < 1e-6; T(g, X + 14, y + 74, (ex ? '' : '약 ') + R.toFixed(ex ? 0 : 2) + '배', { a: 'start', sz: 19, halo: null, c: '#2a1d14' }); } });
+            if (end && open) { const R = big[i] / val[i], ex = Math.abs(R - Math.round(R)) < 1e-6; T(g, X + 14, y + 74, (ex ? '' : '약 ') + R.toFixed(ex ? 0 : 2) + '배', { a: 'start', sz: 19, halo: null, c: '#112135' }); } });
           M.clear(pq).append(h('div', { class: 'm6-ask' }, '예상: 각을 ' + k + '배로 벌리면?'), h('div', { class: 'm6-pq' }, IT.map((it, i) => [h('span', null, it[0]), ...[true, false].map((v) => card(v ? k + '배가 돼요' : k + '배가 안 돼요', pred[i] === v, () => { if (shown) return; pred[i] = v; draw(); }, shown ? (it[1] === v ? 'good' : pred[i] === v ? 'bad' : '') : ''))])));
           M.clear(out); const ready = IT.every((_, i) => pred[i] != null);
           if (!shown) out.append(ready ? ctr(M.btn('조명 벌려 보기', go, 'primary')) : info('세 가지를 모두 예상하면 조명을 벌릴 수 있어요.'));
@@ -429,8 +429,8 @@
         const restart = () => { order = M.shuffle(K); ask = 0; found = new Set(); msg = ''; draw(); };
         const tap = (k) => { if (ask >= 6) return; const w = order[ask]; if (k === w) { found.add(k); ask++; msg = '맞아요. <b>' + k + '</b>: ' + DEF[k]; if (ask === 6) M.cheer('여섯 가지 이름을 모두 찾았어요!'); } else msg = found.has(k) ? '이미 찾은 ' + k + '이에요.'.replace('이에요', /[각꼴선현]$/.test(k) ? '이에요' : '예요') : '그것은 <b>' + w + '</b>' + (w === '호' ? '가' : '이') + ' 아니에요. 뜻을 다시 읽어 보세요.'; draw(); };
         function draw() {
-          M.clear(g); g.append(s('circle', { cx: O[0] + 3, cy: O[1] + 10, r: r + 4, fill: '#000', opacity: .45, filter: 'url(#jm-blur)', 'data-d3': 1 }), s('circle', { cx: O[0], cy: O[1], r, fill: M.d3.face('#efe2c4'), stroke: '#a8854a', 'stroke-width': 4, 'data-d3': 1 }));
-          const G = (k, kids, tag, tp, tc) => { const on = found.has(k), gg = s('g', { class: 'm6-pick', role: 'button', 'aria-label': on ? k : '표시 ' + tag, onclick: () => tap(k) }, kids); g.append(gg); gg.append(s('circle', { cx: tp[0], cy: tp[1], r: 19, fill: on ? '#1c9c69' : '#3b2a1c', stroke: '#ffe9b8', 'stroke-width': 2, 'data-d3': 1 })); T(gg, tp[0], tp[1] + 7, tag, { c: '#fff', halo: null, sz: 20 }); if (on) T(g, tp[0] + tc[0], tp[1] + tc[1] + 7, k, { c: LT, halo: DK, sz: 23, a: tc[2] }); };
+          M.clear(g); g.append(s('circle', { cx: O[0] + 3, cy: O[1] + 10, r: r + 4, fill: '#000', opacity: .45, filter: 'url(#jm-blur)', 'data-d3': 1 }), s('circle', { cx: O[0], cy: O[1], r, fill: M.d3.face('#cbe8fb'), stroke: '#a8854a', 'stroke-width': 4, 'data-d3': 1 }));
+          const G = (k, kids, tag, tp, tc) => { const on = found.has(k), gg = s('g', { class: 'm6-pick', role: 'button', 'aria-label': on ? k : '표시 ' + tag, onclick: () => tap(k) }, kids); g.append(gg); gg.append(s('circle', { cx: tp[0], cy: tp[1], r: 19, fill: on ? '#1c9c69' : '#1d2f46', stroke: '#ffe9b8', 'stroke-width': 2, 'data-d3': 1 })); T(gg, tp[0], tp[1] + 7, tag, { c: '#fff', halo: null, sz: 20 }); if (on) T(g, tp[0] + tc[0], tp[1] + tc[1] + 7, k, { c: LT, halo: DK, sz: 23, a: tc[2] }); };
           const fat = (a, b) => s('line', { x1: a[0], y1: a[1], x2: b[0], y2: b[1], stroke: 'transparent', 'stroke-width': 30 });
           G('부채꼴', [s('path', { d: wedgeD(O, r, -70, -12), fill: M.d3.face('#ffb454'), stroke: '#a2600f', 'stroke-width': 3 })], '가', pt(-41, 118), [68, -58, 'start']);
           G('호', [s('path', { d: arcD(O, r, -136, -86), fill: 'none', stroke: 'transparent', 'stroke-width': 36 }), s('path', { d: arcD(O, r, -136, -86), fill: 'none', stroke: '#8f1f1a', 'stroke-width': 13, 'stroke-linecap': 'round' }), s('path', { d: arcD(O, r, -136, -86), fill: 'none', stroke: '#ff6a5c', 'stroke-width': 8, 'stroke-linecap': 'round' })], '나', pt(-111, 208), [-28, 0, 'end']);
@@ -438,7 +438,7 @@
           const v1 = pt(134), v2 = pt(66), G5 = s('path', { d: arcD(O, r, 66, 134) + ' Z', fill: M.d3.face('#7fcf8f'), stroke: '#1f6b3f', 'stroke-width': 3 }); G('활꼴', [G5], '라', pt(100, 157), [26, 50, 'start']);
           const w1 = pt(50), w2 = pt(2); G('현', [fat(w1, w2), line(s('g'), w1, w2, '#2a62d4', 7)], '마', pt(26, 132), [62, 32, 'start']);
           const cg = s('path', { d: wedgeD(O, 44, -70, -12), fill: '#c43bd1', 'fill-opacity': .75, stroke: '#6d1478', 'stroke-width': 2 }); G('중심각', [s('circle', { cx: O[0], cy: O[1], r: 30, fill: 'transparent', 'data-d3': 1 }), cg], '바', add(O, [-26, 26]), [-24, 8, 'end']);
-          [s1, s2, v1, v2, w1, w2, pt(-70), pt(-12), pt(-136), pt(-86), O].forEach((q) => ball(g, q, 6, '#3b2a1c')); T(g, O[0] - 14, O[1] - 12, 'O', { halo: '#efe2c4', sz: 22 });
+          [s1, s2, v1, v2, w1, w2, pt(-70), pt(-12), pt(-136), pt(-86), O].forEach((q) => ball(g, q, 6, '#1d2f46')); T(g, O[0] - 14, O[1] - 12, 'O', { halo: '#cbe8fb', sz: 22 });
           M.clear(out).append(ask < 6 ? h('div', { class: 'm6-find' }, h('div', { style: { fontSize: '1.5rem', fontWeight: 900 }, html: '<b>' + order[ask] + '</b> 찾기 (' + (ask + 1) + ' / 6)' }), h('div', null, DEF[order[ask]])) : find('여섯 가지 이름을 모두 찾았어요. 부채꼴이면서 활꼴이기도 한 도형은 무엇일까요?')); if (msg) out.append(info(msg));
           if (ask === 6) out.append(ctr(M.btn('한 번 더', restart, 'primary'))); if (found.size) out.append(tb(['이름', '뜻'], K.filter((k) => found.has(k)).map((k) => [[k, 'm6-ok'], DEF[k]])));
         }
@@ -457,7 +457,7 @@
     mount(el) {
       const crust = '#c9822f', cheese = '#ffd166';
       function pizza(g, c, r, a0, a1, tops = true) {
-        const t = s('g'); g.append(t); t.append(s('path', { d: wedgeD(add(c, [4, 12]), r, a0, a1), fill: '#3a2410', opacity: .28, filter: 'url(#jm-blur)' }), s('path', { d: wedgeD(add(c, [1, 6]), r, a0, a1), fill: '#8a5218' }), s('path', { d: wedgeD(c, r, a0, a1), fill: M.d3.face(crust), stroke: '#8a5218', 'stroke-width': 1 }), s('path', { d: wedgeD(c, r * .89, a0, a1), fill: M.d3.face(cheese) }));
+        const t = s('g'); g.append(t); t.append(s('path', { d: wedgeD(add(c, [4, 12]), r, a0, a1), fill: '#122a49', opacity: .28, filter: 'url(#jm-blur)' }), s('path', { d: wedgeD(add(c, [1, 6]), r, a0, a1), fill: '#8a5218' }), s('path', { d: wedgeD(c, r, a0, a1), fill: M.d3.face(crust), stroke: '#8a5218', 'stroke-width': 1 }), s('path', { d: wedgeD(c, r * .89, a0, a1), fill: M.d3.face(cheese) }));
         if (tops) [.55, .78].filter((q) => r * q > 65).forEach((q) => { const R = r * q, w = a1 - a0, pr = 11, m = M.deg(Math.asin(Math.min(1, (pr + 5) / R))), n = Math.floor((w - 2 * m) / 32) + 1; if (w > 2 * m) for (let i = 0; i < n; i++) { const d = n === 1 ? (a0 + a1) / 2 : a0 + m + (w - 2 * m) * i / (n - 1); ball(t, add(c, mul(dir(d), R)), pr, '#c8402f'); } });
         t.append(s('path', { d: arcD(c, r * .945, a0 + 1, a1 - 1), fill: 'none', stroke: '#f0bd77', 'stroke-width': 3, opacity: .8 }));
       }
@@ -466,7 +466,7 @@
         const svg = M.svg(780, 460); table(svg, 780, 460); const g = s('g'); svg.append(g); const out = h('div', { class: 'm6-read' }), low = h('div'), nav = h('div', { class: 'm6-cards' });
         function draw() {
           M.clear(g); const q = RD[i].q, d = area(q[0]) - area(q[1]), ans = d > .001 ? 0 : d < -.001 ? 1 : 2;
-          q.forEach(([r, x], k) => { const c = [k ? 580 : 200, 226], R = r * 15; g.append(s('circle', { cx: c[0], cy: c[1], r: R, fill: '#fff6df', 'fill-opacity': .55, stroke: '#9a7440', 'stroke-width': 2.5, 'stroke-dasharray': '9 8', 'data-d3': 1 })); const a0 = -90 - x / 2, a1 = -90 + x / 2; pizza(g, c, R, a0, a1); wedge(g, c, 30, a0, a1, '#7a2a10', null, { op: .5 }); T(g, c[0], c[1] - (x < 80 ? 62 : 44), x + '°', { sz: 22, halo: '#ffe3a0' }); const n = dir(a0 - 90), m = add(c, mul(dir(a0), R * .55)); T(g, m[0] + n[0] * 24, m[1] + n[1] * 24 + 7, r + ' cm', { sz: 21, halo: WOOD, a: 'end' }); T(g, c[0], 446, k ? '나 가게' : '가 가게', { sz: 25, halo: WOOD }); });
+          q.forEach(([r, x], k) => { const c = [k ? 580 : 200, 226], R = r * 15; g.append(s('circle', { cx: c[0], cy: c[1], r: R, fill: '#eff8fe', 'fill-opacity': .55, stroke: '#9a7440', 'stroke-width': 2.5, 'stroke-dasharray': '9 8', 'data-d3': 1 })); const a0 = -90 - x / 2, a1 = -90 + x / 2; pizza(g, c, R, a0, a1); wedge(g, c, 30, a0, a1, '#7a2a10', null, { op: .5 }); T(g, c[0], c[1] - (x < 80 ? 62 : 44), x + '°', { sz: 22, halo: '#ffe3a0' }); const n = dir(a0 - 90), m = add(c, mul(dir(a0), R * .55)); T(g, m[0] + n[0] * 24, m[1] + n[1] * 24 + 7, r + ' cm', { sz: 21, halo: WOOD, a: 'end' }); T(g, c[0], 446, k ? '나 가게' : '가 가게', { sz: 25, halo: WOOD }); });
           M.clear(nav).append(...RD.map((_, k) => card((k + 1) + '번째 대결', k === i, () => { i = k; pick = null; draw(); }, solved[k] ? 'good' : '')));
           M.clear(out).append(h('div', { class: 'm6-ask' }, '눈으로만 보고 더 넓은 조각을 골라요.'), h('div', { class: 'm6-cards' }, ['가 조각', '나 조각', '똑같아요'].map((t, k) => card(t, pick === k, () => { if (pick != null) return; pick = k; if (k === ans && !solved[i]) { solved[i] = true; M.cheer('눈썰미가 대단해요!'); } draw(); }, pick != null ? (k === ans ? 'good' : k === pick ? 'bad' : '') : ''))));
           M.clear(low); if (pick == null) return;
@@ -483,7 +483,7 @@
         const go = () => { stop(); const f = t, to = t > .5 ? 0 : 1; stop = tween(1700, (k) => { t = f + (to - f) * k; st.set(Math.round(t * 100)); draw(); }); };
         function draw() {
           M.clear(g); const R = r * 15, c = [185, x > 180 ? 200 : 235], b = x / m, w = 2 * R * Math.sin(M.rad(b / 2)), H = R * Math.cos(M.rad(b / 2)), tot = w * (m + 1) / 2, X = 392 + (370 - tot) / 2, Y = 220 - R / 2;
-          g.append(s('path', { d: wedgeD(c, R, -90 - x / 2, -90 + x / 2), fill: '#fff6df', 'fill-opacity': .4, stroke: '#9a7440', 'stroke-width': 2.5, 'stroke-dasharray': '9 8' }));
+          g.append(s('path', { d: wedgeD(c, R, -90 - x / 2, -90 + x / 2), fill: '#eff8fe', 'fill-opacity': .4, stroke: '#9a7440', 'stroke-width': 2.5, 'stroke-dasharray': '9 8' }));
           if (t < .001) pizza(g, c, R, -90 - x / 2, -90 + x / 2, false);
           for (let j = 0; j < m; j++) { const a = -90 - x / 2 + (j + .5) * b, up = j % 2, to = up ? -90 : 90, ap = lerp(c, [X + w / 2 * (j + 1), up ? Y + H : Y], t); let d = to - a; while (d > 180) d -= 360; while (d < -180) d += 360; const n = a + d * t; g.append(s('path', { d: wedgeD(add(ap, [1, 5]), R, n - b / 2, n + b / 2), fill: '#8a5218', opacity: t > .001 ? .9 : 0 }), s('path', { d: wedgeD(ap, R, n - b / 2, n + b / 2), fill: up ? '#d9743a' : '#b8551f', stroke: '#7a3f10', 'stroke-width': m > 16 ? .6 : 1.2 }), s('path', { d: wedgeD(ap, R * .9, n - b / 2, n + b / 2), fill: up ? '#ffe08e' : '#ffc64f', stroke: '#b9792f', 'stroke-width': .6 })); }
           T(g, c[0], c[1] + (x > 180 ? 66 : 34), r + ' cm, ' + x + '°', { halo: WOOD, sz: 22 });
@@ -504,12 +504,12 @@
   const QZ = [
     { q: '구각형의 대각선의 개수는?', choices: ['18', '27', '36', '54'], a: 1, ex: '한 꼭짓점에서 9 − 3 = 6(개)씩 그을 수 있고, 2번씩 세었으므로 9 × 6 ÷ 2 = 27이에요.' },
     { q: '한 꼭짓점에서 그을 수 있는 대각선의 개수가 8인 다각형은?', choices: ['팔각형', '구각형', '십각형', '십일각형'], a: 3, ex: 'n − 3 = 8이므로 n = 11이에요. 자기 자신과 이웃하는 두 꼭짓점을 더해 보면 돼요.' },
-    { q: '그림에서 ∠x의 크기는?', choices: ['111°', '116°', '133°', '69°'], a: 0, ex: '외각의 크기는 이웃하지 않는 두 내각의 크기의 합이에요. 64° + 47° = 111°', fig: () => figWrap((g) => { const B = [40, 190], b = 47, c = 69, W = 230, tb1 = Math.tan(M.rad(b)), tc = Math.tan(M.rad(c)), H = W * tb1 * tc / (tb1 + tc), A = [40 + H / tb1, 190 - H], C = [270, 190], D = [390, 190]; line(g, C, D, INK, 4); paper(g, [A, B, C], '#a9dcc6'); angle(g, A, B, C, 28, C1, '64°', { halo: '#c5e8d9', sz: 18, gap: 1, lr: 48 }); angle(g, B, A, C, 34, C2, '47°', { halo: '#c5e8d9', sz: 18, lr: 58 }); angle(g, C, A, D, 32, C5, 'x', { halo: '#fffdf8', sz: 21, lr: 50 }); }, 420, 215) },
+    { q: '그림에서 ∠x의 크기는?', choices: ['111°', '116°', '133°', '69°'], a: 0, ex: '외각의 크기는 이웃하지 않는 두 내각의 크기의 합이에요. 64° + 47° = 111°', fig: () => figWrap((g) => { const B = [40, 190], b = 47, c = 69, W = 230, tb1 = Math.tan(M.rad(b)), tc = Math.tan(M.rad(c)), H = W * tb1 * tc / (tb1 + tc), A = [40 + H / tb1, 190 - H], C = [270, 190], D = [390, 190]; line(g, C, D, INK, 4); paper(g, [A, B, C], '#a9dcc6'); angle(g, A, B, C, 28, C1, '64°', { halo: '#c5e8d9', sz: 18, gap: 1, lr: 48 }); angle(g, B, A, C, 34, C2, '47°', { halo: '#c5e8d9', sz: 18, lr: 58 }); angle(g, C, A, D, 32, C5, 'x', { halo: '#fdfdfd', sz: 21, lr: 50 }); }, 420, 215) },
     { q: '내각의 크기의 합이 1260°인 다각형은?', choices: ['칠각형', '팔각형', '구각형', '십각형'], a: 2, ex: '1260 ÷ 180 = 7이므로 삼각형 7개로 나누어져요. n − 2 = 7에서 n = 9예요.' },
     { q: '정십각형의 한 내각의 크기는?', choices: ['36°', '144°', '150°', '162°'], a: 1, ex: '180° × (10 − 2) ÷ 10 = 144°예요. 한 외각 36°를 180°에서 빼도 돼요.' },
     { q: '어떤 사각형의 세 외각의 크기가 85°, 95°, 70°일 때, 나머지 한 외각의 크기는?', choices: ['90°', '100°', '105°', '110°'], a: 3, ex: '외각의 크기의 합은 언제나 360°예요. 360° − (85° + 95° + 70°) = 110°' },
     { q: '한 원에서 중심각의 크기가 3배가 될 때, 3배가 되지 <b>않는</b> 것은?', choices: ['현의 길이', '호의 길이', '부채꼴의 넓이', '3배가 되지 않는 것은 없다'], a: 0, ex: '호의 길이와 부채꼴의 넓이는 중심각의 크기에 정비례해요. 현은 지름길이라 3배보다 짧아요.' },
-    { q: '그림의 원 O에서 x의 값은?', choices: ['14', '18', '20', '25'], a: 2, ex: '호의 길이는 중심각의 크기에 정비례해요. 7 : x = 35 : 100이므로 x = 20이에요.', fig: () => figWrap((g) => { const O = [210, 125], r = 92; g.append(s('circle', { cx: O[0], cy: O[1] + 5, r, fill: '#a8854a', 'data-d3': 1 }), s('circle', { cx: O[0], cy: O[1], r, fill: M.d3.face('#f3e4c4'), stroke: '#a8854a', 'stroke-width': 2, 'data-d3': 1 })); wedge(g, O, r, -160, -125, C1, '35°', { lr: 60, sz: 17, op: .4, halo: '#f6d9c8' }); wedge(g, O, r, -60, 40, C2, '100°', { lr: 52, sz: 18, op: .35, halo: '#dbe2ee' }); T(g, 92, 48, '7 cm', { sz: 19 }); T(g, 328, 112, 'x cm', { sz: 19 }); T(g, 210, 150, 'O', { sz: 19, halo: '#f3e4c4' }); }, 420, 232) },
+    { q: '그림의 원 O에서 x의 값은?', choices: ['14', '18', '20', '25'], a: 2, ex: '호의 길이는 중심각의 크기에 정비례해요. 7 : x = 35 : 100이므로 x = 20이에요.', fig: () => figWrap((g) => { const O = [210, 125], r = 92; g.append(s('circle', { cx: O[0], cy: O[1] + 5, r, fill: '#a8854a', 'data-d3': 1 }), s('circle', { cx: O[0], cy: O[1], r, fill: M.d3.face('#ceeafd'), stroke: '#a8854a', 'stroke-width': 2, 'data-d3': 1 })); wedge(g, O, r, -160, -125, C1, '35°', { lr: 60, sz: 17, op: .4, halo: '#c9e4f6' }); wedge(g, O, r, -60, 40, C2, '100°', { lr: 52, sz: 18, op: .35, halo: '#dbe2ee' }); T(g, 92, 48, '7 cm', { sz: 19 }); T(g, 328, 112, 'x cm', { sz: 19 }); T(g, 210, 150, 'O', { sz: 19, halo: '#ceeafd' }); }, 420, 232) },
     { q: '반지름의 길이가 9 cm, 중심각의 크기가 80°인 부채꼴의 호의 길이와 넓이를 차례대로 구하면?', choices: ['2π cm, 18π cm<sup>2</sup>', '4π cm, 18π cm<sup>2</sup>', '4π cm, 36π cm<sup>2</sup>', '8π cm, 36π cm<sup>2</sup>'], a: 1, ex: '호의 길이는 2π × 9 × ' + fr(80, 360) + ' = 4π (cm), 넓이는 π × 9<sup>2</sup> × ' + fr(80, 360) + ' = 18π (cm<sup>2</sup>)예요.' },
     { q: '반지름의 길이가 14 cm, 호의 길이가 5π cm인 부채꼴의 넓이는?', choices: ['140π cm<sup>2</sup>', '70π cm<sup>2</sup>', '19π cm<sup>2</sup>', '35π cm<sup>2</sup>'], a: 3, ex: 'S = ' + fr(1, 2) + 'rl을 써요. ' + fr(1, 2) + ' × 14 × 5π = 35π (cm<sup>2</sup>)' },
   ];

@@ -2,7 +2,7 @@
 (function () {
   const { h, s, fr } = M;
   const U = 'g2u3';
-  const RED = '#d23f3a', BLUE = '#2a62d4', GRN = '#11895c', INK = '#2a1d14', SUB = '#7d6a52', GOLD = '#d9a441';
+  const RED = '#d23f3a', BLUE = '#2a62d4', GRN = '#11895c', INK = '#112135', SUB = '#587186', GOLD = '#d9a441';
   const T = (g, x, y, t, o = {}) => { const e = s('text', { x, y, 'text-anchor': o.a || 'middle', 'font-size': o.sz || 20, 'font-weight': o.w || 800, fill: o.c || INK, text: t }); if (o.halo) { e.setAttribute('stroke', o.halo); e.setAttribute('stroke-width', 5); e.setAttribute('paint-order', 'stroke'); e.setAttribute('stroke-linejoin', 'round'); } g.append(e); return e; };
   const SYM = ['<', '≤', '>', '≥'];
   const cmp = (l, op, r) => { const d = Math.abs(l - r) < 1e-9 ? 0 : l - r; return op === '<' ? d < 0 : op === '≤' ? d <= 0 : op === '>' ? d > 0 : d >= 0; };
@@ -17,22 +17,22 @@
 
   M.addCss('g2u3', `
     .g3-read { display: grid; gap: 8px; }
-    .g3-expr { display: flex; align-items: center; justify-content: center; gap: 14px; flex-wrap: wrap; background: linear-gradient(180deg, #fffefb, #fbf3e3); border: 1px solid var(--line); border-radius: 16px; padding: 12px 16px; font-size: 2rem; font-weight: 800; min-height: 74px; box-shadow: inset 0 -3px 0 rgba(120, 80, 30, .1), 0 4px 12px rgba(120, 80, 30, .1); }
-    .g3-expr .gap { min-width: 64px; min-height: 48px; padding: 0 10px; border-radius: 12px; border: 2.5px dashed #c9b48e; display: inline-grid; place-items: center; color: #b19a72; background: #fff; }
-    .g3-expr .gap.on { border: 2.5px solid #c98a2e; color: #2a1d14; background: #fff7e3; }
+    .g3-expr { display: flex; align-items: center; justify-content: center; gap: 14px; flex-wrap: wrap; background: linear-gradient(180deg, #fdfeff, #ebf6fd); border: 1px solid var(--line); border-radius: 16px; padding: 12px 16px; font-size: 2rem; font-weight: 800; min-height: 74px; box-shadow: inset 0 -3px 0 rgba(29, 93, 145, .1), 0 4px 12px rgba(29, 93, 145, .1); }
+    .g3-expr .gap { min-width: 64px; min-height: 48px; padding: 0 10px; border-radius: 12px; border: 2.5px dashed #97bdd6; display: inline-grid; place-items: center; color: #76a2cb; background: #fff; }
+    .g3-expr .gap.on { border: 2.5px solid #c98a2e; color: #112135; background: #f1f9fe; }
     .g3-tiles { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
     .g3-tiles > small { flex-basis: 100%; color: var(--sub); font-weight: 700; font-size: .95rem; }
-    .g3-t { border: 1px solid #d8c39a; background: linear-gradient(180deg, #ffffff, #f4e7cd); border-radius: 12px; padding: 9px 16px; font-size: 1.3rem; font-weight: 800; color: #2a1d14; cursor: pointer; box-shadow: 0 4px 0 #cdb588, 0 7px 14px rgba(120, 80, 30, .18); transition: transform .12s, box-shadow .12s; min-width: 52px; }
+    .g3-t { border: 1px solid #a4cce6; background: linear-gradient(180deg, #ffffff, #d4ecfe); border-radius: 12px; padding: 9px 16px; font-size: 1.3rem; font-weight: 800; color: #112135; cursor: pointer; box-shadow: 0 4px 0 #93bfdc, 0 7px 14px rgba(29, 93, 145, .18); transition: transform .12s, box-shadow .12s; min-width: 52px; }
     .g3-t:hover { transform: translateY(-1px); }
-    .g3-t:active, .g3-t.on { transform: translateY(3px); box-shadow: 0 1px 0 #a9762c; }
-    .g3-t.on { background: linear-gradient(180deg, #f6d48d, #dd9f4b); border-color: #a9762c; }
+    .g3-t:active, .g3-t.on { transform: translateY(3px); box-shadow: 0 1px 0 #2d87ce; }
+    .g3-t.on { background: linear-gradient(180deg, #b2dffe, #5db4fe); border-color: #2d87ce; }
     .g3-t:disabled { opacity: .45; cursor: default; transform: none; }
-    .g3-fb { border-radius: 14px; padding: 11px 16px; font-size: 1.12rem; background: #fff3d6; border: 1px solid #efd9a2; color: #4a3520; min-height: 48px; }
+    .g3-fb { border-radius: 14px; padding: 11px 16px; font-size: 1.12rem; background: #eaf6fe; border: 1px solid #b6e2ff; color: #233b5a; min-height: 48px; }
     .g3-fb.g { background: #e2f5ea; border-color: #a9dcc0; color: #0b5c3d; }
     .g3-fb.r { background: #fde6e0; border-color: #f2bcae; color: #8f2716; }
     .g3-dots { display: flex; gap: 6px; flex-wrap: wrap; }
     .g3-dots button { width: 34px; height: 34px; border-radius: 50%; border: 1px solid var(--line); background: #fff; font-weight: 800; cursor: pointer; color: var(--sub); }
-    .g3-dots button.on { background: #2a1d14; color: #f3d592; }
+    .g3-dots button.on { background: #112135; color: #b2dffe; }
     .g3-dots button.ok { box-shadow: 0 0 0 3px #35a874; }
     .g3-log td, .g3-log th { font-size: 1.08rem; padding: 6px 8px; }
     .g3-log td.t { color: #0b7a50; font-weight: 800; } .g3-log td.f { color: #b8321f; font-weight: 800; }
@@ -42,12 +42,12 @@
     .g3-hist .flip { background: #fde6e0; border-color: #f2bcae; } .g3-hist .same { background: #e9f7ef; border-color: #b9e2ca; }
     .g3-todo { list-style: none; margin: 0 0 10px; padding: 0; display: grid; gap: 6px; }
     .g3-todo li { padding: 8px 14px; border-radius: 12px; background: #fff; border: 1px solid var(--line); font-weight: 700; color: var(--sub); }
-    .g3-todo li.on { background: linear-gradient(180deg, #f6d48d, #e6b365); color: #2a1d14; border-color: #c98a2e; box-shadow: 0 3px 8px rgba(150, 95, 25, .25); }
+    .g3-todo li.on { background: linear-gradient(180deg, #b2dffe, #83c3fe); color: #112135; border-color: #c98a2e; box-shadow: 0 3px 8px rgba(16, 113, 182, .25); }
     .g3-todo li.done { color: #0b7a50; background: #eaf7f0; }
     .g3-strip { display: flex; gap: 2px; width: 100%; }
-    .g3-strip i { flex: 1; height: 26px; border-radius: 4px; background: #e9dfcb; cursor: pointer; position: relative; min-width: 2px; box-shadow: inset 0 -3px 0 rgba(0, 0, 0, .1); }
+    .g3-strip i { flex: 1; height: 26px; border-radius: 4px; background: #d0e3f1; cursor: pointer; position: relative; min-width: 2px; box-shadow: inset 0 -3px 0 rgba(0, 0, 0, .1); }
     .g3-strip i.a { background: #5b8def; } .g3-strip i.b { background: #ef9a4b; } .g3-strip i.e { background: #8d7cc9; }
-    .g3-strip i.cur { outline: 3px solid #2a1d14; outline-offset: 1px; z-index: 1; }
+    .g3-strip i.cur { outline: 3px solid #112135; outline-offset: 1px; z-index: 1; }
     .g3-strip i.flag::after { content: "예상"; position: absolute; left: 50%; bottom: 29px; transform: translateX(-50%); font-style: normal; font-weight: 800; font-size: .85rem; color: #fff; background: #d23f3a; border-radius: 6px; padding: 1px 7px; white-space: nowrap; }
     .g3-key { display: flex; gap: 14px; flex-wrap: wrap; font-weight: 700; font-size: .98rem; }
     .g3-key i { display: inline-block; width: 16px; height: 16px; border-radius: 5px; vertical-align: -2px; margin-right: 5px; }
@@ -57,12 +57,12 @@
 
   /* ---------- 그림 조각 ---------- */
   const lamp = (g, x, y, on, label, tx) => {
-    const c = on == null ? '#b9ab95' : on ? '#2fb673' : '#e0503f';
+    const c = on == null ? '#9bb0c3' : on ? '#2fb673' : '#e0503f';
     if (on != null) g.append(s('circle', { cx: x, cy: y, r: 25, fill: c, opacity: .22, 'data-flat': 1, 'data-d3': 1 }));
-    g.append(s('circle', { cx: x, cy: y + 2, r: 19, fill: '#5b4a37', 'data-d3': 1 }), s('circle', { cx: x, cy: y, r: 16, fill: M.d3.ball(c), 'data-d3': 1 }), s('ellipse', { cx: x - 5, cy: y - 7, rx: 5, ry: 3, fill: '#fff', opacity: .7 }));
+    g.append(s('circle', { cx: x, cy: y + 2, r: 19, fill: '#3b5062', 'data-d3': 1 }), s('circle', { cx: x, cy: y, r: 16, fill: M.d3.ball(c), 'data-d3': 1 }), s('ellipse', { cx: x - 5, cy: y - 7, rx: 5, ry: 3, fill: '#fff', opacity: .7 }));
     if (label) T(g, x + 28, y - 3, label, { a: 'start', sz: 16, c: SUB }); if (tx) T(g, x + 28, y + 17, tx, { a: 'start', sz: 18, c: on == null ? SUB : on ? '#0b7a50' : '#b8321f' });
   };
-  const floor = (svg, w, hh, y, c1 = '#fdf7ea', c2 = '#e2cfa9') => svg.append(s('rect', { x: 0, y: 0, width: w, height: y, fill: M.d3.face(c1) }), s('rect', { x: 0, y, width: w, height: hh - y, fill: M.d3.face(c2) }), s('line', { x1: 0, x2: w, y1: y, y2: y, stroke: '#c4ab7b', 'stroke-width': 2 }));
+  const floor = (svg, w, hh, y, c1 = '#f1f9fe', c2 = '#e2cfa9') => svg.append(s('rect', { x: 0, y: 0, width: w, height: y, fill: M.d3.face(c1) }), s('rect', { x: 0, y, width: w, height: hh - y, fill: M.d3.face(c2) }), s('line', { x1: 0, x2: w, y1: y, y2: y, stroke: '#c4ab7b', 'stroke-width': 2 }));
   function person(g, x, y, H0, col) {
     const k = H0 / 100, hr = 11 * k;
     g.append(M.d3.shadow(x, y + 2, 24 * k, 5 * k, .32));
@@ -71,7 +71,7 @@
       s('rect', { x: x - 20 * k, y: y - 74 * k, width: 8 * k, height: 34 * k, rx: 4 * k, fill: M.d3.cyl('#eec39b') }), s('rect', { x: x + 12 * k, y: y - 74 * k, width: 8 * k, height: 34 * k, rx: 4 * k, fill: M.d3.cyl('#eec39b') }),
       s('rect', { x: x - 14 * k, y: y - 77 * k, width: 28 * k, height: 40 * k, rx: 9 * k, fill: M.d3.cyl(col) }),
       s('circle', { cx: x, cy: y - 89 * k, r: hr, fill: M.d3.ball('#f3cda6'), 'data-d3': 1 }),
-      s('path', { d: 'M' + (x - hr) + ',' + (y - 89 * k) + ' a' + hr + ',' + hr + ' 0 0 1 ' + 2 * hr + ',0 q' + (-hr) + ',' + (-hr * .75) + ' ' + (-2 * hr) + ',0 Z', fill: '#4a2f1f' }));
+      s('path', { d: 'M' + (x - hr) + ',' + (y - 89 * k) + ' a' + hr + ',' + hr + ' 0 0 1 ' + 2 * hr + ',0 q' + (-hr) + ',' + (-hr * .75) + ' ' + (-2 * hr) + ',0 Z', fill: '#1e3758' }));
     g.append(p);
   }
 
@@ -79,10 +79,10 @@
   const RULES = [
     { place: '롤러코스터 입구', lines: ['키 130 cm 이상', '탈 수 있어요'], lab: '키', unit: ' cm', L: [['x', (x) => x]], sym: '≥', R: [['130', () => 130]], min: 110, max: 160, step: 1, x0: 118, draw(g, x) { const y = 330, k = 1.45; g.append(s('rect', { x: 640, y: 330 - 165 * k, width: 26, height: 165 * k, fill: M.d3.cyl('#e8c886') })); for (let c = 0; c <= 160; c += 10) g.append(s('line', { x1: 640, x2: c % 50 ? 650 : 658, y1: y - c * k, y2: y - c * k, stroke: '#6b4a22', 'stroke-width': 2 })); g.append(s('line', { x1: 470, x2: 666, y1: y - 130 * k, y2: y - 130 * k, stroke: RED, 'stroke-width': 3, 'stroke-dasharray': '8 6' })); T(g, 676, y - 130 * k + 6, '130', { a: 'start', sz: 18, c: RED }); person(g, 560, y, x * k, '#3d8ad6'); }, mean: '130 cm도 탈 수 있어요. “이상”은 그 수를 포함해요.' },
     { place: '유아 미끄럼틀', lines: ['키 120 cm 미만', '탈 수 있어요'], lab: '키', unit: ' cm', L: [['x', (x) => x]], sym: '<', R: [['120', () => 120]], min: 90, max: 140, step: 1, x0: 132, draw(g, x) { const y = 330, k = 1.45; g.append(s('path', { d: 'M620,176 C650,180 652,300 740,322 V334 C640,322 634,214 614,204 Z', fill: M.d3.face('#f08a5d'), filter: 'url(#jm-sh)' }), s('rect', { x: 606, y: 176, width: 14, height: 156, fill: M.d3.cyl('#8d9bb0') })); g.append(s('line', { x1: 450, x2: 606, y1: y - 120 * k, y2: y - 120 * k, stroke: RED, 'stroke-width': 3, 'stroke-dasharray': '8 6' })); T(g, 446, y - 120 * k + 6, '120', { a: 'end', sz: 18, c: RED }); person(g, 530, y, x * k, '#e0739a'); }, mean: '딱 120 cm인 사람은 탈 수 없어요. “미만”은 그 수를 포함하지 않아요.' },
-    { place: '지하차도 앞', lines: ['높이 3.5 m를 넘는 차는', '지나갈 수 없어요'], q: '지나갈 수 있는 차의 높이를 식으로', lab: '차의 높이', unit: ' m', L: [['x', (x) => x]], sym: '≤', R: [['3.5', () => 3.5]], min: 2, max: 5, step: 0.1, x0: 4.2, draw(g, x) { const y = 330, k = 50; g.append(s('rect', { x: 400, y: y - 3.5 * k - 34, width: 350, height: 34, fill: M.d3.face('#a49a8c'), filter: 'url(#jm-sh)' }), s('rect', { x: 716, y: y - 3.5 * k, width: 34, height: 3.5 * k, fill: M.d3.cyl('#a49a8c') })); for (let i = 0; i < 9; i++) g.append(s('path', { d: 'M' + (404 + i * 40) + ',' + (y - 3.5 * k) + ' l14,-14 h14 l-14,14 Z', fill: i % 2 ? '#f5c542' : '#3b332a' })); T(g, 712, y - 3.5 * k - 44, '3.5 m', { sz: 19, c: RED }); const tp = y - x * k; g.append(M.d3.shadow(560, y + 2, 118, 7, .35)); const c = M.d3.box(500, tp + 14, 150, x * k - 34, 16, '#4f8fd9'); g.append(c, M.d3.box(446, Math.max(tp + 30, y - 110), 48, Math.min(x * k - 50, 90), 12, '#e8b04a')); [470, 540, 620].forEach((cx) => g.append(s('circle', { cx, cy: y - 14, r: 15, fill: M.d3.ball('#3a3733'), 'data-d3': 1 }), s('circle', { cx, cy: y - 14, r: 6, fill: M.d3.ball('#c9c3b8'), 'data-d3': 1 }))); }, mean: '“넘으면 안 된다”는 3.5 m까지는 된다는 뜻이라서 x ≤ 3.5예요.' },
+    { place: '지하차도 앞', lines: ['높이 3.5 m를 넘는 차는', '지나갈 수 없어요'], q: '지나갈 수 있는 차의 높이를 식으로', lab: '차의 높이', unit: ' m', L: [['x', (x) => x]], sym: '≤', R: [['3.5', () => 3.5]], min: 2, max: 5, step: 0.1, x0: 4.2, draw(g, x) { const y = 330, k = 50; g.append(s('rect', { x: 400, y: y - 3.5 * k - 34, width: 350, height: 34, fill: M.d3.face('#909eaa'), filter: 'url(#jm-sh)' }), s('rect', { x: 716, y: y - 3.5 * k, width: 34, height: 3.5 * k, fill: M.d3.cyl('#909eaa') })); for (let i = 0; i < 9; i++) g.append(s('path', { d: 'M' + (404 + i * 40) + ',' + (y - 3.5 * k) + ' l14,-14 h14 l-14,14 Z', fill: i % 2 ? '#f5c542' : '#25354b' })); T(g, 712, y - 3.5 * k - 44, '3.5 m', { sz: 19, c: RED }); const tp = y - x * k; g.append(M.d3.shadow(560, y + 2, 118, 7, .35)); const c = M.d3.box(500, tp + 14, 150, x * k - 34, 16, '#4f8fd9'); g.append(c, M.d3.box(446, Math.max(tp + 30, y - 110), 48, Math.min(x * k - 50, 90), 12, '#e8b04a')); [470, 540, 620].forEach((cx) => g.append(s('circle', { cx, cy: y - 14, r: 15, fill: M.d3.ball('#28384f'), 'data-d3': 1 }), s('circle', { cx, cy: y - 14, r: 6, fill: M.d3.ball('#bbc5cf'), 'data-d3': 1 }))); }, mean: '“넘으면 안 된다”는 3.5 m까지는 된다는 뜻이라서 x ≤ 3.5예요.' },
     { place: '화물 엘리베이터', lines: ['전체 무게 500 kg 이하', '직원 60 kg + 상자 x개', '(상자 한 개 40 kg)'], lab: '상자', unit: '개', L: [['40x', (x) => 40 * x], ['60 + 40x', (x) => 60 + 40 * x], ['60x + 40', (x) => 60 * x + 40]], sym: '≤', R: [['500', () => 500], ['60', () => 60]], min: 0, max: 14, step: 1, x0: 13, draw(g, x) { const y = 330; g.append(s('rect', { x: 410, y: 118, width: 330, height: 212, fill: M.d3.face('#cfd6de'), stroke: '#8792a0', 'stroke-width': 6 }), s('rect', { x: 422, y: 130, width: 306, height: 194, fill: M.d3.face('#eef1f4') })); person(g, 462, y - 6, 128, '#d9803a'); for (let i = 0; i < x; i++) g.append(M.d3.box(506 + (i % 5) * 41, y - 40 - Math.floor(i / 5) * 40, 34, 32, 7, '#cf9a5b')); T(g, 575, 152, '전체 ' + (60 + 40 * x) + ' kg', { sz: 19, c: 60 + 40 * x > 500 ? '#b8321f' : '#0b7a50' }); }, mean: '상자가 11개이면 60 + 440 = 500으로 딱 500 kg이에요. “이하”라서 괜찮아요.' },
     { place: '동네 서점', lines: ['책값 50000원 이상이면', '배달이 무료예요', '(한 권 10000원)'], q: '무료로 배달받는 책 x권을 식으로', lab: '책', unit: '권', L: [['x', (x) => x], ['10000x', (x) => 10000 * x], ['10000 + x', (x) => 10000 + x]], sym: '≥', R: [['50000', () => 50000], ['10000', () => 10000]], min: 1, max: 9, step: 1, x0: 3, draw(g, x) { const y = 330, C = ['#d9674f', '#4f8fd9', '#4fae84', '#e3ac45', '#8b6fd0']; g.append(M.d3.box(440, 306, 280, 22, 16, '#a9713e')); for (let i = 0; i < x; i++) g.append(M.d3.box(500 + (i % 2) * 8, 284 - i * 21, 140, 17, 14, C[i % 5])); T(g, 462, 180, won(10000 * x), { sz: 20, c: x >= 5 ? '#0b7a50' : SUB, a: 'middle' }); }, mean: '다섯 권이면 딱 50000원이라 무료예요. “이상”은 같을 때도 참이에요.' },
-    { place: '냉동 창고', lines: ['−18 ℃ 이하로', '보관해 주세요'], lab: '온도', unit: ' ℃', L: [['x', (x) => x]], sym: '≤', R: [['−18', () => -18], ['18', () => 18]], min: -30, max: 0, step: 1, x0: -10, draw(g, x) { const y0 = 130, k = 5.6, Y = (t) => y0 - t * k; g.append(M.d3.box(420, 130, 150, 198, 26, '#b9cfe2')); g.append(s('rect', { x: 434, y: 146, width: 122, height: 84, rx: 8, fill: M.d3.face('#dcebf7'), stroke: '#8aa6bf', 'stroke-width': 2 }), s('rect', { x: 434, y: 240, width: 122, height: 74, rx: 8, fill: M.d3.face('#dcebf7'), stroke: '#8aa6bf', 'stroke-width': 2 }), s('rect', { x: 542, y: 176, width: 7, height: 36, rx: 3, fill: M.d3.cyl('#7d8b99') })); g.append(s('rect', { x: 656, y: 116, width: 22, height: 186, rx: 11, fill: '#fff', stroke: '#9b8b74', 'stroke-width': 2, filter: 'url(#jm-sh)' }), s('rect', { x: 661, y: Y(x), width: 12, height: 312 - Y(x), fill: M.d3.cyl('#d9483f') }), s('circle', { cx: 667, cy: 314, r: 18, fill: M.d3.ball('#d9483f'), 'data-d3': 1 })); [0, -10, -18, -30].forEach((t) => { g.append(s('line', { x1: 680, x2: 692, y1: Y(t), y2: Y(t), stroke: t === -18 ? RED : INK, 'stroke-width': 2 })); T(g, 697, Y(t) + 6, mn(t), { a: 'start', sz: 17, c: t === -18 ? RED : INK }); }); }, mean: '−20은 −18보다 작아요. 더 차가울수록 수는 작아져요.' },
+    { place: '냉동 창고', lines: ['−18 ℃ 이하로', '보관해 주세요'], lab: '온도', unit: ' ℃', L: [['x', (x) => x]], sym: '≤', R: [['−18', () => -18], ['18', () => 18]], min: -30, max: 0, step: 1, x0: -10, draw(g, x) { const y0 = 130, k = 5.6, Y = (t) => y0 - t * k; g.append(M.d3.box(420, 130, 150, 198, 26, '#b9cfe2')); g.append(s('rect', { x: 434, y: 146, width: 122, height: 84, rx: 8, fill: M.d3.face('#dcebf7'), stroke: '#8aa6bf', 'stroke-width': 2 }), s('rect', { x: 434, y: 240, width: 122, height: 74, rx: 8, fill: M.d3.face('#dcebf7'), stroke: '#8aa6bf', 'stroke-width': 2 }), s('rect', { x: 542, y: 176, width: 7, height: 36, rx: 3, fill: M.d3.cyl('#7d8b99') })); g.append(s('rect', { x: 656, y: 116, width: 22, height: 186, rx: 11, fill: '#fff', stroke: '#7a91a5', 'stroke-width': 2, filter: 'url(#jm-sh)' }), s('rect', { x: 661, y: Y(x), width: 12, height: 312 - Y(x), fill: M.d3.cyl('#d9483f') }), s('circle', { cx: 667, cy: 314, r: 18, fill: M.d3.ball('#d9483f'), 'data-d3': 1 })); [0, -10, -18, -30].forEach((t) => { g.append(s('line', { x1: 680, x2: 692, y1: Y(t), y2: Y(t), stroke: t === -18 ? RED : INK, 'stroke-width': 2 })); T(g, 697, Y(t) + 6, mn(t), { a: 'start', sz: 17, c: t === -18 ? RED : INK }); }); }, mean: '−20은 −18보다 작아요. 더 차가울수록 수는 작아져요.' },
     { place: '학교 앞 도로', lines: ['시속 30 km를 넘으면', '단속 카메라가 찍어요'], q: '카메라에 찍히는 속력을 식으로', lab: '속력', unit: ' km/h', L: [['x', (x) => x]], sym: '>', R: [['30', () => 30]], min: 0, max: 60, step: 1, x0: 24, draw(g, x) { const cx = 580, cy = 262, r = 116; g.append(s('path', { d: M.arcPath(cx, cy, r, 0, 180) + ' Z', fill: M.d3.face('#3b3f4c'), filter: 'url(#jm-sh-lg)' }), s('path', { d: M.arcPath(cx, cy, r - 8, 0, 90), fill: 'none', stroke: '#e0503f', 'stroke-width': 10 }), s('path', { d: M.arcPath(cx, cy, r - 8, 90, 180), fill: 'none', stroke: '#3fb67c', 'stroke-width': 10 })); for (let v = 0; v <= 60; v += 10) { const a = M.rad(180 - v * 3); T(g, cx + (r - 34) * Math.cos(a), cy - (r - 34) * Math.sin(a) + 2, v, { sz: 17, c: '#fff' }); } const a = M.rad(180 - x * 3); g.append(s('line', { x1: cx, y1: cy, x2: cx + (r - 50) * Math.cos(a), y2: cy - (r - 50) * Math.sin(a), stroke: '#ffd36b', 'stroke-width': 6, 'stroke-linecap': 'round' }), s('circle', { cx, cy, r: 13, fill: M.d3.ball('#d9a441'), 'data-d3': 1 })); T(g, cx, cy + 42, x + ' km/h', { sz: 24 }); }, mean: '시속 30 km로 달리면 찍히지 않아요. “넘으면(초과)”은 30을 포함하지 않아요.' },
     { place: '비밀 금고', lines: ['어떤 수 x에 6을 더하면', 'x의 3배보다 작아요'], q: '금고가 열리는 수 x의 조건을 식으로', lab: 'x', unit: '', L: [['x + 6', (x) => x + 6], ['6x', (x) => 6 * x]], sym: '<', R: [['3x', (x) => 3 * x], ['x + 3', (x) => x + 3]], min: 0, max: 8, step: 1, x0: 1, draw(g, x) { g.append(M.d3.box(430, 128, 250, 194, 30, '#6f7787'), s('rect', { x: 446, y: 144, width: 218, height: 162, rx: 12, fill: M.d3.face('#8b94a6'), stroke: '#4c5361', 'stroke-width': 3 })); [['x + 6', x + 6, 172], ['3x', 3 * x, 226]].forEach(([a, b, yy]) => { g.append(s('rect', { x: 460, y: yy - 14, width: 132, height: 42, rx: 8, fill: '#14231c', stroke: '#2f3a35', 'stroke-width': 2 })); T(g, 526, yy + 14, a + ' = ' + b, { sz: 21, c: '#7df0b4' }); }); const op = x + 6 < 3 * x; g.append(s('circle', { cx: 628, cy: 216, r: 26, fill: M.d3.ball(op ? '#39b87a' : '#b7bcc7'), 'data-d3': 1 }), s('path', { d: 'M628,190 V242 M602,216 H654', stroke: '#3d4350', 'stroke-width': 5, 'stroke-linecap': 'round', transform: 'rotate(' + (op ? 45 : 0) + ' 628 216)' })); T(g, 556, 288, op ? '열림' : '잠김', { sz: 21, c: '#fff' }); }, mean: 'x = 3이면 두 값이 9로 같아요. “작다”는 같을 때를 포함하지 않아요.' },
   ];
@@ -163,16 +163,16 @@
       svg.append(s('rect', { x: 30, y: Y0 + 24, width: 800, height: 10, rx: 5, fill: M.d3.face('#c89b5c') }));
       NUM.forEach((n) => { svg.append(s('line', { x1: X(n), x2: X(n), y1: Y0 + 20, y2: Y0 + 40, stroke: INK, 'stroke-width': 3 })); });
       svg.append(gB);
-      NUM.forEach((n) => { const c = s('circle', { cx: 0, cy: 0, r: 25, fill: M.d3.ball('#d9b36a'), 'data-d3': 1 }), g = s('g', { style: { transform: 'translate(' + X(n) + 'px,' + (Y0 - 4) + 'px)', transition: 'transform .45s cubic-bezier(.45,.05,.4,1), opacity .2s', cursor: 'pointer' }, onclick: () => (gm ? mark(n) : drop(n)) }, s('ellipse', { cx: 3, cy: 25, rx: 20, ry: 4, fill: '#2a1a0c', opacity: .2 }), c, s('ellipse', { cx: -8, cy: -11, rx: 7, ry: 4, fill: '#fff', opacity: .55 })); const t = T(g, 0, 8, mn(n), { sz: 23 }); const fl = T(g, 0, -34, '', { sz: 17, c: '#7a4ff0', halo: '#fff' }); gB.append(g); balls[n] = { g, c, t, fl }; });
+      NUM.forEach((n) => { const c = s('circle', { cx: 0, cy: 0, r: 25, fill: M.d3.ball('#d9b36a'), 'data-d3': 1 }), g = s('g', { style: { transform: 'translate(' + X(n) + 'px,' + (Y0 - 4) + 'px)', transition: 'transform .45s cubic-bezier(.45,.05,.4,1), opacity .2s', cursor: 'pointer' }, onclick: () => (gm ? mark(n) : drop(n)) }, s('ellipse', { cx: 3, cy: 25, rx: 20, ry: 4, fill: '#0d1e35', opacity: .2 }), c, s('ellipse', { cx: -8, cy: -11, rx: 7, ry: 4, fill: '#fff', opacity: .55 })); const t = T(g, 0, 8, mn(n), { sz: 23 }); const fl = T(g, 0, -34, '', { sz: 17, c: '#7a4ff0', halo: '#fff' }); gB.append(g); balls[n] = { g, c, t, fl }; });
       function screen() {
         M.clear(gS); const q = Q(), n = cur;
-        gS.append(s('rect', { x: 214, y: 104, width: 422, height: 44, rx: 10, fill: '#fff8e8', stroke: '#8f3627', 'stroke-width': 2 })); T(gS, 425, 135, q.l + '  ' + op + '  ' + q.r, { sz: 28 });
+        gS.append(s('rect', { x: 214, y: 104, width: 422, height: 44, rx: 10, fill: '#f3fafe', stroke: '#8f3627', 'stroke-width': 2 })); T(gS, 425, 135, q.l + '  ' + op + '  ' + q.r, { sz: 28 });
         const box = (x0, lab, v) => { gS.append(s('rect', { x: x0, y: 160, width: 128, height: 66, rx: 10, fill: '#12241b', stroke: '#5b2318', 'stroke-width': 2 }), s('rect', { x: x0 + 4, y: 163, width: 120, height: 20, rx: 8, fill: 'url(#jm-gloss)', opacity: .35 })); T(gS, x0 + 64, 181, lab, { sz: 16, c: '#9fd9bd' }); T(gS, x0 + 64, 215, v, { sz: 29, c: '#7df0b4' }); };
         box(214, '좌변의 값', n == null ? '?' : mn(q.f(n))); box(508, '우변의 값', n == null ? '?' : mn(q.g(n)));
         const d = n == null ? 0 : q.f(n) - q.g(n); T(gS, 425, 208, n == null ? '?' : d > 0 ? '>' : d < 0 ? '<' : '=', { sz: 42, c: '#fff' });
         const on = n == null ? null : ok(n); [['참', '#2fb673', on === true], ['거짓', '#f0503f', on === false]].forEach(([t, c, a], j) => { const cx = 318 + j * 150; if (a) gS.append(s('circle', { cx, cy: 250, r: 24, fill: '#fff', opacity: .55, 'data-d3': 1 })); gS.append(s('circle', { cx, cy: 250, r: 16, fill: M.d3.ball(a ? c : '#8d5b50'), 'data-d3': 1 })); T(gS, cx + 26, 257, t, { a: 'start', sz: 21, c: '#fff' }); });
       }
-      function paint() { NUM.forEach((n) => { const b = balls[n], t = seen.has(n); b.c.setAttribute('fill', M.d3.ball(t ? (ok(n) ? '#35b277' : '#b5a994') : '#d9b36a')); b.t.setAttribute('fill', t && ok(n) ? '#fff' : INK); b.fl.textContent = guess.has(n) ? '예상' : ''; }); }
+      function paint() { NUM.forEach((n) => { const b = balls[n], t = seen.has(n); b.c.setAttribute('fill', M.d3.ball(t ? (ok(n) ? '#35b277' : '#99adbf') : '#d9b36a')); b.t.setAttribute('fill', t && ok(n) ? '#fff' : INK); b.fl.textContent = guess.has(n) ? '예상' : ''; }); }
       function table() {
         const L = NUM.filter((n) => seen.has(n)), q = Q();
         M.clear(log); if (!L.length) { log.append(M.info('공을 눌러 기계에 넣어 보세요. 두세 개만 넣어 본 다음 <b>나머지 예상하기</b>를 눌러 봐요.')); return; }
@@ -227,7 +227,7 @@
         const pan = (g, inner) => { g.append(s('path', { d: 'M0,0 L-88,150 M0,0 L88,150', stroke: '#8d7a55', 'stroke-width': 3, fill: 'none' }), inner, s('path', { d: 'M-104,150 H104 Q92,182 0,184 Q-92,182 -104,150 Z', fill: M.d3.cyl('#d8ad58'), stroke: '#8a6426', 'stroke-width': 1.5, filter: 'url(#jm-sh)' }), s('ellipse', { cx: 0, cy: 150, rx: 104, ry: 9, fill: '#f4dca2', stroke: '#8a6426', 'stroke-width': 1.5 })); };
         pan(pL, bL); pan(pR, bR); /* 추는 접시 뒤쪽 윗면 위에 */
         pL.append(bL); pR.append(bR);
-        const nL = T(pL, 0, 173, '', { sz: 19, c: '#3a2608' }), nR = T(pR, 0, 173, '', { sz: 19, c: '#3a2608' });
+        const nL = T(pL, 0, 173, '', { sz: 19, c: '#0f2a4e' }), nR = T(pR, 0, 173, '', { sz: 19, c: '#0f2a4e' });
         svg.append(pL, pR, beam); beam.append(s('circle', { cx: 0, cy: 0, r: 15, fill: M.d3.ball('#c98f35'), 'data-d3': 1 }));
         const put = () => { beam.setAttribute('transform', 'translate(' + PX + ',' + PY + ') rotate(' + ang + ')'); const r = M.rad(ang), dx = ARM * Math.cos(r), dy = ARM * Math.sin(r); pL.setAttribute('transform', 'translate(' + (PX - dx) + ',' + (PY - dy) + ')'); pR.setAttribute('transform', 'translate(' + (PX + dx) + ',' + (PY + dy) + ')'); };
         const tgt = () => Math.max(-13, Math.min(13, (b - a) * 4));
@@ -254,7 +254,7 @@
         const S = 43, OX = 380, X = (v) => OX + v * S, Y1 = 118, Y2 = 292;
         const svg = M.svg(760, 380), ex = h('div', { class: 'g3-expr' }), ask = h('div'), hs = h('div', { class: 'g3-hist' });
         const bg = s('g'), fg = s('g'), hd = s('g'); svg.append(bg, fg, hd);
-        bg.append(s('rect', { x: 0, y: 0, width: 760, height: 380, fill: M.d3.face('#fdf8ec') }));
+        bg.append(s('rect', { x: 0, y: 0, width: 760, height: 380, fill: M.d3.face('#f3f9fe') }));
         bg.append(s('rect', { x: OX - 7, y: 40, width: 14, height: 316, rx: 7, fill: M.d3.cyl('#a9d3ea'), opacity: .55 }), s('rect', { x: OX - 4, y: 46, width: 3, height: 304, fill: '#fff', opacity: .8 }));
         [Y1, Y2].forEach((y, j) => { bg.append(s('rect', { x: 18, y: y - 6, width: 724, height: 12, rx: 6, fill: M.d3.face(j ? '#b9cbe6' : '#e6cf9f'), filter: 'url(#jm-sh)' })); for (let v = -8; v <= 8; v++) { bg.append(s('line', { x1: X(v), x2: X(v), y1: y - 8, y2: y + 8, stroke: INK, 'stroke-width': v ? 1.6 : 3 })); T(bg, X(v), y + 31, mn(v), { sz: 17, c: v ? SUB : INK }); } });
         T(bg, OX, 28, '거울 (0)', { sz: 17, c: '#2d6d8e' }); T(bg, 20, 60, '처음 두 수', { a: 'start', sz: 18, c: SUB }); T(bg, 20, 238, '곱한 뒤', { a: 'start', sz: 18, c: SUB });
@@ -305,7 +305,7 @@
     if (o.v != null && o.op) dot(g, X(o.v), y, /[≤≥]/.test(o.op), o.col || '#d9674f', 12);
     return X;
   }
-  function dot(g, x, y, fill, col, r) { g.append(M.d3.shadow(x + 2, y + 10, r, 3.5, .3)); if (fill) g.append(s('circle', { cx: x, cy: y, r, fill: M.d3.ball(col), 'data-d3': 1, stroke: '#7d2a1c', 'stroke-width': 1.5 })); else g.append(s('circle', { cx: x, cy: y, r: r - 1, fill: '#fffdf8', 'data-d3': 1, stroke: col, 'stroke-width': 5 })); }
+  function dot(g, x, y, fill, col, r) { g.append(M.d3.shadow(x + 2, y + 10, r, 3.5, .3)); if (fill) g.append(s('circle', { cx: x, cy: y, r, fill: M.d3.ball(col), 'data-d3': 1, stroke: '#7d2a1c', 'stroke-width': 1.5 })); else g.append(s('circle', { cx: x, cy: y, r: r - 1, fill: '#fdfdfd', 'data-d3': 1, stroke: col, 'stroke-width': 5 })); }
 
   /* ================= 4. 수직선에 해 나타내기 ================= */
   const LINE = [
@@ -327,7 +327,7 @@
       let i = 0, v = 0, right = true, fill = false, tested = new Map(); const done = new Set();
       const svg = M.svg(860, 330), q = h('div', { class: 'infobox', style: { fontSize: '1.3rem' } }), ex = h('div', { class: 'g3-expr' }), fb = h('div', { class: 'g3-fb' }), dots = h('div', { class: 'g3-dots' }), ctl = h('div');
       const OP = () => (right ? (fill ? '≥' : '>') : fill ? '≤' : '<'), S = 58, X0 = 430, Y = 222;
-      const base = s('g'), hd = s('g', { class: 'handle' }); svg.append(s('rect', { x: 0, y: 0, width: 860, height: 330, fill: M.d3.face('#fdf8ec') }), base, hd);
+      const base = s('g'), hd = s('g', { class: 'handle' }); svg.append(s('rect', { x: 0, y: 0, width: 860, height: 330, fill: M.d3.face('#f3f9fe') }), base, hd);
       M.drag(svg, hd, (p) => { const n = Math.max(-6, Math.min(6, Math.round((p.x - X0) / S))); if (n !== v) { v = n; draw(); } });
       const say = (t, c) => { fb.className = 'g3-fb ' + (c || ''); fb.innerHTML = t; };
       function load(k) { i = k; v = 0; right = true; fill = false; tested = new Map(); say('점을 끌어 경계에 놓고, 점의 종류와 방향을 정해요. 눈금 위의 상자를 누르면 그 수가 해인지 시험해 볼 수 있어요.'); draw(); }
@@ -340,7 +340,7 @@
       function draw() {
         const L = LINE[i]; q.innerHTML = '<b>' + (i + 1) + '.</b> ' + L.t; M.clear(base);
         const X = rayLine(base, { x0: X0, S, y: Y, lo: -6, hi: 6, v, op: OP() });
-        for (let n = -6; n <= 6; n++) { const t = tested.get(n), g = s('g', { style: { cursor: 'pointer' }, onclick: () => test(n) }); g.append(M.d3.box(X(n) - 20, 62, 36, 34, 7, t == null ? '#d8c9ac' : t ? '#46b981' : '#a59a8b')); T(g, X(n) - 2, 86, t == null ? '?' : t ? '○' : '✕', { sz: 20, c: t == null ? '#6b5a42' : '#fff' }); if (t != null) g.append(s('line', { x1: X(n), x2: X(n), y1: 100, y2: Y - 14, stroke: t ? '#35a874' : '#a59a8b', 'stroke-width': 3, 'stroke-dasharray': '3 7', 'stroke-linecap': 'round' })); base.append(g); }
+        for (let n = -6; n <= 6; n++) { const t = tested.get(n), g = s('g', { style: { cursor: 'pointer' }, onclick: () => test(n) }); g.append(M.d3.box(X(n) - 20, 62, 36, 34, 7, t == null ? '#b3cfe7' : t ? '#46b981' : '#8f9eab')); T(g, X(n) - 2, 86, t == null ? '?' : t ? '○' : '✕', { sz: 20, c: t == null ? '#486075' : '#fff' }); if (t != null) g.append(s('line', { x1: X(n), x2: X(n), y1: 100, y2: Y - 14, stroke: t ? '#35a874' : '#8f9eab', 'stroke-width': 3, 'stroke-dasharray': '3 7', 'stroke-linecap': 'round' })); base.append(g); }
         T(base, 430, 38, '수 하나씩 시험하기 (○ 해예요, ✕ 해가 아니에요)', { sz: 18, c: SUB });
         M.clear(hd); hd.setAttribute('transform', 'translate(' + X(v) + ',' + Y + ')'); hd.append(s('circle', { cx: 0, cy: 0, r: 26, fill: '#fff', opacity: .01, 'data-d3': 1 })); dot(hd, 0, 0, fill, '#d9674f', 17);
         M.clear(ex).append(h('span', { html: 'x ' + H(OP()) + ' ' + mn(v) }));
@@ -394,7 +394,7 @@
         box.append(h('ul', { class: 'g3-todo' }, TODO.map((t, k) => (need[k] ? h('li', { class: k === now ? 'on' : k < now ? 'done' : '' }, (k < now ? '✓ ' : '') + t) : null))));
         const S0 = all[si];
         if (S0.ask != null) { const out = h('div', { class: 'g3-fb', style: { marginTop: '8px' } }, '하나를 고른 뒤 다음 단계로 넘어가요.'); const k = S0.ask; const go = (f) => { const g = f === (k < 0); out.className = 'g3-fb ' + (g ? 'g' : 'r'); out.innerHTML = g ? '맞아요. 나누는 수 ' + mn(k) + (bat(k) ? '은 ' : '는 ') + (k < 0 ? '음수예요.' : '양수예요.') : '나누는 수 ' + mn(k) + '의 부호를 다시 봐요.'; }; box.append(h('div', { class: 'g3-fb' }, h('b', null, '이제 양변을 ' + mn(k) + ro(k) + ' 나눠요. 부등호의 방향은?'), h('div', { class: 'g3-tiles', style: { marginTop: '8px' } }, h('button', { class: 'g3-t', onclick: () => go(false) }, '그대로'), h('button', { class: 'g3-t', onclick: () => go(true) }, '바뀐다'))), out); }
-        if (S0.sol) { const svg = M.svg(420, 170), v = S0.sol.v; svg.append(s('rect', { x: 0, y: 0, width: 420, height: 170, fill: M.d3.face('#fdf8ec') })); rayLine(svg, { x0: 210 - v * 48, S: 48, y: 100, lo: v - 3, hi: v + 3, v, op: S0.sol.op }); box.append(h('div', { class: 'g3-expr', style: { marginBottom: '10px' } }, h('span', { html: 'x ' + H(S0.sol.op) + ' ' + mn(v) })), h('div', { class: 'svgbox' }, svg)); }
+        if (S0.sol) { const svg = M.svg(420, 170), v = S0.sol.v; svg.append(s('rect', { x: 0, y: 0, width: 420, height: 170, fill: M.d3.face('#f3f9fe') })); rayLine(svg, { x0: 210 - v * 48, S: 48, y: 100, lo: v - 3, hi: v + 3, v, op: S0.sol.op }); box.append(h('div', { class: 'g3-expr', style: { marginBottom: '10px' } }, h('span', { html: 'x ' + H(S0.sol.op) + ' ' + mn(v) })), h('div', { class: 'svgbox' }, svg)); }
       }
       function draw() {
         if (stp) stp.cleanup(); M.clear(seg).append(M.seg(Object.keys(NM).map((k) => ({ label: NM[k], value: k })), key, (k) => { key = k; draw(); }), M.btn('이 유형으로 새 문제', () => { cur[key] = MAKE[key](); draw(); }, 'primary'));
@@ -431,11 +431,11 @@
         svg.append(M.d3.shadow(cx + 14, Y + 4, w * .68, 9, .38)); if (win) svg.append(s('rect', { x: x0 - 16, y: Y - hh - 56, width: w + 58, height: hh + 60, rx: 18, fill: '#ffe9a8', opacity: .6, filter: 'url(#jm-blur)' }));
         svg.append(M.d3.box(x0, Y - hh, w, hh, 30, col)); const seg0 = mode === 'g' ? 6000 : 1000; for (let v = seg0; v < val - 1; v += seg0) { const yy = Y - v / c.top * 270; svg.append(s('path', { d: 'M' + x0 + ',' + yy + ' h' + w + ' l30,-18', fill: 'none', stroke: '#fff', 'stroke-width': 1.2, opacity: .45 })); }
         svg.append(s('rect', { x: x0 + 6, y: Y - hh, width: 10, height: hh, fill: '#fff', opacity: .22 }));
-        T(svg, cx + 12, Y - hh - 27, won(val), { sz: 25, halo: '#fffaf0', c: win ? '#0b7a50' : INK }); T(svg, cx + 8, 389, name, { sz: 18 });
+        T(svg, cx + 12, Y - hh - 27, won(val), { sz: 25, halo: '#f8fbfd', c: win ? '#0b7a50' : INK }); T(svg, cx + 8, 389, name, { sz: 18 });
       }
       function draw() {
         const c = C(), a = c.a(x), b = c.b(x), t = st(x); M.clear(svg); floor(svg, 760, 420, 340);
-        const top = c.top; for (let v = 0; v <= top; v += top / 4) { const yy = 356 - v / top * 270; svg.append(s('line', { x1: 92, x2: 740, y1: yy, y2: yy, stroke: '#cdb98f', 'stroke-width': 1, 'stroke-dasharray': '5 6' })); T(svg, 86, yy + 6, won(v), { a: 'end', sz: 16, c: SUB }); }
+        const top = c.top; for (let v = 0; v <= top; v += top / 4) { const yy = 356 - v / top * 270; svg.append(s('line', { x1: 92, x2: 740, y1: yy, y2: yy, stroke: '#99c1dc', 'stroke-width': 1, 'stroke-dasharray': '5 6' })); T(svg, 86, yy + 6, won(v), { a: 'end', sz: 16, c: SUB }); }
         const yb = 356 - b / top * 270; bar(250, a, c, c.n1, '#5b8def', t === 'a'); bar(560, b, c, c.n2, '#ef9a4b', t === 'b');
         svg.append(s('line', { x1: 100, x2: 740, y1: yb, y2: yb, stroke: RED, 'stroke-width': 3, 'stroke-dasharray': '10 7' }));
         M.clear(strip); for (let v = 1; v <= c.max; v++) strip.append(h('i', { title: v + c.u, class: (seen.has(v) ? st(v) : '') + (v === x ? ' cur' : '') + (v === flag ? ' flag' : ''), onclick: () => { x = v; sl.set(v); seen.add(v); draw(); } }));
@@ -460,7 +460,7 @@
     concept: '<ul><li>부등식의 해: 부등식이 참이 되게 하는 x의 값</li><li>양변에 음수를 곱하거나 양변을 음수로 나눌 때만 부등호의 방향이 바뀌어요.</li><li>일차부등식 풀이: 괄호 풀기 → 계수를 정수로 → 이항하여 정리 → x의 계수로 나누기</li><li>활용 문제는 구한 해가 문제의 뜻에 맞는지 꼭 확인해요.</li></ul>',
     notes: { ask: ['틀린 보기는 어떤 실수에서 나온 답일까요?', '답을 구한 뒤 어떤 수를 넣어 확인하면 좋을까요?'], err: ['음수로 나눌 때 방향을 바꾸지 않음', '활용 문제에서 자연수 조건과 경계를 확인하지 않음'], min: 15 },
     mount(el) {
-      const line = (v, op) => { const g = M.svg(520, 130); g.append(s('rect', { x: 0, y: 0, width: 520, height: 130, rx: 12, fill: '#fdf8ec' })); rayLine(g, { x0: 260 - v * 62, S: 62, y: 74, lo: v - 3, hi: v + 3, v, op }); g.style.maxWidth = '560px'; return g.outerHTML; };
+      const line = (v, op) => { const g = M.svg(520, 130); g.append(s('rect', { x: 0, y: 0, width: 520, height: 130, rx: 12, fill: '#f3f9fe' })); rayLine(g, { x0: 260 - v * 62, S: 62, y: 74, lo: v - 3, hi: v + 3, v, op }); g.style.maxWidth = '560px'; return g.outerHTML; };
       el.append(M.quiz([
         { q: '“이 다리는 무게가 12톤을 <b>넘는</b> 차는 건널 수 없어요.” 건널 수 있는 차의 무게를 x톤이라 할 때, 알맞은 부등식은?', choices: ['x &lt; 12', 'x ≤ 12', 'x &gt; 12', 'x ≥ 12'], a: 1, ex: '넘지만 않으면 되므로 딱 12톤인 차도 건널 수 있어요. x ≤ 12' },
         { q: 'x의 값이 −1, 0, 1, 2일 때, 부등식 3x − 1 &lt; x + 1의 해를 모두 구하면?', choices: ['−1', '0', '−1, 0', '−1, 0, 1'], a: 2, ex: 'x = −1이면 −4 &lt; 0, x = 0이면 −1 &lt; 1로 참이에요. x = 1이면 2 &lt; 2라서 거짓, x = 2이면 5 &lt; 3도 거짓이에요.' },

@@ -355,10 +355,10 @@
       function draw() {
         eq.textContent = fmt();
         const c = cv.getContext('2d'), W = 600, R = 7, X = (x) => W / 2 + x * W / (2 * R), Y = (y) => W / 2 - y * W / (2 * R);
-        c.fillStyle = '#fffdf7'; c.fillRect(0, 0, W, W);
-        c.strokeStyle = '#eee3cf'; c.lineWidth = 1;
+        c.fillStyle = '#fcfdfe'; c.fillRect(0, 0, W, W);
+        c.strokeStyle = '#d4e8f5'; c.lineWidth = 1;
         for (let i = -R; i <= R; i++) { c.beginPath(); c.moveTo(X(i), 0); c.lineTo(X(i), W); c.stroke(); c.beginPath(); c.moveTo(0, Y(i)); c.lineTo(W, Y(i)); c.stroke(); }
-        c.strokeStyle = '#8f7f66'; c.lineWidth = 2;
+        c.strokeStyle = '#6c859a'; c.lineWidth = 2;
         c.beginPath(); c.moveTo(0, Y(0)); c.lineTo(W, Y(0)); c.stroke(); c.beginPath(); c.moveTo(X(0), 0); c.lineTo(X(0), W); c.stroke();
         c.strokeStyle = '#2f6fed'; c.lineWidth = 6; c.beginPath();
         for (let i = 0; i <= 200; i++) { const x = -R + i * 2 * R / 200, y = st.a * (x - st.p) ** 2 + st.q; i ? c.lineTo(X(x), Y(y)) : c.moveTo(X(x), Y(y)); }
@@ -532,8 +532,8 @@
 
   const CSS = `
 body.play-mode .topbar, body.play-mode #plbar, body.play-mode .scoreboard, body.play-mode .solo-bar, body.play-mode #fx, body.play-mode .pen-bar, body.play-mode .pen-cv { display: none !important; }
-.lv { min-height: 100vh; min-height: 100dvh; background: linear-gradient(180deg, #16243a, #0d1726); color: #16243a; display: flex; flex-direction: column; align-items: stretch; font-family: var(--sans); }
-.lv-card { background: #fff; margin: 18px; border-radius: 22px; padding: 22px 20px; display: flex; flex-direction: column; gap: 10px; box-shadow: 0 20px 50px rgba(0,0,0,.4); }
+.lv { min-height: 100vh; min-height: 100dvh; background: linear-gradient(180deg, #0a63b8, #1c9bf6 60%, #7cceff); color: #16243a; display: flex; flex-direction: column; align-items: stretch; font-family: var(--sans); }
+.lv-card { background: #fff; margin: 18px; border-radius: 22px; padding: 22px 20px; display: flex; flex-direction: column; gap: 10px; box-shadow: 0 16px 40px rgba(6,60,115,.3); }
 .lv-card h2 { margin: 0; font-size: 1.5rem; }
 .lv-sub { margin: 0; color: #55657c; }
 .lv-card label { display: flex; flex-direction: column; gap: 4px; font-weight: 800; color: #16243a; }
@@ -546,8 +546,8 @@ body.play-mode .topbar, body.play-mode #plbar, body.play-mode .scoreboard, body.
 .lv-home { color: #55657c; }
 .lv-game { display: flex; flex-direction: column; flex: 1; }
 .lv-game[hidden], .lv-card[hidden] { display: none; }
-.lv-top { color: #cfe0ff; font-weight: 800; padding: 12px 16px; font-size: .95rem; }
-.lv-top.err { color: #ffb4a6; }
+.lv-top { color: #fff; font-weight: 800; padding: 12px 16px; font-size: .95rem; }
+.lv-top.err { color: #ffe9a8; }
 .lv-body { background: #fff; flex: 1; border-radius: 22px 22px 0 0; padding: 16px; display: flex; flex-direction: column; gap: 10px; }
 .lv-big { font-size: 1.6rem; font-weight: 900; text-align: center; padding: 18px 10px; border-radius: 18px; background: #f2f5f9; }
 .lv-big.wait { color: #55657c; font-size: 1.25rem; padding: 40px 10px; }
@@ -569,17 +569,17 @@ body.play-mode .topbar, body.play-mode #plbar, body.play-mode .scoreboard, body.
 .lv-extra { background: #16243a; color: #fff; border-radius: 14px; padding: 8px 12px; font-weight: 800; }
 .lv-num { text-align: center; font-size: 1.5rem !important; }
 .lv-eq { font-size: 1.5rem; font-weight: 900; text-align: center; color: #16243a; }
-.lv-cv { width: 100%; max-width: 360px; align-self: center; border-radius: 14px; border: 2px solid #e2d6bf; aspect-ratio: 1; }
+.lv-cv { width: 100%; max-width: 360px; align-self: center; border-radius: 14px; border: 2px solid #c5dbea; aspect-ratio: 1; }
 .lv-sl { display: grid; grid-template-columns: 26px 40px 1fr 40px 42px; align-items: center; gap: 6px; font-weight: 900; font-size: 1.2rem; }
 .lv-sl input { padding: 0; height: 30px; border: 0; background: none; }
 .lv-sl button { font: inherit; border: 0; border-radius: 10px; background: #eef3fa; height: 40px; font-size: 1.4rem; font-weight: 900; color: #16243a; }
 .lv-sl b { text-align: right; }
 .lv-ban { text-align: center; font-weight: 900; font-size: 1.15rem; color: #55657c; min-height: 1.4em; }
 .lv-ban.good { color: #0e7a4f; font-size: 1.4rem; }
-.lv-cardx { border-radius: 20px; padding: 18px; background: linear-gradient(135deg, #fff6d6, #ffe6b0); text-align: center; box-shadow: 0 6px 0 #e3c47a; }
-.lv-cardx small { font-weight: 800; color: #8a5a17; }
+.lv-cardx { border-radius: 20px; padding: 18px; background: linear-gradient(135deg, #eef7fe, #d3edff); text-align: center; box-shadow: 0 6px 0 #99cefe; }
+.lv-cardx small { font-weight: 800; color: #146aa9; }
 .lv-expr { font-size: 2rem; font-weight: 900; margin: 8px 0; }
-.lv-mycode { font-weight: 800; color: #6b4a12; }
+.lv-mycode { font-weight: 800; color: #145586; }
 .lv-mycode b { font-size: 1.6rem; letter-spacing: .1em; color: #16243a; }
 .lv-eqbox { text-align: center; background: #16243a; color: #cfe0ff; border-radius: 16px; padding: 12px; font-weight: 700; }
 .lv-eqbox b { color: #fff; font-size: 1.5rem; }
@@ -590,7 +590,7 @@ body.play-mode .topbar, body.play-mode #plbar, body.play-mode .scoreboard, body.
 .lv-nb { border-radius: 16px; background: #f2f5f9; padding: 10px 6px; display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center; }
 .lv-nb small { font-weight: 800; color: #55657c; }
 .lv-nb b { font-size: 1.4rem; }
-.lv-nb.me { background: #fff6d6; box-shadow: 0 4px 0 #e3c47a; }
+.lv-nb.me { background: #eef7fe; box-shadow: 0 4px 0 #99cefe; }
 .lv-nb.me b { font-size: 2rem; }
 .lv-two { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .lv-two .lv-go { font-size: 1rem; }

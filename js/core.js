@@ -93,10 +93,10 @@
     defsSvg = document.createElementNS(NS, 'svg'); defsSvg.setAttribute('id', 'jm-defs'); defsSvg.setAttribute('aria-hidden', 'true');
     defsSvg.style.cssText = 'position:absolute;width:0;height:0;overflow:hidden';
     defsSvg.innerHTML = '<defs>' +
-      '<filter id="jm-sh" x="-30%" y="-30%" width="160%" height="170%"><feDropShadow dx="0" dy="2.5" stdDeviation="2.2" flood-color="#3a2410" flood-opacity=".28"/></filter>' +
-      '<filter id="jm-sh-lg" x="-40%" y="-40%" width="180%" height="190%"><feDropShadow dx="0" dy="7" stdDeviation="6" flood-color="#3a2410" flood-opacity=".3"/></filter>' +
+      '<filter id="jm-sh" x="-30%" y="-30%" width="160%" height="170%"><feDropShadow dx="0" dy="2.5" stdDeviation="2.2" flood-color="#122a49" flood-opacity=".28"/></filter>' +
+      '<filter id="jm-sh-lg" x="-40%" y="-40%" width="180%" height="190%"><feDropShadow dx="0" dy="7" stdDeviation="6" flood-color="#122a49" flood-opacity=".3"/></filter>' +
       '<filter id="jm-blur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3"/></filter>' +
-      '<radialGradient id="jm-ball-w" cx=".36" cy=".32" r=".75"><stop offset="0" stop-color="#ffffff"/><stop offset=".55" stop-color="#f3ede2"/><stop offset="1" stop-color="#c9bba4"/></radialGradient>' +
+      '<radialGradient id="jm-ball-w" cx=".36" cy=".32" r=".75"><stop offset="0" stop-color="#ffffff"/><stop offset=".55" stop-color="#e5eff7"/><stop offset="1" stop-color="#aac0d4"/></radialGradient>' +
       '<linearGradient id="jm-gloss" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/></linearGradient>' +
       '</defs>';
     document.body.appendChild(defsSvg); made.clear();
@@ -120,7 +120,7 @@
       if (!made.has(id)) { made.add(id); d.insertAdjacentHTML('beforeend', '<linearGradient id="' + id + '" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="' + mix(c, '#000000', .3) + '"/><stop offset=".35" stop-color="' + mix(c, '#ffffff', .35) + '"/><stop offset=".6" stop-color="' + c + '"/><stop offset="1" stop-color="' + mix(c, '#000000', .35) + '"/></linearGradient>'); }
       return 'url(#' + id + ')';
     },
-    shadow(cx, cy, rx, ry, op = .25) { defs(); return M.s('ellipse', { cx, cy, rx, ry, fill: '#2a1a0c', opacity: op, filter: 'url(#jm-blur)', 'pointer-events': 'none' }); },
+    shadow(cx, cy, rx, ry, op = .25) { defs(); return M.s('ellipse', { cx, cy, rx, ry, fill: '#0d1e35', opacity: op, filter: 'url(#jm-blur)', 'pointer-events': 'none' }); },
     box(x, y, w, h, dp, c) {
       const g = M.s('g', { filter: 'url(#jm-sh)' });
       g.append(
@@ -136,7 +136,7 @@
     const RED = '#cd2e3a', BLUE = '#0047a0', BK = '#111111';
     const g = M.s('g', { class: 'taegukgi' });
     const clipId = 'tg-' + Math.random().toString(36).slice(2, 8);
-    g.append(M.s('rect', { x, y, width: w, height: h, fill: '#ffffff', stroke: opt.stroke || '#d8cfc0', 'stroke-width': opt.sw ?? 1 }));
+    g.append(M.s('rect', { x, y, width: w, height: h, fill: '#ffffff', stroke: opt.stroke || '#c4d3dd', 'stroke-width': opt.sw ?? 1 }));
     const tg = M.s('g', { transform: 'translate(' + cx + ',' + cy + ') rotate(' + al + ')' });
     tg.append(M.s('circle', { cx: 0, cy: 0, r, fill: BLUE }),
       M.s('path', { d: 'M' + (-r) + ',0 A' + r + ',' + r + ' 0 0 1 ' + r + ',0 A' + (r / 2) + ',' + (r / 2) + ' 0 0 0 0,0 A' + (r / 2) + ',' + (r / 2) + ' 0 0 1 ' + (-r) + ',0 Z', fill: RED }));

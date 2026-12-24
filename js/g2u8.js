@@ -2,7 +2,7 @@
 (function () {
   const { h, s, fr } = M;
   const U = 'g2u8';
-  const INK = '#2a1d14', SUB = '#7d6a52', RED = '#d23f3a', BLUE = '#2a62d4', GREEN = '#11895c', GOLD = '#e0a52c', ORG = '#e0762a';
+  const INK = '#112135', SUB = '#587186', RED = '#d23f3a', BLUE = '#2a62d4', GREEN = '#11895c', GOLD = '#e0a52c', ORG = '#e0762a';
   const mix = M.mixColor;
   const T = (g, x, y, t, o = {}) => { const e = s('text', { x, y, 'text-anchor': o.a || 'middle', 'font-size': o.sz || 18, 'font-weight': o.w || 800, fill: o.c || INK, text: t }); g.append(e); return e; };
   /* 기약분수와 처음 분수를 함께 보여 주기 */
@@ -31,53 +31,53 @@
     .g8-main { flex: 1.75; min-width: 0; flex-basis: 460px; }
     .g8-side { flex: 1; min-width: 0; flex-basis: 290px; }
     .g8-eq, .g8-mis, .g8-guess, .g8-side p { word-break: keep-all; }
-    .g8-eq { background: linear-gradient(180deg, #fffdf8, #fff4dc); border: 2px solid #e3c27a; border-radius: 16px; padding: 12px 16px; font-size: 1.25rem; line-height: 1.7; box-shadow: 0 4px 0 #ecd9ae, 0 10px 20px rgba(120, 80, 30, .12); }
-    .g8-eq b { font-size: 1.4rem; color: #8a4a12; }
+    .g8-eq { background: linear-gradient(180deg, #fdfdfd, #edf7fd); border: 2px solid #97ccfe; border-radius: 16px; padding: 12px 16px; font-size: 1.25rem; line-height: 1.7; box-shadow: 0 4px 0 #bce0f9, 0 10px 20px rgba(29, 93, 145, .12); }
+    .g8-eq b { font-size: 1.4rem; color: #00619f; }
     .g8-guess { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 10px 14px; font-size: 1.1rem; font-weight: 700; }
     .g8-found { display: flex; flex-wrap: wrap; gap: 6px; }
-    .g8-ord { display: inline-flex; gap: 3px; padding: 4px 7px; background: #fff; border: 1px solid var(--line); border-radius: 999px; box-shadow: 0 2px 0 #e6d8bf; }
+    .g8-ord { display: inline-flex; gap: 3px; padding: 4px 7px; background: #fff; border: 1px solid var(--line); border-radius: 999px; box-shadow: 0 2px 0 #c5deef; }
     .g8-ord.new { animation: g8pop .45s; border-color: #d99a2b; }
     @keyframes g8pop { 0% { transform: scale(.4); } 70% { transform: scale(1.14); } 100% { transform: scale(1); } }
-    .g8-ball { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; color: #fff; font-weight: 800; font-size: .95rem; text-shadow: 0 1px 2px rgba(0, 0, 0, .45); box-shadow: inset -3px -4px 6px rgba(0, 0, 0, .3), inset 3px 3px 5px rgba(255, 255, 255, .5), 0 2px 3px rgba(60, 30, 0, .3); background: var(--c); }
+    .g8-ball { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; color: #fff; font-weight: 800; font-size: .95rem; text-shadow: 0 1px 2px rgba(0, 0, 0, .45); box-shadow: inset -3px -4px 6px rgba(0, 0, 0, .3), inset 3px 3px 5px rgba(255, 255, 255, .5), 0 2px 3px rgba(2, 37, 80, .3); background: var(--c); }
     .g8-tw { width: 100%; overflow-x: auto; }
     .g8-pt { border-collapse: separate; border-spacing: 4px; margin: 0 auto; }
     .g8-pt th { font-size: 1.05rem; padding: 2px 4px; min-width: 34px; }
-    .g8-pt td { width: 48px; height: 42px; text-align: center; border-radius: 9px; background: linear-gradient(180deg, #fff, #f3e8d3); box-shadow: 0 2px 0 #d9c8a8; font-weight: 800; font-size: 1.05rem; cursor: pointer; padding: 0; transition: transform .15s, background .25s; }
+    .g8-pt td { width: 48px; height: 42px; text-align: center; border-radius: 9px; background: linear-gradient(180deg, #fff, #d8edfb); box-shadow: 0 2px 0 #b0cee9; font-weight: 800; font-size: 1.05rem; cursor: pointer; padding: 0; transition: transform .15s, background .25s; }
     .g8-pt td:hover { transform: translateY(-2px); }
-    .g8-pt td.x { background: repeating-linear-gradient(45deg, #e8dcc6, #e8dcc6 5px, #f5ecdb 5px, #f5ecdb 10px); box-shadow: none; cursor: default; }
-    .g8-pt td.on { background: linear-gradient(180deg, #ffe29b, #eeb242); box-shadow: 0 2px 0 #b57d1c; }
-    .g8-pt td.tw { background: linear-gradient(180deg, #ffeec6, #f6d48a); box-shadow: 0 2px 0 #cfa552; outline: 2px dashed #c48a22; outline-offset: -4px; }
+    .g8-pt td.x { background: repeating-linear-gradient(45deg, #cce1f0, #cce1f0 5px, #dff0fb 5px, #dff0fb 10px); box-shadow: none; cursor: default; }
+    .g8-pt td.on { background: linear-gradient(180deg, #ffe29b, #eeb242); box-shadow: 0 2px 0 #338fd9; }
+    .g8-pt td.tw { background: linear-gradient(180deg, #ffeec6, #f6d48a); box-shadow: 0 2px 0 #5cb3fd; outline: 2px dashed #c48a22; outline-offset: -4px; }
     .g8-pt td.a { background: linear-gradient(180deg, #7fa8f5, #3566d6); color: #fff; box-shadow: 0 2px 0 #1f429a; }
     .g8-pt td.b { background: linear-gradient(180deg, #ffb87a, #e0762a); color: #fff; box-shadow: 0 2px 0 #9c4b12; }
-    .g8-pt td.hit { outline: 4px solid #fff3a8; outline-offset: -3px; }
-    .g8-scene { perspective: 900px; display: flex; flex-wrap: wrap; gap: 34px; justify-content: center; align-items: center; min-height: 170px; border-radius: 18px; background: radial-gradient(ellipse at 50% 20%, #3f7a5c, #1e4a38 70%, #12342a); box-shadow: inset 0 0 0 8px #7a4a22, inset 0 0 0 10px #4d2c12, inset 0 14px 30px rgba(0, 0, 0, .45); padding: 18px; }
+    .g8-pt td.hit { outline: 4px solid #e4f3fe; outline-offset: -3px; }
+    .g8-scene { perspective: 900px; display: flex; flex-wrap: wrap; gap: 34px; justify-content: center; align-items: center; min-height: 170px; border-radius: 18px; background: radial-gradient(ellipse at 50% 20%, #3f7a5c, #1e4a38 70%, #12342a); box-shadow: inset 0 0 0 8px #185b8f, inset 0 0 0 10px #133561, inset 0 14px 30px rgba(0, 0, 0, .45); padding: 18px; }
     .g8-obj { flex: none; position: relative; transform-style: preserve-3d; transform: rotateX(-16deg) rotateY(-20deg); }
     .g8-obj::after { content: ""; position: absolute; left: -12%; right: -12%; bottom: -26px; height: 24px; border-radius: 50%; background: rgba(0, 0, 0, .42); filter: blur(7px); transform: translateZ(-10px); }
     .g8-spin { position: relative; width: 100%; height: 100%; transform-style: preserve-3d; transition: transform .75s cubic-bezier(.2, .75, .25, 1.05); }
-    .g8-f { position: absolute; inset: 0; border-radius: 15%; background: linear-gradient(145deg, #ffffff, #efe5d3 62%, #d5c5a8); box-shadow: inset 0 0 0 1.5px #cdbb9b, inset -4px -5px 10px rgba(120, 90, 40, .28); display: grid; grid-template: repeat(3, 1fr) / repeat(3, 1fr); padding: 13%; }
-    .g8-pip { width: 74%; height: 74%; place-self: center; border-radius: 50%; background: radial-gradient(circle at 60% 66%, #5a4636, #1c120a 70%); box-shadow: inset 0 2px 3px rgba(0, 0, 0, .7), 0 1px 0 rgba(255, 255, 255, .8); }
+    .g8-f { position: absolute; inset: 0; border-radius: 15%; background: linear-gradient(145deg, #ffffff, #d8e9f5 62%, #afcbe3); box-shadow: inset 0 0 0 1.5px #a3c2dc, inset -4px -5px 10px rgba(43, 100, 148, .28); display: grid; grid-template: repeat(3, 1fr) / repeat(3, 1fr); padding: 13%; }
+    .g8-pip { width: 74%; height: 74%; place-self: center; border-radius: 50%; background: radial-gradient(circle at 60% 66%, #384c67, #061528 70%); box-shadow: inset 0 2px 3px rgba(0, 0, 0, .7), 0 1px 0 rgba(255, 255, 255, .8); }
     .g8-pip.r { background: radial-gradient(circle at 60% 66%, #f2756c, #b21f1b 70%); }
     .g8-f, .g8-cf, .g8-yf { backface-visibility: hidden; -webkit-backface-visibility: hidden; }
-    .g8-core { position: absolute; inset: 3%; background: #dccdb1; border-radius: 10%; }
-    .g8-cf { position: absolute; inset: 0; border-radius: 50%; display: grid; place-items: center; font-weight: 900; font-size: 2.2rem; color: #7a4d10; text-shadow: 0 2px 0 #ffe9ae, 0 -1px 0 #6b3f08; background: radial-gradient(circle at 34% 28%, #fff4cf, #efc458 48%, #b57d1c); box-shadow: inset 0 0 0 6px #d9a437, inset 0 0 0 9px #a8711a; }
+    .g8-core { position: absolute; inset: 3%; background: #b8d3e6; border-radius: 10%; }
+    .g8-cf { position: absolute; inset: 0; border-radius: 50%; display: grid; place-items: center; font-weight: 900; font-size: 2.2rem; color: #0a5c95; text-shadow: 0 2px 0 #d8eefd, 0 -1px 0 #6b3f08; background: radial-gradient(circle at 34% 28%, #fff4cf, #efc458 48%, #b57d1c); box-shadow: inset 0 0 0 6px #d9a437, inset 0 0 0 9px #2483cc; }
     .g8-cf.bk { color: #46525f; text-shadow: 0 2px 0 #fff, 0 -1px 0 #37424e; background: radial-gradient(circle at 34% 28%, #ffffff, #c9d2da 48%, #7c8893); box-shadow: inset 0 0 0 6px #aab5bf, inset 0 0 0 9px #6f7b86; }
-    .g8-ce { position: absolute; inset: 0; border-radius: 50%; background: #9c6a1a; }
+    .g8-ce { position: absolute; inset: 0; border-radius: 50%; background: #1a7ac1; }
     .g8-yf { position: absolute; inset: 0; border-radius: 26px / 46px; display: grid; place-items: center; font-weight: 900; }
     .g8-log { width: 100%; border-collapse: collapse; background: #fff; font-size: 1.02rem; }
     .g8-log th, .g8-log td { border: 1px solid var(--line); padding: 6px 8px; text-align: center; font-variant-numeric: tabular-nums; }
     .g8-log th { background: var(--soft); }
-    .g8-lane { position: relative; height: 38px; border-radius: 999px; background: #e9dcc4; box-shadow: inset 0 3px 6px rgba(80, 50, 10, .3); overflow: hidden; }
+    .g8-lane { position: relative; height: 38px; border-radius: 999px; background: #cae1f1; box-shadow: inset 0 3px 6px rgba(21, 57, 103, .3); overflow: hidden; }
     .g8-lane i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 999px; transition: width .3s; box-shadow: inset 0 5px 6px rgba(255, 255, 255, .45), inset 0 -5px 7px rgba(0, 0, 0, .25); }
-    .g8-lane span { position: absolute; left: 14px; top: 0; line-height: 38px; font-weight: 800; color: #2a1d14; text-shadow: 0 1px 0 rgba(255, 255, 255, .6); }
+    .g8-lane span { position: absolute; left: 14px; top: 0; line-height: 38px; font-weight: 800; color: #112135; text-shadow: 0 1px 0 rgba(255, 255, 255, .6); }
     .g8-chips { display: flex; flex-wrap: wrap; gap: 8px; }
-    .g8-chip { border: 0; border-radius: 12px; padding: 8px 13px; font-weight: 800; font-size: 1.05rem; cursor: pointer; background: linear-gradient(180deg, #fff, #f1e5cd); color: #2a1d14; box-shadow: 0 3px 0 #d4c19b; }
-    .g8-chip:active { transform: translateY(2px); box-shadow: 0 1px 0 #d4c19b; }
-    .g8-chip.on { background: linear-gradient(180deg, #4b3522, #2a1d14); color: #f3d592; box-shadow: 0 3px 0 #120b07; }
+    .g8-chip { border: 0; border-radius: 12px; padding: 8px 13px; font-weight: 800; font-size: 1.05rem; cursor: pointer; background: linear-gradient(180deg, #fff, #d3eafa); color: #112135; box-shadow: 0 3px 0 #a4c9e2; }
+    .g8-chip:active { transform: translateY(2px); box-shadow: 0 1px 0 #a4c9e2; }
+    .g8-chip.on { background: linear-gradient(180deg, #243b5a, #112135); color: #b2dffe; box-shadow: 0 3px 0 #020c1f; }
     .g8-chip.a { background: linear-gradient(180deg, #7fa8f5, #3566d6); color: #fff; box-shadow: 0 3px 0 #1f429a; }
     .g8-chip.b { background: linear-gradient(180deg, #ffb87a, #e0762a); color: #fff; box-shadow: 0 3px 0 #9c4b12; }
     .g8-mis { display: flex; align-items: center; gap: 10px; padding: 8px 12px; border-radius: 12px; background: #fff; border: 1px solid var(--line); font-weight: 700; }
     .g8-mis.ok { background: #e0f4e8; border-color: #7cc79c; color: #0b6b45; }
-    .g8-mis i { flex: none; width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; font-style: normal; font-size: .95rem; background: #efe4cd; color: #7d6a52; }
+    .g8-mis i { flex: none; width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; font-style: normal; font-size: .95rem; background: #d3e9f8; color: #587186; }
     .g8-mis.ok i { background: #11895c; color: #fff; }
     @media (max-width: 640px) {
       .g8-main, .g8-side { flex-basis: 100%; min-width: 0; }
@@ -135,7 +135,7 @@
         pv.append(s('rect', { x: 40, y: 24, width: 220, height: 9, rx: 4.5, fill: M.d3.face('#a9753e'), filter: 'url(#jm-sh)' }));
         if (!pick) { T(pv, 150, 100, grown ? '끝에 있는 옷을 눌러 보세요' : '고른 옷이 여기에 걸려요', { sz: 19, c: SUB, w: 700 }); return; }
         const both = pick.a != null && pick.b != null;
-        [[pick.a, both ? 95 : 150], [pick.b, both ? 205 : 150]].forEach(([v, x], i) => { if (v == null) return; pv.append(s('path', { d: 'M' + x + ',33 v10 M' + (x - 26) + ',54 L' + x + ',43 L' + (x + 26) + ',54', stroke: '#8a7a66', 'stroke-width': 4, fill: 'none', 'stroke-linecap': 'round' }), i ? pants(x, 98, 88, PANTS[v]) : shirt(x, 98, 88, SHIRTS[v])); });
+        [[pick.a, both ? 95 : 150], [pick.b, both ? 205 : 150]].forEach(([v, x], i) => { if (v == null) return; pv.append(s('path', { d: 'M' + x + ',33 v10 M' + (x - 26) + ',54 L' + x + ',43 L' + (x + 26) + ',54', stroke: '#6b8092', 'stroke-width': 4, fill: 'none', 'stroke-linecap': 'round' }), i ? pants(x, 98, 88, PANTS[v]) : shirt(x, 98, 88, SHIRTS[v])); });
         T(pv, 150, 164, [pick.a != null ? SN[pick.a] : '', pick.b != null ? PN[pick.b] : ''].filter(Boolean).join(' + '), { sz: 17 });
       }
       function branch(x1, y1, x2, y2, delay, animate, c) {
@@ -150,7 +150,7 @@
       function leaf(a, b, x, y, size, delay, animate, no) {
         const on = pick && pick.a === a && pick.b === b, g = s('g', { style: { cursor: 'pointer' }, onclick: () => { pick = { a, b }; draw(false); } });
         const two = a != null && b != null, w = two ? 112 : 66, hh = size + 6;
-        g.append(s('rect', { x: x, y: y - hh / 2, width: w, height: hh, rx: 9, fill: on ? '#ffe29b' : '#fffdf8', stroke: on ? '#c98a1e' : '#dccbab', 'stroke-width': on ? 3 : 1.5, filter: 'url(#jm-sh)' }));
+        g.append(s('rect', { x: x, y: y - hh / 2, width: w, height: hh, rx: 9, fill: on ? '#ffe29b' : '#fdfdfd', stroke: on ? '#c98a1e' : '#b3d1ec', 'stroke-width': on ? 3 : 1.5, filter: 'url(#jm-sh)' }));
         if (two) g.append(shirt(x + 32, y, size, SHIRTS[a]), pants(x + 80, y, size, PANTS[b])); else g.append(a != null ? shirt(x + 33, y, size, SHIRTS[a]) : pants(x + 33, y, size, PANTS[b]));
         T(g, x + w + 22, y + 6, no, { sz: 17, c: '#8a4a12' });
         pop(g, delay, animate);
@@ -160,14 +160,14 @@
         const y0 = H / 2 + 8;
         if (!grown) {
           /* 옷걸이 봉에 걸린 옷 */
-          svg.append(s('rect', { x: 0, y: 0, width: W, height: H, fill: '#f8efdf' }), s('rect', { x: 0, y: H - 52, width: W, height: 52, fill: M.d3.face('#c9a273') }));
+          svg.append(s('rect', { x: 0, y: 0, width: W, height: H, fill: '#e3f3fe' }), s('rect', { x: 0, y: H - 52, width: W, height: 52, fill: M.d3.face('#c9a273') }));
           [['상의', m, 40, 96], ['하의', n, 40, 282]].forEach(([nm, k, x, y], r) => {
             T(svg, 62, y + 52, nm, { sz: 24 });
             svg.append(s('rect', { x: 110, y: y - 12, width: 590, height: 13, rx: 6.5, fill: M.d3.face('#9aa3ad'), filter: 'url(#jm-sh)' }));
             for (let i = 0; i < k; i++) { const cx = 190 + i * 140; svg.append(s('path', { d: 'M' + cx + ',' + (y - 6) + ' v14 M' + (cx - 32) + ',' + (y + 22) + ' L' + cx + ',' + (y + 8) + ' L' + (cx + 32) + ',' + (y + 22), stroke: '#7a5a36', 'stroke-width': 5, fill: 'none', 'stroke-linecap': 'round' }), r ? pants(cx, y + 72, 112, PANTS[i]) : shirt(cx, y + 72, 112, SHIRTS[i])); }
           });
         } else {
-          svg.append(s('rect', { x: 0, y: 0, width: W, height: H, fill: '#fbf5e8' }));
+          svg.append(s('rect', { x: 0, y: 0, width: W, height: H, fill: '#edf7fe' }));
           if (mode === 'and') {
             const L = m * n, gap = (H - 60) / L, ly = (i, j) => 48 + gap * (i * n + j + .5), sy = (i) => 48 + gap * (i * n + n / 2);
             T(svg, 270, 26, '상의 고르기', { c: SUB }); T(svg, 520, 26, '하의까지 고르면 한 벌', { c: SUB });
@@ -199,9 +199,9 @@
       s('path', { d: 'M-29,52 Q-32,4 0,2 Q32,4 29,52 Q0,60 -29,52 Z', fill: M.d3.cyl(c), filter: 'url(#jm-sh)' }),
       s('path', { d: 'M-10,6 L0,18 L10,6', fill: 'none', stroke: '#fff', 'stroke-width': 4, 'stroke-linejoin': 'round', opacity: .85 }),
       s('circle', { cx: 0, cy: -20, r: 25, fill: M.d3.ball('#f3c9a2'), 'data-d3': 1 }),
-      s('path', { d: 'M-26,-20 Q-28,-50 0,-49 Q28,-50 26,-20 Q19,-35 0,-35 Q-19,-35 -26,-20 Z', fill: M.d3.face('#4a3020') }),
+      s('path', { d: 'M-26,-20 Q-28,-50 0,-49 Q28,-50 26,-20 Q19,-35 0,-35 Q-19,-35 -26,-20 Z', fill: M.d3.face('#1f3858') }),
       s('path', { d: 'M-14,-43 Q-4,-48 8,-45', fill: 'none', stroke: '#fff', 'stroke-width': 3, 'stroke-linecap': 'round', opacity: .35 }),
-      s('circle', { cx: -9, cy: -18, r: 2.8, fill: '#2a1d14' }), s('circle', { cx: 9, cy: -18, r: 2.8, fill: '#2a1d14' }), s('path', { d: 'M-6,-8 Q0,-3 6,-8', fill: 'none', stroke: '#a3522f', 'stroke-width': 2.4, 'stroke-linecap': 'round' }));
+      s('circle', { cx: -9, cy: -18, r: 2.8, fill: '#112135' }), s('circle', { cx: 9, cy: -18, r: 2.8, fill: '#112135' }), s('path', { d: 'M-6,-8 Q0,-3 6,-8', fill: 'none', stroke: '#a3522f', 'stroke-width': 2.4, 'stroke-linecap': 'round' }));
     T(g, 0, 42, name, { sz: 18, c: '#fff' });
     return g;
   }
@@ -244,7 +244,7 @@
           const x = x0 + i * 164, cur = i === seat.length;
           svg.append(M.d3.box(x - 60, 158, 110, 30, 18, cur ? '#e0a52c' : '#a9753e')); T(svg, x - 5, 180, seatName(i), { sz: 18, c: '#fff' });
           if (seat[i] != null) { const g = kid(x + 4, 94, 1, KIDS[seat[i]][2], KIDS[seat[i]][0]); g.style.cursor = 'pointer'; g.addEventListener('click', () => { if (seat.length === k) seat = seat.slice(0, i); else seat = seat.slice(0, i); draw(); }); svg.append(g); }
-          else { svg.append(s('rect', { x: x - 34, y: 50, width: 76, height: 98, rx: 30, fill: cur ? '#fff6d9' : '#ffffff', opacity: .8, stroke: cur ? '#c98a1e' : '#a9b6bc', 'stroke-width': 3, 'stroke-dasharray': '8 6' })); T(svg, x + 4, 108, '?', { sz: 30, c: cur ? '#c98a1e' : '#a9b6bc' }); }
+          else { svg.append(s('rect', { x: x - 34, y: 50, width: 76, height: 98, rx: 30, fill: cur ? '#eef8fe' : '#ffffff', opacity: .8, stroke: cur ? '#c98a1e' : '#a9b6bc', 'stroke-width': 3, 'stroke-dasharray': '8 6' })); T(svg, x + 4, 108, '?', { sz: 30, c: cur ? '#c98a1e' : '#a9b6bc' }); }
           if (i <= seat.length && (i < seat.length || seat.length < k)) T(svg, x + 2, 24, '올 수 있는 사람 ' + (n - i) + '명', { sz: 16.5, c: '#8a4a12' });
         }
         T(svg, 20, 226, seat.length < k ? '누구를 ' + (mode === 'pair' ? '대표로 뽑을까요?' : seatName(seat.length) + (mode === 'line' ? '에 세울까요?' : '으로 뽑을까요?')) : '자리가 다 찼어요. 다음 경우를 만들어 봐요.', { a: 'start', sz: 20 });
@@ -296,8 +296,8 @@
   function yut() {
     const spin = h('div', { class: 'g8-spin' }), el = h('div', { class: 'g8-obj', style: { width: '62px', height: '150px' } }, spin);
     for (let k = -5; k <= 5; k++) spin.append(h('div', { style: { position: 'absolute', inset: Math.max(0, k) * .5 + 'px ' + Math.max(0, -k) * 2.4 + 'px', borderRadius: '26px / 46px', background: k % 2 ? '#8b5a2c' : '#7a4c22', transform: 'translateZ(' + k + 'px)' } }));
-    spin.append(h('div', { class: 'g8-yf', style: { transform: 'translateZ(6.5px)', background: 'linear-gradient(100deg, #e9cd9c, #fbeccb 45%, #dcb67c)', boxShadow: 'inset 0 0 0 2px #b98b4c', color: '#8a5a24', fontSize: '1rem' } }, '평평'),
-      h('div', { class: 'g8-yf', style: { inset: '4px 12px', transform: 'rotateY(180deg) translateZ(6.5px)', background: 'linear-gradient(90deg, #4f2c10, #b57a42 38%, #8a5525 62%, #3e210a)', color: '#2a1405', fontSize: '1.5rem', lineHeight: '1.5' } }, h('span', { html: '×<br>×<br>×' })));
+    spin.append(h('div', { class: 'g8-yf', style: { transform: 'translateZ(6.5px)', background: 'linear-gradient(100deg, #e9cd9c, #dcf1ff 45%, #dcb67c)', boxShadow: 'inset 0 0 0 2px #b98b4c', color: '#8a5a24', fontSize: '1rem' } }, '평평'),
+      h('div', { class: 'g8-yf', style: { inset: '4px 12px', transform: 'rotateY(180deg) translateZ(6.5px)', background: 'linear-gradient(90deg, #4f2c10, #b57a42 38%, #8a5525 62%, #3e210a)', color: '#051a36', fontSize: '1.5rem', lineHeight: '1.5' } }, h('span', { html: '×<br>×<br>×' })));
     let a = 0; return { el, roll(v, turns = 2) { a += 360 * turns; a += (((v ? 0 : 180) - a) % 360 + 540) % 360 - 180; spin.style.transform = 'rotateY(' + a + 'deg)'; } };
   }
 
@@ -330,9 +330,9 @@
       function draw() {
         const t = TOOLS[tool]; M.clear(svg); M.d3.ensure();
         const x0 = 62, x1 = W - 22, y0 = H - 46, y1 = 34, mx = [10, 20, 50, 100, 200, 500, 1000, 2000, 5000].find((v) => v >= Math.max(10, ...runs.map((r) => r.n))), X = (n) => x0 + n / mx * (x1 - x0), Y = (v) => y0 - v * (y0 - y1);
-        svg.append(s('rect', { x: x0, y: y1, width: x1 - x0, height: y0 - y1, fill: '#fffbf1', stroke: '#d9c8a8' }));
-        for (let v = 0; v <= 10; v += 2) { svg.append(s('line', { x1: x0, x2: x1, y1: Y(v / 10), y2: Y(v / 10), stroke: '#e6dac2', 'stroke-width': 1 })); T(svg, x0 - 10, Y(v / 10) + 6, M.num(v / 10, 1), { a: 'end', sz: 16.5, w: 600, c: SUB }); }
-        for (let i = 1; i <= 5; i++) { svg.append(s('line', { x1: X(mx * i / 5), x2: X(mx * i / 5), y1, y2: y0, stroke: '#efe5d0' })); T(svg, X(mx * i / 5), y0 + 22, String(mx * i / 5), { sz: 16.5, w: 600, c: SUB, a: i === 5 ? 'end' : 'middle' }); }
+        svg.append(s('rect', { x: x0, y: y1, width: x1 - x0, height: y0 - y1, fill: '#f9fcfe', stroke: '#b0cee9' }));
+        for (let v = 0; v <= 10; v += 2) { svg.append(s('line', { x1: x0, x2: x1, y1: Y(v / 10), y2: Y(v / 10), stroke: '#c8dfef', 'stroke-width': 1 })); T(svg, x0 - 10, Y(v / 10) + 6, M.num(v / 10, 1), { a: 'end', sz: 16.5, w: 600, c: SUB }); }
+        for (let i = 1; i <= 5; i++) { svg.append(s('line', { x1: X(mx * i / 5), x2: X(mx * i / 5), y1, y2: y0, stroke: '#d5e9f7' })); T(svg, X(mx * i / 5), y0 + 22, String(mx * i / 5), { sz: 16.5, w: 600, c: SUB, a: i === 5 ? 'end' : 'middle' }); }
         T(svg, x0, 22, '상대도수', { a: 'start', sz: 17 }); T(svg, x1, H - 3, '던진 횟수(번)', { a: 'end', sz: 16.5 });
         if (showTh && t.th) { svg.append(s('line', { x1: x0, x2: x1, y1: Y(t.p), y2: Y(t.p), stroke: '#c98a1e', 'stroke-width': 3, 'stroke-dasharray': '10 7' })); T(svg, x1 - 6, Y(t.p) + (tool === 'dice' ? -12 : 24), tool === 'coin' ? '0.5' : '약 0.167', { a: 'end', sz: 18, c: '#8a5a12' }); }
         runs.forEach((r, i) => {
@@ -385,7 +385,7 @@
       function lanes() { const t = Math.max(1, wa + wb); [[la, wa, '파랑 팀', '#6b98f0'], [lb, wb, '주황 팀', '#f19a55']].forEach(([l, v, nm, c]) => { M.clear(l).append(h('i', { style: { width: (wa + wb ? Math.max(4, v / t * 100) : 0) + '%', background: c } }), h('span', null, nm + ' ' + v + '번' + (wa + wb >= 10 ? ' (상대도수 ' + (v / t).toFixed(2) + ')' : ''))); }); }
       function draw() {
         const r = R(), n = cntA();
-        rule.innerHTML = own ? '' : '<span class="tag" style="background:#dbe7ff;color:#1f429a">파랑 팀</span> ' + r.a + '이면 승리' + '<br><span class="tag" style="background:#ffe6d0;color:#9c4b12">주황 팀</span> ' + r.b + '이면 승리';
+        rule.innerHTML = own ? '' : '<span class="tag" style="background:#dbe7ff;color:#1f429a">파랑 팀</span> ' + r.a + '이면 승리' + '<br><span class="tag" style="background:#d8effe;color:#9c4b12">주황 팀</span> ' + r.b + '이면 승리';
         if (own) { M.clear(rule).append(h('div', { style: { fontWeight: 800, marginBottom: '8px' } }, '합을 눌러 팀을 바꿔요. 18칸씩 되게 나누면 공평한 게임!'), h('div', { class: 'g8-chips' }, Array.from({ length: 11 }, (_, i) => i + 2).map((v) => h('button', { class: 'g8-chip ' + (mine.has(v) ? 'a' : 'b'), onclick: () => { if (busy) return; mine.has(v) ? mine.delete(v) : mine.add(v); wa = wb = 0; last = null; draw(); if (cntA() === 18) M.cheer('18 : 18, 공평해요!'); } }, v)))); }
         M.clear(gbox);
         if (!own) gbox.append(h('span', null, '누가 유리할까요?'), h('div', { class: 'g8-chips' }, [['a', '파랑 팀'], ['b', '주황 팀'], ['e', '공평하다']].map(([k, t]) => h('button', { class: 'g8-chip' + (guess === k ? ' on' : ''), onclick: () => { if (table) return; guess = k; draw(); } }, t)))); gbox.style.display = own ? 'none' : '';
@@ -424,10 +424,10 @@
       const steps = NM.map((nm, i) => M.stepperNum({ label: nm + ' 공', min: 0, max: 6, value: c[i], onChange: (v) => { if (busy) { steps[i].set(c[i]); return; } c[i] = v; drawn = []; hit = null; check(); draw(); } }));
       function draw(fall) {
         M.clear(svg); M.d3.ensure(); const n = N(), a = order();
-        svg.append(s('rect', { x: 0, y: 0, width: W, height: H, fill: '#fbf3e2' }), s('rect', { x: 0, y: 392, width: W, height: 40, fill: M.d3.face('#cfa878') }), M.d3.shadow(175, 404, 130, 11, .35));
+        svg.append(s('rect', { x: 0, y: 0, width: W, height: H, fill: '#eaf6fe' }), s('rect', { x: 0, y: 392, width: W, height: 40, fill: M.d3.face('#cfa878') }), M.d3.shadow(175, 404, 130, 11, .35));
         /* 몸통 */
         svg.append(M.d3.box(80, 296, 180, 104, 20, '#c43a36'), s('rect', { x: 66, y: 278, width: 222, height: 22, rx: 11, fill: M.d3.cyl('#8f2420'), filter: 'url(#jm-sh)' }),
-          s('circle', { cx: 128, cy: 346, r: 25, fill: M.d3.ball('#e8dcc4'), 'data-d3': 1 }), s('rect', { x: 122, y: 324, width: 12, height: 44, rx: 6, fill: M.d3.face('#9a8a70'), transform: fall != null ? 'rotate(' + fall * 180 + ' 128 346)' : null }),
+          s('circle', { cx: 128, cy: 346, r: 25, fill: M.d3.ball('#cae1f1'), 'data-d3': 1 }), s('rect', { x: 122, y: 324, width: 12, height: 44, rx: 6, fill: M.d3.face('#7790a6'), transform: fall != null ? 'rotate(' + fall * 180 + ' 128 346)' : null }),
           s('path', { d: 'M182,392 v-30 q0,-22 26,-22 q26,0 26,22 v30 Z', fill: '#4a1513' }), s('path', { d: 'M188,392 v-28 q0,-17 20,-17 q20,0 20,17 v28 Z', fill: '#22090a' }));
         svg.append(s('circle', { cx: 175, cy: 160, r: 131, fill: '#dcebf1', 'data-d3': 1, stroke: '#9fb6c0', 'stroke-width': 5 }), s('ellipse', { cx: 175, cy: 270, rx: 72, ry: 12, fill: '#7f979f', opacity: .35 }));
         a.forEach((k, i) => { const p = POS[i]; if (!p || (fall != null && i === hit.i)) return; svg.append(s('ellipse', { cx: p[0], cy: p[1] + 19, rx: 15, ry: 4, fill: '#33505c', opacity: .22 }), s('circle', { cx: p[0], cy: p[1], r: 20.5, fill: M.d3.ball(CO[k]), 'data-d3': 1 }), s('ellipse', { cx: p[0] - 7, cy: p[1] - 9, rx: 6, ry: 3.6, fill: '#fff', opacity: .75, transform: 'rotate(-32 ' + (p[0] - 7) + ' ' + (p[1] - 9) + ')' })); });
@@ -439,7 +439,7 @@
         T(svg, x0, 40, '길이가 1인 확률 막대', { a: 'start', sz: 20 });
         const bar = (xx, w, col, y2) => svg.append(s('path', { d: 'M' + xx + ',' + y2 + ' l12,-10 h' + w + ' l-12,10 Z', fill: mix(col, '#ffffff', .35) }), s('path', { d: 'M' + (xx + w) + ',' + y2 + ' l12,-10 v44 l-12,10 Z', fill: mix(col, '#000000', .28) }), s('rect', { x: xx, y: y2, width: w, height: 44, fill: M.d3.face(col) }));
         svg.append(M.d3.shadow(x0 + L / 2, y + 52, L / 2, 7, .25));
-        if (n) { if (p < 1) bar(x0 + L * p, L * (1 - p), '#a9a08f', y); if (p > 0) bar(x0, L * p, '#dd3b38', y); } else bar(x0, L, '#e6dcc8', y);
+        if (n) { if (p < 1) bar(x0 + L * p, L * (1 - p), '#93a3b2', y); if (p > 0) bar(x0, L * p, '#dd3b38', y); } else bar(x0, L, '#cde0ee', y);
         [0, .5, 1].forEach((v) => { const xx = x0 + L * v; svg.append(s('line', { x1: xx, x2: xx, y1: y + 48, y2: y + 62, stroke: INK, 'stroke-width': 3 })); T(svg, xx, y + 84, String(v), { sz: 21 }); });
         T(svg, x0, y + 110, '절대로', { sz: 17, c: SUB }); T(svg, x0 + L, y + 110, '반드시', { sz: 17, c: SUB, a: 'end' });
         if (n) { const mx = Math.max(x0 + 50, Math.min(x0 + L - 60, x0 + L * p)); svg.append(s('path', { d: 'M' + (x0 + L * p) + ',' + (y - 14) + ' l-10,-17 h20 Z', fill: '#8f2420', filter: 'url(#jm-sh)' })); T(svg, mx, y - 40, '빨간 공 ' + c[0] + ' / ' + n, { sz: 20, c: '#a52622' }); }
@@ -481,14 +481,14 @@
         const cell = { ss: () => [0, 0, a, b], fs: () => [a, 0, 10 - a, b], sf: () => [0, b, a, 10 - b], ff: () => [a, b, 10 - a, 10 - b] }, col = { ss: '#e98a2d', sf: '#f3c46a', fs: '#f3c46a', ff: '#b9c0c6' };
         function draw() {
           M.clear(svg); M.d3.ensure(); const u = Q / 10, on = EV[ev][1];
-          svg.append(s('rect', { x: 0, y: 0, width: W, height: H, fill: '#fbf5e8' }), M.d3.shadow(X0 + Q / 2 + 6, Y0 + Q + 12, Q / 2, 8, .3), s('path', { d: 'M' + (X0 + Q) + ',' + Y0 + ' l14,-9 v' + Q + ' l-14,9 Z', fill: '#b98a4c' }), s('path', { d: 'M' + X0 + ',' + Y0 + ' l14,-9 h' + Q + ' l-14,9 Z', fill: '#f2dcb0' }));
+          svg.append(s('rect', { x: 0, y: 0, width: W, height: H, fill: '#edf7fe' }), M.d3.shadow(X0 + Q / 2 + 6, Y0 + Q + 12, Q / 2, 8, .3), s('path', { d: 'M' + (X0 + Q) + ',' + Y0 + ' l14,-9 v' + Q + ' l-14,9 Z', fill: '#b98a4c' }), s('path', { d: 'M' + X0 + ',' + Y0 + ' l14,-9 h' + Q + ' l-14,9 Z', fill: '#f2dcb0' }));
           R.forEach(([k, t]) => {
             const [x, y, w, hh] = cell[k](), px = X0 + x * u, py = Y0 + Q - (y + hh) * u, lit = on.includes(k);
-            svg.append(s('rect', { x: px, y: py, width: w * u, height: hh * u, fill: M.d3.face(lit ? col[k] : '#ece4d4'), stroke: '#fff', 'stroke-width': 3 }));
+            svg.append(s('rect', { x: px, y: py, width: w * u, height: hh * u, fill: M.d3.face(lit ? col[k] : '#d8e7f2'), stroke: '#fff', 'stroke-width': 3 }));
           });
           for (let i = 1; i < 10; i++) svg.append(s('line', { x1: X0 + i * u, x2: X0 + i * u, y1: Y0, y2: Y0 + Q, stroke: '#7a5a36', opacity: .2 }), s('line', { y1: Y0 + i * u, y2: Y0 + i * u, x1: X0, x2: X0 + Q, stroke: '#7a5a36', opacity: .2 }));
           dots.forEach((d) => { const x = X0 + d[0] * Q, y = Y0 + Q - d[1] * Q; svg.append(s('circle', { cx: x, cy: y, r: 6, fill: M.d3.ball('#7a3d12'), 'data-d3': 1, stroke: '#fff', 'stroke-width': 1 })); });
-          R.forEach(([k, t]) => { const [x, y, w, hh] = cell[k](), cx = X0 + (x + w / 2) * u, cy = Y0 + Q - (y + hh / 2) * u, lit = on.includes(k); if (w >= 3 && hh >= 2) { svg.append(s('rect', { x: cx - 56, y: cy - 27, width: 112, height: 52, rx: 10, fill: '#fffdf8', opacity: .9 })); T(svg, cx, cy - 6, t, { sz: 17, c: lit ? '#6b3208' : '#8c8272' }); T(svg, cx, cy + 17, '넓이 ' + D(w * hh / 100), { sz: 17, c: lit ? '#6b3208' : '#8c8272' }); } });
+          R.forEach(([k, t]) => { const [x, y, w, hh] = cell[k](), cx = X0 + (x + w / 2) * u, cy = Y0 + Q - (y + hh / 2) * u, lit = on.includes(k); if (w >= 3 && hh >= 2) { svg.append(s('rect', { x: cx - 56, y: cy - 27, width: 112, height: 52, rx: 10, fill: '#fdfdfd', opacity: .9 })); T(svg, cx, cy - 6, t, { sz: 17, c: lit ? '#6b3208' : '#768693' }); T(svg, cx, cy + 17, '넓이 ' + D(w * hh / 100), { sz: 17, c: lit ? '#6b3208' : '#768693' }); } });
           /* 가로는 첫 번째, 세로는 두 번째 */
           const by = Y0 + Q + 24; svg.append(s('rect', { x: X0, y: by, width: a * u - 2, height: 12, rx: 6, fill: M.d3.face('#d9741f') }), s('rect', { x: X0 + a * u + 2, y: by, width: Q - a * u - 2, height: 12, rx: 6, fill: M.d3.face('#8e98a1') }));
           svg.append(s('rect', { x: X0 - 24, y: Y0 + Q - b * u, width: 12, height: b * u, rx: 6, fill: M.d3.face('#d9741f') }), s('rect', { x: X0 - 24, y: Y0, width: 12, height: Q - b * u - 4, rx: 6, fill: M.d3.face('#8e98a1') }));
@@ -507,13 +507,13 @@
       function balls() {
         let back = true, r = 3, b = 2, path = null, cnt = { n: 0, rr: 0 }, busy = false; const W = 760, H = 440, svg = M.svg(W, H), stat = h('div', { class: 'g8-eq' });
         const CC = ['#dd3b38', '#3673e0'], NMS = ['빨강', '파랑'];
-        const fsvg = (x, y, p, q, c) => { svg.append(s('rect', { x: x - 21, y: y - 25, width: 42, height: 50, rx: 9, fill: '#fffdf8', stroke: c, 'stroke-width': 2, filter: 'url(#jm-sh)' }), s('line', { x1: x - 13, x2: x + 13, y1: y, y2: y, stroke: INK, 'stroke-width': 2 })); T(svg, x, y - 6, p, { sz: 18 }); T(svg, x, y + 19, q, { sz: 18 }); };
+        const fsvg = (x, y, p, q, c) => { svg.append(s('rect', { x: x - 21, y: y - 25, width: 42, height: 50, rx: 9, fill: '#fdfdfd', stroke: c, 'stroke-width': 2, filter: 'url(#jm-sh)' }), s('line', { x1: x - 13, x2: x + 13, y1: y, y2: y, stroke: INK, 'stroke-width': 2 })); T(svg, x, y - 6, p, { sz: 18 }); T(svg, x, y + 19, q, { sz: 18 }); };
         const ball = (x, y, k, R2) => svg.append(M.d3.shadow(x, y + R2 + 3, R2 * .8, 4, .28), s('circle', { cx: x, cy: y, r: R2, fill: M.d3.ball(CC[k]), 'data-d3': 1 }), s('ellipse', { cx: x - R2 * .33, cy: y - R2 * .42, rx: R2 * .28, ry: R2 * .16, fill: '#fff', opacity: .75 }));
         const p2 = (i, j) => (back ? [[r, b][j], r + b] : [[r, b][j] - (i === j ? 1 : 0), r + b - 1]);
         function draw() {
           M.clear(svg); M.d3.ensure(); const n = r + b;
-          svg.append(s('rect', { x: 0, y: 0, width: W, height: H, fill: '#fbf5e8' }), M.d3.shadow(108, 346, 74, 10));
-          svg.append(s('path', { d: 'M52,150 Q14,250 40,322 Q108,358 176,322 Q202,250 164,150 Z', fill: M.d3.cyl('#8c6b45'), filter: 'url(#jm-sh)' }), s('ellipse', { cx: 108, cy: 150, rx: 57, ry: 15, fill: '#3d2a17' }), s('path', { d: 'M50,162 Q108,192 166,162', fill: 'none', stroke: '#d9b166', 'stroke-width': 7, 'stroke-linecap': 'round' }));
+          svg.append(s('rect', { x: 0, y: 0, width: W, height: H, fill: '#edf7fe' }), M.d3.shadow(108, 346, 74, 10));
+          svg.append(s('path', { d: 'M52,150 Q14,250 40,322 Q108,358 176,322 Q202,250 164,150 Z', fill: M.d3.cyl('#8c6b45'), filter: 'url(#jm-sh)' }), s('ellipse', { cx: 108, cy: 150, rx: 57, ry: 15, fill: '#1a2f4b' }), s('path', { d: 'M50,162 Q108,192 166,162', fill: 'none', stroke: '#d9b166', 'stroke-width': 7, 'stroke-linecap': 'round' }));
           for (let i = 0; i < n; i++) { const row = Math.floor(i / 3), inRow = Math.min(3, n - row * 3); ball(108 + (i % 3 - (inRow - 1) / 2) * 40, 300 - row * 40, i < r ? 0 : 1, 18); }
           T(svg, 108, 122, '공 ' + n + '개', { sz: 19 }); T(svg, 355, 32, '첫 번째', { sz: 19, c: SUB }); T(svg, 590, 32, '두 번째', { sz: 19, c: SUB });
           const y1 = [130, 324], y2 = [[78, 180], [274, 376]];

@@ -2,7 +2,7 @@
 (function () {
   const { h, s, fr } = M;
   const U = 'g2u6';
-  const C1 = '#d23f3a', C2 = '#2a62d4', C3 = '#11895c', C4 = '#7a4ff0', C5 = '#d9741f', INK = '#2a1d14', SUB = '#7d6a52', PAPER = '#fffdf8';
+  const C1 = '#d23f3a', C2 = '#2a62d4', C3 = '#11895c', C4 = '#7a4ff0', C5 = '#d9741f', INK = '#112135', SUB = '#587186', PAPER = '#fdfdfd';
   const n1 = (v) => M.num(v, 1), n2 = (v) => (+v).toFixed(2), sum = (a) => a.reduce((x, y) => x + y, 0);
 
   M.addCss('g2u6', `
@@ -10,44 +10,44 @@
     .g6-side { flex: 1 1 290px !important; min-width: 0 !important; }
     .g6-side .slider, .g6-wide .slider { flex-wrap: wrap; }
     .g6-read { display: grid; gap: 7px; }
-    .g6-rr { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 7px 14px; font-size: 1.1rem; box-shadow: 0 2px 5px rgba(90, 60, 20, .08); }
+    .g6-rr { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 7px 14px; font-size: 1.1rem; box-shadow: 0 2px 5px rgba(31, 67, 114, .08); }
     .g6-rr b { font-size: 1.3rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
     .g6-rr.same { background: #e5f6ec; border-color: #9fd6b7; }
     .g6-two { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
-    .g6-find { background: linear-gradient(180deg, #fff6de, #ffeec4); border: 2px solid #e3c27a; border-radius: 14px; padding: 12px 16px; font-size: 1.12rem; line-height: 1.55; box-shadow: 0 4px 10px rgba(140, 95, 20, .14); }
-    .g6-find b { color: #8a5a12; }
+    .g6-find { background: linear-gradient(180deg, #eff8fe, #e1f2fe); border: 2px solid #97ccfe; border-radius: 14px; padding: 12px 16px; font-size: 1.12rem; line-height: 1.55; box-shadow: 0 4px 10px rgba(21, 109, 174, .14); }
+    .g6-find b { color: #0e6aaa; }
     .g6-tw { overflow-x: auto; }
     .g6-tw .tbl td, .g6-tw .tbl th { padding: 5px 7px; font-size: 1rem; white-space: nowrap; }
     .g6-ok { background: #dcf3e6 !important; color: #0b7a50; font-weight: 800; }
     .g6-no { background: #fde2dc !important; color: #b8321f; font-weight: 800; }
     .g6-cards { display: flex; flex-wrap: wrap; gap: 8px; }
-    .g6-card { border: 2px solid #dcc9a3; background: linear-gradient(180deg, #ffffff, #f6ebd4); border-radius: 13px; padding: 9px 14px; font-size: 1.08rem; font-weight: 800; color: #3a2817; cursor: pointer; box-shadow: 0 4px 0 #d6bf93, 0 7px 12px rgba(90, 60, 20, .14); transition: transform .15s, box-shadow .15s; text-align: left; }
+    .g6-card { border: 2px solid #acd1ea; background: linear-gradient(180deg, #ffffff, #daf0ff); border-radius: 13px; padding: 9px 14px; font-size: 1.08rem; font-weight: 800; color: #192d47; cursor: pointer; box-shadow: 0 4px 0 #9ec8e5, 0 7px 12px rgba(31, 67, 114, .14); transition: transform .15s, box-shadow .15s; text-align: left; }
     .g6-card:hover { transform: translateY(-2px); }
-    .g6-card.on { background: linear-gradient(180deg, #3b2a1c, #24170d); border-color: #24170d; color: #f7dc9c; box-shadow: 0 2px 0 #120a04; transform: translateY(2px); }
+    .g6-card.on { background: linear-gradient(180deg, #1d2f46, #0b1b2f); border-color: #0b1b2f; color: #c0e5fe; box-shadow: 0 2px 0 #010c1e; transform: translateY(2px); }
     .g6-card:disabled { opacity: .45; cursor: default; transform: none; }
     .g6-board { display: flex; flex-wrap: wrap; gap: 7px; }
-    .g6-b { border: 2px dashed #d9c49a; border-radius: 12px; padding: 6px 12px; color: #8b765a; font-weight: 700; font-size: 1rem; }
+    .g6-b { border: 2px dashed #a4cde8; border-radius: 12px; padding: 6px 12px; color: #617d96; font-weight: 700; font-size: 1rem; }
     .g6-b.got { border: 2px solid #7cc79c; background: #e5f6ec; color: #0b7a50; }
     .g6-b.got.no { border-color: #ecae9f; background: #fdeae5; color: #b8321f; }
     .g6-bar { display: grid; grid-template-columns: 4.6rem 1fr 5rem; gap: 8px; align-items: center; font-size: 1.08rem; font-weight: 800; }
-    .g6-bar i { display: block; height: 20px; border-radius: 10px; background: linear-gradient(180deg, var(--a), var(--b)); box-shadow: inset 0 2px 2px rgba(255, 255, 255, .5), 0 2px 4px rgba(60, 40, 15, .25); }
-    .g6-bar u { display: block; text-decoration: none; background: #efe4cd; border-radius: 10px; box-shadow: inset 0 2px 4px rgba(90, 60, 20, .22); overflow: hidden; }
+    .g6-bar i { display: block; height: 20px; border-radius: 10px; background: linear-gradient(180deg, var(--a), var(--b)); box-shadow: inset 0 2px 2px rgba(255, 255, 255, .5), 0 2px 4px rgba(20, 45, 78, .25); }
+    .g6-bar u { display: block; text-decoration: none; background: #d3e9f8; border-radius: 10px; box-shadow: inset 0 2px 4px rgba(31, 67, 114, .22); overflow: hidden; }
     .g6-bar b { text-align: right; font-variant-numeric: tabular-nums; }
-    .g6-name { font-size: 1.75rem; font-weight: 900; text-align: center; padding: 8px 12px; border-radius: 15px; color: #fff8e6; background: linear-gradient(180deg, #5a3d24, #2c1c10); box-shadow: 0 5px 0 #1a0f07, 0 9px 18px rgba(60, 35, 10, .3), inset 0 1px 0 rgba(255, 235, 190, .35); }
+    .g6-name { font-size: 1.75rem; font-weight: 900; text-align: center; padding: 8px 12px; border-radius: 15px; color: #f3f9fe; background: linear-gradient(180deg, #26456d, #112136); box-shadow: 0 5px 0 #041225, 0 9px 18px rgba(13, 41, 77, .3), inset 0 1px 0 rgba(220, 240, 254, .35); }
     .g6-fam { display: flex; align-items: center; flex-wrap: wrap; gap: 5px; justify-content: center; font-size: 1rem; font-weight: 800; }
-    .g6-fam span { padding: 6px 12px; border-radius: 999px; background: #efe4cd; color: #8b765a; }
-    .g6-fam span.in { background: linear-gradient(180deg, #ffe7ad, #f0bf62); color: #4a2f0c; box-shadow: 0 3px 0 #c8953c; }
+    .g6-fam span { padding: 6px 12px; border-radius: 999px; background: #d3e9f8; color: #617d96; }
+    .g6-fam span.in { background: linear-gradient(180deg, #d5edfe, #98cdff); color: #133561; box-shadow: 0 3px 0 #4ca6f1; }
     .g6-fam span.me { background: linear-gradient(180deg, #e8604f, #bd3528); color: #fff; box-shadow: 0 3px 0 #84211a; }
-    .g6-fam em { font-style: normal; color: #a8916c; }
+    .g6-fam em { font-style: normal; color: #7099bf; }
     .g6-fam div { display: grid; gap: 5px; }
-    .g6-cond { font-size: 1.42rem; font-weight: 800; background: #fff; border-radius: 16px; border: 1px solid var(--line); padding: 14px 18px; box-shadow: 0 6px 16px rgba(120, 80, 30, .13); line-height: 1.5; }
+    .g6-cond { font-size: 1.42rem; font-weight: 800; background: #fff; border-radius: 16px; border: 1px solid var(--line); padding: 14px 18px; box-shadow: 0 6px 16px rgba(29, 93, 145, .13); line-height: 1.5; }
     .g6-j { flex: 1; font-size: 1.12rem; padding: 13px 14px; }
     .g6-proof { display: grid; gap: 7px; counter-reset: g6p; }
-    .g6-pl { display: flex; gap: 10px; align-items: baseline; background: #fff; border-left: 6px solid #d9b166; border-radius: 10px; padding: 8px 14px; font-size: 1.14rem; box-shadow: 0 2px 6px rgba(90, 60, 20, .1); }
-    .g6-pl i { font-style: normal; font-weight: 900; color: #a5742a; min-width: 1.1em; }
+    .g6-pl { display: flex; gap: 10px; align-items: baseline; background: #fff; border-left: 6px solid #78befe; border-radius: 10px; padding: 8px 14px; font-size: 1.14rem; box-shadow: 0 2px 6px rgba(31, 67, 114, .1); }
+    .g6-pl i { font-style: normal; font-weight: 900; color: #2c84ca; min-width: 1.1em; }
     .g6-pl.last { border-left-color: #11895c; background: #eefaf2; font-weight: 800; }
     .g6-hand { display: grid; gap: 8px; }
-    .g6-note { min-height: 2.6em; font-size: 1.08rem; font-weight: 700; color: #7a4a14; }
+    .g6-note { min-height: 2.6em; font-size: 1.08rem; font-weight: 700; color: #095a93; }
     @media (max-width: 640px) {
       .g6-rr { font-size: .98rem; padding: 6px 9px; } .g6-rr b { font-size: 1.08rem; }
       .g6-cond { font-size: 1.15rem; } .g6-name { font-size: 1.35rem; } .g6-card { font-size: .98rem; padding: 8px 10px; }
@@ -81,10 +81,10 @@
   const arrows = (g, a, b, n = 1, c = C2, at = .5) => { const u = unit(sub(b, a)), v = [-u[1], u[0]], m = lerp(a, b, at); for (let i = 0; i < n; i++) { const q = add(m, mul(u, (i - (n - 1) / 2) * 12)); const d = 'M' + add(sub(q, mul(u, 6)), mul(v, 9)) + ' L' + add(q, mul(u, 6)) + ' L' + sub(sub(q, mul(u, 6)), mul(v, 9)); g.append(s('path', { d, fill: 'none', stroke: '#fff', 'stroke-width': 8, 'stroke-linejoin': 'round' }), s('path', { d, fill: 'none', stroke: c, 'stroke-width': 4, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' })); } };
   /* 둥근 막대 (빨대, 댓살, 철봉) */
   const stick = (g, a, b, c, w = 13, sh = true) => {
-    if (sh) line(g, add(a, [3, 7]), add(b, [3, 7]), '#2a1a0c', w, { opacity: .2, filter: 'url(#jm-blur)' });
+    if (sh) line(g, add(a, [3, 7]), add(b, [3, 7]), '#0d1e35', w, { opacity: .2, filter: 'url(#jm-blur)' });
     line(g, a, b, M.mixColor(c, '#000000', .36), w); line(g, add(a, [-.5, -1]), add(b, [-.5, -1]), c, w * .74); line(g, add(a, [-1, -w * .2]), add(b, [-1, -w * .2]), M.mixColor(c, '#ffffff', .6), w * .2, { opacity: .85 });
   };
-  const joint = (g, p, c = '#8a6a3c', r = 8) => g.append(s('circle', { cx: p[0], cy: p[1], r, fill: M.d3.ball(c), stroke: 'rgba(40,22,8,.35)', 'stroke-width': 1, 'data-d3': 1 }));
+  const joint = (g, p, c = '#8a6a3c', r = 8) => g.append(s('circle', { cx: p[0], cy: p[1], r, fill: M.d3.ball(c), stroke: 'rgba(9,27,51,.35)', 'stroke-width': 1, 'data-d3': 1 }));
   const lab = (g, p, c, t, d = 25, o = {}) => { const u = unit(sub(p, c)); T(g, p[0] + u[0] * d, p[1] + u[1] * d + 8, t, Object.assign({ sz: 24 }, o)); };
   const handle = (svg, c, label, onMove) => { const e = s('circle', { r: 16, class: 'handle', fill: '#ffffff', stroke: c, 'stroke-width': 5, filter: 'url(#jm-sh)', 'aria-label': label }); M.drag(svg, e, (p, ev) => onMove([p.x, p.y], ev)); const pos = (p) => { e.setAttribute('cx', p[0]); e.setAttribute('cy', p[1]); }; svg.append(e); return { el: e, pos, show: (v) => (e.style.display = v ? '' : 'none') }; };
   const tween = (ms, fn, done) => { let id = 0, t0 = 0, dead = false; if (document.hidden) { fn(1); done && done(); return () => {}; } const st = (t) => { if (dead) return; if (!t0) t0 = t; const k = Math.min(1, (t - t0) / ms); fn(k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2); if (k < 1) id = requestAnimationFrame(st); else done && done(); }; id = requestAnimationFrame(st); return () => { dead = true; cancelAnimationFrame(id); }; };
@@ -129,7 +129,7 @@
           if (!cut || fall < 1) { /* 접힌 종이와 잘려 나가는 조각 */
             const off = [[X0, top], [R, top], [R, YB], C, A], k = fall, m = 'translate(' + (k * 150) + ',' + (k * 40) + ') rotate(' + (k * 16) + ',' + R + ',' + YB + ')';
             const o = s('g', { transform: m, opacity: 1 - k }); g.append(o);
-            poly(o, off.map((p) => add(p, [7, 9])), { fill: '#3a2410', opacity: .22, filter: 'url(#jm-blur)' });
+            poly(o, off.map((p) => add(p, [7, 9])), { fill: '#122a49', opacity: .22, filter: 'url(#jm-blur)' });
             poly(o, off.map((p) => add(p, [4, 4])), { fill: '#d99a35' }); poly(o, off, { fill: 'url(#' + id + 'f)', stroke: '#c98a2b', 'stroke-width': 1.5 });
           }
           const tri = [A, D, C];
@@ -137,7 +137,7 @@
           poly(g, tri.map((p) => add(p, [3, 4])), { fill: '#d99a35' }); poly(g, tri, { fill: 'url(#' + id + 'f)', stroke: '#b97a20', 'stroke-width': 1.5 });
           g.append(s('rect', { x: X0, y: cut ? A[1] : top, width: 22, height: YB - (cut ? A[1] : top), fill: 'url(#' + id + 'c)', 'clip-path': null, opacity: cut ? 0 : 1 }));
           const ph = Math.PI * (1 - t), w = hb * K, B = [X0 - w * Math.cos(ph), YB - w * Math.sin(ph) * .34];
-          if (cut) { const fl = [A, D, B]; poly(g, fl.map((p) => add(p, [2, 5 + 10 * Math.sin(ph)])), { fill: '#3a2410', opacity: .16, filter: 'url(#jm-blur)' }); poly(g, fl, { fill: 'url(#' + id + (ph > Math.PI / 2 ? 'b' : 'l') + ')', stroke: '#b97a20', 'stroke-width': 1.5 }); poly(g, fl, { fill: '#3a2410', opacity: .2 * Math.sin(ph) }); }
+          if (cut) { const fl = [A, D, B]; poly(g, fl.map((p) => add(p, [2, 5 + 10 * Math.sin(ph)])), { fill: '#122a49', opacity: .16, filter: 'url(#jm-blur)' }); poly(g, fl, { fill: 'url(#' + id + (ph > Math.PI / 2 ? 'b' : 'l') + ')', stroke: '#b97a20', 'stroke-width': 1.5 }); poly(g, fl, { fill: '#122a49', opacity: .2 * Math.sin(ph) }); }
           line(g, [X0, cut ? A[1] : top], D, '#9a5f14', 2.5, { 'stroke-dasharray': '9 7' });
           if (!cut) { line(g, A, C, C1, 4, { 'stroke-dasharray': '12 8' }); const q = lerp(A, C, .42), an = M.deg(Math.atan2(C[1] - A[1], C[0] - A[0])); const sc = s('g', { transform: 'translate(' + q + ') rotate(' + an + ')', filter: 'url(#jm-sh)' }); sc.append(s('path', { d: 'M46,-3 L-2,-7 L-8,0 Z M46,3 L-2,7 L-8,0 Z', fill: M.d3.face('#aab4c2'), stroke: '#66717f', 'stroke-width': 1 }), s('circle', { cx: -20, cy: -13, r: 10, fill: 'none', stroke: '#d23f3a', 'stroke-width': 6 }), s('circle', { cx: -20, cy: 13, r: 10, fill: 'none', stroke: '#d23f3a', 'stroke-width': 6 }), s('circle', { cx: 0, cy: 0, r: 3, fill: '#4b5563' })); g.append(sc); T(g, X0 - 14, YB - 190, '접은 선', { a: 'end', c: '#7a4a10', halo: '#efdfbd' }); T(g, X0 - 14, YB - 160, '(종이 두 겹)', { a: 'end', c: '#7a4a10', halo: '#efdfbd', sz: 18 }); }
           const openF = cut && t > .985, b = Math.round(M.deg(Math.atan2(ht, hb)));
@@ -203,9 +203,9 @@
       const wid = nid(), df = s('defs'); df.append(grad(wid + 'w', [[0, '#e9eef0'], [1, '#c9d3d6']]), grad(wid + 'f', [[0, '#c79b62'], [1, '#8d6232']]), grad(wid + 'p', [[0, '#e8b774'], [.5, '#d79c52'], [1, '#b97b34']], { x2: 1 }));
       bg.append(df, s('rect', { x: 0, y: 0, width: 780, height: FL + 8, fill: 'url(#' + wid + 'w)' }), s('rect', { x: 0, y: FL + 8, width: 780, height: 80, fill: 'url(#' + wid + 'f)' }), s('rect', { x: 0, y: FL + 6, width: 780, height: 6, fill: '#7a5226' }), s('line', { x1: 415, y1: 24, x2: 415, y2: FL - 6, stroke: '#9fb0b5', 'stroke-width': 2, 'stroke-dasharray': '6 8' }));
       T(bg, 150, 32, '우리 교실 받침대', { a: 'start', halo: null, c: '#4d5f64' }); T(bg, 530, 32, '목공소가 만든 받침대', { a: 'start', halo: null, c: '#4d5f64' });
-      const plate = (gg, pts, o = 1) => { const q = s('g', { opacity: o }); poly(q, pts.map((x) => add(x, [10, 12])), { fill: '#2a1a0c', opacity: .24, filter: 'url(#jm-blur)' }); for (let i = 7; i > 0; i--) poly(q, pts.map((x) => add(x, [i, -i * .6])), { fill: i === 7 ? '#8b5a24' : '#7b4e1e' }); poly(q, pts, { fill: 'url(#' + wid + 'p)', stroke: '#7b4e1e', 'stroke-width': 1.5 }); const m = cen(pts); for (let i = -2; i < 3; i++) { const a = lerp(pts[0], pts[1], .5 + i * .16), b2 = lerp(pts[2], pts[1], .5 + i * .16); line(q, lerp(a, m, .12), lerp(b2, m, .12), '#8b5a24', 1.4, { opacity: .3 }); } gg.append(q); };
+      const plate = (gg, pts, o = 1) => { const q = s('g', { opacity: o }); poly(q, pts.map((x) => add(x, [10, 12])), { fill: '#0d1e35', opacity: .24, filter: 'url(#jm-blur)' }); for (let i = 7; i > 0; i--) poly(q, pts.map((x) => add(x, [i, -i * .6])), { fill: i === 7 ? '#8b5a24' : '#7b4e1e' }); poly(q, pts, { fill: 'url(#' + wid + 'p)', stroke: '#7b4e1e', 'stroke-width': 1.5 }); const m = cen(pts); for (let i = -2; i < 3; i++) { const a = lerp(pts[0], pts[1], .5 + i * .16), b2 = lerp(pts[2], pts[1], .5 + i * .16); line(q, lerp(a, m, .12), lerp(b2, m, .12), '#8b5a24', 1.4, { opacity: .3 }); } gg.append(q); };
       const pts = (o, k = 1) => { const v = val(); return [add(o, [0, -v.b * K * k]), o, add(o, [v.a * K * k, 0])]; }; /* A, C, B */
-      function marks(gg, q, names) { const [a, cc, b] = q; right(gg, cc, a, b, 18, '#4a2d0e'); T(gg, a[0] - 6, a[1] - 14, names[0], { sz: 24, halo: '#e3e9eb' }); T(gg, cc[0] - 18, cc[1] + 32, names[1], { sz: 24, c: '#fff6e2', halo: '#6d4820' }); T(gg, b[0] + 10, b[1] + 32, names[2], { sz: 24, c: '#fff6e2', halo: '#6d4820' }); }
+      function marks(gg, q, names) { const [a, cc, b] = q; right(gg, cc, a, b, 18, '#4a2d0e'); T(gg, a[0] - 6, a[1] - 14, names[0], { sz: 24, halo: '#e3e9eb' }); T(gg, cc[0] - 18, cc[1] + 32, names[1], { sz: 24, c: '#f0f8fe', halo: '#6d4820' }); T(gg, b[0] + 10, b[1] + 32, names[2], { sz: 24, c: '#f0f8fe', halo: '#6d4820' }); }
       const slC = M.slider({ label: '빗변', min: 8, max: 12.5, step: .5, value: c, fmt: (v) => n1(v) + ' cm', onInput: (v) => { c = v; reset(); } });
       const slB = M.slider({ label: '각 B', min: 28, max: 60, value: B, fmt: (v) => v + '°', onInput: (v) => { B = v; reset(); } });
       const slS = M.slider({ label: '목공소가 정한 크기', min: 60, max: 115, value: 75, fmt: (v) => v + '%', onInput: (v) => { size = v / 100; draw(); } });
@@ -238,7 +238,7 @@
           if (t === 'RHS') { const pin = S('b') ? a2 : b2, end = S('b') ? b2 : a2, other = c2; stick(g, pin, other, S('b') ? C3 : C2, 10); const e = rot(end, pin, (S('b') ? -52 : 40) * (1 - q1)); stick(g, pin, e, C1, 10); joint(g, pin, '#6b7280', 9); if (q2) plate(g, n, q2); }
           else if (t === 'RHA') { const e = lerp(b2, a2, q1); sector(g, b2, a2, c2, 46, C4); stick(g, b2, e, C1, 10); if (q2) { line(g, a2, lerp(a2, c2, q2), '#4a2d0e', 5); plate(g, n, q2 * .8); } }
           else if (t === 'SAS') { stick(g, c2, lerp(c2, b2, q1), C2, 10); stick(g, c2, lerp(c2, a2, q1), C3, 10); if (q2) { stick(g, a2, lerp(a2, b2, q2), '#b97b34', 10); } }
-          else { const useA = !S('b') || t === 'AA'; if (useA) { stick(g, c2, lerp(c2, b2, q1), t === 'AA' ? '#9a8f80' : C2, 10); if (q2) stick(g, b2, lerp(b2, a2, q2), '#b97b34', 10); } else { stick(g, c2, lerp(c2, a2, q1), C3, 10); if (q2) stick(g, a2, lerp(a2, b2, q2), '#b97b34', 10); } }
+          else { const useA = !S('b') || t === 'AA'; if (useA) { stick(g, c2, lerp(c2, b2, q1), t === 'AA' ? '#8493a0' : C2, 10); if (q2) stick(g, b2, lerp(b2, a2, q2), '#b97b34', 10); } else { stick(g, c2, lerp(c2, a2, q1), C3, 10); if (q2) stick(g, a2, lerp(a2, b2, q2), '#b97b34', 10); } }
           return;
         }
         const sh = mul(sub(O1, O2), fly), lift = [0, -46 * Math.sin(Math.PI * fly)], now = n.map((x) => add(add(x, sh), lift));
@@ -279,10 +279,10 @@
       const tg = {}; const mkT = (k, t) => (tg[k] = toggle(t, false, (v) => { on[k] = v; draw(); }));
       const setTri = (w) => { stop(); const from = V.map((x) => x.slice()); told = false; stop = tween(700, (k) => { w.forEach((q, i) => (V[i] = lerp(from[i], q, k))); draw(); }); };
       const goO = () => { const from = F.slice(), o = circum(...V); stop(); stop = tween(700, (k) => { F = lerp(from, o, k); draw(); }); };
-      function house(p, c, name) { const q = s('g', { transform: 'translate(' + p + ')', 'pointer-events': 'none' }); q.append(M.d3.shadow(6, 24, 34, 8, .3)); q.append(s('path', { d: 'M12,-8 l16,-9 v24 l-16,9 Z', fill: '#cbb791' }), s('rect', { x: -22, y: -8, width: 34, height: 24, fill: M.d3.face('#f6ead0') }), s('path', { d: 'M-27,-8 L-5,-30 L11,-39 L33,-17 L16,-8 Z', fill: M.mixColor(c, '#000000', .25) }), s('path', { d: 'M-27,-8 L-5,-30 L17,-8 Z', fill: M.d3.face(c) }), s('rect', { x: -9, y: 2, width: 9, height: 14, fill: '#7a5226' })); top.append(q); T(top, p[0], p[1] - 48, name, { c: M.mixColor(c, '#000000', .2), halo: '#f3f8e4', sz: 21 }); }
+      function house(p, c, name) { const q = s('g', { transform: 'translate(' + p + ')', 'pointer-events': 'none' }); q.append(M.d3.shadow(6, 24, 34, 8, .3)); q.append(s('path', { d: 'M12,-8 l16,-9 v24 l-16,9 Z', fill: '#9abfd8' }), s('rect', { x: -22, y: -8, width: 34, height: 24, fill: M.d3.face('#d8effe') }), s('path', { d: 'M-27,-8 L-5,-30 L11,-39 L33,-17 L16,-8 Z', fill: M.mixColor(c, '#000000', .25) }), s('path', { d: 'M-27,-8 L-5,-30 L17,-8 Z', fill: M.d3.face(c) }), s('rect', { x: -9, y: 2, width: 9, height: 14, fill: '#7a5226' })); top.append(q); T(top, p[0], p[1] - 48, name, { c: M.mixColor(c, '#000000', .2), halo: '#f3f8e4', sz: 21 }); }
       function draw() {
         M.clear(g); M.clear(top); const [A, B, C] = V, O = circum(A, B, C), a3 = [angleAt(A, B, C), angleAt(B, A, C), angleAt(C, A, B)], ty = TYPE(a3); seen.add(ty);
-        poly(g, V, { fill: '#fff8dc', 'fill-opacity': .5, stroke: '#7a5a2a', 'stroke-width': 4 });
+        poly(g, V, { fill: '#f1f9fe', 'fill-opacity': .5, stroke: '#7a5a2a', 'stroke-width': 4 });
         const R = dist(O, A); if (on.cir) g.append(s('circle', { cx: O[0], cy: O[1], r: R, fill: '#2a62d4', 'fill-opacity': .07, stroke: C2, 'stroke-width': 4 }));
         [['ab', A, B, C1], ['bc', B, C, C3], ['ca', C, A, C4]].forEach(([k, p, q, c], i) => { if (!on[k]) return; const m = mid(p, q), u = unit([-(q[1] - p[1]), q[0] - p[0]]); line(g, add(m, mul(u, 900)), sub(m, mul(u, 900)), c, 3.5, { 'stroke-dasharray': '13 8', opacity: on.ang ? .35 : 1 }); if (on.ang) return; right(g, m, add(m, u), q, 14, c); ticks(g, p, m, i + 1, c); ticks(g, m, q, i + 1, c); });
         const two = [on.ab, on.bc, on.ca].filter(Boolean).length >= 2;
@@ -336,7 +336,7 @@
       function draw() {
         M.clear(g); const [A, B, C] = V, O = inc(), d = ds(I0), r = Math.min(...d), rI = ds(O)[0], cc = cen(V), touch = d.map((x) => x - r < 2.2), nT = touch.filter(Boolean).length;
         best = Math.max(best, r); const hit = rI - r < 1.3;
-        poly(g, V.map((p) => add(p, [7, 10])), { fill: '#2a1a0c', opacity: .3, filter: 'url(#jm-blur)' }); poly(g, V.map((p) => add(p, [2, 4])), { fill: '#3f648f' }); poly(g, V, { fill: 'url(#' + id + 'p)' }); poly(g, V, { fill: 'url(#' + id + 's)', stroke: '#345a86', 'stroke-width': 2 });
+        poly(g, V.map((p) => add(p, [7, 10])), { fill: '#0d1e35', opacity: .3, filter: 'url(#jm-blur)' }); poly(g, V.map((p) => add(p, [2, 4])), { fill: '#3f648f' }); poly(g, V, { fill: 'url(#' + id + 'p)' }); poly(g, V, { fill: 'url(#' + id + 's)', stroke: '#345a86', 'stroke-width': 2 });
         const st = V.map((p) => lerp(p, cc, .035)); poly(g, st, { fill: 'none', stroke: '#f4f8ff', 'stroke-width': 2, 'stroke-dasharray': '8 6', opacity: .8 });
         if (lift) g.append(s('circle', { cx: I0[0], cy: I0[1], r, fill: '#dcc190', stroke: '#345a86', 'stroke-width': 2 }));
         const ci = s('g', { transform: 'translate(' + (lift * 12) + ',' + (-lift * 34) + ')' }); ci.append(s('circle', { cx: I0[0] + 4 + lift * 10, cy: I0[1] + 6 + lift * 34, r, fill: '#0d2036', opacity: .22, filter: 'url(#jm-blur)' }), s('circle', { cx: I0[0], cy: I0[1], r, fill: '#ffe9b8', 'fill-opacity': lift ? 1 : .82, stroke: hit ? '#12a36d' : C5, 'stroke-width': 5 })); if (r > 14) ci.append(s('circle', { cx: I0[0], cy: I0[1], r: r - 9, fill: 'none', stroke: '#b9762a', 'stroke-width': 2, 'stroke-dasharray': '7 6', opacity: .7 })); g.append(ci);
@@ -366,7 +366,7 @@
     notes: { ask: ['그네가 흔들릴 때 변하는 것과 변하지 않는 것을 나누어 말해 볼까요?', '대각선으로 자른 두 조각이 포개지는 것으로 무엇을 알 수 있나요?', '한쪽 팔이 짧아지면 바닥판은 왜 기울까요?'], err: ['두 대각선의 길이가 항상 같다고 생각 (서로를 이등분할 뿐이에요)', '이웃하는 각의 크기가 같다고 답함'], min: 12 },
     mount(el) {
       const K = 40, A = [230, 92]; let th = 24, w = 7, L = 5, view = 'side', spin = 0, bad = false, raf = 0, t0 = 0, stop = () => {};
-      const svg = M.svg(780, 440), id = nid(), df = s('defs'); df.append(grad(id + 's', [[0, '#8ecbee'], [.7, '#d8effa'], [1, '#f6efda']]), grad(id + 'g', [[0, '#a7cf7c'], [1, '#6f9f4b']]));
+      const svg = M.svg(780, 440), id = nid(), df = s('defs'); df.append(grad(id + 's', [[0, '#8ecbee'], [.7, '#d8effa'], [1, '#e1f2fe']]), grad(id + 'g', [[0, '#a7cf7c'], [1, '#6f9f4b']]));
       svg.append(df, s('rect', { x: 0, y: 0, width: 780, height: 440, fill: 'url(#' + id + 's)' }));
       [[120, 60, 1], [600, 46, .8], [700, 150, .6]].forEach(([x, y, k]) => { const c = s('g', { transform: 'translate(' + x + ',' + y + ') scale(' + k + ')', opacity: .9 }); [[0, 0, 26], [28, 6, 20], [-28, 7, 18], [8, 10, 24]].forEach(([a, b, r]) => c.append(s('ellipse', { cx: a, cy: b, rx: r * 1.3, ry: r * .75, fill: '#ffffff' }))); svg.append(c); });
       svg.append(s('path', { d: 'M0,404 C200,390 500,414 780,398 V440 H0 Z', fill: 'url(#' + id + 'g)' }));
@@ -396,13 +396,13 @@
         const tilt = M.deg(Math.atan2(C[1] - B[1], C[0] - B[0]));
         if (view === 'cut') {
           poly(g, [a, B, C], { fill: '#f2a33a', 'fill-opacity': .82, stroke: '#a7600f', 'stroke-width': 3 });
-          const q = [C, D, a].map((p) => rot(p, O, -spin)); poly(g, q.map((p) => add(p, [5, 7])), { fill: '#2a1a0c', opacity: .2, filter: 'url(#jm-blur)' }); poly(g, q, { fill: '#5b8def', 'fill-opacity': .72, stroke: '#24479c', 'stroke-width': 3 });
+          const q = [C, D, a].map((p) => rot(p, O, -spin)); poly(g, q.map((p) => add(p, [5, 7])), { fill: '#0d1e35', opacity: .2, filter: 'url(#jm-blur)' }); poly(g, q, { fill: '#5b8def', 'fill-opacity': .72, stroke: '#24479c', 'stroke-width': 3 });
           line(g, a, C, '#fff', 3, { 'stroke-dasharray': '9 7' }); joint(g, O, C1, 9);
           if (spin > 178) T(g, O[0], O[1] - 22, '꼭 포개졌어요', { sz: 26, c: C3 });
         } else {
           stick(g, a, B, '#d9b166', 13); stick(g, D, C, bad ? '#d97a62' : '#d9b166', 13);
           const sg = s('g', { transform: 'translate(' + B + ') rotate(' + tilt + ')' }), W = dist(B, C); sg.append(s('path', { d: 'M-30,6 l12,-13 h' + (W + 36) + ' l12,13 Z', fill: '#e98a6d' }), s('rect', { x: -30, y: 6, width: W + 60, height: 17, rx: 5, fill: M.d3.face('#c9483a') }));
-          const N = Math.floor(W / 74); for (let i = 0; i < N; i++) { const x = (W - (N - 1) * 70) / 2 + i * 70, col = ['#2a62d4', '#11895c', '#7a4ff0', '#d9741f', '#0ea5b7'][i % 5]; sg.append(s('rect', { x: x - 13, y: -27, width: 26, height: 26, rx: 9, fill: M.d3.face(col) }), s('circle', { cx: x, cy: -40, r: 12, fill: M.d3.ball('#f3c9a2'), 'data-d3': 1 }), s('path', { d: 'M' + (x - 12) + ',-42 a12,12 0 0 1 24,0 q-12,-7 -24,0', fill: '#4a3020' })); } g.append(sg);
+          const N = Math.floor(W / 74); for (let i = 0; i < N; i++) { const x = (W - (N - 1) * 70) / 2 + i * 70, col = ['#2a62d4', '#11895c', '#7a4ff0', '#d9741f', '#0ea5b7'][i % 5]; sg.append(s('rect', { x: x - 13, y: -27, width: 26, height: 26, rx: 9, fill: M.d3.face(col) }), s('circle', { cx: x, cy: -40, r: 12, fill: M.d3.ball('#f3c9a2'), 'data-d3': 1 }), s('path', { d: 'M' + (x - 12) + ',-42 a12,12 0 0 1 24,0 q-12,-7 -24,0', fill: '#1f3858' })); } g.append(sg);
           [a, B, C, D].forEach((p) => joint(g, p, '#6b7280', 11));
           if (view === 'side') { if (!bad) { ticks(g, a, B, 1, C1); ticks(g, D, C, 1, C1); ticks(g, a, D, 2, C2); } const ml = mid(a, B), mr = mid(D, C); T(g, ml[0] - 30, ml[1] + 4, n1(L) + ' m', { a: 'end', c: C1 }); T(g, mr[0] + 30, mr[1] + 4, n1(bad ? L - 1 : L) + ' m', { a: 'start', c: C1 }); T(g, mid(a, D)[0], a[1] - 24, n1(w) + ' m', { c: C2 }); T(g, mid(B, C)[0], mid(B, C)[1] + 50, n1(w) + ' m', { c: C2 }); }
           if (view === 'ang' && !bad) { const x = Math.round(90 - th), o = { gap: 26 }; sector(g, a, B, D, 48, C1, x + '°', o); sector(g, C, B, D, 48, C1, x + '°', o); sector(g, B, a, C, 48, C2, (180 - x) + '°', o); sector(g, D, a, C, 48, C2, (180 - x) + '°', o); }
@@ -470,7 +470,7 @@
       }
       function draw() {
         M.clear(g); const c = list[i], p = c.f(t), cc = cen(p), z = isPara(p); if (ans != null) poly(g, p, { fill: z ? '#7cc79c' : '#ef9c8a', 'fill-opacity': .38 });
-        [[0, 1], [1, 2], [2, 3], [3, 0]].forEach(([a, b]) => stick(g, p[a], p[b], ['#e9a13b', '#58a6dd', '#e9a13b', '#58a6dd'][a], 14)); c.m(g, p); p.forEach((q) => joint(g, q, '#f0ead9', 10)); p.forEach((q, k) => lab(g, q, cc, 'ABCD'[k], 28, { halo: '#e4eded', sz: 25 }));
+        [[0, 1], [1, 2], [2, 3], [3, 0]].forEach(([a, b]) => stick(g, p[a], p[b], ['#e9a13b', '#58a6dd', '#e9a13b', '#58a6dd'][a], 14)); c.m(g, p); p.forEach((q) => joint(g, q, '#ddedf8', 10)); p.forEach((q, k) => lab(g, q, cc, 'ABCD'[k], 28, { halo: '#e4eded', sz: 25 }));
         if (/OA/.test(c.q)) T(g, 310, 176, 'O', { sz: 24, halo: '#e4eded' });
         if (ans != null) T(g, 310, 400, z ? '지금은 평행사변형이에요' : '조건은 지켰지만 평행사변형이 아니에요', { sz: 24, c: z ? C3 : C1, halo: '#eef4f4' });
       }
@@ -556,7 +556,7 @@
     notes: { ask: ['처음 세 카드의 순서를 바꿔도 되는 까닭은 무엇인가요?', '합동 조건 이름은 어떤 세 카드를 보고 정했나요?'], err: ['증명하려는 결론을 까닭으로 먼저 씀', '합동인 삼각형을 쓸 때 대응하는 꼭짓점의 순서를 맞추지 않음'], min: 10 },
     mount(el) {
       let k = 0, put = [], miss = 0, order = [], note = '';
-      const svg = M.svg(500, 400), g = s('g'); svg.append(s('rect', { x: 0, y: 0, width: 500, height: 400, fill: '#fffdf8' }), g);
+      const svg = M.svg(500, 400), g = s('g'); svg.append(s('rect', { x: 0, y: 0, width: 500, height: 400, fill: '#fdfdfd' }), g);
       const goal = h('div', { class: 'g6-cond', style: { fontSize: '1.18rem' } }), hand = h('div', { class: 'g6-hand' }), proof = h('div', { class: 'g6-proof' }), nt = h('div', { class: 'g6-note' });
       const load = (i) => { k = i; put = []; miss = 0; note = '첫 번째 까닭이 될 카드를 골라 보세요.'; order = M.shuffle([0, 1, 2, 3, 4, 5]); draw(); };
       function play(j) {
@@ -580,7 +580,7 @@
 
   /* ========== 9. 보스 퀴즈 ========== */
   const fig = (w, hh, f) => { const v = s('svg', { viewBox: '0 0 ' + w + ' ' + hh, style: 'width:min(' + w + 'px,100%);height:auto;display:block;margin:0 auto' }); f(v); return v.outerHTML; };
-  const tri = (v, p, c) => { poly(v, p.map((x) => add(x, [5, 7])), { fill: '#3a2410', opacity: .18 }); poly(v, p, { fill: M.d3.face(c), stroke: INK, 'stroke-width': 3 }); };
+  const tri = (v, p, c) => { poly(v, p.map((x) => add(x, [5, 7])), { fill: '#122a49', opacity: .18 }); poly(v, p, { fill: M.d3.face(c), stroke: INK, 'stroke-width': 3 }); };
   const names = (v, p, t) => { const c = cen(p); p.forEach((q, i) => lab(v, q, c, t[i], 24)); };
   const OX = (() => { const A = [215, 40], B = [80, 240], C = [340, 240]; return { A, B, C, O: circum(A, B, C) }; })();
   const QZ = [

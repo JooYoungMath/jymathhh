@@ -12,7 +12,7 @@
   const corrLabel = (rv) => {
     if (rv >= 0.7) return ['강한 양의 상관관계', '#0b7a50'];
     if (rv >= 0.3) return ['약한 양의 상관관계', '#3f9a6e'];
-    if (rv > -0.3) return ['상관관계가 거의 없다', '#7d6a52'];
+    if (rv > -0.3) return ['상관관계가 거의 없다', '#587186'];
     if (rv > -0.7) return ['약한 음의 상관관계', '#d0532f'];
     return ['강한 음의 상관관계', '#b8321f'];
   };
@@ -30,26 +30,26 @@
   const blk = (x, y, w, hh, dp, c) => { const g = M.d3.box(x, y, w, hh, dp, c); g.removeAttribute('filter'); g.querySelectorAll('path, rect').forEach((e) => e.setAttribute('opacity', '1')); return g; };
   /* 안쪽으로 오목한 그래프 판 */
   const well = (x, y, w, hh) => [
-    s('rect', { x, y, width: w, height: hh, fill: '#fffdf8', opacity: '1' }),
+    s('rect', { x, y, width: w, height: hh, fill: '#fdfdfd', opacity: '1' }),
     s('rect', { x, y, width: w, height: 16, fill: 'url(#u7-wellT)', opacity: '1', 'pointer-events': 'none' }),
     s('rect', { x, y, width: 12, height: hh, fill: 'url(#u7-wellL)', opacity: '1', 'pointer-events': 'none' }),
-    s('path', { d: `M${x},${y + hh} V${y} H${x + w}`, fill: 'none', stroke: '#c9b48e', 'stroke-width': 1.5 }),
+    s('path', { d: `M${x},${y + hh} V${y} H${x + w}`, fill: 'none', stroke: '#97bdd6', 'stroke-width': 1.5 }),
     s('path', { d: `M${x + w},${y} V${y + hh} H${x}`, fill: 'none', stroke: '#ffffff', 'stroke-width': 2 }),
   ];
   /* 구슬 받침 선반 (HTML 문자열용) */
-  const shelfStr = (x1, x2, y, c = '#cdb78f') => `<polygon points="${x1},${y} ${x2},${y} ${x2 + 8},${y - 5} ${x1 + 8},${y - 5}" fill="${M.mixColor(c, '#ffffff', .45)}" opacity="1"/><rect x="${x1}" y="${y}" width="${x2 - x1}" height="6" fill="${c}" opacity="1"/><polygon points="${x2},${y} ${x2 + 8},${y - 5} ${x2 + 8},${y + 1} ${x2},${y + 6}" fill="${M.mixColor(c, '#000000', .2)}" opacity="1"/>`;
+  const shelfStr = (x1, x2, y, c = '#99c0da') => `<polygon points="${x1},${y} ${x2},${y} ${x2 + 8},${y - 5} ${x1 + 8},${y - 5}" fill="${M.mixColor(c, '#ffffff', .45)}" opacity="1"/><rect x="${x1}" y="${y}" width="${x2 - x1}" height="6" fill="${c}" opacity="1"/><polygon points="${x2},${y} ${x2 + 8},${y - 5} ${x2 + 8},${y + 1} ${x2},${y + 6}" fill="${M.mixColor(c, '#000000', .2)}" opacity="1"/>`;
 
   M.addCss('u7', `
     .u7-targets { display: flex; gap: 18px; flex-wrap: wrap; justify-content: center; }
-    .u7-tg { flex: 1 1 260px; max-width: 300px; background: linear-gradient(180deg, #ffffff, #f8f1e4); border: 1px solid var(--line); border-radius: 16px; padding: 10px 12px 12px; text-align: center; box-shadow: 0 5px 0 #e2d1b1, 0 14px 26px rgba(120, 80, 30, .16); }
+    .u7-tg { flex: 1 1 260px; max-width: 300px; background: linear-gradient(180deg, #ffffff, #e7f4fd); border: 1px solid var(--line); border-radius: 16px; padding: 10px 12px 12px; text-align: center; box-shadow: 0 5px 0 #b9d8ed, 0 14px 26px rgba(29, 93, 145, .16); }
     .u7-tg h4 { margin: 2px 0 4px; font-size: 1.3rem; }
     .u7-tg .sc { font-size: 1.15rem; font-weight: 700; letter-spacing: .02em; }
-    .u7-msg { font-size: 1.3rem; font-weight: 800; padding: 12px 16px; border-radius: 14px; background: linear-gradient(180deg, #fff7e2, #fff0cc); border: 1px solid #efd9a2; color: #4a3520; box-shadow: 0 3px 0 #efd9a2, 0 8px 16px rgba(160, 110, 40, .12); }
-    .u7-msg small { display: block; font-size: 1rem; font-weight: 600; color: #7d6a52; margin-top: 4px; }
+    .u7-msg { font-size: 1.3rem; font-weight: 800; padding: 12px 16px; border-radius: 14px; background: linear-gradient(180deg, #f0f9ff, #e5f4fe); border: 1px solid #b6e2ff; color: #233b5a; box-shadow: 0 3px 0 #b6e2ff, 0 8px 16px rgba(40, 127, 195, .12); }
+    .u7-msg small { display: block; font-size: 1rem; font-weight: 600; color: #587186; margin-top: 4px; }
     .u7-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-    .u7-stat { background: linear-gradient(180deg, #ffffff, #f8f1e4); border-radius: 14px; border: 2px solid var(--c); padding: 10px 14px; box-shadow: 0 4px 0 #e2d1b1, 0 10px 20px rgba(120, 80, 30, .13); }
+    .u7-stat { background: linear-gradient(180deg, #ffffff, #e7f4fd); border-radius: 14px; border: 2px solid var(--c); padding: 10px 14px; box-shadow: 0 4px 0 #b9d8ed, 0 10px 20px rgba(29, 93, 145, .13); }
     .u7-stat b.n { font-size: 1.6rem; color: var(--c); }
-    .u7-rec td.cur { background: #fff3d6; outline: 3px solid #d9b166; outline-offset: -3px; font-weight: 800; }
+    .u7-rec td.cur { background: #eaf6fe; outline: 3px solid #78befe; outline-offset: -3px; font-weight: 800; }
     .u7-rec td.ok { color: #0b7a50; }
     .u7-legend { display: flex; gap: 14px; flex-wrap: wrap; font-weight: 700; }
     .u7-legend i { display: inline-block; width: 14px; height: 14px; border-radius: 50%; margin-right: 6px; vertical-align: -2px; }
@@ -91,10 +91,10 @@
         svg.append(s('circle', { cx: CX + 7, cy: CY + 9, r: R + 5, fill: '#9c7840', 'data-flat': '1' }),
           s('circle', { cx: CX + 3.5, cy: CY + 4.5, r: R + 5, fill: '#b89150', 'data-flat': '1' }),
           s('circle', { cx: CX, cy: CY, r: R + 6, fill: '#e3c47e', stroke: '#a7823f', 'stroke-width': 1.5, 'data-flat': '1' }));
-        for (let k = 9; k >= 0; k--) svg.append(s('circle', { cx: CX, cy: CY, r: (k + 1) * RW, fill: ringFill[k], stroke: k >= 6 && k <= 7 ? '#fff' : '#2a1d14', 'stroke-width': 1, 'data-flat': '1' }));
+        for (let k = 9; k >= 0; k--) svg.append(s('circle', { cx: CX, cy: CY, r: (k + 1) * RW, fill: ringFill[k], stroke: k >= 6 && k <= 7 ? '#fff' : '#112135', 'stroke-width': 1, 'data-flat': '1' }));
         /* 빛이 왼쪽 위에서 비치는 면 음영 */
         svg.append(s('circle', { cx: CX, cy: CY, r: R, fill: 'url(#u7-tgshade)', 'pointer-events': 'none', 'data-flat': '1' }));
-        svg.append(s('text', { x: CX, y: CY + 5, 'text-anchor': 'middle', 'font-size': 13, 'font-weight': 800, fill: '#2a1d14', text: '10' }));
+        svg.append(s('text', { x: CX, y: CY + 5, 'text-anchor': 'middle', 'font-size': 13, 'font-weight': 800, fill: '#112135', text: '10' }));
         const g = s('g'); svg.append(g);
         const sc = h('div', { class: 'sc' });
         const box = h('div', { class: 'u7-tg', style: { borderColor: p === 'A' ? CA : CB } }, h('h4', { style: { color: p === 'A' ? CA : CB } }, p + ' 선수'), svg, sc);
@@ -108,13 +108,13 @@
           const c = s('g', { transform: `translate(${pt[0]},${pt[1]})` });
           const col = p === 'A' ? CA : CB, dk = M.mixColor(col, '#000000', .35);
           c.append(s('circle', { r: 13, fill: 'transparent' }),
-            s('line', { x1: 1, y1: 2, x2: 27, y2: 9, stroke: '#2a1a0c', 'stroke-width': 3.5, 'stroke-linecap': 'round', opacity: .22 }),
+            s('line', { x1: 1, y1: 2, x2: 27, y2: 9, stroke: '#0d1e35', 'stroke-width': 3.5, 'stroke-linecap': 'round', opacity: .22 }),
             s('circle', { r: 7, fill: col, stroke: '#fff', 'stroke-width': 2.5 }),
             s('line', { x1: 0, y1: 0, x2: 22, y2: -14, stroke: '#5a3c22', 'stroke-width': 3.4, 'stroke-linecap': 'round' }),
             s('line', { x1: 0.6, y1: -1, x2: 21, y2: -14.4, stroke: '#c79a64', 'stroke-width': 1.2, 'stroke-linecap': 'round' }),
             s('polygon', { points: '15,-9.5 21,-21 25,-17', fill: col, stroke: dk, 'stroke-width': 1 }),
             s('polygon', { points: '16.5,-8.5 28,-11 26,-5.5', fill: M.mixColor(col, '#ffffff', .3), stroke: dk, 'stroke-width': 1 }),
-            s('text', { x: -12, y: 4, 'text-anchor': 'middle', 'font-size': 12, 'font-weight': 800, fill: '#2a1d14', stroke: '#fff', 'stroke-width': 3, 'paint-order': 'stroke', text: i + 1 }));
+            s('text', { x: -12, y: 4, 'text-anchor': 'middle', 'font-size': 12, 'font-weight': 800, fill: '#112135', stroke: '#fff', 'stroke-width': 3, 'paint-order': 'stroke', text: i + 1 }));
           g.append(c);
           M.drag(svg, c, (q) => { arrows[p][i] = [Math.max(6, Math.min(314, q.x)), Math.max(6, Math.min(314, q.y))]; c.setAttribute('transform', `translate(${arrows[p][i][0]},${arrows[p][i][1]})`); update(false); }, () => update(true));
         });
@@ -136,25 +136,25 @@
           const y0 = pi * BLK + 30;
           strip.append(s('text', { x: 8, y: y0 - 8, 'font-size': 18, 'font-weight': 800, fill: col, text: p + ' 선수' }));
           for (let v = 0; v <= 10; v++) {
-            strip.append(s('line', { x1: X(v), y1: y0, x2: X(v), y2: y0 + 6 * RH, stroke: '#eee5d4' }));
+            strip.append(s('line', { x1: X(v), y1: y0, x2: X(v), y2: y0 + 6 * RH, stroke: '#d8e9f4' }));
             strip.append(s('text', { x: X(v), y: y0 + 6 * RH + 18, class: 'tick', 'text-anchor': 'middle', text: v }));
           }
-          strip.append(s('line', { x1: X(m), y1: y0 - 6, x2: X(m), y2: y0 + 6 * RH + 4, stroke: '#2a1d14', 'stroke-width': 3 }));
-          strip.append(s('text', { x: X(m), y: y0 - 10, 'text-anchor': 'middle', 'font-size': 15, 'font-weight': 800, fill: '#2a1d14', text: '평균 ' + M.num(m) }));
+          strip.append(s('line', { x1: X(m), y1: y0 - 6, x2: X(m), y2: y0 + 6 * RH + 4, stroke: '#112135', 'stroke-width': 3 }));
+          strip.append(s('text', { x: X(m), y: y0 - 10, 'text-anchor': 'middle', 'font-size': 15, 'font-weight': 800, fill: '#112135', text: '평균 ' + M.num(m) }));
           if (step >= 2) {
-            strip.append(s('text', { x: 560, y: y0 - 8, 'font-size': 15, 'font-weight': 800, fill: '#7d6a52', text: '편차' }));
-            if (step >= 3) strip.append(s('text', { x: 650, y: y0 - 8, 'font-size': 15, 'font-weight': 800, fill: '#7d6a52', text: '(편차)²' }));
+            strip.append(s('text', { x: 560, y: y0 - 8, 'font-size': 15, 'font-weight': 800, fill: '#587186', text: '편차' }));
+            if (step >= 3) strip.append(s('text', { x: 650, y: y0 - 8, 'font-size': 15, 'font-weight': 800, fill: '#587186', text: '(편차)²' }));
           }
           ss.forEach((v, i) => {
             const y = y0 + i * RH + RH / 2, d = v - m;
             if (step >= 2 && Math.abs(d) > 1e-9) { const bc = M.mixColor(d > 0 ? '#12a36d' : '#e5484d', '#ffffff', .4); strip.append(blk(Math.min(X(v), X(m)), y - 6, Math.abs(X(v) - X(m)), 12, 5, bc)); }
             strip.append(s('circle', { cx: X(v), cy: y, r: 9, fill: col, stroke: '#fff', 'stroke-width': 2 }));
-            strip.append(s('text', { x: X0 - 40, y: y + 5, 'font-size': 13, fill: '#7d6a52', text: (i + 1) + '발' }));
-            if (step >= 2) strip.append(s('text', { x: 560, y: y + 6, 'font-size': 17, 'font-weight': 800, fill: d > 0 ? '#0b7a50' : d < 0 ? '#b8321f' : '#7d6a52', text: sgn(d) }));
+            strip.append(s('text', { x: X0 - 40, y: y + 5, 'font-size': 13, fill: '#587186', text: (i + 1) + '발' }));
+            if (step >= 2) strip.append(s('text', { x: 560, y: y + 6, 'font-size': 17, 'font-weight': 800, fill: d > 0 ? '#0b7a50' : d < 0 ? '#b8321f' : '#587186', text: sgn(d) }));
             if (step >= 3) {
               const side = Math.min(24, Math.abs(d) * 6);
               if (side > 0) strip.append(blk(650, y - side / 2 + 1, side, side, Math.max(3, side * .3), M.mixColor(col, '#ffffff', .3)));
-              strip.append(s('text', { x: 682, y: y + 6, 'font-size': 17, 'font-weight': 800, fill: '#2a1d14', text: M.num(d * d) }));
+              strip.append(s('text', { x: 682, y: y + 6, 'font-size': 17, 'font-weight': 800, fill: '#112135', text: M.num(d * d) }));
             }
           });
           if (step >= 2) {
@@ -163,12 +163,12 @@
           }
           if (step >= 3) {
             const sq = ss.reduce((a, v) => a + (v - m) ** 2, 0);
-            strip.append(s('text', { x: 650, y: y0 + 6 * RH + 18, 'font-size': 15, 'font-weight': 800, fill: '#2a1d14', text: '합 ' + M.num(sq) }));
+            strip.append(s('text', { x: 650, y: y0 + 6 * RH + 18, 'font-size': 15, 'font-weight': 800, fill: '#112135', text: '합 ' + M.num(sq) }));
             /* 흩어짐의 총량 막대 */
             let bx = 760; const k = Math.min(9, 125 / Math.max(1, sq));
-            strip.append(s('text', { x: 760, y: y0 - 8, 'font-size': 13, 'font-weight': 700, fill: '#7d6a52', text: '흩어짐의 총량' }));
+            strip.append(s('text', { x: 760, y: y0 - 8, 'font-size': 13, 'font-weight': 700, fill: '#587186', text: '흩어짐의 총량' }));
             const segs = ss.map((v) => (v - m) ** 2 * k).filter((w) => w > 0), tot = segs.reduce((a, b) => a + b, 0);
-            if (tot > 0) strip.append(s('ellipse', { cx: 760 + tot / 2 + 6, cy: y0 + 4 * RH + 3, rx: tot / 2 + 8, ry: 4, fill: '#2a1a0c', opacity: .18 }));
+            if (tot > 0) strip.append(s('ellipse', { cx: 760 + tot / 2 + 6, cy: y0 + 4 * RH + 3, rx: tot / 2 + 8, ry: 4, fill: '#0d1e35', opacity: .18 }));
             segs.forEach((w, si) => { strip.append(blk(bx, y0 + 2 * RH, w, 2 * RH, 12, M.mixColor(col, si % 2 ? '#ffffff' : '#000000', si % 2 ? .25 : .02))); bx += w; });
           }
         });
@@ -230,8 +230,8 @@
     const X = (v) => 110 + (v - c.lo) / (c.hi - c.lo) * 380;
     const cnt = {}; let out = `<text x="10" y="${y + 6}" font-size="17" font-weight="800" fill="${col}">${label}</text>`;
     out += shelfStr(100, 500, y + 11);
-    vals.forEach((v) => { cnt[v] = (cnt[v] || 0) + 1; if (cnt[v] === 1) out += `<ellipse cx="${X(v) + 1.5}" cy="${y + 10}" rx="6.5" ry="2.2" fill="#2a1a0c" opacity=".25"/>`; out += `<circle cx="${X(v)}" cy="${y + 4 - (cnt[v] - 1) * 12.5}" r="6.2" fill="${col}" stroke="${M.mixColor(col, '#000000', .3)}" stroke-width=".8"/>`; });
-    const m = mean(vals); out += `<line x1="${X(m)}" y1="${y - 46}" x2="${X(m)}" y2="${y + 20}" stroke="#2a1d14" stroke-width="2" stroke-dasharray="4 3"/>`;
+    vals.forEach((v) => { cnt[v] = (cnt[v] || 0) + 1; if (cnt[v] === 1) out += `<ellipse cx="${X(v) + 1.5}" cy="${y + 10}" rx="6.5" ry="2.2" fill="#0d1e35" opacity=".25"/>`; out += `<circle cx="${X(v)}" cy="${y + 4 - (cnt[v] - 1) * 12.5}" r="6.2" fill="${col}" stroke="${M.mixColor(col, '#000000', .3)}" stroke-width=".8"/>`; });
+    const m = mean(vals); out += `<line x1="${X(m)}" y1="${y - 46}" x2="${X(m)}" y2="${y + 20}" stroke="#112135" stroke-width="2" stroke-dasharray="4 3"/>`;
     return out;
   };
   const qcItem = () => {
@@ -246,7 +246,7 @@
     const X = (v) => 110 + (v - c.lo) / (c.hi - c.lo) * 380;
     let svg = `<svg viewBox="0 0 520 230" width="520" style="max-width:100%;height:auto" xmlns="http://www.w3.org/2000/svg" font-family="Pretendard, sans-serif">`;
     svg += dotRow(A, c, 86, CA, c.a) + dotRow(B, c, 186, CB, c.b);
-    [c.lo, (c.lo + c.m) / 2, c.m, (c.m + c.hi) / 2, c.hi].forEach((v) => { svg += `<text x="${X(v)}" y="222" font-size="12" text-anchor="middle" fill="#7d6a52">${M.minus(Math.round(v))}</text>`; });
+    [c.lo, (c.lo + c.m) / 2, c.m, (c.m + c.hi) / 2, c.hi].forEach((v) => { svg += `<text x="${X(v)}" y="222" font-size="12" text-anchor="middle" fill="#587186">${M.minus(Math.round(v))}</text>`; });
     svg += '</svg>';
     return {
       html: `<div class="u7-card">${c.what}<small>12번씩 잰 기록 · 점선 = 평균 (두 쪽이 같아요)</small>${svg}</div>`,
@@ -306,29 +306,29 @@
       function draw() {
         M.clear(layer);
         const vals = all(), q = quart(vals), m = mean(vals);
-        layer.append(s('text', { x: W / 2, y: 22, 'text-anchor': 'middle', 'font-size': 15, fill: '#7d6a52', text: '통학 시간 (분) · 점 하나 = 학생 한 명' }));
-        layer.append(s('polygon', { points: `${X(0)},${DOTB + 11} ${X(MAXV)},${DOTB + 11} ${X(MAXV) + 8},${DOTB + 6} ${X(0) + 8},${DOTB + 6}`, fill: '#ece0c6', opacity: '1' }),
-          s('rect', { x: X(0), y: DOTB + 11, width: X(MAXV) - X(0), height: 6, fill: M.d3.face('#b8a27a'), opacity: '1' }),
+        layer.append(s('text', { x: W / 2, y: 22, 'text-anchor': 'middle', 'font-size': 15, fill: '#587186', text: '통학 시간 (분) · 점 하나 = 학생 한 명' }));
+        layer.append(s('polygon', { points: `${X(0)},${DOTB + 11} ${X(MAXV)},${DOTB + 11} ${X(MAXV) + 8},${DOTB + 6} ${X(0) + 8},${DOTB + 6}`, fill: '#cce5f6', opacity: '1' }),
+          s('rect', { x: X(0), y: DOTB + 11, width: X(MAXV) - X(0), height: 6, fill: M.d3.face('#84abc5'), opacity: '1' }),
           s('polygon', { points: `${X(MAXV)},${DOTB + 11} ${X(MAXV) + 8},${DOTB + 6} ${X(MAXV) + 8},${DOTB + 12} ${X(MAXV)},${DOTB + 17}`, fill: '#8f7a55', opacity: '1' }));
-        for (let v = 0; v <= MAXV; v += 5) { layer.append(s('line', { x1: X(v), y1: DOTB + 10, x2: X(v), y2: DOTB + 18, stroke: '#8f7f66' })); if (v % 10 === 0) layer.append(s('text', { x: X(v), y: DOTB + 34, class: 'tick', 'text-anchor': 'middle', text: v })); }
+        for (let v = 0; v <= MAXV; v += 5) { layer.append(s('line', { x1: X(v), y1: DOTB + 10, x2: X(v), y2: DOTB + 18, stroke: '#6c859a' })); if (v % 10 === 0) layer.append(s('text', { x: X(v), y: DOTB + 34, class: 'tick', 'text-anchor': 'middle', text: v })); }
         pos().forEach(([x, y], i) => {
           const isNew = i >= data.length;
-          if (y === DOTB) layer.append(s('ellipse', { cx: x + 1.5, cy: DOTB + 8, rx: 8, ry: 2.4, fill: '#2a1a0c', opacity: .25 }));
+          if (y === DOTB) layer.append(s('ellipse', { cx: x + 1.5, cy: DOTB + 8, rx: 8, ry: 2.4, fill: '#0d1e35', opacity: .25 }));
           layer.append(s('circle', { cx: x, cy: y, r: 8.5, fill: isNew ? '#d0532f' : i === dragI ? '#a8742c' : CA, stroke: '#fff', 'stroke-width': 2, style: isNew ? '' : 'cursor:grab' }));
           if (isNew) layer.append(s('text', { x, y: y - 14, 'text-anchor': 'middle', 'font-size': 13, 'font-weight': 800, fill: '#d0532f', text: '전학생' }));
         });
         const by = BOXY;
-        const dk = '#2a1d14', pk = '#a8742c';
+        const dk = '#112135', pk = '#a8742c';
         const x1 = X(q.q1), x3 = Math.max(X(q.q1) + 1, X(q.q3)), DP = 14, DY = DP * .6;
         /* 바닥 그림자와 수염 그림자 */
         layer.append(M.d3.shadow((x1 + x3) / 2 + 8, by + 30, (x3 - x1) / 2 + 12, 5, .26));
-        const shw = { stroke: '#2a1a0c', 'stroke-width': 3, opacity: .16, 'stroke-linecap': 'round' };
+        const shw = { stroke: '#0d1e35', 'stroke-width': 3, opacity: .16, 'stroke-linecap': 'round' };
         layer.append(s('line', { x1: X(q.min) + 4, y1: by + 6, x2: x1 + 4, y2: by + 6, ...shw }), s('line', { x1: x3 + 4, y1: by + 6, x2: X(q.max) + 4, y2: by + 6, ...shw }),
           s('line', { x1: X(q.min) + 4, y1: by - 8, x2: X(q.min) + 4, y2: by + 20, ...shw }), s('line', { x1: X(q.max) + 4, y1: by - 8, x2: X(q.max) + 4, y2: by + 20, ...shw }));
         layer.append(s('line', { x1: X(q.min), y1: by, x2: X(q.q1), y2: by, stroke: dk, 'stroke-width': 3 }), s('line', { x1: X(q.q3), y1: by, x2: X(q.max), y2: by, stroke: dk, 'stroke-width': 3 }));
         layer.append(s('line', { x1: X(q.min), y1: by - 14, x2: X(q.min), y2: by + 14, stroke: dk, 'stroke-width': 3 }), s('line', { x1: X(q.max), y1: by - 14, x2: X(q.max), y2: by + 14, stroke: dk, 'stroke-width': 3 }));
         /* 윗면과 옆면이 보이는 입체 상자 */
-        layer.append(s('path', { d: `M${x1},${by - 24} l${DP},${-DY} H${x3 + DP} l${-DP},${DY} Z`, fill: '#f7ead0', stroke: pk, 'stroke-width': 2, 'stroke-linejoin': 'round', opacity: '1' }),
+        layer.append(s('path', { d: `M${x1},${by - 24} l${DP},${-DY} H${x3 + DP} l${-DP},${DY} Z`, fill: '#d8efff', stroke: pk, 'stroke-width': 2, 'stroke-linejoin': 'round', opacity: '1' }),
           s('path', { d: `M${x3},${by - 24} l${DP},${-DY} v48 l${-DP},${DY} Z`, fill: '#d6b57a', stroke: pk, 'stroke-width': 2, 'stroke-linejoin': 'round', opacity: '1' }),
           s('rect', { x: x1, y: by - 24, width: x3 - x1, height: 48, fill: M.d3.face('#f3dfb4'), stroke: pk, 'stroke-width': 3, opacity: '1' }));
         layer.append(s('line', { x1: X(q.q2), y1: by - 24, x2: X(q.q2) + DP, y2: by - 24 - DY, stroke: pk, 'stroke-width': 3 }));
@@ -401,8 +401,8 @@
         for (let v = D.x[0]; v <= D.x[1] + 1e-9; v += D.xs) { g.append(s('line', { x1: X(v), y1: T, x2: X(v), y2: PH - B, class: 'gl' })); g.append(s('text', { x: X(v), y: PH - B + 20, class: 'tick', 'text-anchor': 'middle', text: M.num(v) })); }
         for (let v = D.y[0]; v <= D.y[1] + 1e-9; v += D.ys) { g.append(s('line', { x1: L, y1: Y(v), x2: PW - Rr, y2: Y(v), class: 'gl' })); g.append(s('text', { x: L - 8, y: Y(v) + 5, class: 'tick', 'text-anchor': 'end', text: M.num(v) })); }
         g.append(s('line', { x1: L, y1: PH - B, x2: PW - Rr, y2: PH - B, class: 'ax' }), s('line', { x1: L, y1: T, x2: L, y2: PH - B, class: 'ax' }));
-        g.append(s('text', { x: (L + PW - Rr) / 2, y: PH - 12, 'text-anchor': 'middle', 'font-size': 16, 'font-weight': 700, fill: '#5a4a36', text: D.xl }));
-        g.append(s('text', { x: 18, y: (T + PH - B) / 2, 'text-anchor': 'middle', 'font-size': 16, 'font-weight': 700, fill: '#5a4a36', transform: `rotate(-90 18 ${(T + PH - B) / 2})`, text: D.yl }));
+        g.append(s('text', { x: (L + PW - Rr) / 2, y: PH - 12, 'text-anchor': 'middle', 'font-size': 16, 'font-weight': 700, fill: '#3a4e6a', text: D.xl }));
+        g.append(s('text', { x: 18, y: (T + PH - B) / 2, 'text-anchor': 'middle', 'font-size': 16, 'font-weight': 700, fill: '#3a4e6a', transform: `rotate(-90 18 ${(T + PH - B) / 2})`, text: D.yl }));
         if (hint) {
           g.append(s('line', { x1: X(hint.tx), y1: T, x2: X(hint.tx), y2: PH - B, stroke: '#d0532f', 'stroke-width': 2, 'stroke-dasharray': '6 4' }));
           g.append(s('line', { x1: L, y1: Y(hint.ty), x2: PW - Rr, y2: Y(hint.ty), stroke: '#d0532f', 'stroke-width': 2, 'stroke-dasharray': '6 4' }));
@@ -413,9 +413,9 @@
           const xs = D.d.map((p) => p[0]), ys = D.d.map((p) => p[1]), mx = mean(xs), my = mean(ys);
           const b = xs.reduce((t, x, i) => t + (x - mx) * (ys[i] - my), 0) / xs.reduce((t, x) => t + (x - mx) ** 2, 0);
           const rv = corr(D.d);
-          if (Math.abs(rv) >= 0.3) { const x1 = D.x[0] + (D.x[1] - D.x[0]) * 0.05, x2 = D.x[1] - (D.x[1] - D.x[0]) * 0.05; g.append(s('line', { x1: X(x1) + 3, y1: Y(my + b * (x1 - mx)) + 5, x2: X(x2) + 3, y2: Y(my + b * (x2 - mx)) + 5, stroke: '#2a1a0c', 'stroke-width': 5, 'stroke-linecap': 'round', opacity: .14 }), s('line', { x1: X(x1), y1: Y(my + b * (x1 - mx)), x2: X(x2), y2: Y(my + b * (x2 - mx)), stroke: '#a8742c', 'stroke-width': 4, 'stroke-dasharray': '10 6', opacity: .85 })); }
+          if (Math.abs(rv) >= 0.3) { const x1 = D.x[0] + (D.x[1] - D.x[0]) * 0.05, x2 = D.x[1] - (D.x[1] - D.x[0]) * 0.05; g.append(s('line', { x1: X(x1) + 3, y1: Y(my + b * (x1 - mx)) + 5, x2: X(x2) + 3, y2: Y(my + b * (x2 - mx)) + 5, stroke: '#0d1e35', 'stroke-width': 5, 'stroke-linecap': 'round', opacity: .14 }), s('line', { x1: X(x1), y1: Y(my + b * (x1 - mx)), x2: X(x2), y2: Y(my + b * (x2 - mx)), stroke: '#a8742c', 'stroke-width': 4, 'stroke-dasharray': '10 6', opacity: .85 })); }
         }
-        placed.forEach((i) => { const [x, y] = D.d[i]; g.append(s('ellipse', { cx: X(x) + 2.5, cy: Y(y) + 4, rx: 9, ry: 7, fill: '#2a1a0c', opacity: .18 }), s('circle', { cx: X(x), cy: Y(y), r: 9, fill: CA, stroke: '#fff', 'stroke-width': 2 })); });
+        placed.forEach((i) => { const [x, y] = D.d[i]; g.append(s('ellipse', { cx: X(x) + 2.5, cy: Y(y) + 4, rx: 9, ry: 7, fill: '#0d1e35', opacity: .18 }), s('circle', { cx: X(x), cy: Y(y), r: 9, fill: CA, stroke: '#fff', 'stroke-width': 2 })); });
         /* 장부 표 */
         M.clear(tbl).append(h('table', { class: 'tbl u7-rec' },
           h('tr', null, h('th', null, '날'), ...D.d.map((_, i) => h('td', { class: i === idx ? 'cur' : placed.includes(i) ? 'ok' : '' }, (i + 1) + (placed.includes(i) ? ' ✓' : '')))),
@@ -449,10 +449,10 @@
   const miniPlot = (kind, xl, yl) => {
     const P = []; const noise = M.pick([8, 11, 14]);
     for (let i = 0; i < 18; i++) { const x = 8 + Math.random() * 84; let y = kind === 'pos' ? x : kind === 'neg' ? 100 - x : 10 + Math.random() * 80; if (kind !== 'none') y += gauss() * noise; P.push([x, Math.max(4, Math.min(96, y))]); }
-    let o = `<svg viewBox="0 0 320 230" width="320" xmlns="http://www.w3.org/2000/svg" font-family="Pretendard, sans-serif"><rect width="320" height="230" fill="#fff" opacity="1"/><rect x="40" y="10" width="270" height="185" fill="#fbf6ec" opacity="1"/><rect x="40" y="10" width="270" height="14" fill="url(#u7-wellT)" opacity="1"/><rect x="40" y="10" width="10" height="185" fill="url(#u7-wellL)" opacity="1"/>`;
-    o += '<line x1="40" y1="195" x2="310" y2="195" stroke="#8f7f66" stroke-width="2"/><line x1="40" y1="195" x2="40" y2="10" stroke="#8f7f66" stroke-width="2"/>';
-    P.forEach(([x, y]) => { o += `<ellipse cx="${46 + x * 2.6}" cy="${193.5 - y * 1.75}" rx="5.5" ry="4.5" fill="#2a1a0c" opacity=".16"/><circle cx="${44 + x * 2.6}" cy="${191 - y * 1.75}" r="5.8" fill="${CA}"/>`; });
-    o += `<text x="175" y="220" font-size="14" text-anchor="middle" fill="#5a4a36" font-weight="700">${xl}</text><text x="22" y="102" font-size="14" text-anchor="middle" fill="#5a4a36" font-weight="700" transform="rotate(-90 22 102)">${yl}</text></svg>`;
+    let o = `<svg viewBox="0 0 320 230" width="320" xmlns="http://www.w3.org/2000/svg" font-family="Pretendard, sans-serif"><rect width="320" height="230" fill="#fff" opacity="1"/><rect x="40" y="10" width="270" height="185" fill="#eff8ff" opacity="1"/><rect x="40" y="10" width="270" height="14" fill="url(#u7-wellT)" opacity="1"/><rect x="40" y="10" width="10" height="185" fill="url(#u7-wellL)" opacity="1"/>`;
+    o += '<line x1="40" y1="195" x2="310" y2="195" stroke="#6c859a" stroke-width="2"/><line x1="40" y1="195" x2="40" y2="10" stroke="#6c859a" stroke-width="2"/>';
+    P.forEach(([x, y]) => { o += `<ellipse cx="${46 + x * 2.6}" cy="${193.5 - y * 1.75}" rx="5.5" ry="4.5" fill="#0d1e35" opacity=".16"/><circle cx="${44 + x * 2.6}" cy="${191 - y * 1.75}" r="5.8" fill="${CA}"/>`; });
+    o += `<text x="175" y="220" font-size="14" text-anchor="middle" fill="#3a4e6a" font-weight="700">${xl}</text><text x="22" y="102" font-size="14" text-anchor="middle" fill="#3a4e6a" font-weight="700" transform="rotate(-90 22 102)">${yl}</text></svg>`;
     return o;
   };
   M.reg('u7a5', {
@@ -478,7 +478,7 @@
       ];
       el.append(M.sortGame({
         items, rounds: 10, prompt: '모둠별로 손가락 <b>1</b>(양), <b>2</b>(음), <b>3</b>(없음)으로 먼저 판정해 보세요!',
-        bins: [{ key: 'pos', label: '양의 상관', sub: '함께 커져요 ↗', color: '#0b7a50' }, { key: 'neg', label: '음의 상관', sub: '반대로 움직여요 ↘', color: '#b8321f' }, { key: 'none', label: '상관없음', sub: '뚜렷한 경향 없음', color: '#7d6a52' }],
+        bins: [{ key: 'pos', label: '양의 상관', sub: '함께 커져요 ↗', color: '#0b7a50' }, { key: 'neg', label: '음의 상관', sub: '반대로 움직여요 ↘', color: '#b8321f' }, { key: 'none', label: '상관없음', sub: '뚜렷한 경향 없음', color: '#587186' }],
       }));
     },
   });
@@ -486,7 +486,7 @@
   /* =========================================================
      6. 보스 퀴즈 (장면 속 문제)
      ========================================================= */
-  const boxFig = `<svg viewBox="0 0 420 150" xmlns="http://www.w3.org/2000/svg" font-family="Pretendard, sans-serif"><line x1="20" y1="120" x2="400" y2="120" stroke="#8f7f66" stroke-width="2"/>${[0, 10, 20, 30, 40, 50, 60, 70, 80, 90].map((v) => `<line x1="${30 + v * 4}" y1="115" x2="${30 + v * 4}" y2="125" stroke="#8f7f66"/><text x="${30 + v * 4}" y="142" font-size="13" text-anchor="middle" fill="#7d6a52">${v}</text>`).join('')}<line x1="${30 + 10 * 4}" y1="60" x2="${30 + 30 * 4}" y2="60" stroke="#2a1d14" stroke-width="3"/><line x1="${30 + 60 * 4}" y1="60" x2="${30 + 85 * 4}" y2="60" stroke="#2a1d14" stroke-width="3"/><ellipse cx="${30 + 45 * 4 + 8}" cy="92" rx="72" ry="5" fill="#2a1a0c" opacity=".16"/><path d="M${30 + 30 * 4},35 l12,-7 h${30 * 4} l-12,7 Z" fill="#f7ead0" stroke="#a8742c" stroke-width="2" stroke-linejoin="round" opacity="1"/><path d="M${30 + 60 * 4},35 l12,-7 v50 l-12,7 Z" fill="#d6b57a" stroke="#a8742c" stroke-width="2" stroke-linejoin="round" opacity="1"/><rect x="${30 + 30 * 4}" y="35" width="${30 * 4}" height="50" fill="#f3dfb4" stroke="#a8742c" stroke-width="3" opacity="1"/><line x1="${30 + 45 * 4}" y1="35" x2="${30 + 45 * 4 + 12}" y2="28" stroke="#a8742c" stroke-width="3"/><line x1="${30 + 45 * 4}" y1="35" x2="${30 + 45 * 4}" y2="85" stroke="#a8742c" stroke-width="4"/><line x1="${30 + 10 * 4}" y1="48" x2="${30 + 10 * 4}" y2="72" stroke="#2a1d14" stroke-width="3"/><line x1="${30 + 85 * 4}" y1="48" x2="${30 + 85 * 4}" y2="72" stroke="#2a1d14" stroke-width="3"/><text x="210" y="20" text-anchor="middle" font-size="14" fill="#7d6a52">우리 반 하루 독서 시간 (분)</text></svg>`;
+  const boxFig = `<svg viewBox="0 0 420 150" xmlns="http://www.w3.org/2000/svg" font-family="Pretendard, sans-serif"><line x1="20" y1="120" x2="400" y2="120" stroke="#6c859a" stroke-width="2"/>${[0, 10, 20, 30, 40, 50, 60, 70, 80, 90].map((v) => `<line x1="${30 + v * 4}" y1="115" x2="${30 + v * 4}" y2="125" stroke="#6c859a"/><text x="${30 + v * 4}" y="142" font-size="13" text-anchor="middle" fill="#587186">${v}</text>`).join('')}<line x1="${30 + 10 * 4}" y1="60" x2="${30 + 30 * 4}" y2="60" stroke="#112135" stroke-width="3"/><line x1="${30 + 60 * 4}" y1="60" x2="${30 + 85 * 4}" y2="60" stroke="#112135" stroke-width="3"/><ellipse cx="${30 + 45 * 4 + 8}" cy="92" rx="72" ry="5" fill="#0d1e35" opacity=".16"/><path d="M${30 + 30 * 4},35 l12,-7 h${30 * 4} l-12,7 Z" fill="#d8efff" stroke="#a8742c" stroke-width="2" stroke-linejoin="round" opacity="1"/><path d="M${30 + 60 * 4},35 l12,-7 v50 l-12,7 Z" fill="#d6b57a" stroke="#a8742c" stroke-width="2" stroke-linejoin="round" opacity="1"/><rect x="${30 + 30 * 4}" y="35" width="${30 * 4}" height="50" fill="#f3dfb4" stroke="#a8742c" stroke-width="3" opacity="1"/><line x1="${30 + 45 * 4}" y1="35" x2="${30 + 45 * 4 + 12}" y2="28" stroke="#a8742c" stroke-width="3"/><line x1="${30 + 45 * 4}" y1="35" x2="${30 + 45 * 4}" y2="85" stroke="#a8742c" stroke-width="4"/><line x1="${30 + 10 * 4}" y1="48" x2="${30 + 10 * 4}" y2="72" stroke="#112135" stroke-width="3"/><line x1="${30 + 85 * 4}" y1="48" x2="${30 + 85 * 4}" y2="72" stroke="#112135" stroke-width="3"/><text x="210" y="20" text-anchor="middle" font-size="14" fill="#587186">우리 반 하루 독서 시간 (분)</text></svg>`;
   M.reg('u7a6', {
     unit: U, sec: 3, page: 227, kind: 'quiz', title: 'Ⅶ단원 보스 퀴즈',
     scene: { icon: '🏆', tag: '통계 탐정단', html: '양궁장, 매점, 도서관, 뉴스까지. 오늘 배운 눈으로 생활 속 기록을 읽어 봐요.', q: '숫자 몇 개로 사람들의 기록을 공정하게 비교할 수 있을까?' },

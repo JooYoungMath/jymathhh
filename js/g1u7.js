@@ -2,7 +2,7 @@
 (function () {
   const { h, s, fr } = M;
   const U = 'g1u7';
-  const RED = '#d23f3a', BLUE = '#2f6fd0', GREEN = '#1f9a6c', VIO = '#7a5ae0', ORG = '#e08a2c', TEAL = '#2aa3a0', INK = '#2a1d14', SAND = '#e2b04f', WATER = '#4aa8e0', GLASS = '#b9d9e6';
+  const RED = '#d23f3a', BLUE = '#2f6fd0', GREEN = '#1f9a6c', VIO = '#7a5ae0', ORG = '#e08a2c', TEAL = '#2aa3a0', INK = '#112135', SAND = '#e2b04f', WATER = '#4aa8e0', GLASS = '#b9d9e6';
   const NM = { 3: '삼', 4: '사', 5: '오', 6: '육', 7: '칠', 8: '팔', 9: '구', 10: '십', 11: '십일', 12: '십이' };
   const PI = Math.PI, D2R = PI / 180, clamp = (v, a, b) => Math.max(a, Math.min(b, v)), lp = (a, b, t) => a + (b - a) * t;
 
@@ -14,23 +14,23 @@
     .m7-bar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
     .m7-bar .slider { flex: 1 1 210px; }
     .m7-bar .btn { padding: 8px 13px; font-size: .95rem; }
-    .m7-rr { display: flex; justify-content: space-between; align-items: center; gap: 10px; background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 7px 14px; font-size: 1.08rem; box-shadow: 0 2px 5px rgba(90, 60, 20, .08); }
+    .m7-rr { display: flex; justify-content: space-between; align-items: center; gap: 10px; background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 7px 14px; font-size: 1.08rem; box-shadow: 0 2px 5px rgba(31, 67, 114, .08); }
     .m7-rr b { font-size: 1.22rem; text-align: right; }
     .m7-rr.ok { background: #e5f6ec; border-color: #9fd6b7; }
     .m7-read { display: grid; gap: 7px; }
-    .m7-say { background: linear-gradient(180deg, #fff6de, #ffeec4); border: 2px solid #e3c27a; border-radius: 14px; padding: 11px 15px; font-size: 1.1rem; line-height: 1.55; box-shadow: 0 4px 10px rgba(140, 95, 20, .14); }
-    .stage .m7-say { color: #3a2817; }
-    .m7-say b { color: #8a5a12; }
+    .m7-say { background: linear-gradient(180deg, #eff8fe, #e1f2fe); border: 2px solid #97ccfe; border-radius: 14px; padding: 11px 15px; font-size: 1.1rem; line-height: 1.55; box-shadow: 0 4px 10px rgba(21, 109, 174, .14); }
+    .stage .m7-say { color: #192d47; }
+    .m7-say b { color: #0e6aaa; }
     .m7-say.good { background: linear-gradient(180deg, #effaf3, #d9f2e4); border-color: #7cc79c; } .m7-say.good b { color: #0b7a50; }
     .m7-say.bad { background: linear-gradient(180deg, #fff3ef, #fde2dc); border-color: #ecae9f; } .m7-say.bad b { color: #b8321f; }
     .m7-cards { display: flex; flex-wrap: wrap; gap: 8px; }
-    .m7-card { border: 2px solid #dcc9a3; background: linear-gradient(180deg, #ffffff, #f6ebd4); border-radius: 13px; padding: 9px 14px; font: inherit; font-size: 1.06rem; font-weight: 800; color: #3a2817; cursor: pointer; box-shadow: 0 4px 0 #d6bf93, 0 7px 12px rgba(90, 60, 20, .14); transition: transform .15s; }
+    .m7-card { border: 2px solid #acd1ea; background: linear-gradient(180deg, #ffffff, #daf0ff); border-radius: 13px; padding: 9px 14px; font: inherit; font-size: 1.06rem; font-weight: 800; color: #192d47; cursor: pointer; box-shadow: 0 4px 0 #9ec8e5, 0 7px 12px rgba(31, 67, 114, .14); transition: transform .15s; }
     .m7-card:hover { transform: translateY(-2px); }
-    .m7-card.on { background: linear-gradient(180deg, #3b2a1c, #24170d); border-color: #24170d; color: #f7dc9c; box-shadow: 0 2px 0 #120a04; transform: translateY(2px); }
+    .m7-card.on { background: linear-gradient(180deg, #1d2f46, #0b1b2f); border-color: #0b1b2f; color: #c0e5fe; box-shadow: 0 2px 0 #010c1e; transform: translateY(2px); }
     .m7-card:disabled { opacity: .45; cursor: default; transform: none; }
     .m7-card.right { opacity: 1; background: #dcf3e6; border-color: #7cc79c; color: #0b7a50; }
     .m7-board { display: flex; flex-wrap: wrap; gap: 7px; }
-    .m7-b { border: 2px dashed #d9c49a; border-radius: 12px; padding: 6px 11px; color: #8b765a; font-weight: 700; font-size: 1rem; }
+    .m7-b { border: 2px dashed #a4cde8; border-radius: 12px; padding: 6px 11px; color: #617d96; font-weight: 700; font-size: 1rem; }
     .m7-b.got { border: 2px solid #7cc79c; background: #e5f6ec; color: #0b7a50; }
     .m7-ord .stepnum { justify-content: space-between; margin-bottom: 7px; }
     .m7-q { font-size: 1.16rem; font-weight: 800; line-height: 1.5; margin-bottom: 9px; }
@@ -45,7 +45,7 @@
   const vavg = (p) => v3.mul(p.reduce(v3.add, [0, 0, 0]), 1 / p.length);
   const normal = (p) => { let n = [0, 0, 0]; for (let i = 0; i < p.length; i++) { const a = p[i], b = p[(i + 1) % p.length]; n[0] += (a[1] - b[1]) * (a[2] + b[2]); n[1] += (a[2] - b[2]) * (a[0] + b[0]); n[2] += (a[0] - b[0]) * (a[1] + b[1]); } return vu(n); };
   const LT = vu([-.45, .62, .64]);
-  const shadeC = (c, lam, lv = 14) => { const k = Math.round((-.5 + 1.2 * Math.max(0, lam)) * lv) / lv; return k >= 0 ? M.mixColor(c, '#fffaf0', k * .55) : M.mixColor(c, '#2a1408', -k * .62); };
+  const shadeC = (c, lam, lv = 14) => { const k = Math.round((-.5 + 1.2 * Math.max(0, lam)) * lv) / lv; return k >= 0 ? M.mixColor(c, '#f8fbfd', k * .55) : M.mixColor(c, '#2a1408', -k * .62); };
   let gDefs = null, gMade = new Set();
   const softGrad = (c) => { const d = M.d3.ensure(); if (d !== gDefs) { gDefs = d; gMade = new Set(); } const id = 'm7g' + c.slice(1); if (!gMade.has(id)) { gMade.add(id); d.insertAdjacentHTML('beforeend', '<linearGradient id="' + id + '" x1="0" y1="0" x2=".25" y2="1"><stop offset="0" stop-color="' + M.mixColor(c, '#ffffff', .2) + '"/><stop offset="1" stop-color="' + M.mixColor(c, '#2a1408', .13) + '"/></linearGradient>'); } return 'url(#' + id + ')'; };
   /* 볼록한 입체: 꼭짓점, 면 → 바깥쪽 법선과 모서리까지 */
@@ -86,9 +86,9 @@
     const pr = (p) => { const q = cam(p); return [st.cx + q[0] * st.sc, st.cy - q[1] * st.sc, q[2]]; };
     const pth = (ps, close = true) => 'M' + ps.map((p) => p[0].toFixed(1) + ',' + p[1].toFixed(1)).join('L') + (close ? 'Z' : '');
     const put = (d, fill, a = {}) => { let e = pP[iP]; if (!e) { e = s('path', { 'stroke-linejoin': 'round', 'stroke-linecap': 'round', 'pointer-events': 'none' }); pP.push(e); gP.append(e); } iP++; e.setAttribute('d', d); e.setAttribute('fill', fill); e.setAttribute('opacity', a.op == null ? 1 : a.op); e.setAttribute('stroke', a.st || 'none'); e.setAttribute('stroke-width', a.sw || 0); e.setAttribute('stroke-dasharray', a.da || 'none'); };
-    const text = (x, y, t, a = {}) => { let e = pT[iT]; if (!e) { e = s('text', { 'text-anchor': 'middle', 'font-weight': 800, 'paint-order': 'stroke', stroke: '#fffdf6', 'stroke-width': 5, 'stroke-linejoin': 'round', 'pointer-events': 'none' }); pT.push(e); gT.append(e); } iT++; e.setAttribute('x', x.toFixed(1)); e.setAttribute('y', y.toFixed(1)); e.setAttribute('font-size', a.sz || 21); e.setAttribute('fill', a.c || INK); if (e.textContent !== t) e.textContent = t; };
+    const text = (x, y, t, a = {}) => { let e = pT[iT]; if (!e) { e = s('text', { 'text-anchor': 'middle', 'font-weight': 800, 'paint-order': 'stroke', stroke: '#fbfdff', 'stroke-width': 5, 'stroke-linejoin': 'round', 'pointer-events': 'none' }); pT.push(e); gT.append(e); } iT++; e.setAttribute('x', x.toFixed(1)); e.setAttribute('y', y.toFixed(1)); e.setAttribute('font-size', a.sz || 21); e.setAttribute('fill', a.c || INK); if (e.textContent !== t) e.textContent = t; };
     const body = (b, a = {}) => {
-      const P2 = b.v.map(pr), nv = b.F.map((f) => cam(f.n)), front = nv.map((n) => n[2] > 1e-4), ec = a.ec || b.ec || M.mixColor(b.c, '#1a0d05', .62), op = a.op == null ? (b.op == null ? 1 : b.op) : a.op;
+      const P2 = b.v.map(pr), nv = b.F.map((f) => cam(f.n)), front = nv.map((n) => n[2] > 1e-4), ec = a.ec || b.ec || M.mixColor(b.c, '#031024', .62), op = a.op == null ? (b.op == null ? 1 : b.op) : a.op;
       const faces = (want) => { const grp = new Map(); b.F.forEach((f, i) => { if (front[i] !== want) return; const n = want ? nv[i] : v3.mul(nv[i], -1), col = shadeC(f.c, v3.dot(n, LT) * (want ? 1 : .55), f.sm ? 34 : 14), d = pth(f.v.map((k) => P2[k])); if (f.sm) grp.set(col, (grp.get(col) || '') + d); else put(d, softGrad(col), { op }); }); grp.forEach((d, col) => put(d, col, { op, st: op === 1 ? col : null, sw: 1 })); };
       const lines = (want, da, lo) => { let d = ''; b.E.forEach((e) => { const f = e.f.map((i) => front[i]), any = f.some(Boolean), all = f.every(Boolean); if (want ? (e.hard ? any : any && !all) : (e.hard && !any)) d += pth([P2[e.a], P2[e.b]], false); }); if (d) put(d, 'none', { st: ec, sw: a.ew || b.ew || 2.6, da, op: lo }); };
       if (a.part !== 'front' && (a.part === 'back' || op < 1)) faces(false);
@@ -98,10 +98,10 @@
       lines(true, null, .95);
     };
     /* 낱장 면들: 먼 것부터 */
-    const open = (fs, a = {}) => fs.map((f) => { const c = f.v.map(cam); let n = normal(c); if (n[2] < 0) n = v3.mul(n, -1); return { f, n, key: vavg(c)[2] + (f.k || 0) }; }).sort((p, q) => p.key - q.key).forEach(({ f, n }) => { const col = shadeC(f.c, v3.dot(n, LT), f.sm ? 34 : 14); put(pth(f.v.map(pr)), f.sm ? col : softGrad(col), { op: f.op == null ? 1 : f.op, st: f.sm ? col : (f.st || M.mixColor(f.c, '#1a0d05', .6)), sw: f.sm ? 1 : (a.ew || 2.4) }); });
+    const open = (fs, a = {}) => fs.map((f) => { const c = f.v.map(cam); let n = normal(c); if (n[2] < 0) n = v3.mul(n, -1); return { f, n, key: vavg(c)[2] + (f.k || 0) }; }).sort((p, q) => p.key - q.key).forEach(({ f, n }) => { const col = shadeC(f.c, v3.dot(n, LT), f.sm ? 34 : 14); put(pth(f.v.map(pr)), f.sm ? col : softGrad(col), { op: f.op == null ? 1 : f.op, st: f.sm ? col : (f.st || M.mixColor(f.c, '#031024', .6)), sw: f.sm ? 1 : (a.ew || 2.4) }); });
     /* 덜 돌린 회전체: 축을 둘러싼 쐐기를 먼 것부터 */
     const wedge = (w) => {
-      const N = Math.max(1, Math.round(w.deg / 8)), da = w.deg / N, pf = w.prof, m = pf.length, cr = pf.reduce((t, p) => t + p[0], 0) / m, cz = pf.reduce((t, p) => t + p[1], 0) / m, full = w.deg >= 359.9, ec = M.mixColor(w.c, '#1a0d05', .6);
+      const N = Math.max(1, Math.round(w.deg / 8)), da = w.deg / N, pf = w.prof, m = pf.length, cr = pf.reduce((t, p) => t + p[0], 0) / m, cz = pf.reduce((t, p) => t + p[1], 0) / m, full = w.deg >= 359.9, ec = M.mixColor(w.c, '#031024', .6);
       const ns = pf.map((p, i) => { const q = pf[(i + 1) % m]; let n = [q[1] - p[1], p[0] - q[0]]; const l = Math.hypot(n[0], n[1]) || 1; n = [n[0] / l, n[1] / l]; if (n[0] * ((p[0] + q[0]) / 2 - cr) + n[1] * ((p[1] + q[1]) / 2 - cz) < 0) n = [-n[0], -n[1]]; return n; });
       const hard = pf.map((p, i) => { const a = ns[(i + m - 1) % m], b = ns[i]; return p[0] > .01 && a[0] * b[0] + a[1] * b[1] < .9; });
       const at = (p, t) => [p[0] * Math.cos(t), p[0] * Math.sin(t), p[1]], L = [];
@@ -109,7 +109,7 @@
       L.sort((a, b) => a.key - b.key).forEach(({ i, t0, t1, tm }) => {
         const vis = pf.map((p, k) => { const q = pf[(k + 1) % m]; if (p[0] < .01 && q[0] < .01) return false; const n = cam([ns[k][0] * Math.cos(tm), ns[k][0] * Math.sin(tm), ns[k][1]]); if (n[2] <= 1e-4) return false; const col = shadeC(w.c, v3.dot(n, LT), 60); put(pth([at(p, t0), at(q, t0), at(q, t1), at(p, t1)].map(pr)), col, { st: col, sw: 1 }); return true; });
         pf.forEach((p, k) => { if (hard[k] && (vis[k] || vis[(k + m - 1) % m])) put(pth([at(p, t0), at(p, t1)].map(pr), false), 'none', { st: ec, sw: 2.4 }); });
-        if (!full) [[0, t0, -1], [N - 1, t1, 1]].forEach(([k, t, sg]) => { if (i !== k) return; const n = cam([-Math.sin(t) * sg, Math.cos(t) * sg, 0]); if (n[2] <= 1e-4) return; put(pth(pf.map((p) => pr(at(p, t)))), softGrad(shadeC(w.fc || ORG, v3.dot(n, LT))), { st: M.mixColor(w.fc || ORG, '#1a0d05', .55), sw: 3 }); });
+        if (!full) [[0, t0, -1], [N - 1, t1, 1]].forEach(([k, t, sg]) => { if (i !== k) return; const n = cam([-Math.sin(t) * sg, Math.cos(t) * sg, 0]); if (n[2] <= 1e-4) return; put(pth(pf.map((p) => pr(at(p, t)))), softGrad(shadeC(w.fc || ORG, v3.dot(n, LT))), { st: M.mixColor(w.fc || ORG, '#031024', .55), sw: 3 }); });
       });
     };
     const V = {
@@ -118,11 +118,11 @@
       draw() {
         trig(); iS = iP = iT = 0;
         scene(V).forEach((x) => { if (!x) return;
-          if (x.sh) { let e = pS[iS]; if (!e) { e = s('ellipse', { fill: '#2a1a0c', filter: 'url(#jm-blur)', 'pointer-events': 'none' }); pS.push(e); gS.append(e); } iS++; const p = pr(x.sh); e.setAttribute('cx', p[0] + 5); e.setAttribute('cy', p[1] + 5); e.setAttribute('rx', x.r * st.sc * 1.06); e.setAttribute('ry', Math.max(5, x.r * st.sc * 1.06 * sp)); e.setAttribute('opacity', x.op == null ? .26 : x.op); }
+          if (x.sh) { let e = pS[iS]; if (!e) { e = s('ellipse', { fill: '#0d1e35', filter: 'url(#jm-blur)', 'pointer-events': 'none' }); pS.push(e); gS.append(e); } iS++; const p = pr(x.sh); e.setAttribute('cx', p[0] + 5); e.setAttribute('cy', p[1] + 5); e.setAttribute('rx', x.r * st.sc * 1.06); e.setAttribute('ry', Math.max(5, x.r * st.sc * 1.06 * sp)); e.setAttribute('opacity', x.op == null ? .26 : x.op); }
           else if (x.b) body(x.b, x);
           else if (x.open) open(x.open, x);
           else if (x.wed) wedge(x.wed);
-          else if (x.ball) { const p = pr(x.ball), r = x.r * st.sc; put('M' + (p[0] - r) + ',' + p[1] + 'a' + r + ',' + r + ' 0 1 0 ' + 2 * r + ',0a' + r + ',' + r + ' 0 1 0 ' + (-2 * r) + ',0Z', M.d3.ball(x.c), { op: x.op, st: M.mixColor(x.c, '#1a0d05', .5), sw: 1.6 }); }
+          else if (x.ball) { const p = pr(x.ball), r = x.r * st.sc; put('M' + (p[0] - r) + ',' + p[1] + 'a' + r + ',' + r + ' 0 1 0 ' + 2 * r + ',0a' + r + ',' + r + ' 0 1 0 ' + (-2 * r) + ',0Z', M.d3.ball(x.c), { op: x.op, st: M.mixColor(x.c, '#031024', .5), sw: 1.6 }); }
           else if (x.ln) put(pth(x.ln.map(pr), !!x.close), x.f || 'none', { st: x.c || INK, sw: x.w || 3, da: x.da, op: x.op });
           else if (x.raw) put(x.raw, x.f || 'none', { st: x.c, sw: x.w, op: x.op, da: x.da });
           else if (x.t != null) { const p = x.at || pr(x.p); text(p[0] + (x.dx || 0), p[1] + (x.dy || 0) + 7, x.t, x); }
@@ -175,7 +175,7 @@
         if (mode === 'f') b.F.forEach((f, i) => (f.c = [RED, ORG, GREEN, BLUE, VIO, TEAL, '#c25aa5', '#8a9a2c', '#b5703c', '#5a7a9a'][i % 10]));
         out.push({ b, ew: mode === 'e' ? 7 : 3, ec: mode === 'e' ? RED : null });
         if (mode === 'v') { const cn = b.v.map((_, i) => b.F.some((f) => f.v.includes(i) && V.cam(f.n)[2] > 0)); b.v.forEach((p, i) => { if (!cn[i]) out.push({ ball: p, r: .13, c: '#e8a59f', op: .75 }); }); b.v.forEach((p, i) => { if (cn[i]) out.push({ ball: p, r: .17, c: RED }); }); }
-        if (kd === '뿔대') { const dz = lift * 1.05; out.push({ b: loft(ngon(n, R * .5, a), 2.2 + dz, [[0, 0]], 4.4 + dz, '#c9b48a', { cb: '#efc98a' }), op: .5, ew: 1.6 }); }
+        if (kd === '뿔대') { const dz = lift * 1.05; out.push({ b: loft(ngon(n, R * .5, a), 2.2 + dz, [[0, 0]], 4.4 + dz, '#94bdd8', { cb: '#efc98a' }), op: .5, ew: 1.6 }); }
         return out;
       };
       const names = ['면 (색종이)', '모서리 (막대)', '꼭짓점 (구슬)'], units = ['장', '개', '개'];
@@ -507,7 +507,7 @@
         const cell = (i) => { const j = Math.floor(i / 32), m = i % 32, k = m < 4 ? 0 : m < 16 ? 1 : 2, nn = [4, 12, 16][k], a0 = (m - [0, 4, 16][k]) / nn * 2 * PI, da = 2 * PI / nn, sc = j < g ? R : 30, c = j < g ? cc(j) : [80 + (j - g) * 74, 352], o = []; for (let x = 0; x < 5; x++) o.push([a0 + da * x / 4, rg[k]]); for (let x = 4; x >= 0; x--) o.push([a0 + da * x / 4, rg[k + 1]]); return o.map(([a, r]) => [c[0] + sc * r * Math.cos(a), c[1] + sc * r * Math.sin(a)]); };
         const patch = (i) => { const b = Math.floor(i / 16), m = i % 16, z1 = 1 - b / 4, z0 = z1 - .25, o = []; const P = (l, z) => { const w = Math.sqrt(Math.max(0, 1 - z * z)), a = l / 16 * 2 * PI, p = V.cam([w * Math.cos(a), w * Math.sin(a), z]); if (p[2] < 0) { const d = Math.hypot(p[0], p[1]) || 1; p[0] /= d; p[1] /= d; } return [150 + p[0] * R, 165 - p[1] * R]; }; for (let x = 0; x < 5; x++) o.push(P(m + x / 4, z1)); for (let x = 4; x >= 0; x--) o.push(P(m + x / 4, z0)); const zc = (z0 + z1) / 2, w = Math.sqrt(1 - zc * zc), a = (m + .5) / 16 * 2 * PI; return { o, n: V.cam([w * Math.cos(a), w * Math.sin(a), zc]) }; };
         const pa = (o) => 'M' + o.map((p) => p.map((x) => x.toFixed(1)).join()).join('L') + 'Z', disk = (c, r) => 'M' + (c[0] - r) + ',' + c[1] + 'a' + r + ',' + r + ' 0 1 0 ' + 2 * r + ',0a' + r + ',' + r + ' 0 1 0 ' + (-2 * r) + ',0Z';
-        const scene = () => { const out = [], P = q * (T + 12); for (let j = 0; j < g; j++) out.push({ raw: disk([cc(j)[0] + 4, cc(j)[1] + 6], R), f: '#c9b48a', op: .35 }, { raw: disk(cc(j), R), f: '#fffdf6', c: '#b89a63', w: 3 }); out.push({ raw: 'M95,248a56,11 0 1 0 112,0a56,11 0 1 0 -112,0Z', f: '#3a2410', op: .18 }, { ball: [0, 0, 0], r: 1, c: '#fbe3b0' }); const fly = []; for (let i = 0; i < T; i++) { const w = clamp((P - i) / 12, 0, 1); if (w <= 0) { const p = patch(i); if (p.n[2] > -.24) { const col = shadeC('#f0892a', Math.max(.05, v3.dot(p.n, LT))); out.push({ raw: pa(p.o), f: col, c: M.mixColor(col, '#7a3a08', .25), w: .8 }); } } else fly.push([i, w]); } fly.forEach(([i, w]) => { const c = cell(i), col = M.mixColor('#f0892a', i % 3 === 0 ? '#ffd08a' : '#d86a14', .18 + (i % 5) * .05); let o = c; if (w < 1) { const p = patch(i).o, e = w * w * (3 - 2 * w); o = c.map((x, m) => [lp(p[m][0], x[0], e), lp(p[m][1], x[1], e) - 60 * Math.sin(PI * e)]); } out.push({ raw: pa(o), f: col, c: '#b0560f', w: 1 }); }); out.push({ t: '반지름이 같은 원 ' + g + '개', at: [470, 402], sz: 20 }); if (g < 4 && q > .5) out.push({ t: '남은 껍질', at: [118, 402], sz: 19, c: RED }); return out; };
+        const scene = () => { const out = [], P = q * (T + 12); for (let j = 0; j < g; j++) out.push({ raw: disk([cc(j)[0] + 4, cc(j)[1] + 6], R), f: '#94bdd8', op: .35 }, { raw: disk(cc(j), R), f: '#fbfdff', c: '#b89a63', w: 3 }); out.push({ raw: 'M95,248a56,11 0 1 0 112,0a56,11 0 1 0 -112,0Z', f: '#122a49', op: .18 }, { ball: [0, 0, 0], r: 1, c: '#fbe3b0' }); const fly = []; for (let i = 0; i < T; i++) { const w = clamp((P - i) / 12, 0, 1); if (w <= 0) { const p = patch(i); if (p.n[2] > -.24) { const col = shadeC('#f0892a', Math.max(.05, v3.dot(p.n, LT))); out.push({ raw: pa(p.o), f: col, c: M.mixColor(col, '#7a3a08', .25), w: .8 }); } } else fly.push([i, w]); } fly.forEach(([i, w]) => { const c = cell(i), col = M.mixColor('#f0892a', i % 3 === 0 ? '#ffd08a' : '#d86a14', .18 + (i % 5) * .05); let o = c; if (w < 1) { const p = patch(i).o, e = w * w * (3 - 2 * w); o = c.map((x, m) => [lp(p[m][0], x[0], e), lp(p[m][1], x[1], e) - 60 * Math.sin(PI * e)]); } out.push({ raw: pa(o), f: col, c: '#b0560f', w: 1 }); }); out.push({ t: '반지름이 같은 원 ' + g + '개', at: [470, 402], sz: 20 }); if (g < 4 && q > .5) out.push({ t: '남은 껍질', at: [118, 402], sz: 19, c: RED }); return out; };
         const fb = h('div'), sQ = M.slider({ label: '껍질 옮기기', min: 0, max: 100, value: 0, fmt: (v) => v + '%', onInput: (v) => { run.stop(); q = v / 100; V.draw(); if (v === 100) judge(); else M.clear(fb); } });
         const judge = () => { M.clear(fb).append(g === 4 ? say('껍질이 원 <b>4개</b>를 꼭 맞게 채웠어요! 구의 겉넓이는 반지름의 길이가 같은 원의 넓이의 4배, 곧 <b>4πr<sup>2</sup></b>이에요.', 'good') : say(g < 4 ? '원을 모두 채우고도 껍질이 남았어요. 원의 개수를 다시 정해 봐요.' : '껍질을 다 썼는데 빈 원이 남았어요. 원의 개수를 다시 정해 봐요.', 'bad')); if (g === 4) M.cheer('껍질로 원 네 개를 딱!'); };
         const back = () => { run.stop(); q = 0; sQ.set(0); M.clear(fb); V.draw(); };

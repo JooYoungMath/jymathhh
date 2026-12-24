@@ -1,9 +1,9 @@
 /* 교과서 차례(미래엔 중학교 수학 1, 수학 2, 수학 3) 기준 단원 구성 */
 M.areas = [
-  { key: 'num', name: '수와 연산', en: 'NUMBER', color: '#e9c27a' },
-  { key: 'rel', name: '변화와 관계', en: 'CHANGE', color: '#e0975c' },
-  { key: 'geo', name: '도형과 측정', en: 'SHAPE', color: '#d97a62' },
-  { key: 'dat', name: '자료와 가능성', en: 'DATA', color: '#b5c48e' },
+  { key: 'num', name: '수와 연산', en: 'NUMBER', color: '#0b74d1' },
+  { key: 'rel', name: '변화와 관계', en: 'CHANGE', color: '#0a7f8c' },
+  { key: 'geo', name: '도형과 측정', en: 'SHAPE', color: '#d24a2c' },
+  { key: 'dat', name: '자료와 가능성', en: 'DATA', color: '#3d7f1e' },
 ];
 M.units = [
   { id: 'u1', grade: 3, no: 'Ⅰ', area: 'num', title: '실수와 그 계산', hook: '주먹도끼에 숨어 있는 비밀은?', pages: '10~47쪽',
@@ -71,10 +71,10 @@ M.unitOf = (id) => M.units.find((u) => u.id === id);
 M.gradeActs = (g) => Object.values(M.acts).filter((a) => { const u = M.unitOf(a.unit); return u && u.grade === (g || M.grade); });
 M.gradeSeg = (onCh) => M.h('div', { class: 'gseg', role: 'group', 'aria-label': '학년' }, M.grades.map((x) => M.h('button', { class: x.g === M.grade ? 'on' : '', 'aria-pressed': x.g === M.grade ? 'true' : 'false', onclick: () => { if (x.g === M.grade) return; M.setGrade(x.g); onCh && onCh(x.g); } }, x.short)));
 M.kinds = {
-  op: { label: '조작', color: '#7cc8b2' },
-  game: { label: '게임', color: '#ee9a84' },
-  step: { label: '풀이', color: '#a9bfea' },
-  quiz: { label: '퀴즈', color: '#f0c46a' },
-  team: { label: '협동', color: '#8fc6ee' },
-  live: { label: '휴대폰', color: '#b9a3f5' },
+  op: { label: '조작', color: '#6fdcc0' },
+  game: { label: '게임', color: '#ffab98' },
+  step: { label: '풀이', color: '#a9c8ff' },
+  quiz: { label: '퀴즈', color: '#ffd766' },
+  team: { label: '협동', color: '#7fd0fb' },
+  live: { label: '휴대폰', color: '#c9b6ff' },
 };

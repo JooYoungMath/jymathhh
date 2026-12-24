@@ -2,12 +2,12 @@
 (function () {
   const { h, s } = M;
   const r = M.r, fr = M.fr;
-  const INK = '#2a1d14';
+  const INK = '#112135';
   const C = { blue: '#2f6fed', red: '#d6453d', green: '#12a36d', purple: '#7a4ff0', orange: '#d9741f', gold: '#c9922e' };
   const handle = (fill, rr = 14) => s('circle', { r: rr, fill, stroke: '#fff', 'stroke-width': 3, class: 'handle' });
   const place = (el, p) => { el.setAttribute('cx', p[0]); el.setAttribute('cy', p[1]); };
   const line = (g, a, b, col, w = 3, ex = {}) => g.append(s('line', Object.assign({ x1: a[0], y1: a[1], x2: b[0], y2: b[1], stroke: col, 'stroke-width': w, 'stroke-linecap': 'round' }, ex)));
-  const txt = (g, p, t, col = INK, size = 18, ex = {}) => g.append(s('text', Object.assign({ x: p[0], y: p[1], fill: col, 'font-size': size, 'font-weight': 800, 'text-anchor': 'middle', stroke: '#fffbf3', 'stroke-width': 4, 'paint-order': 'stroke' }, ex), t));
+  const txt = (g, p, t, col = INK, size = 18, ex = {}) => g.append(s('text', Object.assign({ x: p[0], y: p[1], fill: col, 'font-size': size, 'font-weight': 800, 'text-anchor': 'middle', stroke: '#f9fcfe', 'stroke-width': 4, 'paint-order': 'stroke' }, ex), t));
   const dist = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1]);
   const ang = (v, a, b) => { const a1 = Math.atan2(a[1] - v[1], a[0] - v[0]), a2 = Math.atan2(b[1] - v[1], b[0] - v[0]); let d = Math.abs(a1 - a2) * 180 / Math.PI; if (d > 180) d = 360 - d; return d; };
   const arcMark = (g, v, a, b, rad, col, label, lr) => {
@@ -42,10 +42,10 @@
       function throwIt() { if (thrown || i >= list.length) return; thrown = true; const e = Math.abs(guess - list[i].v); errs.push(e); const pts = Math.max(0, Math.round(100 - e * 200)); score += pts; M.cheer(e < 0.1 ? '정중앙!' : e < 0.25 ? '아주 가까워요!' : e < 0.5 ? '좋아요' : '조금 멀어요', e < 0.5 ? 'good' : 'bad'); fb.innerHTML = `정답 위치 ≈ <b>${list[i].v.toFixed(3)}</b> · 내 다트 ${guess.toFixed(2)} · 차이 <b>${e.toFixed(2)}</b> → ${pts}점`; render(true); }
       function draw() {
         M.clear(lay);
-        lay.append(s('rect', { x: 0, y: 0, width: W, height: H, fill: '#fffbf3' }));
-        lay.append(s('rect', { x: X0 - 20, y: 150, width: X1 - X0 + 40, height: 14, rx: 7, fill: '#e9dcc2' }));
-        line(lay, [X0, 157], [X1, 157], '#8f7f66', 4);
-        for (let k = 0; k <= MAX * 10; k++) { const x = X(k / 10), big = k % 10 === 0, mid = k % 5 === 0; line(lay, [x, 157 - (big ? 22 : mid ? 14 : 7)], [x, 157 + (big ? 22 : mid ? 14 : 7)], '#8f7f66', big ? 3 : 1.5); if (big) txt(lay, [x, 212], String(k / 10), INK, 26); }
+        lay.append(s('rect', { x: 0, y: 0, width: W, height: H, fill: '#f9fcfe' }));
+        lay.append(s('rect', { x: X0 - 20, y: 150, width: X1 - X0 + 40, height: 14, rx: 7, fill: '#c9e1f3' }));
+        line(lay, [X0, 157], [X1, 157], '#6c859a', 4);
+        for (let k = 0; k <= MAX * 10; k++) { const x = X(k / 10), big = k % 10 === 0, mid = k % 5 === 0; line(lay, [x, 157 - (big ? 22 : mid ? 14 : 7)], [x, 157 + (big ? 22 : mid ? 14 : 7)], '#6c859a', big ? 3 : 1.5); if (big) txt(lay, [x, 212], String(k / 10), INK, 26); }
         if (thrown && list[i]) { const t = list[i]; const xt = X(t.v); lay.append(s('line', { x1: xt, y1: 120, x2: xt, y2: 196, stroke: C.green, 'stroke-width': 5 })); txt(lay, [xt, 252], '정답 ' + t.v.toFixed(2), C.green, 22); if (Math.abs(X(guess) - xt) > 4) lay.append(s('line', { x1: X(guess), y1: 112, x2: xt, y2: 112, stroke: C.orange, 'stroke-width': 3, 'stroke-dasharray': '6 5' })); }
         lay.append(s('path', { d: `M${X(guess)},150 l-10,-40 l10,8 l10,-8 Z`, fill: C.red }));
         txt(lay, [X(guess), 86], guess.toFixed(2), C.red, 22);
@@ -131,7 +131,7 @@
         eq.innerHTML = 'x² + ' + b + 'x + ' + c;
         M.clear(lay);
         const X = 230, U = 40, ox = 60, oy = 50;
-        lay.append(s('rect', { x: 0, y: 0, width: 900, height: 560, fill: '#fffbf3' }));
+        lay.append(s('rect', { x: 0, y: 0, width: 900, height: 560, fill: '#f9fcfe' }));
         lay.append(s('rect', { x: ox, y: oy, width: X, height: X, rx: 6, fill: '#7aa7f5', stroke: '#2f5fbf', 'stroke-width': 3 }));
         txt(lay, [ox + X / 2, oy + X / 2 + 10], 'x²', '#fff', 34, { stroke: 'none' });
         for (let k = 0; k < right; k++) { lay.append(s('rect', { x: ox + X + k * U, y: oy, width: U, height: X, rx: 4, fill: '#7fd1a8', stroke: '#1f8a5a', 'stroke-width': 2.5 })); txt(lay, [ox + X + k * U + U / 2, oy + X / 2 + 8], 'x', '#0e5a37', 20, { stroke: 'none' }); }
@@ -187,7 +187,7 @@
           h('div', { style: { fontSize: '1.5rem', fontWeight: 800 } }, M.poly([[a, 'x²'], [b, 'x'], [c, '']]) + ' = 0'),
           h('div', { class: 'panel' }, h('div', { class: 'ptitle' }, '√ 안의 수 b² − 4ac'), h('div', { html: `${bb}² − 4 × ${M.minus(a)} × ${M.minus(c)} = <b style="color:${Dcol};font-size:1.5rem">${M.minus(D)}</b>` }), h('div', { style: { color: Dcol, fontWeight: 800, marginTop: '4px' } }, D > 0 ? '양수 → 서로 다른 근 2개' : D === 0 ? '0 → 중근 1개' : '음수 → 실수인 근이 없어요')),
           h('div', { class: 'panel' }, h('div', { class: 'ptitle' }, '근의 공식에 넣으면'), h('div', { html: 'x = ' + fr(M.minus(-b) + ' ± ' + sqD, M.minus(2 * a)) }), h('div', { style: { marginTop: '4px' }, html: roots.length ? 'x ≈ ' + roots.map((x) => M.num(x, 2)).join(', ') : '√ 안이 음수라 계산할 수 없어요' })),
-          h('div', { class: 'panel' }, h('div', { class: 'ptitle' }, '도전: c만 바꿔서 만들어 보세요'), h('div', { style: { display: 'flex', gap: '8px', flexWrap: 'wrap' } }, goals.map(([t, f]) => h('span', { class: 'kbadge', style: { '--kc': f(D) ? '#8fe0b4' : '#efe3cc' } }, (f(D) ? '✓ ' : '') + t)))));
+          h('div', { class: 'panel' }, h('div', { class: 'ptitle' }, '도전: c만 바꿔서 만들어 보세요'), h('div', { style: { display: 'flex', gap: '8px', flexWrap: 'wrap' } }, goals.map(([t, f]) => h('span', { class: 'kbadge', style: { '--kc': f(D) ? '#8fe0b4' : '#d2e8f7' } }, (f(D) ? '✓ ' : '') + t)))));
       }
       el.append(h('div', { class: 'row' }, h('div', { style: { flex: '1.3', minWidth: '320px' } }, svg), h('div', { class: 'col' }, sa.el, sb.el, sc.el, info)));
       draw();
@@ -211,11 +211,11 @@
       function draw() {
         const t = M.rad(deg), P = [O[0] + R * Math.cos(t), O[1] - R * Math.sin(t)], Hh = [P[0], O[1]], A = [O[0] + R, O[1]];
         M.clear(lay);
-        lay.append(s('rect', { x: 0, y: 0, width: 640, height: 560, fill: '#fffbf3' }));
-        lay.append(s('path', { d: `M${O[0]},${O[1]} L${O[0] + R},${O[1]} A${R},${R} 0 0 0 ${O[0]},${O[1] - R} Z`, fill: '#f6eedd', stroke: '#cdb994', 'stroke-width': 2 }));
-        line(lay, [O[0] - 20, O[1]], [O[0] + R + 60, O[1]], '#8f7f66', 2); line(lay, [O[0], O[1] + 20], [O[0], O[1] - R - 40], '#8f7f66', 2);
-        line(lay, [A[0], O[1]], [A[0], 0], '#cdb994', 2, { 'stroke-dasharray': '6 6' });
-        if (deg < 90) { const T = [A[0], O[1] - R * Math.tan(t)]; if (T[1] > -40) { line(lay, O, T, '#cdb994', 2); line(lay, A, T, C.green, 7); txt(lay, [A[0] + 46, (A[1] + T[1]) / 2 + 6], 'tan', C.green, 22); lay.append(s('circle', { cx: T[0], cy: T[1], r: 6, fill: C.green })); txt(lay, [T[0] + 18, T[1] - 8], 'T', C.green, 20); } }
+        lay.append(s('rect', { x: 0, y: 0, width: 640, height: 560, fill: '#f9fcfe' }));
+        lay.append(s('path', { d: `M${O[0]},${O[1]} L${O[0] + R},${O[1]} A${R},${R} 0 0 0 ${O[0]},${O[1] - R} Z`, fill: '#e1f1fd', stroke: '#9dc1da', 'stroke-width': 2 }));
+        line(lay, [O[0] - 20, O[1]], [O[0] + R + 60, O[1]], '#6c859a', 2); line(lay, [O[0], O[1] + 20], [O[0], O[1] - R - 40], '#6c859a', 2);
+        line(lay, [A[0], O[1]], [A[0], 0], '#9dc1da', 2, { 'stroke-dasharray': '6 6' });
+        if (deg < 90) { const T = [A[0], O[1] - R * Math.tan(t)]; if (T[1] > -40) { line(lay, O, T, '#9dc1da', 2); line(lay, A, T, C.green, 7); txt(lay, [A[0] + 46, (A[1] + T[1]) / 2 + 6], 'tan', C.green, 22); lay.append(s('circle', { cx: T[0], cy: T[1], r: 6, fill: C.green })); txt(lay, [T[0] + 18, T[1] - 8], 'T', C.green, 20); } }
         line(lay, O, P, INK, 4);
         line(lay, O, Hh, C.blue, 7); line(lay, Hh, P, C.red, 7);
         txt(lay, [(O[0] + Hh[0]) / 2, O[1] + 34], 'cos', C.blue, 22); if (deg > 4) txt(lay, [P[0] - 30, (P[1] + O[1]) / 2 + 6], 'sin', C.red, 22);
@@ -259,15 +259,15 @@
       function draw() {
         const A = onC(O, R, st.a), B = onC(O, R, st.b), P = onC(O, R, st.p);
         M.clear(lay);
-        lay.append(s('rect', { x: 0, y: 0, width: 600, height: 560, fill: '#fffbf3' }));
-        lay.append(s('circle', { cx: O[0], cy: O[1], r: R + 14, fill: '#e9dcc2' }), s('circle', { cx: O[0], cy: O[1], r: R, fill: '#f8f1e3', stroke: '#8f7f66', 'stroke-width': 3 }));
-        lay.append(s('circle', { cx: O[0], cy: O[1], r: 5, fill: '#8f7f66' })); txt(lay, [O[0] + 14, O[1] - 8], 'O', '#8f7f66', 16);
+        lay.append(s('rect', { x: 0, y: 0, width: 600, height: 560, fill: '#f9fcfe' }));
+        lay.append(s('circle', { cx: O[0], cy: O[1], r: R + 14, fill: '#c9e1f3' }), s('circle', { cx: O[0], cy: O[1], r: R, fill: '#e7f4fd', stroke: '#6c859a', 'stroke-width': 3 }));
+        lay.append(s('circle', { cx: O[0], cy: O[1], r: 5, fill: '#6c859a' })); txt(lay, [O[0] + 14, O[1] - 8], 'O', '#6c859a', 16);
         const t1 = [A[0] + 280, A[1]], t2 = [A[0] - 280, A[1]];
         line(lay, t2, t1, C.purple, 4);
         const ip = ang(P, A, B), a1 = ang(A, B, t1), a2 = ang(A, B, t2);
         const T = Math.abs(a1 - ip) < Math.abs(a2 - ip) ? t1 : t2;
         line(lay, A, B, C.blue, 4); line(lay, P, A, C.red, 3); line(lay, P, B, C.red, 3);
-        line(lay, O, A, '#bfae8f', 2, { 'stroke-dasharray': '5 5' }); line(lay, O, B, '#bfae8f', 2, { 'stroke-dasharray': '5 5' });
+        line(lay, O, A, '#97b4ce', 2, { 'stroke-dasharray': '5 5' }); line(lay, O, B, '#97b4ce', 2, { 'stroke-dasharray': '5 5' });
         arcMark(lay, A, T, B, 46, C.purple, Math.round(Math.abs(a1 - ip) < Math.abs(a2 - ip) ? a1 : a2) + '°', 76);
         arcMark(lay, P, A, B, 40, C.red, Math.round(ip) + '°', 68);
         txt(lay, [A[0], A[1] + 36], 'A', INK, 22); txt(lay, [B[0] + (B[0] - O[0]) * 0.14, B[1] + (B[1] - O[1]) * 0.14 + 6], 'B', C.blue, 22); txt(lay, [P[0] + (P[0] - O[0]) * 0.15, P[1] + (P[1] - O[1]) * 0.15 + 6], 'P', C.red, 22);
@@ -278,7 +278,7 @@
           h('div', { class: 'muted' }, '파란 점 B와 빨간 점 P를 원 위에서 끌어 보세요.'),
           h('div', { class: 'u6-seat' }, h('span', { style: { color: C.purple } }, '접선과 현이 이루는 각 ∠BAT'), h('b', { style: { color: C.purple } }, M.num(at, 1) + '°')),
           h('div', { class: 'u6-seat' }, h('span', { style: { color: C.red } }, '원주각 ∠APB'), h('b', { style: { color: C.red } }, M.num(ip, 1) + '°')),
-          h('div', { class: 'u6-seat' }, h('span', { style: { color: '#8f7f66' } }, '중심각 ∠AOB (작은 쪽)'), h('b', null, M.num(cen, 1) + '°')),
+          h('div', { class: 'u6-seat' }, h('span', { style: { color: '#6c859a' } }, '중심각 ∠AOB (작은 쪽)'), h('b', null, M.num(cen, 1) + '°')),
           M.info(Math.abs(at - ip) < 0.6 ? '∠BAT와 ∠APB가 같아요. P를 반대쪽 호로 옮기면 접선의 반대쪽(T의 반대편) 각과 같아져요.' : '두 각을 비교해 보세요.'));
       }
       el.append(h('div', { class: 'row' }, h('div', { style: { flex: '1.2', minWidth: '320px' } }, svg), out));
@@ -304,13 +304,13 @@
         const d = dist(P, O), th = Math.atan2(P[1] - O[1], P[0] - O[0]), al = Math.acos(R / d);
         const A = [O[0] + R * Math.cos(th + al), O[1] + R * Math.sin(th + al)], B = [O[0] + R * Math.cos(th - al), O[1] + R * Math.sin(th - al)];
         M.clear(lay);
-        lay.append(s('rect', { x: 0, y: 0, width: 680, height: 560, fill: '#fffbf3' }));
+        lay.append(s('rect', { x: 0, y: 0, width: 680, height: 560, fill: '#f9fcfe' }));
         lay.append(s('circle', { cx: O[0], cy: O[1], r: R + 12, fill: '#c9d9e3' }), s('circle', { cx: O[0], cy: O[1], r: R, fill: '#dcecf5', stroke: '#5b8fa3', 'stroke-width': 3 }));
         lay.append(s('polygon', { points: [P, A, O].map((q) => q.join(',')).join(' '), fill: C.red, opacity: 0.08 }), s('polygon', { points: [P, B, O].map((q) => q.join(',')).join(' '), fill: C.blue, opacity: 0.08 }));
         const ext = (a, b, k) => [b[0] + (b[0] - a[0]) / dist(a, b) * k, b[1] + (b[1] - a[1]) / dist(a, b) * k];
         line(lay, P, ext(P, A, 60), '#f2a39c', 2, { 'stroke-dasharray': '4 6' }); line(lay, P, ext(P, B, 60), '#9cb8f2', 2, { 'stroke-dasharray': '4 6' });
         line(lay, P, A, C.red, 5); line(lay, P, B, C.blue, 5);
-        line(lay, O, A, '#5b8fa3', 3); line(lay, O, B, '#5b8fa3', 3); line(lay, O, P, '#8f7f66', 2.5, { 'stroke-dasharray': '7 5' });
+        line(lay, O, A, '#5b8fa3', 3); line(lay, O, B, '#5b8fa3', 3); line(lay, O, P, '#6c859a', 2.5, { 'stroke-dasharray': '7 5' });
         rightMark(lay, A, O, P); rightMark(lay, B, O, P);
         lay.append(s('circle', { cx: O[0], cy: O[1], r: 5, fill: '#3d6f84' }), s('circle', { cx: A[0], cy: A[1], r: 6, fill: C.red }), s('circle', { cx: B[0], cy: B[1], r: 6, fill: C.blue }));
         txt(lay, [O[0] - 16, O[1] + 6], 'O', '#3d6f84', 20);
