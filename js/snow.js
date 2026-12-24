@@ -1294,7 +1294,7 @@ body.play-mode { background: #0a4a8a; overflow: hidden; touch-action: manipulati
         clearTimeout(failT); showState(''); welcomed = true; me = m.me; team = m.me < 15 ? 0 : 1;
         st.balls.clear(); applyRos(m.ros); (m.balls || []).forEach(addBall);
         onState({ hp: m.hp, mx: m.mx, ph: m.ph, g: m.g, tl: m.tl, lim: m.lim, cnt: m.cnt });
-        if (!joined) { joined = true; joinBox.remove(); root.append(gameBox); layout(); loop(); try { navigator.wakeLock && navigator.wakeLock.request('screen').then((w) => { wake = w; }).catch(() => {}); } catch (e) {} }
+        if (!joined) { joined = true; M.onLiveJoin && M.onLiveJoin('u1a11'); joinBox.remove(); root.append(gameBox); layout(); loop(); try { navigator.wakeLock && navigator.wakeLock.request('screen').then((w) => { wake = w; }).catch(() => {}); } catch (e) {} }
         M.snowPat(!!m.pat); scores = m.sc || null; modeNow = m.mode || 'add'; setInfo(); drawStats(); sendDir(true);
       } else if (m.t === 's') { if (welcomed) { onState(m); if (m.pat != null) M.snowPat(!!m.pat); if (m.mode && m.mode !== modeNow) { modeNow = m.mode; drawStats(); } if (m.sc) { scores = m.sc; drawStats(); } } }
       else if (m.t === 'free') { clearTimeout(failT); freeInfo = m.s; if (!wantJoin) setMsg(''); renderNums(); }

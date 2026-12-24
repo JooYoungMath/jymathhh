@@ -30,7 +30,7 @@
   function renderPlBar() {
     M.clear(plBar);
     const i = curAct ? pl.indexOf(curAct.id) : -1;
-    plBar.hidden = !(pl.length && i >= 0);
+    plBar.hidden = !(pl.length && i >= 0 && M.isTeacher());
     if (plBar.hidden) return;
     plBar.append(
       h('span', { class: 'pl-t' }, '오늘 수업'),
@@ -46,12 +46,29 @@
   document.addEventListener('keydown', (e) => {
     if (e.target.closest('input,select,textarea')) return;
     if (e.ctrlKey || e.metaKey || e.altKey) return;
+    if (e.defaultPrevented || document.querySelector('dialog[open], .tl-modal')) return;
     if (e.key === 'f' || e.key === 'F') toggleFull();
+    else if ((e.key === 'z' || e.key === 'Z') && document.body.classList.contains('in-unit')) focusMode();
     else if (e.key === 'c' || e.key === 'C') { const d = document.querySelector('.concept'); if (d) { d.open = !d.open; if (d.open) d.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } }
-    else if (e.key === 'PageDown' || e.key === 'n' || e.key === 'N') { if (pl.length) { e.preventDefault(); plGo(1); } }
-    else if (e.key === 'PageUp' || e.key === 'b' || e.key === 'B') { if (pl.length) { e.preventDefault(); plGo(-1); } }
-    else if (e.key === 'Escape') document.body.classList.remove('nav-open');
+    else if (e.key === 'PageDown' || e.key === 'n' || e.key === 'N') { if (pl.length && M.isTeacher()) { e.preventDefault(); plGo(1); } }
+    else if (e.key === 'PageUp' || e.key === 'b' || e.key === 'B') { if (pl.length && M.isTeacher()) { e.preventDefault(); plGo(-1); } }
+    else if (e.key === 'Escape') { if (document.body.classList.contains('focus') && !(M.pen && M.pen.on)) focusMode(false); document.body.classList.remove('nav-open'); }
   });
+
+  /* ---------- 집중 화면: 목차와 메뉴를 숨기고 활동만 크게 ---------- */
+  const outBtn = h('button', { class: 'focus-out', hidden: true, onclick: () => focusMode(false) }, '집중 화면 끝내기');
+  document.body.append(outBtn);
+  let fsBy = false;
+  function focusMode(v) {
+    const on = v === undefined ? !document.body.classList.contains('focus') : v;
+    if (on === document.body.classList.contains('focus')) return;
+    document.body.classList.toggle('focus', on); outBtn.hidden = !on;
+    if (on && !document.fullscreenElement && document.documentElement.requestFullscreen) { fsBy = true; document.documentElement.requestFullscreen().catch(() => { fsBy = false; }); }
+    if (!on && fsBy && document.fullscreenElement) document.exitFullscreen().catch(() => {}); if (!on) fsBy = false;
+    scrollTo(0, 0); dispatchEvent(new Event('resize')); M.cheer(on ? '활동만 크게 보여요. 끝내려면 Esc나 Z' : '원래 화면으로 돌아왔어요', 'info');
+  }
+  M.focusMode = focusMode;
+  document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && fsBy && document.body.classList.contains('focus')) { fsBy = false; focusMode(false); } });
 
   /* ---------- 떠다니는 구름과 종이비행기 (끄기/저사양 배려) ---------- */
   const lowSpec = (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 4) || (navigator.deviceMemory && navigator.deviceMemory <= 4);
@@ -119,9 +136,13 @@
   document.getElementById('navBtn').onclick = () => document.body.classList.toggle('nav-open');
   document.addEventListener('click', (e) => { if (e.target.classList.contains('nav-dim')) document.body.classList.remove('nav-open'); });
 
+  let routed = '';
   function route() {
+    if (routed !== location.hash) M._from = routed; const moved = routed !== '' && routed !== location.hash; routed = location.hash || '#/';
     if (cleanup) { try { cleanup(); } catch (e) { console.error(e); } cleanup = null; }
     document.body.classList.remove('nav-open', 'sub-page');
+    /* 화면 읽기 프로그램이 새 화면의 제목부터 읽게 */
+    if (moved) setTimeout(() => { const t = document.querySelector('#app h1, #app h2'); if (t && !document.querySelector('dialog[open]') && !document.body.classList.contains('play-mode')) { t.setAttribute('tabindex', '-1'); t.focus({ preventScroll: true }); } }, 80);
     const parts = location.hash.replace(/^#\/?/, '').split('/').filter(Boolean);
     window.scrollTo(0, 0);
     if (parts[0] === 'play' && parts[1] === 'snow' && M.snowClient) {
@@ -138,6 +159,7 @@
     const gm = /^g(\d)$/.exec(parts[0] || '');
     if (gm) { M.setGrade(gm[1]); return home(); }
     if (parts.length === 1 && M.pages && M.pages[parts[0]]) return toolPage(parts[0], M.pages[parts[0]]);
+    if (document.body.classList.contains('focus') && !(parts[1] && M.acts[parts[1]])) focusMode(false);
     if (!parts.length) return home();
     const u = M.units.find((x) => x.id === parts[0]);
     if (!u) return home();
@@ -168,7 +190,7 @@
     crumbs.append(h('a', { href: '#/' }, '홈'), h('span', { class: 'sep' }, '›'), page ? null : h('span', null, '수업 도구'), page ? null : h('span', { class: 'sep' }, '›'), h('b', null, tp.title));
     const stage = h('div', { class: 'stage' });
     M.clear(app).append(h('div', { class: 'toolwrap' }, h('section', { class: 'main', style: { '--ac': '#b9a3f5' } },
-      h('div', { class: 'ahead tp-head' }, h('div', { class: 'ameta' }, h('span', { class: 'kbadge', style: { '--kc': page ? '#f0c46a' : '#b9a3f5' } }, page ? '학생' : '수업 도구'), tp.byGrade ? M.gradeSeg(() => route()) : null), h('h1', { class: 'atitle' }, tp.title), tp.desc ? h('p', { class: 'tp-desc' }, typeof tp.desc === 'function' ? tp.desc() : tp.desc) : null),
+      h('div', { class: 'ahead tp-head' }, h('div', { class: 'ameta' }, h('span', { class: 'kbadge', style: { '--kc': page && tp.badge !== '수업 도구' ? '#ffd766' : '#c9b6ff' } }, page ? tp.badge || '참고 자료' : '수업 도구'), tp.byGrade ? M.gradeSeg(() => route()) : null), h('h1', { class: 'atitle' }, tp.title), tp.desc ? h('p', { class: 'tp-desc' }, typeof tp.desc === 'function' ? tp.desc() : tp.desc) : null),
       stage)));
     try { cleanup = tp.mount(stage) || null; } catch (e) { console.error(e); stage.append(h('div', { class: 'infobox' }, '도구를 불러오지 못했어요: ' + e.message)); }
   }
@@ -230,11 +252,11 @@
                   h('div', { class: 'uhook' }, '“' + u.hook + '”'),
                   h('div', { class: 'ukinds' }, Object.entries(kinds).map(([k, n]) => h('span', { class: 'kchip', style: { '--kc': M.kinds[k].color } }, M.kinds[k].label + ' ' + n)))),
                 h('div', { class: 'uarrow' }, '→')),
-              h('button', { class: 'ulist-tg', onclick: () => { open ? openU.delete(u.id) : openU.add(u.id); LS.set('jm-open', [...openU]); drawCards(); } }, open ? '활동 목록 접기 ▲' : '활동 고르기 ▼'),
+              h('button', { class: 'ulist-tg', 'aria-expanded': open ? 'true' : 'false', 'aria-label': u.title + (open ? ' 활동 목록 접기' : ' 활동 고르기'), onclick: () => { open ? openU.delete(u.id) : openU.add(u.id); LS.set('jm-open', [...openU]); drawCards(); } }, open ? '활동 목록 접기 ▲' : '활동 고르기 ▼'),
               open ? h('ul', { class: 'ulist' }, list.map((a) => h('li', null,
                 h('span', { class: 'kdot', style: { background: M.kinds[a.kind].color } }),
                 h('a', { href: hrefOf(a.id), html: a.title }),
-                h('button', { class: 'plus' + (inPl(a.id) ? ' on' : ''), title: inPl(a.id) ? '오늘 수업에서 빼기' : '오늘 수업에 담기', onclick: () => { togglePl(a.id); drawPlBox(); drawCards(); } }, inPl(a.id) ? '✓ ' + (pl.indexOf(a.id) + 1) : '＋')))) : null);
+                h('button', { class: 'plus t-only' + (inPl(a.id) ? ' on' : ''), 'aria-label': plain(a.title) + (inPl(a.id) ? ', 오늘 수업에서 빼기' : ', 오늘 수업에 담기'), title: inPl(a.id) ? '오늘 수업에서 빼기' : '오늘 수업에 담기', onclick: () => { togglePl(a.id); drawPlBox(); drawCards(); } }, inPl(a.id) ? '✓ ' + (pl.indexOf(a.id) + 1) : '＋')))) : null);
           }))));
       });
       M.onList && M.onList();
@@ -249,28 +271,31 @@
             h('h1', { html: '주영쌤,<br><em>매쓰</em> 주세요<span class="star">✦</span>' }),
             h('div', { class: 'hero-paper' }, h('p', { class: 'lead', html: '수술실에는 <b>메스</b>, 수학 시간에는 <b>매쓰</b>.<br>생활 속 장면에서 직접 만지고 맞혀 보며 개념을 발견하는 시간.' }),
             h('div', { class: 'gpick', role: 'group', 'aria-label': '학년 선택' },
-              h('div', { class: 'gpick-t' }, '몇 학년 수업인가요?'),
+              h('div', { class: 'gpick-t' }, M.isTeacher() ? '몇 학년 수업인가요?' : '몇 학년인가요?'),
               h('div', { class: 'gpick-row' }, M.grades.map((x) => { const us = M.gradeUnits(x.g), on = x.g === M.grade; return h('button', { class: 'gcard' + (on ? ' on' : ''), 'aria-pressed': on ? 'true' : 'false', onclick: () => { M.setGrade(x.g); if (location.hash === '#/g' + x.g) { const y = scrollY; home(); scrollTo(0, y); } else location.hash = '#/g' + x.g; } },
                 h('b', { class: 'gnum' }, x.g), h('span', { class: 'gtx' }, h('strong', null, x.short), h('small', null, us[0].no + '~' + us[us.length - 1].no + '단원'), h('small', null, '활동 ' + M.gradeActs(x.g).length + '개')), h('i', { class: 'gck', 'aria-hidden': 'true' }, on ? '✓' : '')); }))),
             h('ul', { class: 'hero-info' },
               h('li', null, h('b', null, '교과'), '미래엔 ' + gi.book + ' · ' + gus[0].no + '~' + gus[gus.length - 1].no + '단원'),
               h('li', null, h('b', null, '활동'), '조작 · 게임 · 단계 풀이 · 퀴즈 ' + total + '개'),
-              h('li', null, h('b', null, '사용'), '로그인 없이, 인터넷이 끊겨도 바로 수업에')),
+              h('li', null, h('b', null, '사용'), '활동은 로그인 없이 바로, 눈싸움과 휴대폰 활동은 선생님이 열어요')),
             h('div', { class: 'hero-cta' },
-              h('a', { class: 'btn primary lg', href: pl.length ? hrefOf(pl[0]) : '#/' + gus[0].id }, pl.length ? '오늘 수업 시작하기' : gi.short + ' Ⅰ단원부터 시작하기'),
+              h('a', { class: 'btn primary lg', href: pl.length && M.isTeacher() ? hrefOf(pl[0]) : '#/' + gus[0].id }, pl.length && M.isTeacher() ? '오늘 수업 시작하기' : gi.short + ' Ⅰ단원부터 시작하기'),
               h('a', { class: 'btn lg', href: '#units', onclick: (e) => { e.preventDefault(); document.getElementById('units').scrollIntoView({ behavior: 'smooth' }); } }, '단원 고르기')))),
           h('div', { class: 'hero-art' }, h('div', { class: 'frame' }, h('img', { src: 'assets/poster.jpg', alt: '수학 기호를 든 의사들이 병원 복도를 걷는 포스터: 주영쌤, 매쓰 주세요', width: 1024, height: 1024, decoding: 'async' }))))),
-      h('section', { class: 'today' }, plBox),
+      h('section', { class: 'today t-only' }, plBox),
       M.searchBox ? h('section', { class: 'home-search' }, M.searchBox({ hint: false, onPl: () => { drawPlBox(); drawCards(); } }).el) : null,
-      M.isSolo && M.isSolo() ? null : h('section', { class: 'home-tools' }, [
-        ['판서 펜 (P)', '어떤 활동 화면 위에든 쓰고 지우기', () => M.pen && M.pen.toggle(true)],
-      ].map(([t, d, f]) => h('button', { class: 'ht-card', onclick: f }, h('b', null, t), h('small', null, d)))),
+      h('section', { class: 'home-tools' }, [
+        ['수학 용어 사전', '교과서에 나오는 말의 뜻과 그림', () => { location.hash = '#/words'; }, 'words'],
+        ['학년 연결 지도', '지금 배우는 것이 어디로 이어질까?', () => { location.hash = '#/map'; }, 'map'],
+        ['수학 이야기와 진로', '단원마다 1분 읽을거리', () => { location.hash = '#/story'; }, 'story'],
+        ['빈 칠판', '모눈과 좌표평면 위에 쓰고 저장하기', () => { location.hash = '#/board'; }, 'board'],
+      ].filter((x) => M.pages && M.pages[x[3]]).map(([t, d, f]) => h('button', { class: 'ht-card', onclick: f }, h('b', null, t), h('small', null, d)))),
       h('div', { class: 'sec-head', id: 'units' },
         h('span', { class: 'eyebrow' }, 'CHAPTERS'), M.gradeSeg(() => { const y = scrollY; if (/^#\/g\d$/.test(location.hash)) history.replaceState(null, '', '#/g' + M.grade); home(); scrollTo(0, y); }),
         h('h2', { class: 'sec-title' }, '오늘은 어떤 매쓰가 필요한가요?'),
         h('div', { class: 'ornament' }, '✦')),
       cardsWrap,
-      h('footer', { class: 'foot' }, '미래엔 중학교 수학 1, 수학 2, 수학 3 교과서의 단원 순서를 따라 만든 수업 보조 자료입니다. 활동 설명과 문제는 새로 만들었어요.', h('br'), '단축키  F 전체 화면 · C 개념 정리 · P 판서 펜 · / 활동 찾기 · ←/→ 풀이 단계 · PageDown/PageUp 오늘 수업 다음/이전 활동', h('br'), h('a', { href: '#/privacy', class: 'foot-a' }, '학습 기록과 개인정보 안내')));
+      h('footer', { class: 'foot' }, '미래엔 중학교 수학 1, 수학 2, 수학 3 교과서의 단원 순서를 따라 만든 수업 보조 자료입니다. 활동 설명과 문제는 새로 만들었어요.', h('br'), '단축키  F 전체 화면 · C 개념 정리 · P 판서 펜 · Z 집중 화면 · / 활동 찾기 · ←/→ 풀이 단계 · PageDown/PageUp 오늘 수업 다음/이전 활동', h('br'), h('a', { href: '#/privacy', class: 'foot-a' }, '학습 기록과 개인정보 안내')));
     M.onList && M.onList();
   }
 
@@ -290,12 +315,21 @@
       const items = list.filter((a) => a.sec === si);
       if (!items.length) return;
       nav.append(h('div', { class: 'sec' }, s));
-      items.forEach((a) => nav.append(h('a', { class: 'item' + (a === act ? ' on' : ''), href: hrefOf(a.id) },
+      items.forEach((a) => nav.append(h('a', { class: 'item' + (a === act ? ' on' : ''), 'aria-current': a === act ? 'page' : null, href: hrefOf(a.id) },
         h('span', { class: 'kdot', style: { background: M.kinds[a.kind].color } }), h('span', { class: 'it', html: a.title }), a.page ? h('span', { class: 'pg' }, a.page + '쪽') : null)));
     });
 
-    const idx = list.indexOf(act);
-    const stage = h('div', { class: 'stage' });
+    const more = [['words', '이 단원의 용어', () => { try { sessionStorage.setItem('jm-word-unit', u.id); } catch (e) {} }], ['story', '수학 이야기와 진로', () => { try { sessionStorage.setItem('jm-story-unit', u.id); } catch (e) {} }], ['map', '앞뒤로 이어지는 단원', () => { try { sessionStorage.setItem('jm-map-unit', u.id); } catch (e) {} }]].filter(([k]) => M.pages && M.pages[k]);
+    if (more.length) { nav.append(h('div', { class: 'sec' }, '더 보기')); more.forEach(([k, t, f]) => nav.append(h('a', { class: 'item more', href: '#/' + k, onclick: f }, h('span', { class: 'kdot', style: { background: '#7fc4f7' } }), h('span', { class: 'it' }, t)))); }
+
+    const idx = list.indexOf(act), together = act.kind === 'live' || act.kind === 'team', locked = together && !M.isTeacher();
+    const stage = h('div', { class: 'stage', role: 'region', 'aria-label': '활동: ' + plain(act.title) });
+    const start = () => {
+      try { cleanup = act.mount(stage) || null; }
+      catch (e) { console.error(e); stage.append(h('div', { class: 'infobox' }, '활동을 불러오지 못했어요: ' + e.message)); }
+      stage.querySelectorAll('svg.stage-svg:not([aria-label])').forEach((v) => { v.setAttribute('role', 'group'); v.setAttribute('aria-label', '활동 그림: ' + plain(act.title)); });
+    };
+    const again = h('button', { class: 'btn sm act-reset', title: '이 활동을 처음 상태로 되돌리기', onclick: () => { if (cleanup) { try { cleanup(); } catch (e) { console.error(e); } cleanup = null; } M.clear(stage); start(); M.cheer('처음부터 다시 해요', 'info'); } }, '↺ 처음으로');
     const sc = act.scene;
     const scene = sc ? h('div', { class: 'scene' },
       h('div', { class: 'scene-tag' }, h('span', { class: 'scene-ic' }, (sc.icon && !/\p{Extended_Pictographic}/u.test(sc.icon) ? sc.icon : '✦')), sc.tag || '생활 속 장면'),
@@ -305,7 +339,7 @@
     const conceptOpen = LS.get('jm-concept-open', false);
     const concept = act.concept ? h('details', { class: 'concept', open: conceptOpen || null, ontoggle: (e) => LS.set('jm-concept-open', e.target.open) },
       h('summary', null, h('span', null, '개념 정리'), h('small', null, '활동을 마친 뒤 펼쳐 보세요 · 단축키 C')), h('div', { class: 'cbody', html: act.concept })) : null;
-    const plBtn = h('button', { class: 'btn sm pl-add' + (inPl(act.id) ? ' on' : ''), onclick: () => { togglePl(act.id); plBtn.classList.toggle('on', inPl(act.id)); plBtn.textContent = inPl(act.id) ? '✓ 오늘 수업에 담김' : '＋ 오늘 수업에 담기'; } }, inPl(act.id) ? '✓ 오늘 수업에 담김' : '＋ 오늘 수업에 담기');
+    const plBtn = h('button', { class: 'btn sm pl-add t-only' + (inPl(act.id) ? ' on' : ''), onclick: () => { togglePl(act.id); plBtn.classList.toggle('on', inPl(act.id)); plBtn.textContent = inPl(act.id) ? '✓ 오늘 수업에 담김' : '＋ 오늘 수업에 담기'; } }, inPl(act.id) ? '✓ 오늘 수업에 담김' : '＋ 오늘 수업에 담기');
     const gList = M.gradeUnits(u.grade), nextU = gList[gList.indexOf(u) + 1];
     const main = h('section', { class: 'main', style: { '--ac': ar.color } },
       h('div', { class: 'ahead' },
@@ -313,18 +347,42 @@
           h('span', { class: 'kbadge', style: { '--kc': M.kinds[act.kind].color } }, M.kinds[act.kind].label),
           h('span', { class: 'asec' }, u.secs[act.sec]),
           act.page ? h('span', { class: 'apg' }, '교과서 ' + act.page + '쪽') : null,
+          together ? null : again,
+          h('button', { class: 'btn sm', title: '목차와 메뉴를 숨기고 활동만 크게 보기 (Z)', onclick: () => focusMode(true) }, '집중 화면'),
           plBtn),
         h('h1', { class: 'atitle', html: act.title })),
-      scene, stage, concept,
+      scene, stage, concept, wordRow(act),
+      idx === list.length - 1 || idx === 0 ? storyBox(u) : null,
       h('div', { class: 'anav' },
         idx > 0 ? h('a', { class: 'btn', href: hrefOf(list[idx - 1].id), html: '◀ ' + list[idx - 1].title }) : h('span'),
         idx < list.length - 1 ? h('a', { class: 'btn primary', href: hrefOf(list[idx + 1].id), html: list[idx + 1].title + ' ▶' })
           : (nextU ? h('a', { class: 'btn primary', href: '#/' + nextU.id }, '다음 단원으로 ▶') : h('span'))));
     M.clear(app).append(h('div', { class: 'unit' }, nav, h('div', { class: 'nav-dim' }), main));
     renderPlBar();
-    try { cleanup = act.mount(stage) || null; }
-    catch (e) { console.error(e); stage.append(h('div', { class: 'infobox' }, '활동을 불러오지 못했어요: ' + e.message)); }
+    if (locked) stage.append(lockPane(act)); else start();
     try { M.onAct && M.onAct(act, main); } catch (e) { console.error(e); }
+  }
+
+  /* 활동 아래: 이 소단원의 용어(누르면 뜻), 단원 첫 활동과 끝 활동에는 수학 이야기 */
+  function wordRow(act) {
+    if (!M.wordsOf || !M.openWord) return null; let ws = []; try { ws = M.wordsOf(act.id) || []; } catch (e) { console.error(e); } if (!ws.length) return null;
+    return h('div', { class: 'wrow', role: 'group', 'aria-label': '이 소단원의 용어' }, h('b', null, '교과서 용어'), ws.slice(0, 14).map((w) => h('button', { class: 'wchip', onclick: () => M.openWord(w.t) }, w.t)));
+  }
+  function storyBox(u) {
+    if (!M.storyCard) return null; let c = null; try { c = M.storyCard(u.id, { head: false }); } catch (e) { console.error(e); } if (!c) return null;
+    return h('details', { class: 'concept story-d' }, h('summary', null, h('span', null, '수학 이야기와 진로'), h('small', null, '1분이면 읽어요')), h('div', { class: 'cbody' }, c));
+  }
+
+  /* 휴대폰으로 함께 하는 활동은 선생님이 연다 */
+  function lockPane(act) {
+    const snow = act.kind === 'team', on = M.learn && M.learn.on;
+    return h('div', { class: 't-lock' },
+      h('h2', null, '선생님이 여는 활동이에요'),
+      h('p', null, '선생님이 활동을 열면 화면에 QR과 코드 4자리가 나와요. 휴대폰으로 그 코드를 넣고 함께 해요.'),
+      h('div', { class: 't-lock-b' }, h('a', { class: 'btn primary lg', href: snow ? '#/play/snow' : '#/play/live' }, '코드 넣고 참가하기'),
+        M.learn && (on || !M.learn.ready) ? h('button', { class: 'btn lg', onclick: () => M.learn.open('login', 'teacher') }, '선생님 로그인') : null),
+      M.learn && M.learn.ready && !on ? h('p', { class: 't-lock-s' }, '지금은 로그인 서버에 연결할 수 없어요. 선생님은 인터넷 연결을 확인한 뒤 새로 고쳐 주세요.') : null,
+      act.concept ? h('p', { class: 't-lock-s' }, '아래 "개념 정리"는 지금도 볼 수 있어요.') : null);
   }
 
   M.route = route;

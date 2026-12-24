@@ -20,7 +20,17 @@
       else if (k === 'style' && typeof v === 'object') { for (const p in v) { if (p.startsWith('--')) el.style.setProperty(p, v[p]); else el.style[p] = v[p]; } }
       else el.setAttribute(k, v === true ? '' : v);
     }
+    if (typeof attrs.onclick === 'function' && !attrs['data-nk']) M.keyClick(el);
   }
+  /* 누를 수 있는 그림이나 칸은 키보드로도 누를 수 있게 (Tab으로 옮기고 Enter나 Space로 누르기) */
+  const NATIVE = /^(BUTTON|A|INPUT|SELECT|TEXTAREA|LABEL|SUMMARY|OPTION|SVG|DIALOG|FORM)$/i;
+  M.keyClick = (el) => {
+    if (NATIVE.test(el.tagName) || el.dataset.kc) return el; el.dataset.kc = '1';
+    if (!el.hasAttribute('tabindex')) el.setAttribute('tabindex', '0');
+    if (!el.hasAttribute('role')) el.setAttribute('role', 'button');
+    el.addEventListener('keydown', (e) => { if (e.target !== el || (e.key !== 'Enter' && e.key !== ' ')) return; e.preventDefault(); e.stopPropagation(); const r = el.getBoundingClientRect(); el.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, clientX: r.left + r.width / 2, clientY: r.top + r.height / 2 })); });
+    return el;
+  };
   function append(el, kids) {
     for (const c of kids.flat(Infinity)) {
       if (c == null || c === false) continue;
@@ -30,6 +40,18 @@
   M.h = (tag, attrs, ...kids) => { const el = document.createElement(tag); setAttrs(el, attrs, false); append(el, kids); return el; };
   const NS = 'http://www.w3.org/2000/svg';
   M.s = (tag, attrs, ...kids) => { const el = document.createElementNS(NS, tag); setAttrs(el, attrs, true); append(el, kids); return el; };
+  /* 화면을 다시 그려서 고르던 것이 사라지면, 같은 자리의 새 것으로 옮겨 준다 (키보드로 쓸 때) */
+  const FOC = 'button, a[href], input, select, textarea, summary, [tabindex]';
+  const keepFocus = () => {
+    const el = document.activeElement, root = el && el !== document.body && el.closest ? el.closest('.stage, #app') : null; if (!root) return;
+    const sig = (x) => x.tagName + '.' + (x.getAttribute('class') || '').split(/\s+/)[0], my = sig(el), lab = el.getAttribute('aria-label') || el.textContent;
+    const same = () => [...root.querySelectorAll(FOC)].filter((x) => sig(x) === my), i = same().indexOf(el);
+    setTimeout(() => { if (el.isConnected || !root.isConnected || (document.activeElement && document.activeElement !== document.body)) return; const l = same(), t = l.find((x) => (x.getAttribute('aria-label') || x.textContent) === lab) || l[Math.min(i, l.length - 1)]; if (t) t.focus({ preventScroll: true }); }, 40);
+  };
+  document.addEventListener('keydown', (e) => { if (e.key !== 'Tab') keepFocus(); }, true);
+  document.addEventListener('keyup', (e) => { if (e.key === ' ') keepFocus(); }, true);
+  /* 선생님으로 로그인했는지 (learn.js가 채운다) */
+  M.isTeacher = () => false;
   M.clear = (el) => { while (el.firstChild) el.removeChild(el.firstChild); return el; };
   M.btn = (label, onClick, cls = '') => M.h('button', { class: 'btn ' + cls, onclick: onClick, html: label });
 
@@ -220,7 +242,8 @@
     const out = M.h('b', { class: 'sv' });
     const inp = M.h('input', { type: 'range', min, max, step, value });
     const wrap = M.h('label', { class: 'slider' }, M.h('span', { class: 'sl', html: label }), inp, out);
-    const show = () => { out.innerHTML = fmt ? fmt(+inp.value) : M.minus(inp.value); };
+    inp.setAttribute('aria-label', String(label || '값').replace(/<[^>]+>/g, ''));
+    const show = () => { out.innerHTML = fmt ? fmt(+inp.value) : M.minus(inp.value); inp.setAttribute('aria-valuetext', out.textContent); };
     inp.addEventListener('input', () => {
       if (skip != null && +inp.value === skip) inp.value = +inp.value + (+step);
       show(); onInput && onInput(+inp.value);
@@ -230,17 +253,17 @@
   };
   M.stepperNum = ({ label, min, max, value, onChange }) => {
     let v = value;
-    const val = M.h('b', { class: 'snv' }, M.minus(v));
+    const val = M.h('b', { class: 'snv', 'aria-live': 'polite' }, M.minus(v)), nm = String(label || '값').replace(/<[^>]+>/g, '');
     const upd = (d) => { v = Math.max(min, Math.min(max, v + d)); val.textContent = M.minus(v); onChange && onChange(v); };
     const el = M.h('div', { class: 'stepnum' }, M.h('span', { class: 'sl', html: label }),
-      M.h('button', { class: 'btn round', onclick: () => upd(-1) }, '−'), val,
-      M.h('button', { class: 'btn round', onclick: () => upd(1) }, '+'));
+      M.h('button', { class: 'btn round', 'aria-label': nm + ' 줄이기', onclick: () => upd(-1) }, '−'), val,
+      M.h('button', { class: 'btn round', 'aria-label': nm + ' 늘리기', onclick: () => upd(1) }, '+'));
     return { el, get: () => v, set: (n) => { v = n; val.textContent = M.minus(v); } };
   };
   M.seg = (options, value, onChange) => {
-    const el = M.h('div', { class: 'seg' });
+    const el = M.h('div', { class: 'seg', role: 'group' });
     const btns = options.map((o) => {
-      const b = M.h('button', { class: 'segb' + (o.value === value ? ' on' : ''), html: o.label, onclick: () => { btns.forEach((x) => x.classList.remove('on')); b.classList.add('on'); onChange(o.value); } });
+      const b = M.h('button', { class: 'segb' + (o.value === value ? ' on' : ''), 'aria-pressed': o.value === value ? 'true' : 'false', html: o.label, onclick: () => { btns.forEach((x) => { x.classList.remove('on'); x.setAttribute('aria-pressed', 'false'); }); b.classList.add('on'); b.setAttribute('aria-pressed', 'true'); onChange(o.value); } });
       return b;
     });
     btns.forEach((b) => el.append(b));
@@ -250,7 +273,31 @@
   /* ---------- SVG 도우미 ---------- */
   M.svg = (w, h, cls = '') => M.s('svg', { viewBox: `0 0 ${w} ${h}`, class: 'stage-svg ' + cls, preserveAspectRatio: 'xMidYMid meet' });
   M.svgPt = (svg, e) => { const p = svg.createSVGPoint(); p.x = e.clientX; p.y = e.clientY; return p.matrixTransform(svg.getScreenCTM().inverse()); };
+  /* 끌기를 키보드로: 화살표 키로 움직이고(Shift는 크게), Enter나 Space로 놓는다 */
+  let kd = null;
+  const dragKeys = (svg, el, onMove, onEnd) => {
+    el.setAttribute('data-kd', '1');
+    if (!el.hasAttribute('tabindex')) el.setAttribute('tabindex', '0');
+    if (!el.hasAttribute('role')) { el.setAttribute('role', 'button'); el.setAttribute('aria-roledescription', '옮길 수 있는 것'); }
+    if (!el.hasAttribute('aria-label')) { const t = (el.textContent || '').trim(); el.setAttribute('aria-label', (t && t.length < 20 ? t + ', ' : '') + '화살표 키로 움직이고 Enter로 놓기'); }
+    const mid = (x) => { const r = x.getBoundingClientRect(), p = M.svgPt(svg, { clientX: r.left + r.width / 2, clientY: r.top + r.height / 2 }); return { x: p.x, y: p.y }; };
+    const finish = () => { if (kd && kd.moved) { kd = null; onEnd && onEnd(); } };
+    el.addEventListener('keydown', (e) => {
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      const D = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
+      if (!D) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); if (kd && kd.moved) finish(); else if (el.dataset.kc) el.dispatchEvent(new MouseEvent('click', { bubbles: true })); } return; }
+      e.preventDefault(); e.stopPropagation();
+      const all = () => [...svg.querySelectorAll('[data-kd]')], i = all().indexOf(el), now = Date.now(), c = mid(el), st = e.shiftKey ? 40 : 10;
+      const vb = svg.viewBox && svg.viewBox.baseVal && svg.viewBox.baseVal.width ? svg.viewBox.baseVal : { x: 0, y: 0, width: svg.clientWidth, height: svg.clientHeight };
+      if (!kd || kd.i !== i || now - kd.t > 1600 || Math.hypot(kd.x - c.x, kd.y - c.y) > 90) kd = { i, x: c.x, y: c.y };
+      kd.x = Math.max(vb.x, Math.min(vb.x + vb.width, kd.x + D[0] * st)); kd.y = Math.max(vb.y, Math.min(vb.y + vb.height, kd.y + D[1] * st)); kd.t = now; kd.moved = true;
+      onMove({ x: kd.x, y: kd.y }, e);
+      if (!el.isConnected && svg.isConnected) { const n = all()[i]; if (n) n.focus({ preventScroll: true }); }
+    });
+    el.addEventListener('blur', () => { if (el.isConnected) finish(); });
+  };
   M.drag = (svg, el, onMove, onEnd) => {
+    dragKeys(svg, el, onMove, onEnd);
     el.style.cursor = 'grab';
     el.style.touchAction = 'none';
     el.addEventListener('pointerdown', (e) => {
@@ -261,6 +308,20 @@
       const up = () => { el.removeEventListener('pointermove', mv); el.removeEventListener('pointerup', up); el.removeEventListener('pointercancel', up); el.style.cursor = 'grab'; onEnd && onEnd(); };
       el.addEventListener('pointermove', mv); el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
     });
+  };
+  /* 그림의 아무 곳이나 짚는 활동: 화살표 키로 십자 표시를 옮기고 Enter로 짚는다 */
+  M.keyPoint = (svg) => {
+    if (svg.dataset.kp) return; svg.dataset.kp = '1'; svg.setAttribute('tabindex', '0'); if (!svg.hasAttribute('role')) svg.setAttribute('role', 'application'); if (!svg.hasAttribute('aria-label')) svg.setAttribute('aria-label', '그림. 화살표 키로 십자 표시를 옮기고 Enter로 짚기');
+    let c = null; const vb = () => svg.viewBox.baseVal;
+    const draw = () => { let g = svg.querySelector('.kp-x'); if (g) g.remove(); if (!c) return; g = M.s('g', { class: 'kp-x', 'pointer-events': 'none', 'aria-hidden': 'true' }); [['#fff', 7], ['#d6336c', 3]].forEach(([k, w]) => g.append(M.s('path', { d: 'M' + (c.x - 18) + ',' + c.y + 'h36M' + c.x + ',' + (c.y - 18) + 'v36', stroke: k, 'stroke-width': w, fill: 'none' }))); svg.append(g); };
+    svg.addEventListener('keydown', (e) => {
+      if (e.target !== svg || e.ctrlKey || e.metaKey || e.altKey) return; const D = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key], b = vb();
+      if (D) { e.preventDefault(); e.stopPropagation(); if (!c) c = { x: b.x + b.width / 2, y: b.y + b.height / 2 }; const st = e.shiftKey ? 40 : 10; c.x = Math.max(b.x, Math.min(b.x + b.width, c.x + D[0] * st)); c.y = Math.max(b.y, Math.min(b.y + b.height, c.y + D[1] * st)); draw(); return; }
+      if (!c || (e.key !== 'Enter' && e.key !== ' ')) return; e.preventDefault(); e.stopPropagation();
+      const q = svg.createSVGPoint(); q.x = c.x; q.y = c.y; const p = q.matrixTransform(svg.getScreenCTM()), o = { bubbles: true, cancelable: true, clientX: p.x, clientY: p.y, pointerId: 1, pointerType: 'mouse', isPrimary: true, button: 0 }, t = document.elementFromPoint(p.x, p.y), el = t && svg.contains(t) ? t : svg;
+      el.dispatchEvent(new PointerEvent('pointerdown', o)); (el.isConnected ? el : svg).dispatchEvent(new PointerEvent('pointerup', o)); (el.isConnected ? el : svg).dispatchEvent(new MouseEvent('click', o)); draw(); if (document.activeElement !== svg) svg.focus({ preventScroll: true });
+    });
+    svg.addEventListener('blur', () => { const g = svg.querySelector('.kp-x'); if (g) g.remove(); });
   };
   M.arcPath = (cx, cy, r, a1, a2) => { // 화면 각도(도), a1 -> a2 반시계(수학 방향)
     let d = a2 - a1; while (d < 0) d += 360; while (d >= 360) d -= 360;
@@ -331,7 +392,7 @@
   M.row = (...kids) => M.h('div', { class: 'row' }, ...kids);
   M.col = (...kids) => M.h('div', { class: 'col' }, ...kids);
   M.panel = (title, ...kids) => M.h('div', { class: 'panel' }, title ? M.h('div', { class: 'ptitle', html: title }) : null, ...kids);
-  M.info = (html) => M.h('div', { class: 'infobox', html });
+  M.info = (html) => M.h('div', { class: 'infobox', 'aria-live': 'polite', html });
 
   /* ---------- 단계 진행(풀이 보기) ----------
      problems: [{ title, steps: [{ html, note }] , onStep(i) }]  */
@@ -362,7 +423,7 @@
     }
     const el = M.h('div', { class: 'stepper' + (side ? ' withside' : '') }, problems.length > 1 ? tabs : null,
       M.h('div', { class: 'stepmain' }, M.h('div', { class: 'stepleft' }, body, ctrl), side));
-    const keyh = (e) => { if (e.target.closest('input,select,textarea')) return; if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); next.click(); } if (e.key === 'ArrowLeft') prev.click(); };
+    const keyh = (e) => { if (e.defaultPrevented || e.ctrlKey || e.altKey || e.metaKey || e.target.closest('input,select,textarea,dialog')) return; if (e.key === ' ' && e.target.closest('button,a,summary,[tabindex]')) return; if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); next.click(); } if (e.key === 'ArrowLeft') prev.click(); };
     document.addEventListener('keydown', keyh);
     render();
     return { el, side, cleanup: () => document.removeEventListener('keydown', keyh) };
@@ -399,6 +460,7 @@
       if (st.solved) live.bcast({ t: 'rev', id: qid, a: q.a });
     };
     const startLive = () => {
+      if (!live && !M.isTeacher()) return;
       if (live) { live.close(); live = null; M.clear(livePane); render(); return; }
       if (!M.live) return;
       live = M.live.host({ app: 'poll', el: root, welcome: () => ({ title: '퀴즈', q: qid ? { id: qid, kind: 'choice', n: qs[i].choices.length, html: qs[i].q, choices: qs[i].choices, top: '문제 ' + (i + 1) + ' / ' + qs.length } : null, rev: state[i].solved ? { id: qid, a: qs[i].a } : null }),
@@ -424,13 +486,13 @@
           if (st.first === null) st.first = k === q.a;
           if (k === q.a) { st.solved = true; M.cheer('정답!'); if (live) live.bcast({ t: 'rev', id: qid, a: q.a }); tell(q, st); } else { M.cheer('다시 생각해 봐요', 'bad'); }
           render();
-        } }, M.h('span', { class: 'qk' }, '①②③④⑤⑥'[k]), M.h('span', { html: c }), live && (st.solved || ans.size) ? M.h('em', { class: 'qcnt' }, st.solved ? cnt[k] + '명' : '') : null);
+        } }, M.h('span', { class: 'qk' }, '①②③④⑤⑥'[k]), M.h('span', { html: c }), cls ? M.h('span', { class: 'sr-only' }, / right/.test(cls) ? ' (정답)' : ' (오답)') : null, live && (st.solved || ans.size) ? M.h('em', { class: 'qcnt' }, st.solved ? cnt[k] + '명' : '') : null);
         ch.append(b);
       });
       box.append(ch);
       if (st.solved && q.ex) box.append(M.h('div', { class: 'qex', html: '<b>풀이</b> ' + q.ex }));
       M.clear(dots);
-      qs.forEach((_, k) => dots.append(M.h('button', { class: 'qd' + (k === i ? ' on' : '') + (state[k].solved ? ' ok' : ''), onclick: () => { i = k; render(); sendQ(); } }, k + 1)));
+      qs.forEach((_, k) => dots.append(M.h('button', { class: 'qd' + (k === i ? ' on' : '') + (state[k].solved ? ' ok' : ''), 'aria-label': (k + 1) + '번 문제' + (state[k].solved ? ', 풀었음' : ''), 'aria-current': k === i ? 'true' : null, onclick: () => { i = k; render(); sendQ(); } }, k + 1)));
       M.clear(foot).append(
         M.btn('◀ 이전', () => { if (i > 0) { i--; render(); sendQ(); } }, 'ghost'),
         M.btn('정답 보기', () => { if (st.solved) return; st.solved = true; if (st.first === null) st.first = false; if (live) live.bcast({ t: 'rev', id: qid, a: q.a }); tell(q, st); render(); }, 'ghost'),
@@ -439,7 +501,7 @@
       M.clear(tools).append(
         qs.length < qs0.length ? M.btn('전체 문제 풀기', () => { qs = qs0.slice(); state = qs.map(() => ({ picked: [], solved: false, first: null })); i = 0; render(); sendQ(); }, 'sm') : wr.length ? M.btn('틀린 문제만 풀기 (' + wr.length + ')', () => { onlyWrong(wr); render(); sendQ(); }, 'sm') : null,
         M.btn('문제·보기 섞기', shuffleAll, 'sm ghost'),
-        M.live ? M.btn(live ? '휴대폰 답 받기 끄기' : '휴대폰으로 답 받기', startLive, 'sm' + (live ? ' on' : ' ghost')) : null);
+        M.live ? M.btn(live ? '휴대폰 답 받기 끄기' : '휴대폰으로 답 받기', startLive, 'sm' + (live ? ' on' : ' ghost') + ' t-only') : null);
     }
     /* '내 학습'에서 틀린 문제 다시 풀기를 눌러 온 경우 */
     try { const w = sessionStorage.getItem('jm-wrong'); if (w && location.hash.endsWith('/' + w)) { sessionStorage.removeItem('jm-wrong'); const r = M.learn && M.learn.prog[w]; const ks = r && r.q ? r.q.w : []; if (ks.length) onlyWrong(ks); } } catch (e) {}
@@ -452,7 +514,7 @@
   M.sortGame = ({ items, bins, rounds = items.length, prompt = '' }) => {
     let list = M.shuffle(items).slice(0, rounds), i = 0, ok = 0, streak = 0, answered = false;
     const card = M.h('div', { class: 'bigcard' });
-    const fb = M.h('div', { class: 'fb' });
+    const fb = M.h('div', { class: 'fb', 'aria-live': 'polite' });
     const binsEl = M.h('div', { class: 'bins' });
     const stat = M.h('div', { class: 'gstat' });
     const nextB = M.btn('다음 ▶', () => { i++; render(); }, 'primary');

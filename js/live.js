@@ -40,7 +40,7 @@
   M.live = {};
   M.live.link = (code) => siteBase() + '#/play/live/' + code;
   M.live.host = (opt) => {
-    const app = opt.app, LSK = 'jm-live-room';
+    const app = opt.app, LSK = 'jm-live-room', act = (location.hash.split('/')[2] || '').slice(0, 12);
     let code = null, alive = true;
     const relays = [], clients = new Map(), panels = new Set();
     try { const s = JSON.parse(localStorage.getItem(LSK) || 'null'); if (s && Date.now() - s.t < 3 * 3600e3 && /^\d{4}$/.test(s.code)) code = s.code; } catch (e) {}
@@ -69,7 +69,7 @@
     }
     const send = (cid, m) => { const c = clients.get(cid); pub(base() + '/d/' + cid, m, c ? c.br : -1); };
     const bcast = (m) => pub(base() + '/b', m);
-    const welcome = (c) => send(c.cid, Object.assign({ t: 'app', app, code }, opt.welcome ? opt.welcome(c) : {}));
+    const welcome = (c) => send(c.cid, Object.assign({ t: 'app', app, code, act }, opt.welcome ? opt.welcome(c) : {}));
     function onMsg(m) {
       if (!alive || !m || typeof m !== 'object' || typeof m.cid !== 'string') return;
       const cid = m.cid.slice(0, 24);
@@ -241,7 +241,7 @@
         const A = M.liveApps[m.app];
         if (!A) { setMsg('이 활동은 아직 지원하지 않아요. 페이지를 새로 고쳐 주세요.', true); return; }
         joinBox.hidden = true; game.hidden = false;
-        curApp = m.app;
+        curApp = m.app; if (M.onLiveJoin && typeof m.act === 'string') M.onLiveJoin(m.act);
         setTop((nameIn.value.trim() || '이름 없음') + ' · ' + (m.title || A.title || '참여 중'));
         M.clear(body);
         view = A.client(body, { send: sendRaw, name: nameIn.value.trim(), cid, vib: (p) => { try { navigator.vibrate && navigator.vibrate(p); } catch (e) {} } }, m) || {};

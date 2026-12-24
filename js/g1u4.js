@@ -167,7 +167,7 @@
       const reg = [[300, 30, 1], [30, 30, 2], [30, 300, 3], [300, 300, 4]];
       base.append(s('rect', { x: 0, y: 0, width: 600, height: 600, fill: '#cfe8f9' }));
       const LC = ['', '#c9e7fb', '#cfe2f6', '#cfecd9', '#e3d8f7'];
-      const areas = reg.map(([rx, ry, n]) => { const r = s('rect', { x: rx, y: ry, width: 270, height: 270, fill: D.face(LC[n]), class: 'm4-area' }); r.addEventListener('click', () => mode && answer(n)); base.append(r); return r; });
+      const areas = reg.map(([rx, ry, n]) => { const r = s('rect', { x: rx, y: ry, width: 270, height: 270, fill: D.face(LC[n]), class: 'm4-area' }); M.keyClick(r).addEventListener('click', () => mode && answer(n)); base.append(r); return r; });
       [[500, 122, 1], [100, 122, 2], [100, 474, 3], [500, 474, 4]].forEach(([a, b, n]) => base.append(house(a, b, QC[n], 1.05), house(a + (n === 1 || n === 4 ? -72 : 72), b + 12, QC[n], .72)));
       const pl = graph(svg, 30, 30, 540, 540, { xmin: -6, xmax: 6, ymin: -6, ymax: 6 }); pl.root.style.pointerEvents = 'none';
       const lab = s('g'), sh = s('g'), dr = s('g', { style: { pointerEvents: 'auto' } }); pl.top.append(lab, sh, dr);

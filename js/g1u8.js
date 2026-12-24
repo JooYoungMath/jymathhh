@@ -301,7 +301,7 @@
       }, 'primary');
       function draw(keep) {
         const c = counts(), n = c.length; M.clear(bars); M.clear(top);
-        c.forEach((v, i) => { const x = X(20 + i * z), w = z * 10.1; const b = bar(bars, x, Y(v), w, 384, i === sel ? '#f0b63c' : '#8fc3a4', 5); if (b) { b.style.cursor = 'pointer'; b.addEventListener('click', () => { sel = sel === i ? -1 : i; draw(true); }); } });
+        c.forEach((v, i) => { const x = X(20 + i * z), w = z * 10.1; const b = bar(bars, x, Y(v), w, 384, i === sel ? '#f0b63c' : '#8fc3a4', 5); if (b) { b.style.cursor = 'pointer'; M.keyClick(b).addEventListener('click', () => { sel = sel === i ? -1 : i; draw(true); }); } });
         for (let i = 0; i <= n; i++) { const e = 20 + i * z; line(top, X(e), 384, X(e), 390, '#1f395b', 2); if (z > 2 || i % 2 === 0) T(top, X(e), 408, e, { sz: 16 }); }
         const seen = {}; D.forEach((v, i) => { const k = Math.floor((v - 20) / z), lv = seen[k] = (seen[k] || 0) + 1; nd[i].style.transform = 'translate(' + X(20 + (k + .5) * z) + 'px,' + (Y(lv) + 9.1) + 'px)'; nd[i].style.opacity = step ? .28 : 1; });
         if (step) {

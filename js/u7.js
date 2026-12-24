@@ -292,7 +292,7 @@
         order.forEach(([v, i]) => { let lv = 0; while (placed.some(([pv, pl]) => pl === lv && Math.abs(pv - v) * SC < 17)) lv++; placed.push([v, lv]); res[i] = [X(v), DOTB - lv * 19]; });
         return res;
       };
-      svg.addEventListener('pointerdown', (e) => {
+      M.keyPoint(svg); svg.addEventListener('pointerdown', (e) => {
         const p = M.svgPt(svg, e); const ps = pos();
         let best = -1, bd = 20;
         ps.forEach(([x, y], i) => { if (i >= data.length) return; const d = Math.hypot(x - p.x, y - p.y); if (d < bd) { bd = d; best = i; } });
@@ -384,7 +384,7 @@
       const ix = (px) => ds().x[0] + (px - L) / (PW - L - Rr) * (ds().x[1] - ds().x[0]);
       const iy = (py) => ds().y[0] + (PH - B - py) / (PH - B - T) * (ds().y[1] - ds().y[0]);
       let hint = null;
-      svg.addEventListener('pointerdown', (e) => {
+      M.keyPoint(svg); svg.addEventListener('pointerdown', (e) => {
         const D = ds(); if (idx >= D.d.length) return;
         const p = M.svgPt(svg, e), vx = ix(p.x), vy = iy(p.y);
         const [tx, ty] = D.d[idx];

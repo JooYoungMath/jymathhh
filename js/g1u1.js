@@ -279,7 +279,7 @@
           if (t === sel) g.append(s('rect', { x: t.x - w / 2 - 8, y: y - 15, width: w + 26, height: 67, rx: 12, fill: '#fff3c4', stroke: '#e09a1a', 'stroke-width': 4 }));
           g.append(D3.box(t.x - w / 2, y, w, 44, 11, t.k ? '#a9b5bf' : pr ? pc(t.v) : '#a9743d'), s('rect', { x: t.x - w / 2 + 4, y: y + 4, width: w - 8, height: 12, rx: 4, fill: '#fff', opacity: .25 }));
           T(g, t.x, y + 32, t.v, { sz: 27, c: t.k ? '#f8fbfd' : '#fff', w: 900 });
-          if (!t.k) g.addEventListener('click', () => { if (pr) { msg.innerHTML = `${t.v}${J(t.v, '은', '는')} 소수라서 더 쪼갤 수 없어요.`; return; } sel = t; msg.innerHTML = `${t.v} 블록을 골랐어요. 쪼개는 방법을 골라요.`; draw(); });
+          if (!t.k) M.keyClick(g).addEventListener('click', () => { if (pr) { msg.innerHTML = `${t.v}${J(t.v, '은', '는')} 소수라서 더 쪼갤 수 없어요.`; return; } sel = t; msg.innerHTML = `${t.v} 블록을 골랐어요. 쪼개는 방법을 골라요.`; draw(); });
           lay.append(g); (t.k || []).forEach(node);
         })(root);
         /* 소수 블록 상자 */

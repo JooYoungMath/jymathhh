@@ -243,12 +243,12 @@
         for (let i = 0; i < k; i++) {
           const x = x0 + i * 164, cur = i === seat.length;
           svg.append(M.d3.box(x - 60, 158, 110, 30, 18, cur ? '#e0a52c' : '#a9753e')); T(svg, x - 5, 180, seatName(i), { sz: 18, c: '#fff' });
-          if (seat[i] != null) { const g = kid(x + 4, 94, 1, KIDS[seat[i]][2], KIDS[seat[i]][0]); g.style.cursor = 'pointer'; g.addEventListener('click', () => { if (seat.length === k) seat = seat.slice(0, i); else seat = seat.slice(0, i); draw(); }); svg.append(g); }
+          if (seat[i] != null) { const g = kid(x + 4, 94, 1, KIDS[seat[i]][2], KIDS[seat[i]][0]); g.style.cursor = 'pointer'; M.keyClick(g).addEventListener('click', () => { if (seat.length === k) seat = seat.slice(0, i); else seat = seat.slice(0, i); draw(); }); svg.append(g); }
           else { svg.append(s('rect', { x: x - 34, y: 50, width: 76, height: 98, rx: 30, fill: cur ? '#eef8fe' : '#ffffff', opacity: .8, stroke: cur ? '#c98a1e' : '#a9b6bc', 'stroke-width': 3, 'stroke-dasharray': '8 6' })); T(svg, x + 4, 108, '?', { sz: 30, c: cur ? '#c98a1e' : '#a9b6bc' }); }
           if (i <= seat.length && (i < seat.length || seat.length < k)) T(svg, x + 2, 24, '올 수 있는 사람 ' + (n - i) + '명', { sz: 16.5, c: '#8a4a12' });
         }
         T(svg, 20, 226, seat.length < k ? '누구를 ' + (mode === 'pair' ? '대표로 뽑을까요?' : seatName(seat.length) + (mode === 'line' ? '에 세울까요?' : '으로 뽑을까요?')) : '자리가 다 찼어요. 다음 경우를 만들어 봐요.', { a: 'start', sz: 20 });
-        left.forEach((i, j) => { const g = kid(90 + j * 140, 306, 1.05, KIDS[i][2], KIDS[i][0]); g.style.cursor = 'pointer'; g.addEventListener('click', () => put(i)); g.setAttribute('role', 'button'); g.setAttribute('aria-label', KIDS[i][0]); svg.append(g); });
+        left.forEach((i, j) => { const g = kid(90 + j * 140, 306, 1.05, KIDS[i][2], KIDS[i][0]); g.style.cursor = 'pointer'; M.keyClick(g).addEventListener('click', () => put(i)); g.setAttribute('role', 'button'); g.setAttribute('aria-label', KIDS[i][0]); svg.append(g); });
         /* 찾은 경우 */
         M.clear(list); found.forEach((c) => list.append(h('span', { class: 'g8-ord' + (c === last ? ' new' : '') }, [...c].map((d) => h('span', { class: 'g8-ball', style: { '--c': KIDS[d][2] } }, KIDS[d][1])))));
         stat.innerHTML = '찾은 경우 <b>' + found.length + '</b>가지' + (showRule ? '<br>' + rule() : '');
