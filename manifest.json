@@ -1,7 +1,7 @@
 {
   "name": "주영쌤, 매쓰 주세요",
   "short_name": "매쓰 주세요",
-  "description": "중학교 수학 3 수업용 활동 모음",
+  "description": "중학교 수학 1, 2, 3 수업용 활동 모음",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
