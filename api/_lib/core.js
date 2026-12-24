@@ -1,4 +1,4 @@
-/* 학생 계정과 학습 기록 서버의 알맹이. 데이터베이스(query)를 밖에서 받아서 쓰므로 시험하기 쉽다.
+/* 학생, 선생님 계정과 학습 기록 서버의 알맹이. 데이터베이스(query)를 밖에서 받아서 쓰므로 시험하기 쉽다.
    모으는 것: 아이디, 별명, 학년, 학습 기록. 이름, 이메일, 전화번호는 받지 않는다.
    비밀번호와 복구 코드는 되돌릴 수 없는 값(해시)으로만 저장한다. */
 import { randomBytes, scrypt as scryptCb, timingSafeEqual, createHash } from 'node:crypto';
@@ -24,6 +24,8 @@ async function checkPw(pw, stored) {
 const DUMMY = '00000000000000000000000000000000:' + '00'.repeat(32);
 const RC = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'; /* 헷갈리는 0, O, 1, I, L은 뺐다 */
 function newCode() { let o = ''; while (o.length < 12) for (const b of randomBytes(24)) if (b < 248 && o.length < 12) o += RC[b % 31]; return o.slice(0, 4) + '-' + o.slice(4, 8) + '-' + o.slice(8); }
+/* 선생님 코드: 진짜 코드는 선생님만 알고, 서버에는 알아볼 수 없게 바꾼 값(환경 변수 TEACHER_CODE_HASH)만 있다 */
+export const teacherHash = (c) => sha('tc:' + String(c).toUpperCase().replace(/[^A-Z0-9]/g, ''));
 const codeHash = (c) => sha('rc:' + String(c).toUpperCase().replace(/[^A-Z0-9]/g, ''));
 
 /* ---------- 입력 확인 ---------- */
@@ -70,6 +72,7 @@ export function mergeRec(act, a, b) {
 /* ---------- 표 만들기 ---------- */
 export const SCHEMA = [
   `create table if not exists jm_users (id serial primary key, uid text not null unique, nick text not null, grade int, pw text not null, rc text not null, created timestamptz not null default now(), seen timestamptz not null default now())`,
+  `alter table jm_users add column if not exists role text not null default 'student'`,
   `create table if not exists jm_sess (th text primary key, user_id int not null references jm_users(id) on delete cascade, keep boolean not null default false, exp timestamptz not null)`,
   `create index if not exists jm_sess_user on jm_sess (user_id)`,
   `create table if not exists jm_prog (user_id int not null references jm_users(id) on delete cascade, act text not null, d jsonb not null, ver int not null default 1, at timestamptz not null default now(), primary key (user_id, act))`,
@@ -88,7 +91,13 @@ export function makeApi(query, opt = {}) {
   const slow = () => new ApiError(429, 'slow', '너무 여러 번 시도했어요. 10분쯤 뒤에 다시 해 주세요.');
   const tidy = async () => { await rows(`delete from jm_sess where exp < now()`); await rows(`delete from jm_rate where exp < now()`); await rows(`delete from jm_users where seen < now() - interval '1 year'`); };
 
-  const pub = (u) => ({ id: u.uid, nick: u.nick, grade: u.grade });
+  const pub = (u) => ({ id: u.uid, nick: u.nick, grade: u.grade, role: u.role === 'teacher' ? 'teacher' : 'student' });
+  /* 선생님 코드 확인. 한 곳에서 10분에 8번, 모두 합쳐 한 시간에 60번 틀리면 잠깐 막는다 */
+  const checkTeacher = async (ctx, code) => {
+    const want = str(opt.teacher); if (!/^[0-9a-f]{64}$/.test(want)) throw new ApiError(503, 'noteacher', '아직 선생님 계정을 만들 수 없어요.');
+    const kIp = rk('t', ctx.ip), kAll = rk('t', 'all'), n = await peek([kIp, kAll]); if ((n[kIp] || 0) >= 8 || (n[kAll] || 0) >= 60) throw slow();
+    if (!timingSafeEqual(Buffer.from(want), Buffer.from(teacherHash(str(code).slice(0, 60))))) { await hit(kIp, 600); await hit(kAll, 3600); throw new ApiError(400, 'tcode', '선생님 코드가 맞지 않아요.'); }
+  };
   const openSess = async (userId, keep) => { const tk = randomBytes(32).toString('base64url'), sec = keep ? KEEP_SEC : SHORT_SEC; await rows(`insert into jm_sess (th, user_id, keep, exp) values ($1, $2, $3, now() + make_interval(secs => $4))`, [sha(tk), userId, !!keep, sec]); return { token: tk, maxAge: keep ? KEEP_SEC : null }; };
   const who = async (token) => { if (!token || token.length > 100) return null; return (await rows(`select u.*, s.keep from jm_sess s join jm_users u on u.id = s.user_id where s.th = $1 and s.exp > now()`, [sha(token)]))[0] || null; };
   const need = async (ctx) => { const u = await who(ctx.token); if (!u) throw new ApiError(401, 'login', '로그인이 필요해요.'); return u; };
@@ -115,8 +124,9 @@ export function makeApi(query, opt = {}) {
       if (b.agree !== true) throw bad('안내를 읽고 확인란에 표시해 주세요.', 'agree');
       const id = cleanId(b.id), pw = cleanPw(b.pw, id), nick = cleanNick(b.nick);
       const kIp = rk('s', ctx.ip); if (((await peek([kIp]))[kIp] || 0) >= 150) throw slow();
+      const role = b.role === 'teacher' ? 'teacher' : 'student'; if (role === 'teacher') await checkTeacher(ctx, b.tcode);
       const code = newCode();
-      const u = (await rows(`insert into jm_users (uid, nick, grade, pw, rc) values ($1, $2, $3, $4, $5) on conflict (uid) do nothing returning *`, [id, nick, cleanGrade(b.grade), await hashPw(pw), codeHash(code)]))[0];
+      const u = (await rows(`insert into jm_users (uid, nick, grade, pw, rc, role) values ($1, $2, $3, $4, $5, $6) on conflict (uid) do nothing returning *`, [id, nick, role === 'teacher' ? null : cleanGrade(b.grade), await hashPw(pw), codeHash(code), role]))[0];
       if (!u) throw new ApiError(409, 'taken', '이미 쓰고 있는 아이디예요. 다른 아이디로 정해 주세요.');
       await hit(kIp, 3600);
       return { user: pub(u), keep: !!b.keep, code, prog: {}, set: await openSess(u.id, b.keep) };
@@ -152,6 +162,10 @@ export function makeApi(query, opt = {}) {
       return { prog: out };
     },
     async profile(b, ctx) { const u = await need(ctx); const r = (await rows(`update jm_users set nick = $2, grade = $3 where id = $1 returning *`, [u.id, cleanNick(b.nick), cleanGrade(b.grade)]))[0]; return { user: pub(r) }; },
+    async teacher(b, ctx) { /* 이미 만든 계정을 선생님 계정으로 바꾸기 */
+      const u = await need(ctx); await checkTeacher(ctx, b.tcode);
+      const r = (await rows(`update jm_users set role = 'teacher' where id = $1 returning *`, [u.id]))[0]; return { user: pub(r) };
+    },
     async password(b, ctx) {
       const u = await need(ctx); if (!await guard(ctx, u.uid, () => checkPw(str(b.old).slice(0, 200), u.pw))) throw new ApiError(400, 'wrong', '지금 비밀번호가 맞지 않아요.');
       const pw = cleanPw(b.pw, u.uid); await rows(`update jm_users set pw = $2 where id = $1`, [u.id, await hashPw(pw)]); await rows(`delete from jm_sess where user_id = $1`, [u.id]);
