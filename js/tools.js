@@ -3,7 +3,7 @@
   const { h } = M;
   const LS = { get: (k, d) => { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } }, set: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} } };
   const plain = (x) => String(x || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
-  const SITE = 'https://jymathhh.vercel.app/';
+  const SITE = 'https://jymath.site/';
   const siteBase = () => (location.protocol.startsWith('http') ? location.origin + '/' : SITE);
   M.isSolo = () => { try { return sessionStorage.getItem('jm-solo') === '1'; } catch (e) { return false; } };
 

@@ -4,11 +4,11 @@
 (function () {
   const { h } = M;
   const TOP = 'jymathhh/live1/';
-  const SITE = 'https://jymathhh.vercel.app/';
+  const SITE = 'https://jymath.site/';
   const LSN = 'jm-live-name';
   const brokers = () => M.BROKERS || ['wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt', 'wss://test.mosquitto.org:8081/mqtt'];
   const siteBase = () => (location.protocol.startsWith('http') ? location.origin + '/' : SITE);
-  const shortUrl = () => (location.protocol.startsWith('http') ? location.host + '/live' : 'jymathhh.vercel.app/live');
+  const shortUrl = () => (location.protocol.startsWith('http') ? location.host + '/live' : 'jymath.site/live');
 
   /* 중계 서버로 들어온 글은 허용한 태그(수식 표기용)만 남긴다 */
   const OKTAG = /^(SPAN|SUP|SUB|B|I|EM|STRONG|BR|SMALL)$/;
