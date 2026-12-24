@@ -185,7 +185,7 @@
 
   /* ================= 21. 활동 찾기 ================= */
   function searchBox(o = {}) {
-    const inp = h('input', { class: 'sr-in', type: 'search', placeholder: M.grade === 2 ? '찾을 낱말: 예) 순환소수, 기울기, 외심, 확률' : '찾을 낱말: 예) 포물선, 상자그림, 유리화, 접선', 'aria-label': '활동 찾기' });
+    const inp = h('input', { class: 'sr-in', type: 'search', placeholder: M.grade === 1 ? '찾을 낱말: 예) 소인수분해, 좌표, 작도, 히스토그램' : M.grade === 2 ? '찾을 낱말: 예) 순환소수, 기울기, 외심, 확률' : '찾을 낱말: 예) 포물선, 상자그림, 유리화, 접선', 'aria-label': '활동 찾기' });
     let kind = '', allG = false;
     const chips = h('div', { class: 'sr-kinds' });
     const out = h('div', { class: 'sr-out' });

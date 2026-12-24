@@ -129,6 +129,7 @@
     const gm = /^g(\d)$/.exec(parts[0] || '');
     if (gm) { M.setGrade(gm[1]); return home(); }
     if (parts[0] === 'tool' && M.toolPages && M.toolPages[parts[1]]) return toolPage(parts[1]);
+    if (parts.length === 1 && M.pages && M.pages[parts[0]]) return toolPage(parts[0], M.pages[parts[0]]);
     if (!parts.length) return home();
     const u = M.units.find((x) => x.id === parts[0]);
     if (!u) return home();
@@ -150,16 +151,16 @@
   }
 
   /* ---------- 수업 도구 페이지 ---------- */
-  function toolPage(name) {
-    const tp = M.toolPages[name];
+  function toolPage(name, page) {
+    const tp = page || M.toolPages[name];
     curAct = null; renderPlBar(); fx.mode('unit');
     document.body.classList.remove('in-unit');
     document.title = tp.title + ' | 주영쌤, 매쓰 주세요';
     crumbs.innerHTML = '';
-    crumbs.append(h('a', { href: '#/' }, '홈'), h('span', { class: 'sep' }, '›'), h('span', null, '수업 도구'), h('span', { class: 'sep' }, '›'), h('b', null, tp.title));
+    crumbs.append(h('a', { href: '#/' }, '홈'), h('span', { class: 'sep' }, '›'), page ? null : h('span', null, '수업 도구'), page ? null : h('span', { class: 'sep' }, '›'), h('b', null, tp.title));
     const stage = h('div', { class: 'stage' });
     M.clear(app).append(h('div', { class: 'toolwrap' }, h('section', { class: 'main', style: { '--ac': '#b9a3f5' } },
-      h('div', { class: 'ahead tp-head' }, h('div', { class: 'ameta' }, h('span', { class: 'kbadge', style: { '--kc': '#b9a3f5' } }, '수업 도구'), tp.byGrade ? M.gradeSeg(() => route()) : null), h('h1', { class: 'atitle' }, tp.title), tp.desc ? h('p', { class: 'tp-desc' }, typeof tp.desc === 'function' ? tp.desc() : tp.desc) : null),
+      h('div', { class: 'ahead tp-head' }, h('div', { class: 'ameta' }, h('span', { class: 'kbadge', style: { '--kc': page ? '#f0c46a' : '#b9a3f5' } }, page ? '학생' : '수업 도구'), tp.byGrade ? M.gradeSeg(() => route()) : null), h('h1', { class: 'atitle' }, tp.title), tp.desc ? h('p', { class: 'tp-desc' }, typeof tp.desc === 'function' ? tp.desc() : tp.desc) : null),
       stage)));
     try { cleanup = tp.mount(stage) || null; } catch (e) { console.error(e); stage.append(h('div', { class: 'infobox' }, '도구를 불러오지 못했어요: ' + e.message)); }
   }
@@ -228,6 +229,7 @@
                 h('button', { class: 'plus' + (inPl(a.id) ? ' on' : ''), title: inPl(a.id) ? '오늘 수업에서 빼기' : '오늘 수업에 담기', onclick: () => { togglePl(a.id); drawPlBox(); drawCards(); } }, inPl(a.id) ? '✓ ' + (pl.indexOf(a.id) + 1) : '＋')))) : null);
           }))));
       });
+      M.onList && M.onList();
     };
     drawPlBox(); drawCards();
     M.clear(app).append(
@@ -273,7 +275,8 @@
         h('h2', { class: 'sec-title' }, '오늘은 어떤 매쓰가 필요한가요?'),
         h('div', { class: 'ornament' }, '✦')),
       cardsWrap,
-      h('footer', { class: 'foot' }, '미래엔 중학교 수학 2, 수학 3 교과서의 단원 순서를 따라 만든 수업 보조 자료입니다. 활동 설명과 문제는 새로 만들었어요.', h('br'), '단축키  F 전체 화면 · C 개념 정리 · P 판서 펜 · S 점수판 · / 활동 찾기 · ←/→ 풀이 단계 · PageDown/PageUp 오늘 수업 다음/이전 활동'));
+      h('footer', { class: 'foot' }, '미래엔 중학교 수학 1, 수학 2, 수학 3 교과서의 단원 순서를 따라 만든 수업 보조 자료입니다. 활동 설명과 문제는 새로 만들었어요.', h('br'), '단축키  F 전체 화면 · C 개념 정리 · P 판서 펜 · S 점수판 · / 활동 찾기 · ←/→ 풀이 단계 · PageDown/PageUp 오늘 수업 다음/이전 활동', h('br'), h('a', { href: '#/privacy', class: 'foot-a' }, '학습 기록과 개인정보 안내')));
+    M.onList && M.onList();
   }
 
   /* ---------- 단원 페이지 ---------- */
@@ -329,6 +332,7 @@
     try { M.onAct && M.onAct(act, main); } catch (e) { console.error(e); }
   }
 
+  M.route = route;
   window.addEventListener('hashchange', route);
   route();
 

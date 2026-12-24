@@ -371,6 +371,9 @@
   /* ---------- 객관식 퀴즈(수업용) ----------
      qs: [{ q, choices: [html], a: index, ex: 해설 html, fig: html }] */
   M.quiz = (qs0, opts = {}) => {
+    qs0 = qs0.map((q, k) => Object.assign({}, q, { _k: k }));
+    /* 로그인한 학생: 푼 결과를 learn.js에 알린다. first = 한 번에 맞혔는지 */
+    const tell = (q, st) => { if (!M.onQuiz) return; M.onQuiz({ n: qs0.length, k: q._k, first: st.first === true, done: state.every((s) => s.solved), part: qs.length < qs0.length, score: state.filter((s) => s.first === true).length }); };
     let qs = qs0.slice(), i = 0, state = qs.map(() => ({ picked: [], solved: false, first: null }));
     const head = M.h('div', { class: 'qhead' });
     const box = M.h('div', { class: 'qbox' });
@@ -387,6 +390,8 @@
       qs = M.shuffle(qs0).map((q) => { const idx = M.shuffle(q.choices.map((_, k) => k)); return Object.assign({}, q, { choices: idx.map((k) => q.choices[k]), a: idx.indexOf(q.a) }); });
       state = qs.map(() => ({ picked: [], solved: false, first: null })); i = 0; render(); sendQ(); M.cheer('문제와 보기를 섞었어요', 'info');
     };
+    /* 지난번에 틀린 문제만 */
+    const onlyWrong = (ks) => { qs = qs0.filter((q) => ks.includes(q._k)); state = qs.map(() => ({ picked: [], solved: false, first: null })); i = 0; };
     const sendQ = () => {
       if (!live) return; ans.clear(); const q = qs[i], st = state[i];
       qid = 'q' + Date.now().toString(36) + i;
@@ -417,7 +422,7 @@
           if (st.solved) return;
           st.picked.push(k);
           if (st.first === null) st.first = k === q.a;
-          if (k === q.a) { st.solved = true; M.cheer('정답!'); if (live) live.bcast({ t: 'rev', id: qid, a: q.a }); } else { M.cheer('다시 생각해 봐요', 'bad'); }
+          if (k === q.a) { st.solved = true; M.cheer('정답!'); if (live) live.bcast({ t: 'rev', id: qid, a: q.a }); tell(q, st); } else { M.cheer('다시 생각해 봐요', 'bad'); }
           render();
         } }, M.h('span', { class: 'qk' }, '①②③④⑤⑥'[k]), M.h('span', { html: c }), live && (st.solved || ans.size) ? M.h('em', { class: 'qcnt' }, st.solved ? cnt[k] + '명' : '') : null);
         ch.append(b);
@@ -428,13 +433,17 @@
       qs.forEach((_, k) => dots.append(M.h('button', { class: 'qd' + (k === i ? ' on' : '') + (state[k].solved ? ' ok' : ''), onclick: () => { i = k; render(); sendQ(); } }, k + 1)));
       M.clear(foot).append(
         M.btn('◀ 이전', () => { if (i > 0) { i--; render(); sendQ(); } }, 'ghost'),
-        M.btn('정답 보기', () => { st.solved = true; if (st.first === null) st.first = false; if (live) live.bcast({ t: 'rev', id: qid, a: q.a }); render(); }, 'ghost'),
+        M.btn('정답 보기', () => { if (st.solved) return; st.solved = true; if (st.first === null) st.first = false; if (live) live.bcast({ t: 'rev', id: qid, a: q.a }); tell(q, st); render(); }, 'ghost'),
         M.btn('다음 ▶', () => { if (i < qs.length - 1) { i++; render(); sendQ(); } }, 'primary'));
+      const wr = M.learn && M.learn.wrong ? M.learn.wrong() : [];
       M.clear(tools).append(
+        qs.length < qs0.length ? M.btn('전체 문제 풀기', () => { qs = qs0.slice(); state = qs.map(() => ({ picked: [], solved: false, first: null })); i = 0; render(); sendQ(); }, 'sm') : wr.length ? M.btn('틀린 문제만 풀기 (' + wr.length + ')', () => { onlyWrong(wr); render(); sendQ(); }, 'sm') : null,
         M.btn('문제·보기 섞기', shuffleAll, 'sm ghost'),
         M.live ? M.btn(live ? '휴대폰 답 받기 끄기' : '휴대폰으로 답 받기', startLive, 'sm' + (live ? ' on' : ' ghost')) : null,
         M.btn('결과 기록', () => { const t = document.querySelector('.atitle'); M.rec && M.rec.add({ type: '퀴즈', title: t ? t.textContent : '퀴즈', summary: `한 번에 맞힌 문제 ${state.filter((s) => s.first === true).length} / ${qs.length}` }); M.cheer('기록했어요', 'info'); }, 'sm ghost'));
     }
+    /* '내 학습'에서 틀린 문제 다시 풀기를 눌러 온 경우 */
+    try { const w = sessionStorage.getItem('jm-wrong'); if (w && location.hash.endsWith('/' + w)) { sessionStorage.removeItem('jm-wrong'); const r = M.learn && M.learn.prog[w]; const ks = r && r.q ? r.q.w : []; if (ks.length) onlyWrong(ks); } } catch (e) {}
     render();
     root.append(tools, livePane, head, box, foot, dots);
     return root;
