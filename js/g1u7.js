@@ -61,13 +61,14 @@
   const loft = (bot, zb, top, zt, c, o = {}) => { const n = bot.length, v = bot.map((p) => [p[0], p[1], zb]); const f = [{ v: bot.map((_, i) => i), c: o.cb }]; if (top.length === 1) { v.push([top[0][0], top[0][1], zt]); for (let i = 0; i < n; i++) f.push({ v: [i, (i + 1) % n, n] }); } else { top.forEach((p) => v.push([p[0], p[1], zt])); for (let i = 0; i < n; i++) f.push({ v: [i, (i + 1) % n, n + (i + 1) % n, n + i] }); f.push({ v: top.map((_, i) => n + i), c: o.ct || o.cb }); } return mk(v, f, c, o); };
   /* 회전체: 아래에서 위로 이어지는 옆모습 [반지름, 높이] 목록 */
   const rev = (prof, c, o = {}) => {
-    const half = o.a0 != null, N = half ? 26 : 52, cnt = half ? N + 1 : N, off = o.off || [0, 0, 0], v = [], f = [], ring = [];
+    const half = o.a0 != null, N = half ? 32 : 64, cnt = half ? N + 1 : N, off = o.off || [0, 0, 0], v = [], f = [], ring = [];
     prof.forEach(([r, z]) => { if (r < 1e-6) { ring.push([v.length]); v.push(v3.add([0, 0, z], off)); } else { const id = []; for (let i = 0; i < cnt; i++) { const a = (half ? o.a0 * D2R + PI * i / N : 2 * PI * i / N); id.push(v.length); v.push(v3.add([r * Math.cos(a), r * Math.sin(a), z], off)); } ring.push(id); } });
     for (let k = 0; k + 1 < ring.length; k++) for (let i = 0; i < N; i++) { const j = half ? i + 1 : (i + 1) % N, A = ring[k], B = ring[k + 1], q = []; if (A.length > 1) q.push(A[i], A[j]); else q.push(A[0]); if (B.length > 1) q.push(B[j], B[i]); else q.push(B[0]); f.push({ v: q, sm: 1 }); }
     const L = ring.length - 1; if (ring[0].length > 1) f.push({ v: ring[0], c: o.cb }); if (ring[L].length > 1) f.push({ v: ring[L], c: o.ct });
     if (half) { const id = []; ring.forEach((r) => id.push(r[0])); for (let k = L; k >= 0; k--) if (ring[k].length > 1) id.push(ring[k][ring[k].length - 1]); f.push({ v: id, c: o.cs }); }
     return mk(v, f, c, o);
   };
+  const boxB = (a, b, t, c, o = {}) => loft([[-a / 2, -b / 2], [a / 2, -b / 2], [a / 2, b / 2], [-a / 2, b / 2]], o.z || 0, [[-a / 2, -b / 2], [a / 2, -b / 2], [a / 2, b / 2], [-a / 2, b / 2]], t, c, o);
   /* 볼록 다면체의 면 찾기 (정다면체용) */
   const hull = (v) => { const out = [], seen = new Set(), n = v.length; for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) for (let k = j + 1; k < n; k++) { let m = v3.cross(v3.sub(v[j], v[i]), v3.sub(v[k], v[i])); if (vlen(m) < 1e-6) continue; m = vu(m); const d = v.map((p) => v3.dot(m, v3.sub(p, v[i]))); if (d.some((x) => x > 1e-6)) { if (d.some((x) => x < -1e-6)) continue; m = v3.mul(m, -1); } const id = d.map((x, q) => Math.abs(x) < 1e-6 ? q : -1).filter((q) => q >= 0), key = id.join(); if (seen.has(key)) continue; seen.add(key); const c = vavg(id.map((q) => v[q])), a = vu(v3.sub(v[id[0]], c)), b = v3.cross(m, a); id.sort((p, q) => Math.atan2(v3.dot(v3.sub(v[p], c), b), v3.dot(v3.sub(v[p], c), a)) - Math.atan2(v3.dot(v3.sub(v[q], c), b), v3.dot(v3.sub(v[q], c), a))); out.push(id); } return out; };
 
@@ -76,9 +77,9 @@
     M.d3.ensure();
     const svg = M.svg(W, H, 'm7-3d'), st = { yaw: o.yaw == null ? 24 : o.yaw, pitch: o.pitch == null ? 22 : o.pitch, sc: o.sc || 50, cx: o.cx || W / 2, cy: o.cy || H * .7 };
     svg.setAttribute('role', 'img'); svg.setAttribute('aria-label', o.label || '손으로 끌어서 돌려 볼 수 있는 입체도형');
-    const id = 'm7bg' + (++uid), df = s('defs'); df.innerHTML = '<radialGradient id="' + id + '" cx=".45" cy=".38" r=".85"><stop offset="0" stop-color="#fffefa"/><stop offset=".6" stop-color="#f7ecd5"/><stop offset="1" stop-color="#e2cda3"/></radialGradient>';
-    if (!o.plain) svg.append(s('rect', { x: 0, y: 0, width: W, height: H, fill: 'url(#' + id + ')' }), df);
-    const gS = s('g', { 'data-flat': 1 }), gP = s('g', { 'data-flat': 1 }), gT = s('g'); svg.append(gS, gP, gT);
+    const id = 'm7bg' + (++uid), df = s('defs'); df.innerHTML = '<radialGradient id="' + id + '" cx=".45" cy=".38" r=".85"><stop offset="0" stop-color="#ffffff"/><stop offset=".55" stop-color="#e6f4fe"/><stop offset="1" stop-color="#b9dbf3"/></radialGradient>';
+    const back0 = o.plain ? null : s('rect', { x: 0, y: 0, width: W, height: H, fill: 'url(#' + id + ')' }); if (back0) svg.append(back0, df);
+    const gS = s('g', { 'data-flat': 1 }), gP = s('g', { 'data-flat': 1 }), gT = s('g'), gW = s('g', { 'pointer-events': 'none' }); svg.append(gS, gW, gP, gT); let gl = null;
     const pS = [], pP = [], pT = []; let iS = 0, iP = 0, iT = 0, scene = () => [];
     let cy, sy, cp, sp;
     const trig = () => { cy = Math.cos(st.yaw * D2R); sy = Math.sin(st.yaw * D2R); cp = Math.cos(st.pitch * D2R); sp = Math.sin(st.pitch * D2R); };
@@ -112,12 +113,15 @@
         if (!full) [[0, t0, -1], [N - 1, t1, 1]].forEach(([k, t, sg]) => { if (i !== k) return; const n = cam([-Math.sin(t) * sg, Math.cos(t) * sg, 0]); if (n[2] <= 1e-4) return; put(pth(pf.map((p) => pr(at(p, t)))), softGrad(shadeC(w.fc || ORG, v3.dot(n, LT))), { st: M.mixColor(w.fc || ORG, '#031024', .55), sw: 3 }); });
       });
     };
+    /* 3D를 못 쓸 때 캐러멜 쌓기를 선으로 */
+    const cubeSvg = (x) => { const [a, b, t] = x.cubes, A = a / 2, B2 = b / 2; body(boxB(a, b, t, '#e0983f'), { hid: false, ec: '#a8651f', ew: 2 }); const L = (p, q) => put(pth([pr(p), pr(q)], false), 'none', { st: '#ffe3b4', sw: 1.8, op: .8 }), sy1 = cam([0, 1, 0])[2] > 0 ? B2 : -B2, sx1 = cam([1, 0, 0])[2] > 0 ? A : -A; for (let i = 1; i < a; i++) { L([i - A, -B2, t], [i - A, B2, t]); L([i - A, sy1, 0], [i - A, sy1, t]); } for (let j = 1; j < b; j++) { L([-A, j - B2, t], [A, j - B2, t]); L([sx1, j - B2, 0], [sx1, j - B2, t]); } for (let k = 1; k < t; k++) { L([-A, sy1, k], [A, sy1, k]); L([sx1, -B2, k], [sx1, B2, k]); } };
     const V = {
-      svg, st, pr, cam, H, W,
+      svg, st, pr, cam, H, W, is3d: () => !!(gl && gl.on),
       set(fn) { scene = fn; V.draw(); return V; },
       draw() {
-        trig(); iS = iP = iT = 0;
-        scene(V).forEach((x) => { if (!x) return;
+        trig(); iS = iP = iT = 0; const list = scene(V), three = gl && gl.on; if (three) gl.draw(list);
+        list.forEach((x) => { if (!x || (three && !x.raw && x.t == null)) return;
+          if (x.cubes) return cubeSvg(x);
           if (x.sh) { let e = pS[iS]; if (!e) { e = s('ellipse', { fill: '#0d1e35', filter: 'url(#jm-blur)', 'pointer-events': 'none' }); pS.push(e); gS.append(e); } iS++; const p = pr(x.sh); e.setAttribute('cx', p[0] + 5); e.setAttribute('cy', p[1] + 5); e.setAttribute('rx', x.r * st.sc * 1.06); e.setAttribute('ry', Math.max(5, x.r * st.sc * 1.06 * sp)); e.setAttribute('opacity', x.op == null ? .26 : x.op); }
           else if (x.b) body(x.b, x);
           else if (x.open) open(x.open, x);
@@ -136,15 +140,24 @@
     const run = Run(), lo = o.lo == null ? 0 : o.lo;
     const turn = M.slider({ label: '돌리기', min: -180, max: 180, value: Math.round(st.yaw), fmt: (v) => M.minus(v) + '°', onInput: (v) => { run.stop(); st.yaw = v; V.draw(); } });
     const sync = () => { let y = ((st.yaw + 180) % 360 + 360) % 360 - 180; turn.set(Math.round(y)); };
+    const home = { yaw: st.yaw, pitch: st.pitch }, near = (a) => ((a + 180) % 360 + 360) % 360 - 180;
+    const goHome = () => { const a = near(st.yaw - home.yaw) + home.yaw, b = st.pitch; run.go(500, (t) => { st.yaw = lp(a, home.yaw, t); st.pitch = lp(b, home.pitch, t); sync(); V.draw(); }); };
     const go = (p) => { const a = st.pitch; run.go(500, (t) => { st.pitch = lp(a, p, t); V.draw(); }); };
-    V.bar = h('div', { class: 'm7-bar' }, turn.el, M.btn('위에서', () => go(88)), M.btn('앞에서', () => go(Math.max(lo, 2))), M.btn('비스듬히', () => go(o.pitch == null ? 22 : o.pitch)));
+    V.bar = h('div', { class: 'm7-bar' }, turn.el, M.btn('위에서', () => go(88)), M.btn('앞에서', () => go(Math.max(lo, 2))), M.btn('비스듬히', () => go(o.pitch == null ? 22 : o.pitch)), M.btn('처음 방향', goHome));
+    if (!o.plain) { svg.setAttribute('tabindex', 0); svg.setAttribute('aria-label', (o.label || '손으로 끌어서 돌려 볼 수 있는 입체도형') + '. 화살표 키로도 돌릴 수 있어요'); svg.addEventListener('keydown', (e) => { const k = { ArrowLeft: [-6, 0], ArrowRight: [6, 0], ArrowUp: [0, 5], ArrowDown: [0, -5] }[e.key]; if (!k || e.ctrlKey || e.altKey || e.metaKey) return; e.preventDefault(); e.stopPropagation(); run.stop(); st.yaw += k[0]; if (!o.lockPitch) st.pitch = clamp(st.pitch + k[1], lo, 90); sync(); V.draw(); }); }
+    /* 옆에서 지켜보는 사람 */
+    let man = null; V.who = (nm, x, y, hh, look = .7) => { M.clear(gW); man = M.art.PEOPLE[nm]({ h: hh || 108, pose: 'stand', face: 'smile', look }); gW.append(s('g', { transform: 'translate(' + x + ',' + y + ')' }, man)); return V; };
+    V.mood = (k) => { if (!man) return; const [p, f] = { ok: ['cheer', 'happy'], no: ['think', 'think'], hm: ['point', 'smile'] }[k] || ['stand', 'smile']; man.pose(p); man.face(f); };
+    /* 성공 장면: 빛 고리와 함께 한 바퀴 천천히 돈다 */
+    V.win = (p, spin = true) => { V.mood('ok'); const q = Array.isArray(p) && p.length === 2 ? p : pr(p || [0, 0, 1.6]); M.art.win(svg, q[0], q[1]); if (!spin || M.art.quiet() || !svg.isConnected) return; const a = st.yaw; run.go(1300, (t) => { st.yaw = a + 360 * t; sync(); V.draw(); }); };
     let last = null;
     const dn = (e) => { if (e.button) return; run.stop(); last = [e.clientX, e.clientY]; try { svg.setPointerCapture(e.pointerId); } catch (x) {} };
     const mv = (e) => { if (!last) return; const k = 380 / (svg.getBoundingClientRect().width || 600); st.yaw += (e.clientX - last[0]) * k * .8; if (!o.lockPitch) st.pitch = clamp(st.pitch + (e.clientY - last[1]) * k * .6, lo, 90); last = [e.clientX, e.clientY]; sync(); V.draw(); };
     const up = () => { last = null; };
     svg.addEventListener('pointerdown', dn); svg.addEventListener('pointermove', mv); svg.addEventListener('pointerup', up); svg.addEventListener('pointercancel', up);
     V.stop = () => run.stop(); V.sync = sync;
-    V.box = h('div', { class: 'svgbox' }, svg);
+    V.box = h('div', { class: 'svgbox jm3-box' }, svg);
+    if (!o.plain && !o.flat && M.solid) gl = M.solid.layer({ svg, box: V.box, st, W, H, list: () => scene(V), ready() { if (back0) back0.style.display = 'none'; V.draw(); }, lost() { if (back0) back0.style.display = ''; V.draw(); } });
     return V;
   };
   /* 부드럽게 움직이기: 화면을 떠나면 stop */
@@ -164,14 +177,15 @@
     concept: '<ul><li><b>다면체</b>: 다각형인 면으로만 둘러싸인 입체도형. 면의 개수에 따라 사면체, 오면체, 육면체, …라고 해요.</li><li><b>각뿔대</b>: 각뿔을 밑면에 평행한 평면으로 자를 때 생기는 두 입체도형 중 각뿔이 아닌 쪽이에요. 옆면은 모두 사다리꼴이에요.</li></ul><table class="tbl"><tr><th></th><th>n각기둥</th><th>n각뿔</th><th>n각뿔대</th></tr><tr><th>면</th><td>n + 2</td><td>n + 1</td><td>n + 2</td></tr><tr><th>모서리</th><td>3n</td><td>2n</td><td>3n</td></tr><tr><th>꼭짓점</th><td>2n</td><td>n + 1</td><td>2n</td></tr><tr><th>옆면의 모양</th><td>직사각형</td><td>삼각형</td><td>사다리꼴</td></tr></table>',
     notes: { ask: ['뒤에 숨은 모서리는 어떻게 셌나요?', '각기둥과 각뿔대는 재료의 개수가 왜 똑같을까요?', '각뿔은 왜 면의 개수와 꼭짓점의 개수가 같을까요?'], err: ['점선으로 나타낸 뒤쪽 모서리와 바닥의 밑면을 빼고 셈', '각뿔대의 윗면을 빼고 면을 셈'], min: 12 },
     mount(el) {
-      let kd = '기둥', n = 5, mode = '', lift = 0, good = false; const log = new Map(), keyOf = () => n + kd;
+      let kd = '기둥', n = 5, mode = '', lift = 0, good = false, asm = 1; const run = Run(); const log = new Map(), keyOf = () => n + kd;
       const cnt = () => kd === '뿔' ? [n + 1, 2 * n, n + 1] : [n + 2, 3 * n, 2 * n];
-      const V = View(640, 440, { sc: 56, cy: 330, yaw: 18, pitch: 24 });
+      const V = View(640, 440, { sc: 56, cy: 330, yaw: 18, pitch: 24 }).who('doyun', 58, 414, 116);
       const scene = () => {
         const R = 2.1, a = rot0(n), bot = ngon(n, R, a), col = good ? GREEN : BLUE, out = [{ sh: [0, 0, 0], r: R }]; let b;
         if (kd === '기둥') b = loft(bot, 0, bot, 3.7, col, { cb: ORG });
         else if (kd === '뿔') b = loft(bot, 0, [[0, 0]], 4.2, col, { cb: ORG });
         else b = loft(bot, 0, ngon(n, R * .5, a), 2.2, col, { cb: ORG });
+        if (asm < 1) { /* 주문이 맞으면: 구슬 → 막대 → 색종이 순서로 조립 */ const k1 = clamp(asm / .3, 0, 1), k2 = clamp((asm - .2) / .45, 0, 1), k3 = clamp((asm - .55) / .45, 0, 1); b.v.forEach((p) => out.push({ ball: [p[0], p[1], p[2] + (1 - k1) * 1.4], r: .17 * k1 + .01, c: RED })); if (k2 > 0) b.E.forEach((e) => out.push({ ln: [b.v[e.a], v3.add(b.v[e.a], v3.mul(v3.sub(b.v[e.b], b.v[e.a]), k2))], c: '#c98f4e', w: 6 })); if (k3 > 0) out.push({ open: b.F.map((f) => { const p = f.v.map((i) => b.v[i]), q = vavg(p); return { v: p.map((z) => v3.add(q, v3.mul(v3.sub(z, q), k3 * .97))), c: f.c }; }), ew: 1 }); return out; }
         if (mode === 'f') b.F.forEach((f, i) => (f.c = [RED, ORG, GREEN, BLUE, VIO, TEAL, '#c25aa5', '#8a9a2c', '#b5703c', '#5a7a9a'][i % 10]));
         out.push({ b, ew: mode === 'e' ? 7 : 3, ec: mode === 'e' ? RED : null });
         if (mode === 'v') { const cn = b.v.map((_, i) => b.F.some((f) => f.v.includes(i) && V.cam(f.n)[2] > 0)); b.v.forEach((p, i) => { if (!cn[i]) out.push({ ball: p, r: .13, c: '#e8a59f', op: .75 }); }); b.v.forEach((p, i) => { if (cn[i]) out.push({ ball: p, r: .17, c: RED }); }); }
@@ -181,7 +195,7 @@
       const names = ['면 (색종이)', '모서리 (막대)', '꼭짓점 (구슬)'], units = ['장', '개', '개'];
       const nums = names.map((t) => M.stepperNum({ label: t, min: 0, max: 30, value: 6, onChange: () => reset() }));
       const fb = h('div'), tb = h('div', { class: 'm7-tw' }), qz = h('div');
-      const reset = () => { M.clear(fb); if (good) { good = false; V.draw(); } };
+      const reset = () => { M.clear(fb); run.stop(); asm = 1; V.mood(); if (good) { good = false; V.draw(); } };
       const sN = M.slider({ label: '밑면의 변의 개수', min: 3, max: 8, value: n, fmt: (v) => v + '개', onInput: (v) => { n = v; reset(); V.draw(); title(); } });
       const nameB = h('div', { class: 'big', style: { textAlign: 'center' } }), title = () => { nameB.textContent = NM[n] + '각' + kd; };
       const sL = M.slider({ label: '윗부분 들어 올리기', min: 0, max: 100, value: 0, fmt: (v) => v + '%', onInput: (v) => { lift = v / 100; V.draw(); } }); sL.el.classList.add('m7-hide');
@@ -189,14 +203,14 @@
       const chal = () => { const t = M.pick(['기둥', '뿔', '뿔대']), k = M.rand(6, 10), e = t === '뿔' ? 2 * k : 3 * k, f = t === '뿔' ? k + 1 : k + 2, ch = M.shuffle([f, f - 1, f + 1, f + 2]); M.clear(qz).append(ask([{ q: '모서리가 ' + e + '개인 각' + t + '의 면은 모두 몇 개일까요?', ch: ch.map((x) => x + '개'), a: ch.indexOf(f), hint: '모서리의 개수로 밑면의 변의 개수부터 찾아봐요. 각기둥과 각뿔대는 3배, 각뿔은 2배예요.', ex: e + ' ÷ ' + (t === '뿔' ? 2 : 3) + ' = ' + k + '이므로 ' + NM[k] + '각' + t + '예요. 면은 ' + k + ' + ' + (t === '뿔' ? 1 : 2) + ' = <b>' + f + '(개)</b>예요.' }], (b) => { M.cheer('규칙을 찾았어요!'); b.append(h('div', { class: 'ctrls' }, M.btn('다른 문제', chal))); })); };
       const check = () => {
         const c = cnt(), d = nums.map((x, i) => x.get() - c[i]); M.clear(fb);
-        if (d.every((x) => x === 0)) { good = true; log.set(keyOf(), { n, k: kd, c }); table(); V.draw(); fb.append(say('재료가 꼭 맞아요! 면이 ' + c[0] + '개이므로 이 모형은 <b>' + (NM[c[0]] || c[0]) + '면체</b>예요.', 'good')); M.cheer('딱 맞게 주문했어요!'); if (log.size === 3 && !qz.firstChild) chal(); }
-        else fb.append(say(d.map((x, i) => x === 0 ? null : names[i].replace(/ .*/, '') + ' 재료: <b>' + Math.abs(x) + units[i] + (x > 0 ? '</b> 남아요' : '</b> 모자라요')).filter(Boolean).join('<br>') + '<br>뒤쪽과 바닥도 돌려서 확인해 봐요.', 'bad'));
+        if (d.every((x) => x === 0)) { good = true; log.set(keyOf(), { n, k: kd, c }); table(); V.draw(); fb.append(say('재료가 꼭 맞아요! 면이 ' + c[0] + '개이므로 이 모형은 <b>' + (NM[c[0]] || c[0]) + '면체</b>예요.', 'good')); M.cheer('딱 맞게 주문했어요!'); if (!M.art.quiet()) { asm = 0; run.go(1500, (t) => { asm = t; V.draw(); }, () => { asm = 1; V.draw(); V.win([0, 0, 1.8]); }); } else V.mood('ok'); if (log.size === 3 && !qz.firstChild) chal(); }
+        else fb.append(say(d.map((x, i) => x === 0 ? null : names[i].replace(/ .*/, '') + ' 재료: <b>' + Math.abs(x) + units[i] + (x > 0 ? '</b> 남아요' : '</b> 모자라요')).filter(Boolean).join('<br>') + '<br>뒤쪽과 바닥도 돌려서 확인해 봐요.', 'bad')), V.mood('no');
       };
       const kseg = M.seg(['기둥', '뿔', '뿔대'].map((k) => ({ label: '각' + k, value: k })), kd, (v) => { kd = v; reset(); sL.el.classList.toggle('m7-hide', v !== '뿔대'); title(); V.draw(); });
       const mseg = M.seg([{ label: '그대로', value: '' }, { label: '면', value: 'f' }, { label: '모서리', value: 'e' }, { label: '꼭짓점', value: 'v' }], '', (v) => { mode = v; V.draw(); });
       lay(el, [h('div', { class: 'm7-bar' }, h('b', null, '도드라지게'), mseg), V.box, V.bar, sL.el], [kseg, sN.el, nameB, h('div', { class: 'm7-ord' }, nums.map((x) => x.el)), M.btn('이대로 주문하기', check, 'primary lg'), fb, qz]);
       el.append(tb); title(); table(); V.set(scene);
-      return () => V.stop();
+      return () => { run.stop(); V.stop(); };
     },
   });
 
@@ -216,7 +230,7 @@
     notes: { ask: ['정삼각형 타일은 6개를 모으면 왜 솟지 않을까요?', '정육각형 타일로는 왜 정다면체를 만들 수 없나요?', '정칠각형, 정팔각형은 직접 해 보지 않아도 알 수 있나요?'], err: ['모든 면이 합동인 정다각형이기만 하면 정다면체라고 생각함 (한 꼭짓점에 모인 면의 개수도 모두 같아야 함)', '정이십면체의 면을 정오각형으로 착각함'], min: 12 },
     mount(el) {
       let p = 3, k = 3, f = 0, g = 0; const run = Run(), got = new Set(), fail = new Set();
-      const V = View(640, 440, { sc: 62, cy: 235, yaw: 12, pitch: 38 });
+      const V = View(640, 440, { sc: 62, cy: 235, yaw: 12, pitch: 38 }).who('haneul', 54, 418, 112);
       const key = () => p + ',' + k, S = () => PA[p] * k;
       const scene = () => {
         const al = PA[p] * D2R, ok = S() < 360, c = PC[p], R = ok ? solid(key()).R : 1; 
@@ -234,13 +248,13 @@
       const sF = M.slider({ label: '들어 올리기', min: 0, max: 100, value: 0, fmt: (v) => v + '%', onInput: (v) => { run.stop(); if (S() >= 360) { sF.set(0); M.clear(fb).append(say(S() === 360 ? '모인 각의 합이 360°라 빈틈이 없어요. 들어 올릴 수 없어요.' : '타일이 이미 겹쳤어요. 들어 올릴 수 없어요.', 'bad')); return; } f = v / 100; g = 0; V.draw(); } });
       const board = () => { M.clear(bd); Object.keys(SNAME).forEach((q) => bd.append(h('span', { class: 'm7-b' + (got.has(q) ? ' got' : '') }, got.has(q) ? SNAME[q] : '?'))); };
       const info = () => M.clear(read).append(rr('한 점에 모인 타일', PN[p] + ' ' + k + '개'), rr('모인 각의 크기의 합', PA[p] + '° × ' + k + ' = ' + S() + '°'));
-      const change = () => { run.stop(); f = g = 0; sF.set(0); M.clear(fb); [...pb.children].forEach((b) => (b.disabled = false)); info(); V.draw(); };
+      const change = () => { run.stop(); V.mood(); f = g = 0; sF.set(0); M.clear(fb); [...pb.children].forEach((b) => (b.disabled = false)); info(); V.draw(); };
       const guess = (a) => {
         const r = S() < 360 ? 0 : S() === 360 ? 1 : 2; M.clear(fb);
         if (a !== r) { fb.append(say('모인 각의 크기의 합 <b>' + S() + '°</b>를 360°와 비교해 봐요.', 'bad')); return; }
         [...pb.children].forEach((b) => (b.disabled = true));
-        if (r) { fail.add(key()); fb.append(say(r === 1 ? '합이 꼭 <b>360°</b>라서 바닥처럼 평평해져요. 꼭짓점이 될 수 없어요.' : '합이 <b>360°보다 커서</b> 타일이 겹쳐요. 한 점에 모을 수도 없어요.', 'good')); M.cheer('예상이 맞았어요!'); return; }
-        run.go(1300, (t) => { f = t; sF.set(Math.round(t * 100)); V.draw(); }, () => run.go(1300, (t) => { g = t; V.draw(); }, () => { const nw = !got.has(key()); got.add(key()); board(); const q = solid(key()); M.clear(fb).append(say('빈틈 ' + (360 - S()) + '°가 닫히며 솟았어요. 모든 꼭짓점을 이렇게 만들면 면이 ' + q.F.length + '개인 <b>' + SNAME[key()] + '</b>가 돼요.' + (got.size === 5 ? '<br><b>다섯 가지를 모두 찾았어요!</b> 정육각형부터는 3개만 모아도 360° 이상이라 더는 없어요.' : ''), 'good')); M.cheer(got.size === 5 && nw ? '정다면체 다섯 가지 완성!' : SNAME[key()] + ' 완성!'); }));
+        if (r) { fail.add(key()); fb.append(say(r === 1 ? '합이 꼭 <b>360°</b>라서 바닥처럼 평평해져요. 꼭짓점이 될 수 없어요.' : '합이 <b>360°보다 커서</b> 타일이 겹쳐요. 한 점에 모을 수도 없어요.', 'good')); V.mood('ok'); M.cheer('예상이 맞았어요!'); return; }
+        run.go(1300, (t) => { f = t; sF.set(Math.round(t * 100)); V.draw(); }, () => run.go(1300, (t) => { g = t; V.draw(); }, () => { const nw = !got.has(key()); got.add(key()); board(); const q = solid(key()); M.clear(fb).append(say('빈틈 ' + (360 - S()) + '°가 닫히며 솟았어요. 모든 꼭짓점을 이렇게 만들면 면이 ' + q.F.length + '개인 <b>' + SNAME[key()] + '</b>가 돼요.' + (got.size === 5 ? '<br><b>다섯 가지를 모두 찾았어요!</b> 정육각형부터는 3개만 모아도 360° 이상이라 더는 없어요.' : ''), 'good')); M.cheer(got.size === 5 && nw ? '정다면체 다섯 가지 완성!' : SNAME[key()] + ' 완성!'); V.win([0, 0, 0]); }));
       };
       ['뾰족하게 솟아요', '평평해져요', '서로 겹쳐요'].forEach((t, i) => pb.append(card(t, () => guess(i))));
       const sp = M.seg([3, 4, 5, 6].map((x) => ({ label: PN[x], value: x })), 3, (v) => { p = v; change(); }), sk = M.seg([3, 4, 5, 6].map((x) => ({ label: x + '개', value: x })), 3, (v) => { k = v; change(); });
@@ -256,7 +270,7 @@
     { f: '직사각형', nm: '원기둥', p: [[0, 0], [1.9, 0], [1.9, 3.8], [0, 3.8]], why: '축과 평행한 변이 옆면을, 축과 수직인 두 변이 두 밑면을 만들어요.' },
     { f: '직각삼각형', nm: '원뿔', p: [[0, 0], [2.2, 0], [0, 4]], why: '비스듬한 변이 지나간 자리가 옆면이 돼요. 이 변이 모선이에요.' },
     { f: '사다리꼴', nm: '원뿔대', p: [[0, 0], [2.4, 0], [1.3, 3.2], [0, 3.2]], why: '길이가 다른 두 변이 크기가 다른 두 밑면을 만들어요.' },
-    { f: '반원', nm: '구', p: arc(2, 2, -90, 90, 18), why: '반원의 호가 지나간 자리가 구의 겉면이 돼요.' },
+    { f: '반원', nm: '구', p: arc(2, 2, -90, 90, 36), why: '반원의 호가 지나간 자리가 구의 겉면이 돼요.' },
     { f: '축에서 떨어진 직사각형', nm: '가운데가 뚫린 원기둥', p: [[1, 0], [2.3, 0], [2.3, 3.2], [1, 3.2]], why: '축과 도형 사이의 빈 곳도 함께 돌아서 구멍이 생겨요.' },
     { f: '한쪽이 뾰족한 사각형', nm: '원기둥 위에 원뿔', p: [[0, 0], [1.7, 0], [1.7, 2.3], [0, 4.1]], why: '세로 변은 원기둥의 옆면을, 비스듬한 변은 원뿔의 옆면을 만들어요.' },
   ];
@@ -267,15 +281,15 @@
     notes: { ask: ['종이의 어느 변이 옆면을 만들었나요?', '종이를 축에서 조금 떼어 붙이면 무엇이 달라지나요?', '직각삼각형의 다른 변을 막대에 붙이면 어떤 모양이 될까요?'], err: ['평면도형이 축에서 떨어져 있어도 속이 꽉 찬 입체가 된다고 생각함', '원뿔의 높이와 모선의 길이를 같다고 봄'], min: 10 },
     mount(el) {
       let i = 0, deg = 0; const run = Run(), done = new Set();
-      const V = View(640, 440, { sc: 68, cy: 365, yaw: 0, pitch: 20 });
+      const V = View(640, 440, { sc: 68, cy: 365, yaw: 0, pitch: 20 }).who('seoa', 62, 412, 124);
       const scene = () => { const F = FIG[i], rm = Math.max(...F.p.map((q) => q[0])), zm = Math.max(...F.p.map((q) => q[1])), out = [{ sh: [0, 0, 0], r: rm * lp(.45, 1, deg / 360), op: .22 }, { ln: [[0, 0, -.45], [0, 0, i === 4 ? zm : .4]], c: RED, w: 4 }]; if (deg < 4) out.push({ open: [{ v: F.p.map((q) => [q[0], 0, q[1]]), c: ORG }], ew: 3.4 }, { ln: [[0, 0, 0], [0, 0, zm]], c: RED, w: 5 }); else out.push({ wed: { prof: F.p, a0: 0, deg, c: BLUE, fc: ORG } }); out.push({ ln: [[0, 0, zm], [0, 0, zm + .55]], c: RED, w: 5 }, { t: 'l', p: [0, 0, zm + .55], dx: 16, dy: 2, c: RED, sz: 24 }); return out; };
       const fb = h('div'), pb = h('div', { class: 'm7-cards' }), bd = h('div', { class: 'm7-board' }), fig = h('div', { class: 'm7-cards' });
       const sD = M.slider({ label: '회전한 각도', min: 0, max: 360, step: 4, value: 0, fmt: (v) => v + '°', onInput: (v) => { run.stop(); deg = v; V.draw(); } });
       const spin = (dn) => { const a = deg >= 360 ? 0 : deg; run.go(2200, (t) => { deg = lp(a, 360, t); sD.set(Math.round(deg / 4) * 4); V.draw(); }, dn); };
       const board = () => M.clear(bd).append(...FIG.map((F, k) => h('span', { class: 'm7-b' + (done.has(k) ? ' got' : '') }, done.has(k) ? F.nm : '?')));
-      const pick = (k) => { run.stop(); i = k; deg = 0; sD.set(0); [...fig.children].forEach((b, j) => b.classList.toggle('on', j === k)); [...pb.children].forEach((b) => { b.disabled = false; b.classList.remove('right'); }); M.clear(fb); V.draw(); };
+      const pick = (k) => { run.stop(); V.mood(); i = k; deg = 0; sD.set(0); [...fig.children].forEach((b, j) => b.classList.toggle('on', j === k)); [...pb.children].forEach((b) => { b.disabled = false; b.classList.remove('right'); }); M.clear(fb); V.draw(); };
       FIG.forEach((F, k) => fig.append(card(F.f, () => pick(k))));
-      [0, 4, 2, 5, 3, 1].forEach((k) => pb.append(card(FIG[k].nm, (e) => { const b = e.currentTarget, F = FIG[i]; M.clear(fb); if (k !== i) { b.disabled = true; fb.append(say('그 모양은 아니에요. 회전한 각도를 조금씩 늘리며 종이의 끝이 그리는 선을 따라가 봐요.', 'bad')); return; } [...pb.children].forEach((x) => (x.disabled = true)); b.classList.add('right'); if (deg >= 360) deg = 0; spin(() => { done.add(i); board(); M.clear(fb).append(say('<b>' + F.nm + '</b>! ' + F.why, 'good')); M.cheer(done.size === FIG.length ? '회전체 여섯 가지 완성!' : '예상 적중!'); }); })));
+      [0, 4, 2, 5, 3, 1].forEach((k) => pb.append(card(FIG[k].nm, (e) => { const b = e.currentTarget, F = FIG[i]; M.clear(fb); if (k !== i) { b.disabled = true; fb.append(say('그 모양은 아니에요. 회전한 각도를 조금씩 늘리며 종이의 끝이 그리는 선을 따라가 봐요.', 'bad')); return; } [...pb.children].forEach((x) => (x.disabled = true)); b.classList.add('right'); if (deg >= 360) deg = 0; spin(() => { done.add(i); board(); M.clear(fb).append(say('<b>' + F.nm + '</b>! ' + F.why, 'good')); M.cheer(done.size === FIG.length ? '회전체 여섯 가지 완성!' : '예상 적중!'); V.win([0, 0, 2]); }); })));
       lay(el, [V.box, V.bar, h('div', { class: 'm7-bar' }, sD.el, M.btn('한 바퀴 돌리기', () => spin(), 'primary'))], [h('div', { class: 'ptitle' }, '막대에 붙일 종이'), fig, h('div', { class: 'm7-q', style: { margin: '6px 0 0' } }, '한 바퀴 돌리면 어떤 모양이 될까요?'), pb, fb, h('div', { class: 'panel' }, h('div', { class: 'ptitle' }, '예상에 성공한 회전체'), bd)]);
       board(); V.set(scene); pick(0);
       return () => { run.stop(); V.stop(); };
@@ -284,7 +298,7 @@
 
   /* ========== 4. 회전체 자르기 ========== */
   const SOL = {
-    원기둥: [[1.9, 0], [1.9, 4]], 원뿔: [[2.3, 0], [0, 4]], 원뿔대: [[2.4, 0], [1.2, 4]], 구: arc(2, 2, -90, 90, 20),
+    원기둥: [[1.9, 0], [1.9, 4]], 원뿔: [[2.3, 0], [0, 4]], 원뿔대: [[2.4, 0], [1.2, 4]], 구: arc(2, 2, -90, 90, 32),
   };
   const rAt = (pf, z) => { for (let i = 0; i + 1 < pf.length; i++) if (z >= pf[i][1] - 1e-9 && z <= pf[i + 1][1] + 1e-9) return lp(pf[i][0], pf[i + 1][0], (z - pf[i][1]) / (pf[i + 1][1] - pf[i][1] || 1)); return 0; };
   const MIS = [
@@ -301,7 +315,7 @@
     notes: { ask: ['칼의 방향을 돌려도 단면의 모양이 그대로인 까닭은 무엇일까요?', '원뿔을 수직으로 자를 때 높이를 올리면 원은 어떻게 변하나요?', '단면에 그린 빨간 선은 단면을 어떻게 나누나요?'], err: ['회전축에 수직인 단면과 회전축을 포함하는 단면을 서로 바꾸어 말함', '회전축에 수직인 단면은 높이가 달라도 모두 합동이라고 생각함 (원기둥만 그러함)'], min: 12 },
     mount(el) {
       let a = '원기둥', c = 'h', z = 50, dir = 30, gap = 0, mi = 0; const run = Run();
-      const V = View(640, 440, { sc: 56, cy: 362, yaw: 10, pitch: 22 });
+      const V = View(640, 440, { sc: 56, cy: 362, yaw: 10, pitch: 22 }).who('jiu', 60, 414, 122);
       const COL = { 원기둥: '#e8d6a8', 원뿔: '#ee8a3a', 원뿔대: '#c98a4a', 구: '#d9574a' }, CUT = '#fff0c2', cache = new Map(), mem = (k, f) => { if (!cache.has(k)) { if (cache.size > 6) cache.clear(); cache.set(k, f()); } return cache.get(k); };
       const scene = () => {
         const pf = SOL[a], out = [], c0 = COL[a], rm = Math.max(...pf.map((p) => p[0]));
@@ -321,17 +335,17 @@
         return out;
       };
       const sec = M.svg(320, 236), sg2 = s('g'), nm = h('div', { class: 'big', style: { textAlign: 'center' } });
-      sec.append(s('rect', { x: 0, y: 0, width: 320, height: 236, fill: M.d3.face('#d9b07a') }), ...[40, 92, 150, 200].map((y, i) => s('path', { d: 'M0,' + y + ' C90,' + (y - 12 + i * 5) + ' 210,' + (y + 14) + ' 320,' + (y - 4), fill: 'none', stroke: '#8f6430', 'stroke-opacity': .25, 'stroke-width': 3 })), sg2);
+      sec.append(s('rect', { x: 0, y: 0, width: 320, height: 236, fill: M.art.mat.wood('#d9b07a') }), s('rect', { x: 0, y: 0, width: 320, height: 236, fill: 'url(#ja-vig)' }), s('path', { d: 'M2,234 V2 H318', fill: 'none', stroke: '#fff', 'stroke-width': 3, opacity: .4 }), sg2);
       const drawSec = () => { M.clear(sg2); const pf = SOL[a], K = 45, cx = 160, y0 = 208; let shape; if (c === 'h') { const r = rAt(pf, z / 100 * 4); shape = s('circle', { cx, cy: 118, r: r * K, fill: CUT, stroke: COL[a], 'stroke-width': 6, filter: 'url(#jm-sh-lg)', 'data-d3': 1 }); sg2.append(shape, s('circle', { cx, cy: 118, r: 4, fill: RED, 'data-d3': 1 })); nm.textContent = '원'; } else { const R = pf.map((p) => [cx + p[0] * K, y0 - p[1] * K]), L = pf.map((p) => [cx - p[0] * K, y0 - p[1] * K]).reverse(); sg2.append(s('polygon', { points: R.concat(L).map((p) => p.map((x) => x.toFixed(1)).join()).join(' '), fill: CUT, stroke: COL[a], 'stroke-width': 6, 'stroke-linejoin': 'round', filter: 'url(#jm-sh-lg)' }), s('line', { x1: cx, x2: cx, y1: 14, y2: 226, stroke: RED, 'stroke-width': 3, 'stroke-dasharray': '8 6' })); nm.textContent = { 원기둥: '직사각형', 원뿔: '이등변삼각형', 원뿔대: '사다리꼴', 구: '원' }[a]; } };
       const board = h('div', { class: 'svgbox' }, sec), hold = h('div', { class: 'panel', style: { textAlign: 'center', fontWeight: 700 } }, '자르면 여기에 단면이 보여요.');
       const showSec = (v) => { board.classList.toggle('m7-hide', !v); nm.classList.toggle('m7-hide', !v); hold.classList.toggle('m7-hide', v); if (v) drawSec(); };
-      const close = () => { run.stop(); gap = 0; showSec(false); V.draw(); };
+      const close = () => { run.stop(); V.mood(); gap = 0; showSec(false); V.draw(); };
       const sZ = M.slider({ label: '칼의 높이', min: 10, max: 90, value: z, fmt: (v) => v + '%', onInput: (v) => { z = v; if (gap) drawSec(); V.draw(); } });
       const sA = M.slider({ label: '칼의 방향', min: 0, max: 175, step: 5, value: dir, fmt: (v) => v + '°', onInput: (v) => { dir = v; V.draw(); } }); sA.el.classList.add('m7-hide');
       const fb = h('div'), mq = h('div', { class: 'm7-q' }), nextB = h('div', { class: 'ctrls m7-hide' }); let solved = false;
       const mis = () => { solved = false; M.clear(fb); nextB.classList.add('m7-hide'); mq.innerHTML = '주문 ' + (mi + 1) + ' / ' + MIS.length + '. ' + MIS[mi].q; };
       nextB.append(M.btn('다음 주문 ▶', () => { mi = (mi + 1) % MIS.length; mis(); close(); }, 'primary'));
-      const cut = () => { showSec(true); const from = gap >= 1 ? 0 : gap; run.go(900, (t) => { gap = lp(from, 1, t); V.draw(); }, () => { if (solved) return; const m = MIS[mi]; M.clear(fb); if (m.ok(a, c)) { solved = true; fb.append(say(m.ex, 'good')); nextB.classList.remove('m7-hide'); M.cheer(mi === MIS.length - 1 ? '주문 다섯 가지 완성!' : '주문대로 잘랐어요!'); } else fb.append(say('나온 단면은 <b>' + nm.textContent + '</b>이에요. 주문과 견주어 보고 재료나 칼의 방향을 바꾸어 봐요.', 'bad')); }); };
+      const cut = () => { showSec(true); M.art.pop(sg2); const from = gap >= 1 ? 0 : gap; run.go(900, (t) => { gap = lp(from, 1, t); V.draw(); }, () => { if (solved) return; const m = MIS[mi]; M.clear(fb); if (m.ok(a, c)) { solved = true; fb.append(say(m.ex, 'good')); nextB.classList.remove('m7-hide'); M.cheer(mi === MIS.length - 1 ? '주문 다섯 가지 완성!' : '주문대로 잘랐어요!'); V.mood('ok'); M.art.win(sec, 160, 118); } else fb.append(say('나온 단면은 <b>' + nm.textContent + '</b>이에요. 주문과 견주어 보고 재료나 칼의 방향을 바꾸어 봐요.', 'bad')), V.mood('no'); }); };
       const sS = M.seg(Object.keys(SOL).map((k) => ({ label: k, value: k })), a, (v) => { a = v; close(); }), sC = M.seg([{ label: '회전축에 수직으로', value: 'h' }, { label: '회전축을 포함하게', value: 'v' }], c, (v) => { c = v; sZ.el.classList.toggle('m7-hide', v !== 'h'); sA.el.classList.toggle('m7-hide', v !== 'v'); close(); });
       lay(el, [V.box, V.bar, h('div', { class: 'm7-bar' }, sZ.el, sA.el, M.btn('자르기', cut, 'primary'), M.btn('다시 붙이기', close))], [h('div', { class: 'panel' }, mq, fb, nextB), sS, sC, hold, board, nm]);
       showSec(false); mis(); V.set(scene);
@@ -366,7 +380,7 @@
         const info = h('div', { class: 'm7-read' }), fb = h('div'), bt = h('div', { class: 'ctrls' });
         const sG = M.slider({ label: '예상 높이', min: 1, max: 8, step: .5, value: g, fmt: (v) => M.num(v, 1) + ' cm', onInput: (v) => { g = v; if (t) { run.stop(); t = 0; btns(); } M.clear(fb); V.draw(); } });
         const load = () => { const [a, ha, b] = RND[i]; run.stop(); t = 0; g = 5; sG.set(5); M.clear(fb); M.clear(info).append(rr('왼쪽 수조의 밑넓이', VES[a].S + ' cm²'), rr('왼쪽 수조의 물 높이', ha + ' cm'), rr('오른쪽 수조의 밑면', '<small>' + VES[b].w + '</small>'), rr('오른쪽 수조의 밑넓이', VES[b].S + ' cm²')); btns(); V.draw(); };
-        const go = () => { const [a, ha, b, hb] = RND[i], W = VES[a].S * ha; run.stop(); t = 0; M.clear(fb); run.go(1900, (k) => { t = k; V.draw(); }, () => { const good = g === hb; M.clear(fb).append(good ? say('빨간 선에 딱 맞았어요! 물의 부피는 ' + VES[a].S + ' × ' + ha + ' = <b>' + W + ' (cm<sup>3</sup>)</b>, 새 수조에서도 ' + VES[b].S + ' × ' + hb + ' = <b>' + W + ' (cm<sup>3</sup>)</b>예요.', 'good') : say('물이 빨간 선보다 ' + (hb > g ? '높이' : '낮게') + ' 찼어요. 높이가 1 cm인 물 한 층의 부피는 (밑넓이) × 1이에요. 물이 몇 층이 될지 생각하고 다시 예상해 봐요.', 'bad')); if (good) { ok.add(i); M.cheer(ok.size === RND.length ? '모든 수조를 맞혔어요!' : '물 높이 적중!'); } btns(good); }); };
+        const go = () => { const [a, ha, b, hb] = RND[i], W = VES[a].S * ha; run.stop(); t = 0; M.clear(fb); run.go(1900, (k) => { t = k; V.draw(); }, () => { const good = g === hb; M.clear(fb).append(good ? say('빨간 선에 딱 맞았어요! 물의 부피는 ' + VES[a].S + ' × ' + ha + ' = <b>' + W + ' (cm<sup>3</sup>)</b>, 새 수조에서도 ' + VES[b].S + ' × ' + hb + ' = <b>' + W + ' (cm<sup>3</sup>)</b>예요.', 'good') : say('물이 빨간 선보다 ' + (hb > g ? '높이' : '낮게') + ' 찼어요. 높이가 1 cm인 물 한 층의 부피는 (밑넓이) × 1이에요. 물이 몇 층이 될지 생각하고 다시 예상해 봐요.', 'bad')); if (good) { ok.add(i); V.win(v3.add(beside(V, 5.1), [0, 0, g]), false); M.cheer(ok.size === RND.length ? '모든 수조를 맞혔어요!' : '물 높이 적중!'); } btns(good); }); };
         const btns = (n) => M.clear(bt).append(M.btn('물 옮겨 붓기', go, n ? '' : 'primary'), n ? M.btn('다음 수조 ▶', () => { i = (i + 1) % RND.length; load(); }, 'primary') : null);
         box.append(M.row()); M.clear(box); lay(box, [V.box, V.bar], [info, sG.el, bt, fb]); V.set(scene); load(); clean = () => { run.stop(); V.stop(); };
       }
@@ -375,7 +389,7 @@
         const scene = () => { const P = ngon(n, r, rot0(n)), out = [{ sh: [0, 0, 0], r: r + e * .8 }], cg = rev([[r, 0], [r, H]], GLASS); if (e < .02) out.push({ b: cg, part: 'back', op: .25 }); if (e < .02) out.push({ b: loft(P, 0, P, H, BLUE, { cb: ORG }), ew: 2.6 }); else P.map((p, i) => { const q = P[(i + 1) % n], m = [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2], l = Math.hypot(m[0], m[1]), o = [m[0] / l * e * .8, m[1] / l * e * .8]; return { o, k: V.cam([m[0], m[1], 0])[2], b: loft(mv([[0, 0], p, q], o), 0, mv([[0, 0], p, q], o), H, i % 2 ? BLUE : TEAL, { cb: i % 2 ? ORG : '#f0b45c' }), i }; }).sort((a, b) => a.k - b.k).forEach((x) => out.push({ b: x.b, hid: false, ew: n > 14 ? 1.2 : 2 })); if (e < .02) out.push({ b: cg, part: 'front', op: .13, ew: 1.8 }); return out; };
         const rd = h('div', { class: 'm7-read' }), upd = () => { const f = n / (2 * PI) * Math.sin(2 * PI / n) * 100; M.clear(rd).append(rr('지금 만든 기둥', NM[n] ? '밑면이 정' + NM[n] + '각형인 각기둥' : '밑면이 정다각형인 각기둥'), rr('나눈 삼각기둥', n + '개'), rr('원기둥 부피와 비교하면', '약 ' + M.num(f, 1) + '%')); V.draw(); };
         const sn = M.slider({ label: '밑면의 변의 개수', min: 3, max: 40, value: n, fmt: (v) => v + '개', onInput: (v) => { n = v; upd(); } }), se = M.slider({ label: '삼각기둥으로 벌리기', min: 0, max: 100, value: 0, fmt: (v) => v + '%', onInput: (v) => { e = v / 100; V.draw(); } });
-        const q = ask([{ q: '나눈 삼각기둥들에서 서로 모두 같은 것은 무엇일까요?', ch: ['높이', '투명한 통의 밑넓이', '자른 개수'], a: 0, hint: '벌려 놓고 앞에서 보며, 모든 조각이 함께 갖는 길이를 찾아봐요.', ex: '높이가 모두 같으니 <b>밑넓이를 모두 더한 뒤 높이를 곱하면</b> 기둥의 부피예요.' }, { q: '변의 개수를 40개까지 늘리면 각기둥은 어떤 도형에 가까워지나요?', ch: ['구', '원뿔', '원기둥'], a: 2, hint: '벌린 조각을 0%로 모으고 변의 개수를 끝까지 늘려 봐요.', ex: '투명한 원기둥에 거의 꼭 맞아요. 그래서 원기둥의 부피도 <b>(밑넓이) × (높이)</b>예요.' }], () => M.cheer('기둥의 부피를 밝혀냈어요!'));
+        const q = ask([{ q: '나눈 삼각기둥들에서 서로 모두 같은 것은 무엇일까요?', ch: ['높이', '투명한 통의 밑넓이', '자른 개수'], a: 0, hint: '벌려 놓고 앞에서 보며, 모든 조각이 함께 갖는 길이를 찾아봐요.', ex: '높이가 모두 같으니 <b>밑넓이를 모두 더한 뒤 높이를 곱하면</b> 기둥의 부피예요.' }, { q: '변의 개수를 40개까지 늘리면 각기둥은 어떤 도형에 가까워지나요?', ch: ['구', '원뿔', '원기둥'], a: 2, hint: '벌린 조각을 0%로 모으고 변의 개수를 끝까지 늘려 봐요.', ex: '투명한 원기둥에 거의 꼭 맞아요. 그래서 원기둥의 부피도 <b>(밑넓이) × (높이)</b>예요.' }], () => { V.win([0, 0, 2]); M.cheer('기둥의 부피를 밝혀냈어요!'); });
         lay(box, [V.box, V.bar], [sn.el, se.el, rd, q]); V.set(scene); upd(); clean = () => V.stop();
       }
       pour();
@@ -387,15 +401,15 @@
   const SQ = (a) => [[-a, -a], [a, -a], [a, a], [-a, a]];
   const pourLab = (el, modes, tail) => {
     let m = modes[0], n = 0, k = 0; const run = Run(), Z = 6.8, H = 6;
-    const V = View(640, 480, { sc: 28, cy: 435, yaw: 26, pitch: 15, label: '위쪽 그릇의 모래를 아래쪽 기둥에 붓는 실험' });
+    const V = View(640, 480, { sc: 28, cy: 435, yaw: 26, pitch: 15, label: '위쪽 그릇의 모래를 아래쪽 기둥에 붓는 실험' }).who('minjun', 84, 452, 138);
     const upper = (f) => { const c = Math.cbrt(f), hh = m.h, sq = m.k === 'pyr', full = m.k === 'hemi' ? rev(arc(3, Z + 3, -90, 0, 14), GLASS) : sq ? loft(SQ(2.6), Z + hh, [[0, 0]], Z, GLASS) : rev([[0, Z], [3, Z + hh]], GLASS); let sand = null; if (f > .002) { if (m.k === 'hemi') { let lo = 0, up = 3; for (let i = 0; i < 30; i++) { const y = (lo + up) / 2; if (y * y * (9 - y) / 54 < f) lo = y; else up = y; } sand = rev(arc(3, Z + 3, -90, Math.asin(clamp((lo - 3) / 3, -1, 0)) / D2R, 12), SAND); } else sand = sq ? loft(SQ(2.6 * c), Z + hh * c, [[0, 0]], Z, SAND) : rev([[0, Z], [3 * c, Z + hh * c]], SAND); } return [{ b: full, part: 'back', op: .3 }, sand && { b: sand, hid: false, ew: 1.4 }, { b: full, part: 'front', op: .17, ew: 2.4 }]; };
     const scene = () => { const sq = m.k === 'pyr', B = sq ? loft(SQ(2.6), 0, SQ(2.6), H, GLASS) : rev([[3, 0], [3, H]], GLASS), lv = Math.min(H, (n + k) * H / m.need), out = [{ sh: [0, 0, 0], r: 3.2 }, { b: B, part: 'back', op: .3 }]; if (lv > .02) out.push({ b: sq ? loft(SQ(2.6), 0, SQ(2.6), lv, SAND) : rev([[3, 0], [3, lv]], SAND), hid: false, ew: 1.4 }); if (k > .01 && k < .99) out.push({ ln: [[0, 0, Z], [0, 0, lv]], c: '#c98f2c', w: 8 }, { ln: [[0, 0, Z], [0, 0, lv]], c: '#f7dc96', w: 2.5 }); out.push({ b: B, part: 'front', op: .15, ew: 2.4 }, ...upper(n >= m.need ? 0 : 1 - k)); const w = sq ? 3.8 : 3.3, d = beside(V, w + 1), yy = d; const dm = (z0, z1, t) => out.push({ ln: [[yy[0], yy[1], z0], [yy[0], yy[1], z1]], c: '#8a5a12', w: 2.5 }, { t, p: [yy[0], yy[1], (z0 + z1) / 2], dx: 46, c: '#8a5a12', sz: 20 }); dm(0, H, '6 cm'); dm(Z, Z + m.h, m.h + ' cm'); return out; };
     const fb = h('div'), bt = h('div', { class: 'ctrls' }), cnt = rr('지금까지 부은 횟수', '0번');
     const sG = M.stepperNum({ label: '가득 찰 때까지 몇 번?', min: 1, max: 9, value: 5, onChange: () => { if (n >= m.need) reset(); } });
-    const reset = () => { run.stop(); n = k = 0; cnt.lastChild.textContent = '0번'; M.clear(fb); btns(); V.draw(); };
+    const reset = () => { run.stop(); n = k = 0; cnt.lastChild.textContent = '0번'; V.mood(); M.clear(fb); btns(); V.draw(); };
     const once = (then) => { if (n >= m.need) return; if (k > 0) { run.stop(); k = 0; n++; } if (n >= m.need) return fin(); run.go(1500, (t) => { k = t; V.draw(); }, () => { n++; k = 0; cnt.lastChild.textContent = n + '번'; V.draw(); if (n >= m.need) fin(); else if (then) then(); }); };
     const all = () => once(all);
-    const fin = () => { cnt.lastChild.textContent = n + '번'; V.draw(); const good = sG.get() === m.need; M.clear(fb).append(say((good ? '예상이 맞았어요! ' : '예상은 ' + sG.get() + '번이었는데, ') + '꼭 <b>' + m.need + '번</b>을 부으니 가득 찼어요. ' + m.ex, good ? 'good' : '')); btns(); if (good) M.cheer('예상한 횟수 그대로!'); };
+    const fin = () => { cnt.lastChild.textContent = n + '번'; V.draw(); const good = sG.get() === m.need; M.clear(fb).append(say((good ? '예상이 맞았어요! ' : '예상은 ' + sG.get() + '번이었는데, ') + '꼭 <b>' + m.need + '번</b>을 부으니 가득 찼어요. ' + m.ex, good ? 'good' : '')); btns(); if (good) { V.win([0, 0, 3]); M.cheer('예상한 횟수 그대로!'); } };
     const btns = () => M.clear(bt).append(...(n >= m.need ? [M.btn('비우고 다시', reset, 'primary')] : [M.btn('한 번 붓기', () => once(), 'primary'), M.btn('가득 찰 때까지', all)]));
     const info = h('div'), show = () => M.clear(info).append(M.info(m.about));
     const seg = modes.length > 1 ? M.seg(modes.map((x, i) => ({ label: x.label, value: i })), 0, (v) => { m = modes[v]; show(); reset(); }) : null;
@@ -477,14 +491,14 @@
     concept: '<ul><li><b>(기둥의 겉넓이) = (밑넓이) × 2 + (옆넓이)</b></li><li><b>(뿔의 겉넓이) = (밑넓이) + (옆넓이)</b></li><li>원기둥의 옆면을 펼친 직사각형의 가로의 길이, 원뿔의 옆면을 펼친 부채꼴의 호의 길이는 모두 <b>밑면인 원의 둘레의 길이</b>와 같아요.</li><li>밑면인 원의 반지름의 길이가 r, 모선의 길이가 l인 원뿔의 옆넓이는 ' + fr(1, 2) + ' × l × 2πr = <b>πrl</b>이에요.</li></ul>',
     notes: { ask: ['전개도에서 길이가 서로 같은 곳을 짚어 볼까요?', '기둥에는 밑면이 두 개인데 뿔에는 왜 하나뿐일까요?', '원뿔의 부채꼴에서 반지름은 원뿔의 어느 부분인가요?'], err: ['기둥의 겉넓이에서 밑넓이를 한 번만 더함', '원뿔의 옆넓이를 구할 때 모선의 길이 대신 높이를 씀'], min: 15 },
     mount(el) {
-      let k = 'p3', t = 0; const run = Run(), ok = new Set(), V = View(640, 440, { yaw: 24, pitch: 20 });
-      const cam = () => { const N = NETS[k], z = t * t * (3 - 2 * t), q = Math.min(1, z * 1.6); V.st.sc = lp(N.sc[0], N.sc[1], q); V.st.pitch = lp(20, 88, z); V.st.yaw = lp(24, 0, z); V.st.cy = lp(N.cy || 355, 220 + N.mid * N.sc[1], q); V.sync(); };
-      const scene = () => { const b = NETS[k].build(t), bias = 40 * (1 - t), out = [{ sh: [0, k[0] === 'c' && k === 'cy' ? -3 * (1 - t) : k === 'p3' ? -1.5 * (1 - t) : 0, 0], r: NETS[k].size, op: .24 * (1 - t) }]; const cen = vavg(b.f.map((f) => vavg(f.v))); b.f.forEach((f) => { if (t > .985) return; const c = vavg(f.v); let n = normal(f.v); if (v3.dot(n, v3.sub(c, cen)) < 0) n = v3.mul(n, -1); f.k = (V.cam(n)[2] > 0 ? bias : 0); }); out.push({ open: b.f, ew: 2.8 }); (b.edge || []).forEach((e) => out.push({ ln: e, c: '#14514f', w: 2.8, op: b.eop })); b.ln.forEach((l) => out.push({ ln: l, c: '#7a3c10', w: 2.6, da: '6 5' })); b.l.forEach(([x, p]) => out.push({ t: x, p, sz: 20, c: x === '?' ? RED : INK })); return out; };
+      let k = 'p3', t = 0; const run = Run(), ok = new Set(), V = View(640, 440, { yaw: 24, pitch: 20 }).who('seoa', 44, 420, 104);
+      const cam = () => { const N = NETS[k], z = t * t * (3 - 2 * t), q = Math.min(1, z * 1.6); V.st.sc = lp(N.sc[0], N.sc[1], q); V.st.pitch = lp(20, 88, z); V.st.yaw = lp(24, 0, z); V.st.cy = lp(N.cy || 355, 220 + N.mid * N.sc[1], q) + (k === 'co' ? 330 * t * (1 - t) : 0); V.sync(); };
+      const scene = () => { const b = NETS[k].build(t), bias = 40 * (1 - t), out = [{ sh: [0, k[0] === 'c' && k === 'cy' ? -3 * (1 - t) : k === 'p3' ? -1.5 * (1 - t) : 0, Math.min(0, ...b.f.flatMap((f) => f.v.map((p) => p[2])))], r: NETS[k].size, op: .24 * (1 - t) }]; const cen = vavg(b.f.map((f) => vavg(f.v))); b.f.forEach((f) => { if (t > .985) return; const c = vavg(f.v); let n = normal(f.v); if (v3.dot(n, v3.sub(c, cen)) < 0) n = v3.mul(n, -1); f.k = (V.cam(n)[2] > 0 ? bias : 0); }); out.push({ open: b.f, ew: 2.8 }); (b.edge || []).forEach((e) => out.push({ ln: e, c: '#14514f', w: 2.8, op: b.eop })); b.ln.forEach((l) => out.push({ ln: l, c: '#7a3c10', w: 2.6, da: '6 5' })); b.l.forEach(([x, p]) => out.push({ t: x, p, sz: 20, c: x === '?' ? RED : INK })); return out; };
       const qb = h('div'), bd = h('div', { class: 'm7-board' });
       const sT = M.slider({ label: '펼치기', min: 0, max: 100, value: 0, fmt: (v) => v + '%', onInput: (v) => { run.stop(); t = v / 100; cam(); V.draw(); } });
-      const fold = (to) => { const a = t; run.go(1700, (x) => { t = lp(a, to, x); sT.set(Math.round(t * 100)); cam(); V.draw(); }); };
+      const fold = (to, end) => { const a = t; run.go(1700, (x) => { t = lp(a, to, x); sT.set(Math.round(t * 100)); cam(); V.draw(); }, end); };
       const board = () => M.clear(bd).append(...Object.keys(NETS).map((x) => h('span', { class: 'm7-b' + (ok.has(x) ? ' got' : '') }, NETS[x].nm)));
-      const load = (x) => { run.stop(); V.stop(); k = x; t = 0; sT.set(0); cam(); V.draw(); M.clear(qb).append(ask(NETS[k].qs, () => { ok.add(k); board(); M.cheer(ok.size === 4 ? '네 가지 포장지 완성!' : NETS[k].nm + ' 포장 완성!'); })); };
+      const load = (x) => { run.stop(); V.stop(); V.mood(); k = x; t = 0; sT.set(0); cam(); V.draw(); M.clear(qb).append(ask(NETS[k].qs, () => { ok.add(k); board(); V.mood('ok'); fold(0, () => V.win([0, 0, 1.8])); M.cheer(ok.size === 4 ? '네 가지 포장지 완성!' : NETS[k].nm + ' 포장 완성!'); })); };
       lay(el, [V.box, h('div', { class: 'm7-bar' }, sT.el, M.btn('모두 펼치기', () => fold(1), 'primary'), M.btn('다시 접기', () => fold(0))), V.bar], [M.seg(Object.keys(NETS).map((x) => ({ label: NETS[x].nm, value: x })), k, load), qb, h('div', { class: 'panel' }, h('div', { class: 'ptitle' }, '포장을 마친 도형'), bd)]);
       V.set(scene); board(); load('p3');
       return () => { run.stop(); V.stop(); };
@@ -506,10 +520,12 @@
         const cc = (j) => [400 + (j % 2) * 142, 78 + Math.floor(j / 2) * 136], rg = [0, Math.sqrt(1 / 8), Math.sqrt(1 / 2), 1];
         const cell = (i) => { const j = Math.floor(i / 32), m = i % 32, k = m < 4 ? 0 : m < 16 ? 1 : 2, nn = [4, 12, 16][k], a0 = (m - [0, 4, 16][k]) / nn * 2 * PI, da = 2 * PI / nn, sc = j < g ? R : 30, c = j < g ? cc(j) : [80 + (j - g) * 74, 352], o = []; for (let x = 0; x < 5; x++) o.push([a0 + da * x / 4, rg[k]]); for (let x = 4; x >= 0; x--) o.push([a0 + da * x / 4, rg[k + 1]]); return o.map(([a, r]) => [c[0] + sc * r * Math.cos(a), c[1] + sc * r * Math.sin(a)]); };
         const patch = (i) => { const b = Math.floor(i / 16), m = i % 16, z1 = 1 - b / 4, z0 = z1 - .25, o = []; const P = (l, z) => { const w = Math.sqrt(Math.max(0, 1 - z * z)), a = l / 16 * 2 * PI, p = V.cam([w * Math.cos(a), w * Math.sin(a), z]); if (p[2] < 0) { const d = Math.hypot(p[0], p[1]) || 1; p[0] /= d; p[1] /= d; } return [150 + p[0] * R, 165 - p[1] * R]; }; for (let x = 0; x < 5; x++) o.push(P(m + x / 4, z1)); for (let x = 4; x >= 0; x--) o.push(P(m + x / 4, z0)); const zc = (z0 + z1) / 2, w = Math.sqrt(1 - zc * zc), a = (m + .5) / 16 * 2 * PI; return { o, n: V.cam([w * Math.cos(a), w * Math.sin(a), zc]) }; };
+        /* 3D: 껍질 한 조각을 구면 위의 작은 면 네 개로 */
+        const patch3 = (i) => { const b = Math.floor(i / 16), m = i % 16, z1 = 1 - b / 4, z0 = z1 - .25, a1 = Math.asin(z1), a0 = Math.asin(z0), P = (l, w) => { const a = l / 16 * 2 * PI; return [Math.cos(w) * Math.cos(a), Math.cos(w) * Math.sin(a), Math.sin(w)]; }, o = [], c = M.mixColor('#f0892a', i % 3 ? '#ffb45c' : '#e0720f', .12 + (i * 7 % 5) * .05); for (let x = 0; x < 2; x++) for (let y = 0; y < 2; y++) { const l0 = m + x / 2, l1 = l0 + .5, w0 = lp(a0, a1, y / 2), w1 = lp(a0, a1, (y + 1) / 2); o.push({ v: a1 > 1.5 && y ? [P(l0, w0), P(l1, w0), P(l0, w1)] : a0 < -1.5 && !y ? [P(l0, w0), P(l1, w1), P(l0, w1)] : [P(l0, w0), P(l1, w0), P(l1, w1), P(l0, w1)], c, sm: 1 }); } return o; };
         const pa = (o) => 'M' + o.map((p) => p.map((x) => x.toFixed(1)).join()).join('L') + 'Z', disk = (c, r) => 'M' + (c[0] - r) + ',' + c[1] + 'a' + r + ',' + r + ' 0 1 0 ' + 2 * r + ',0a' + r + ',' + r + ' 0 1 0 ' + (-2 * r) + ',0Z';
-        const scene = () => { const out = [], P = q * (T + 12); for (let j = 0; j < g; j++) out.push({ raw: disk([cc(j)[0] + 4, cc(j)[1] + 6], R), f: '#94bdd8', op: .35 }, { raw: disk(cc(j), R), f: '#fbfdff', c: '#b89a63', w: 3 }); out.push({ raw: 'M95,248a56,11 0 1 0 112,0a56,11 0 1 0 -112,0Z', f: '#122a49', op: .18 }, { ball: [0, 0, 0], r: 1, c: '#fbe3b0' }); const fly = []; for (let i = 0; i < T; i++) { const w = clamp((P - i) / 12, 0, 1); if (w <= 0) { const p = patch(i); if (p.n[2] > -.24) { const col = shadeC('#f0892a', Math.max(.05, v3.dot(p.n, LT))); out.push({ raw: pa(p.o), f: col, c: M.mixColor(col, '#7a3a08', .25), w: .8 }); } } else fly.push([i, w]); } fly.forEach(([i, w]) => { const c = cell(i), col = M.mixColor('#f0892a', i % 3 === 0 ? '#ffd08a' : '#d86a14', .18 + (i % 5) * .05); let o = c; if (w < 1) { const p = patch(i).o, e = w * w * (3 - 2 * w); o = c.map((x, m) => [lp(p[m][0], x[0], e), lp(p[m][1], x[1], e) - 60 * Math.sin(PI * e)]); } out.push({ raw: pa(o), f: col, c: '#b0560f', w: 1 }); }); out.push({ t: '반지름이 같은 원 ' + g + '개', at: [470, 402], sz: 20 }); if (g < 4 && q > .5) out.push({ t: '남은 껍질', at: [118, 402], sz: 19, c: RED }); return out; };
+        const scene = () => { const out = [], P = q * (T + 12); for (let j = 0; j < g; j++) out.push({ raw: disk([cc(j)[0] + 4, cc(j)[1] + 6], R), f: '#94bdd8', op: .35 }, { raw: disk(cc(j), R), f: '#fbfdff', c: '#b89a63', w: 3 }); const D3 = V.is3d(), sk = []; out.push(D3 ? { sh: [0, 0, -1.02], r: .8, op: .24 } : { raw: 'M95,248a56,11 0 1 0 112,0a56,11 0 1 0 -112,0Z', f: '#122a49', op: .18 }, { ball: [0, 0, 0], r: D3 ? .965 : 1, c: '#fbe3b0' }); const fly = []; for (let i = 0; i < T; i++) { const w = clamp((P - i) / 12, 0, 1); if (w <= 0 && D3) { sk.push(...patch3(i)); } else if (w <= 0) { const p = patch(i); if (p.n[2] > -.24) { const col = shadeC('#f0892a', Math.max(.05, v3.dot(p.n, LT))); out.push({ raw: pa(p.o), f: col, c: M.mixColor(col, '#7a3a08', .25), w: .8 }); } } else fly.push([i, w]); } if (sk.length) out.push({ open: sk }); fly.forEach(([i, w]) => { const c = cell(i), col = M.mixColor('#f0892a', i % 3 === 0 ? '#ffd08a' : '#d86a14', .18 + (i % 5) * .05); let o = c; if (w < 1) { const p = patch(i).o, e = w * w * (3 - 2 * w); o = c.map((x, m) => [lp(p[m][0], x[0], e), lp(p[m][1], x[1], e) - 60 * Math.sin(PI * e)]); } out.push({ raw: pa(o), f: col, c: '#b0560f', w: 1 }); }); out.push({ t: '반지름이 같은 원 ' + g + '개', at: [470, 402], sz: 20 }); if (g < 4 && q > .5) out.push({ t: '남은 껍질', at: [118, 402], sz: 19, c: RED }); return out; };
         const fb = h('div'), sQ = M.slider({ label: '껍질 옮기기', min: 0, max: 100, value: 0, fmt: (v) => v + '%', onInput: (v) => { run.stop(); q = v / 100; V.draw(); if (v === 100) judge(); else M.clear(fb); } });
-        const judge = () => { M.clear(fb).append(g === 4 ? say('껍질이 원 <b>4개</b>를 꼭 맞게 채웠어요! 구의 겉넓이는 반지름의 길이가 같은 원의 넓이의 4배, 곧 <b>4πr<sup>2</sup></b>이에요.', 'good') : say(g < 4 ? '원을 모두 채우고도 껍질이 남았어요. 원의 개수를 다시 정해 봐요.' : '껍질을 다 썼는데 빈 원이 남았어요. 원의 개수를 다시 정해 봐요.', 'bad')); if (g === 4) M.cheer('껍질로 원 네 개를 딱!'); };
+        const judge = () => { M.clear(fb).append(g === 4 ? say('껍질이 원 <b>4개</b>를 꼭 맞게 채웠어요! 구의 겉넓이는 반지름의 길이가 같은 원의 넓이의 4배, 곧 <b>4πr<sup>2</sup></b>이에요.', 'good') : say(g < 4 ? '원을 모두 채우고도 껍질이 남았어요. 원의 개수를 다시 정해 봐요.' : '껍질을 다 썼는데 빈 원이 남았어요. 원의 개수를 다시 정해 봐요.', 'bad')); if (g === 4) { V.win([471, 146], false); M.cheer('껍질로 원 네 개를 딱!'); } };
         const back = () => { run.stop(); q = 0; sQ.set(0); M.clear(fb); V.draw(); };
         const sG = M.stepperNum({ label: '채울 원의 개수', min: 1, max: 6, value: g, onChange: (v) => { g = v; back(); } });
         const go = () => { back(); run.go(3600, (x) => { q = x; sQ.set(Math.round(x * 100)); V.draw(); }, judge); };
@@ -518,16 +534,19 @@
       }
       function trio() {
         let r = 3; const V = View(640, 420, { sc: 30, cy: 330, yaw: 20, pitch: 14 });
-        const scene = () => { const w = .9 + r * .34, out = []; [-7, 0, 7].forEach((x, i) => { const o = beside(V, x), cy = rev([[w, 0], [w, 2 * w]], GLASS, { off: o }); out.push({ sh: o, r: w, op: .2 }, { b: cy, part: 'back', op: .28 }); if (i === 0) out.push({ b: rev([[w, 0], [0, 2 * w]], RED, { off: o }), hid: false, ew: 1.6 }); else if (i === 1) out.push({ ball: v3.add(o, [0, 0, w]), r: w, c: ORG }); else out.push({ b: rev([[w * .995, 0], [w * .995, 2 * w]], BLUE, { off: o }), hid: false, ew: 1.6 }); out.push({ b: cy, part: 'front', op: .13, ew: 2 }, { t: ['원뿔', '구', '원기둥'][i], p: v3.add(o, [0, 0, 0]), dy: 50, sz: 23 }); }); return out; };
+        const scene = () => { const w = .9 + r * .34, out = []; [-7, 0, 7].forEach((x, i) => { const o = beside(V, x), cy = rev([[w, 0], [w, 2 * w]], GLASS, { off: o }); out.push({ sh: o, r: w, op: .2 }, { b: cy, part: 'back', op: .28 }); if (i === 0) out.push({ b: rev([[w, 0], [0, 2 * w]], RED, { off: o }), hid: false, ew: 1.6 }); else if (i === 1) out.push({ ball: v3.add(o, [0, 0, w]), r: w * .994, c: ORG }); else out.push({ b: rev([[w * .995, 0], [w * .995, 2 * w]], BLUE, { off: o }), hid: false, ew: 1.6 }); out.push({ b: cy, part: 'front', op: .13, ew: 2 }, { t: ['원뿔', '구', '원기둥'][i], p: v3.add(o, [0, 0, 0]), dy: 50, sz: 23 }); }); return out; };
         const rd = h('div', { class: 'm7-read' }), pi = (a, b) => { const x = M.fracHTML(a, b); return (x === '1' ? '' : x) + 'π cm<sup>3</sup>'; }, upd = () => { const c = r * r * r; M.clear(rd).append(rr('원뿔의 부피', pi(2 * c, 3)), rr('구의 부피', pi(4 * c, 3)), rr('원기둥의 부피', pi(2 * c, 1))); V.draw(); };
         const sR = M.slider({ label: '반지름의 길이', min: 1, max: 6, value: r, fmt: (v) => v + ' cm', onInput: (v) => { r = v; upd(); } });
-        const q = ask([{ q: '원뿔에 가득 담은 물이 1컵이라면, 구와 원기둥에는 각각 몇 컵이 들어갈까요?', ch: ['구 2컵, 원기둥 4컵', '구 1컵, 원기둥 3컵', '구 2컵, 원기둥 3컵', '구 3컵, 원기둥 4컵'], a: 2, hint: '반지름의 길이를 3 cm로 맞추고 세 부피를 비교해 봐요.', ex: '반지름의 길이를 바꾸어도 원뿔 : 구 : 원기둥 = <b>1 : 2 : 3</b>이에요.' }], () => M.cheer('세 도형의 비밀을 풀었어요!'));
+        const q = ask([{ q: '원뿔에 가득 담은 물이 1컵이라면, 구와 원기둥에는 각각 몇 컵이 들어갈까요?', ch: ['구 2컵, 원기둥 4컵', '구 1컵, 원기둥 3컵', '구 2컵, 원기둥 3컵', '구 3컵, 원기둥 4컵'], a: 2, hint: '반지름의 길이를 3 cm로 맞추고 세 부피를 비교해 봐요.', ex: '반지름의 길이를 바꾸어도 원뿔 : 구 : 원기둥 = <b>1 : 2 : 3</b>이에요.' }], () => { V.win([0, 0, 2]); M.cheer('세 도형의 비밀을 풀었어요!'); });
         lay(box, [V.box, V.bar], [M.info('원뿔과 원기둥의 높이는 모두 구의 지름의 길이와 같아요.'), sR.el, rd, q]); V.set(scene); upd(); clean = () => V.stop();
       }
       vol();
       return () => clean();
     },
   });
+
+  /* 다른 파일(solid.js 작업대, g1x.js 캐러멜)에서 함께 쓰는 도구 */
+  M.m7 = { v3, vu, vlen, vavg, normal, mk, ngon, rot0, loft, rev, hull, boxB, arc, RAW, SQ, View, Run, rr, lay, say, card, NM };
 
   /* ========== 9. 보스 퀴즈 ========== */
   const bipy = () => mk([...ngon(3, 1.6, -PI / 2 + .5).map((p) => [p[0], p[1], 2.2]), [0, 0, 4.46], [0, 0, -.06]], [[0, 1, 3], [1, 2, 3], [2, 0, 3], [0, 1, 4], [1, 2, 4], [2, 0, 4]], VIO);

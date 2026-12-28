@@ -1,0 +1,249 @@
+/* 공통 그림 도구 (core.js 바로 뒤에 읽는다)
+   규칙: 빛은 왼쪽 위에서 온다. 그림자는 오른쪽 아래로, 바닥에 닿는 진한 그림자와 넓게 퍼지는 흐린 그림자 두 겹.
+   M.art.quiet()                      움직임을 줄여야 하는가 (구름 꺼짐, 움직임 줄이기 설정)
+   M.art.mat.wood(c) metal(c) glass(c) paper(c) fabric(c) brick(c) grass() soil() water() leather(c) stone(c)  → fill 값
+   M.art.person({h, hair, hairC, skin, top, bottom, look, face, pose, glasses})  발끝이 (0,0)인 인물 <g>.  g.pose(이름, 걸음) g.face(표정) g.look(-1..1)
+   M.art.PEOPLE.jiu / minjun / seoa / doyun / haneul / teacher                    고정 등장인물 (활동끼리 같은 얼굴)
+   M.art.scene(kind, {x, y, w, h, ground, seed})  거리감 있는 배경 <g>: field mount sea city school night room gym
+   M.art.tree(x, y, k, {kind}) bush cloud house building lamp grass flower flag     (x, y)는 바닥 가운데
+   M.art.shadow(x, y, rx)             두 겹 바닥 그림자
+   M.art.tween(ms, fn, ease, done)    숫자 움직임. ease: out inout in bounce back heavy spring
+   M.art.drop(el, {h, heavy})  M.art.pop(el)  M.art.nudge(el)   떨어져 눌림 / 톡 나타남 / 고개 젓기
+   M.art.burst(svg, x, y, {kind, n, spread})  kind: star confetti spark dust drop snow leaf
+   M.art.win(svg, x, y)               성공 표시 (빛 고리 + 조각)
+   M.art.count(el, from, to, ms, fmt) 숫자가 올라가는 표시 */
+(function () {
+  const { s } = M, mix = M.mixColor, core = M.d3;
+  const quiet = () => document.body.classList.contains('lite') || matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const hexOk = (c) => /^#([0-9a-f]{3}|[0-9a-f]{6})/i.test(String(c).trim());
+  const key = (c) => String(c).replace(/[^\w]/g, '');
+
+  /* ---------- 빛과 그림자 규칙 ---------- */
+  const SH = [['jm-sh', '-30%', '170%', '<feDropShadow dx=".9" dy="1.3" stdDeviation=".8" flood-color="#0f2340" flood-opacity=".3" result="a"/><feDropShadow in="a" dx="2.2" dy="4.6" stdDeviation="3.6" flood-color="#0f2340" flood-opacity=".2"/>'],
+    ['jm-sh-lg', '-40%', '190%', '<feDropShadow dx="1.4" dy="2.2" stdDeviation="1.3" flood-color="#0f2340" flood-opacity=".26" result="a"/><feDropShadow in="a" dx="4.5" dy="11" stdDeviation="8" flood-color="#0f2340" flood-opacity=".26"/>']];
+  const defs = () => {
+    const d = core.ensure0 ? core.ensure0() : core.ensure();
+    if (!d.dataset.art) {
+      d.dataset.art = '1';
+      SH.forEach(([id, a, b, inner]) => { const f = d.querySelector('#' + id); if (f) { f.setAttribute('x', a); f.setAttribute('y', a); f.setAttribute('width', b); f.setAttribute('height', b); f.innerHTML = inner; } });
+      d.insertAdjacentHTML('beforeend',
+        '<filter id="ja-soft" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="5"/></filter>' +
+        '<filter id="ja-haze" x="-5%" y="-5%" width="110%" height="110%"><feGaussianBlur stdDeviation="1.1"/></filter>' +
+        '<radialGradient id="ja-gsh"><stop offset="0" stop-color="#0d1e35" stop-opacity=".85"/><stop offset=".45" stop-color="#0d1e35" stop-opacity=".5"/><stop offset="1" stop-color="#0d1e35" stop-opacity="0"/></radialGradient>' +
+        '<radialGradient id="ja-sun"><stop offset="0" stop-color="#fffbe6" stop-opacity="1"/><stop offset=".28" stop-color="#fff3bf" stop-opacity=".75"/><stop offset="1" stop-color="#fff3bf" stop-opacity="0"/></radialGradient>' +
+        '<linearGradient id="ja-vig" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".22"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#0d1e35" stop-opacity=".12"/></linearGradient>');
+    }
+    return d;
+  };
+  const def = (id, html) => { const d = defs(); if (!d.querySelector('#' + id)) d.insertAdjacentHTML('beforeend', html); return 'url(#' + id + ')'; };
+  const stops = (a) => a.map(([o, c, op]) => '<stop offset="' + o + '" stop-color="' + c + '"' + (op == null ? '' : ' stop-opacity="' + op + '"') + '/>').join('');
+  const W = (c, k) => mix(c, '#ffffff', k), B = (c, k) => mix(c, '#0b1a30', k);
+
+  core.ensure0 = core.ensure; core.ensure = defs;
+  core.ball = (c) => (!hexOk(c) ? c : def('ja-ball-' + key(c), '<radialGradient id="ja-ball-' + key(c) + '" cx=".4" cy=".36" r=".72" fx=".33" fy=".25">' + stops([[0, W(c, .86)], [.14, W(c, .5)], [.46, c], [.86, B(c, .4)], [1, B(c, .24)]]) + '</radialGradient>'));
+  core.face = (c, dir = 'v') => { if (!hexOk(c)) return c; const id = 'ja-face' + dir + '-' + key(c); return def(id, '<linearGradient id="' + id + '" x1="0" y1="0" x2="' + (dir === 'h' ? 1 : 0) + '" y2="' + (dir === 'h' ? 0 : 1) + '">' + stops([[0, W(c, .34)], [.1, W(c, .2)], [.55, c], [1, B(c, .2)]]) + '</linearGradient>'); };
+  core.cyl = (c) => (!hexOk(c) ? c : def('ja-cyl-' + key(c), '<linearGradient id="ja-cyl-' + key(c) + '" x1="0" y1="0" x2="1" y2="0">' + stops([[0, B(c, .2)], [.1, c], [.3, W(c, .44)], [.55, c], [.88, B(c, .38)], [1, B(c, .22)]]) + '</linearGradient>'));
+  /* 가운데는 진하고 가장자리로 갈수록 옅은 바닥 그림자 */
+  core.shadow = (cx, cy, rx, ry, op = .25) => { defs(); return s('ellipse', { cx, cy, rx: rx * 1.28, ry: ry * 1.38, fill: 'url(#ja-gsh)', opacity: Math.min(1, op * 1.75), 'pointer-events': 'none' }); };
+  core.box = (x, y, w, hh, dp, c) => {
+    const g = s('g', { filter: 'url(#jm-sh)' }), up = dp * .6; defs();
+    g.append(
+      s('path', { d: `M${x + w},${y} l${dp},${-up} v${hh} l${-dp},${up} Z`, fill: core.face(B(c, .3)) }),
+      s('path', { d: `M${x},${y} l${dp},${-up} h${w} l${-dp},${up} Z`, fill: W(c, .36) }),
+      s('rect', { x, y, width: w, height: hh, fill: core.face(c) }),
+      s('path', { d: `M${x + .7},${y + hh - 1} V${y + .7} H${x + w - .7}`, fill: 'none', stroke: '#fff', 'stroke-width': 1.4, 'stroke-opacity': .55, 'pointer-events': 'none' }));
+    return g;
+  };
+  const shadow = (x, y, rx, op = 1) => { const g = s('g', { 'pointer-events': 'none', opacity: op }); g.append(core.shadow(x + rx * .16, y + rx * .05, rx * 1.12, Math.max(3, rx * .24), .2), core.shadow(x + rx * .03, y, rx * .72, Math.max(2, rx * .12), .34)); return g; };
+
+  /* ---------- 재질 ---------- */
+  const pat = (id, w, hh, inner, tr) => def(id, '<pattern id="' + id + '" width="' + w + '" height="' + hh + '" patternUnits="userSpaceOnUse"' + (tr ? ' patternTransform="' + tr + '"' : '') + '>' + inner + '</pattern>');
+  const R = (w, hh, f, x = 0, y = 0, o = 1) => '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + hh + '" fill="' + f + '" opacity="' + o + '"/>';
+  const P = (d, c, w, o = 1) => '<path d="' + d + '" fill="none" stroke="' + c + '" stroke-width="' + w + '" stroke-opacity="' + o + '" stroke-linecap="round"/>';
+  const lin = (id, st, v) => def(id, '<linearGradient id="' + id + '" x1="0" y1="0" x2="' + (v === 'h' ? 1 : v === 'd' ? 1 : 0) + '" y2="' + (v === 'h' ? 0 : 1) + '">' + stops(st) + '</linearGradient>');
+  const mat = {
+    wood: (c = '#c8935a', dir = 'h') => pat('ja-wood' + dir + key(c), 180, 46, R(180, 46, c) + R(180, 15, W(c, .14), 0, 0, .7) + R(180, 12, B(c, .1), 0, 34, .55)
+      + P('M0,8 C40,3 70,13 110,8 S160,5 180,8', B(c, .34), 1.2, .5) + P('M0,19 C30,22 60,15 95,20 S150,24 180,19', B(c, .34), 1.1, .45) + P('M0,30 C45,26 80,36 120,30 S165,27 180,30', B(c, .34), 1.3, .5) + P('M0,41 C50,44 90,37 130,42 S170,43 180,41', B(c, .34), 1, .4)
+      + '<ellipse cx="62" cy="24" rx="9" ry="3.4" fill="none" stroke="' + B(c, .4) + '" stroke-opacity=".45" stroke-width="1.2"/><ellipse cx="62" cy="24" rx="4" ry="1.5" fill="' + B(c, .4) + '" fill-opacity=".4"/>', dir === 'v' ? 'rotate(90)' : ''),
+    metal: (c = '#aebfcd', dir = 'v') => lin('ja-metal' + dir + key(c), [[0, W(c, .6)], [.18, W(c, .15)], [.32, W(c, .85)], [.5, c], [.72, B(c, .28)], [.86, W(c, .1)], [1, B(c, .35)]], dir),
+    glass: (c = '#bfe3f7') => lin('ja-glass' + key(c), [[0, '#ffffff', .82], [.22, W(c, .5), .42], [.5, c, .26], [.78, c, .4], [1, '#ffffff', .6]], 'd'),
+    paper: (c = '#ffffff') => pat('ja-paper' + key(c), 64, 64, R(64, 64, c) + '<g fill="' + B(c, .5) + '" opacity=".07"><circle cx="9" cy="12" r=".9"/><circle cx="31" cy="6" r=".7"/><circle cx="52" cy="19" r="1"/><circle cx="18" cy="37" r=".8"/><circle cx="43" cy="44" r=".9"/><circle cx="7" cy="56" r=".7"/><circle cx="58" cy="58" r=".8"/></g>' + P('M12,24 l5,2', B(c, .5), .6, .08) + P('M38,30 l6,-2', B(c, .5), .6, .08)),
+    fabric: (c = '#5b8def') => pat('ja-fab' + key(c), 8, 8, R(8, 8, c) + P('M0,2 H8 M0,6 H8', W(c, .3), 1, .35) + P('M2,0 V8 M6,0 V8', B(c, .3), 1, .25)),
+    leather: (c = '#8a5a34') => pat('ja-lea' + key(c), 26, 26, R(26, 26, c) + '<g fill="none" stroke="' + B(c, .4) + '" stroke-opacity=".3"><path d="M3,5 q5,-4 9,1 q4,5 10,1"/><path d="M1,16 q6,4 11,-1 q5,-4 12,2"/><path d="M8,24 q4,-4 9,-1"/></g>'),
+    brick: (c = '#c9745a') => pat('ja-brick' + key(c), 48, 28, R(48, 28, W(c, .5)) + R(22, 12, c, 1, 1) + R(22, 12, B(c, .1), 25, 1) + R(10, 12, B(c, .06), 0, 15) + R(22, 12, W(c, .1), 13, 15) + R(11, 12, c, 37, 15) + '<path d="M1,1.6 h22 M25,1.6 h22 M13,15.6 h22" stroke="#fff" stroke-opacity=".35"/>'),
+    stone: (c = '#b8c3cc') => pat('ja-stone' + key(c), 70, 50, R(70, 50, c) + '<g fill="' + W(c, .22) + '"><path d="M4,6 q14,-6 24,2 q4,10 -8,13 q-18,2 -16,-15z"/><path d="M42,24 q16,-4 22,6 q0,14 -14,12 q-16,-4 -8,-18z"/></g><g fill="' + B(c, .12) + '"><path d="M38,4 q14,-3 24,4 q0,9 -14,8 q-14,-3 -10,-12z"/><path d="M6,30 q12,-3 20,5 q0,11 -12,10 q-14,-5 -8,-15z"/></g>'),
+    grass: (c = '#7cc46a') => pat('ja-grass' + key(c), 60, 34, R(60, 34, c) + P('M6,14 q1,-6 4,-8 M9,14 q0,-5 -3,-7 M34,30 q1,-6 4,-8 M37,30 q0,-5 -3,-7 M50,12 q1,-5 3,-7', B(c, .3), 1.4, .4) + P('M20,24 q1,-6 4,-8 M23,24 q0,-5 -3,-7', W(c, .5), 1.4, .55)),
+    soil: (c = '#9a6b43') => pat('ja-soil' + key(c), 54, 40, R(54, 40, c) + '<g fill="' + B(c, .35) + '" opacity=".45"><ellipse cx="9" cy="9" rx="3" ry="1.8"/><ellipse cx="33" cy="16" rx="2.4" ry="1.5"/><ellipse cx="20" cy="31" rx="3.4" ry="1.9"/><ellipse cx="46" cy="33" rx="2.2" ry="1.4"/></g><g fill="' + W(c, .35) + '" opacity=".5"><circle cx="22" cy="6" r="1.3"/><circle cx="45" cy="12" r="1.5"/><circle cx="8" cy="24" r="1.3"/><circle cx="35" cy="35" r="1.2"/></g>'),
+    water: (c = '#5fb7e8') => lin('ja-water' + key(c), [[0, W(c, .55)], [.12, W(c, .2)], [.6, c], [1, B(c, .35)]]),
+  };
+
+  /* ---------- 작은 사물 ---------- */
+  const at = (x, y, k = 1) => s('g', { transform: `translate(${x},${y}) scale(${k})` });
+  const add = (g, ...a) => { a.forEach((e) => e && g.append(e)); return g; };
+  const path = (d, fill, o = {}) => s('path', { d, fill, ...o });
+  const cloud = (x, y, k = 1, op = .95) => { const g = at(x, y, k), i = s('g', { class: 'ja-drift', opacity: op, style: { animationDuration: 16 + (Math.abs(x) % 9) + 's' } }); i.append(path('M-52,10 a17,17 0 0 1 6,-33 a25,25 0 0 1 45,-13 a21,21 0 0 1 35,9 a19,19 0 0 1 12,37 z', lin('ja-cloud', [[0, '#ffffff'], [.62, '#f3faff'], [1, '#c3dff3']]))); g.append(i); return g; };
+  const tree = (x, y, k = 1, o = {}) => {
+    const g = at(x, y, k), c = o.c || '#58a955', i = s('g', { class: o.still ? '' : 'ja-sway', style: { animationDelay: -(Math.abs(x * 7) % 5) + 's' } }); g.append(shadow(0, 0, 26));
+    g.append(path('M-5,2 Q-3,-20 -4,-44 H4 Q3,-20 6,2 Z', core.cyl('#8d6240')));
+    if (o.kind === 'pine') [[0, 34, -26], [0, 28, -48], [0, 21, -69]].forEach(([, w, yy], n) => i.append(path(`M${-w},${yy} Q0,${yy + 10} ${w},${yy} L0,${yy - 38} Z`, core.face(mix(c, '#1f6a55', .5 - n * .1), 'h'))));
+    else { i.append(s('ellipse', { cx: 4, cy: -62, rx: 30, ry: 27, fill: B(c, .24) }), s('circle', { cx: -15, cy: -55, r: 19, fill: core.ball(c), 'data-d3': 1 }), s('circle', { cx: 16, cy: -58, r: 20, fill: core.ball(B(c, .06)), 'data-d3': 1 }), s('circle', { cx: -1, cy: -76, r: 23, fill: core.ball(W(c, .08)), 'data-d3': 1 })); [[-10, -82], [6, -70], [-20, -58], [18, -64]].forEach(([a, b]) => i.append(s('ellipse', { cx: a, cy: b, rx: 5, ry: 2.6, fill: '#fff', opacity: .24 }))); }
+    g.append(i); return g;
+  };
+  const bush = (x, y, k = 1, c = '#64b45c') => add(at(x, y, k), shadow(0, 0, 28), s('circle', { cx: -15, cy: -10, r: 13, fill: core.ball(c), 'data-d3': 1 }), s('circle', { cx: 15, cy: -9, r: 12, fill: core.ball(B(c, .08)), 'data-d3': 1 }), s('circle', { cx: 0, cy: -15, r: 16, fill: core.ball(W(c, .06)), 'data-d3': 1 }));
+  const grass = (x, y, k = 1, c = '#4f9a48') => { const g = at(x, y, k), i = s('g', { class: 'ja-sway', style: { animationDuration: '3.4s', animationDelay: -(Math.abs(x) % 3) + 's' } }); i.append(s('path', { d: 'M-7,0 Q-8,-9 -13,-14 M-2,0 Q-2,-12 -4,-19 M3,0 Q4,-11 8,-17 M7,0 Q9,-7 14,-10', stroke: c, 'stroke-width': 2.6, fill: 'none', 'stroke-linecap': 'round' })); g.append(i); return g; };
+  const flower = (x, y, k = 1, c = '#ff8fa8') => { const g = at(x, y, k), i = s('g', { class: 'ja-sway' }); i.append(s('path', { d: 'M0,0 Q-1,-12 0,-22', stroke: '#4f9a48', 'stroke-width': 2.4, fill: 'none' })); for (let n = 0; n < 5; n++) { const a = n * 72 * Math.PI / 180; i.append(s('circle', { cx: Math.sin(a) * 5, cy: -26 - Math.cos(a) * 5, r: 4.4, fill: core.ball(c), 'data-d3': 1 })); } i.append(s('circle', { cx: 0, cy: -26, r: 3.4, fill: '#ffd24a', 'data-d3': 1 })); g.append(i); return g; };
+  const house = (x, y, k = 1, o = {}) => { const wall = o.wall || '#fff3df', roof = o.roof || '#e2694e'; return add(at(x, y, k), shadow(0, 0, 46), path('M30,-44 l12,-7 V-6 L30,0 Z', B(wall, .22)), s('rect', { x: -32, y: -44, width: 62, height: 44, fill: core.face(wall) }), path('M-40,-42 L-2,-78 L36,-42 Z', core.face(roof)), path('M36,-42 L-2,-78 L10,-84 L48,-49 Z', B(roof, .26)), path('M-40,-42 L-2,-78', 'none', { stroke: '#fff', 'stroke-opacity': .5, 'stroke-width': 2 }), s('rect', { x: -24, y: -32, width: 16, height: 14, rx: 2, fill: mat.glass('#8fd0f5'), stroke: '#fff', 'stroke-width': 2.4 }), s('rect', { x: 4, y: -27, width: 15, height: 27, rx: 2, fill: core.face('#9a6b43') }), s('circle', { cx: 15.5, cy: -13, r: 1.5, fill: '#ffd970', 'data-d3': 1 })); };
+  const building = (x, y, w, hh, c = '#c6d6e4', o = {}) => { const g = at(x, y), dp = Math.min(18, w * .22); g.append(core.shadow(w * .1, 2, w * .7, 7, .24), path(`M${w / 2},${-hh} l${dp},${-dp * .5} V${-dp * .5} L${w / 2},0 Z`, B(c, .28)), path(`M${-w / 2},${-hh} l${dp},${-dp * .5} h${w} l${-dp},${dp * .5} Z`, W(c, .45)), s('rect', { x: -w / 2, y: -hh, width: w, height: hh, fill: core.face(c) })); const nx = o.nx || Math.max(1, Math.floor(w / 24)), ny = o.ny || Math.max(1, Math.floor(hh / 30)), gw = w / nx, gh = (hh - 8) / ny; for (let a = 0; a < nx; a++) for (let b = 0; b < ny; b++) g.append(s('rect', { x: -w / 2 + gw * a + gw * .22, y: -hh + 6 + gh * b + gh * .18, width: gw * .56, height: gh * .52, rx: 1.5, fill: (a * 3 + b * 5) % 7 === 0 ? '#ffe9a8' : mat.glass('#7fb9dd'), stroke: W(c, .6), 'stroke-width': 1 })); return g; };
+  const lamp = (x, y, k = 1) => add(at(x, y, k), shadow(0, 0, 14), s('rect', { x: -2.6, y: -92, width: 5.2, height: 92, fill: core.cyl('#51677b') }), s('rect', { x: -8, y: -5, width: 16, height: 6, rx: 2, fill: core.face('#51677b') }), path('M-11,-92 h22 l-4,-15 h-14 z', core.face('#51677b')), s('circle', { cx: 0, cy: -92, r: 26, fill: 'url(#ja-sun)', opacity: .55, 'data-d3': 1, class: 'ja-glow' }));
+  const flag = (x, y, k = 1, c = '#ef5b4c') => { const g = at(x, y, k), f = s('g', { class: 'ja-flag' }); f.append(path('M0,-70 q14,-7 26,0 t24,0 v24 q-12,7 -24,0 t-26,0 z', core.face(c, 'h'))); return add(g, shadow(0, 0, 10), s('rect', { x: -2, y: -74, width: 4, height: 74, fill: core.cyl('#a9bac8') }), f, s('circle', { cx: 0, cy: -76, r: 4, fill: core.ball('#f2c14e'), 'data-d3': 1 })); };
+
+  /* ---------- 거리감 있는 배경 ---------- */
+  const rng = (n) => { let a = n * 9301 + 49297; return () => { a = (a * 1103515245 + 12345) & 0x7fffffff; return a / 0x7fffffff; }; };
+  const ridge = (x, y, w, amp, n, rd, base) => { let d = `M${x},${base} L${x},${y}`; const st = w / n; for (let i = 0; i < n; i++) { const x0 = x + st * i, p = y - amp * (.35 + rd() * .65); d += ` Q${x0 + st * .25},${p + amp * .15} ${x0 + st * .5},${p} T${x0 + st},${y - amp * rd() * .3}`; } return d + ` L${x + w},${base} Z`; };
+  const scene = (kind = 'field', o = {}) => {
+    const x = o.x || 0, y = o.y || 0, w = o.w || 960, hh = o.h || 460, gy = o.ground ?? y + hh * .7, rd = rng(o.seed || 3), g = s('g', { class: 'ja-scene', 'pointer-events': 'none' }), id = 'jac' + Math.random().toString(36).slice(2, 8);
+    defs(); g.append(s('clipPath', { id })); g.firstChild.append(s('rect', { x, y, width: w, height: hh, rx: o.rx ?? 0 })); g.setAttribute('clip-path', `url(#${id})`);
+    const bg = (a, b, c) => g.append(s('rect', { x, y, width: w, height: gy - y + 2, fill: lin('ja-sky' + key(a + b + c), [[0, a], [.6, b], [1, c]]) }));
+    const floor = (f, f2) => { g.append(s('rect', { x, y: gy, width: w, height: y + hh - gy, fill: f })); if (f2) g.append(s('rect', { x, y: gy, width: w, height: y + hh - gy, fill: f2 })); };
+    const depth = lin('ja-depth', [[0, '#ffffff', .42], [.3, '#ffffff', .08], [1, '#0b2440', .2]]);
+    const haze = (yy, hgt, c = '#ffffff', op = .55) => g.append(s('rect', { x, y: yy - hgt, width: w, height: hgt * 1.2, fill: lin('ja-hz' + key(c), [[0, c, 0], [.75, c, 1], [1, c, .2]]), opacity: op }));
+    const H = gy - y;
+    if (kind === 'room' || kind === 'gym') {
+      const wall = o.wall || (kind === 'gym' ? '#dcebf5' : '#e6f1f8'); g.append(s('rect', { x, y, width: w, height: H + 2, fill: lin('ja-wall' + key(wall), [[0, W(wall, .5)], [.7, wall], [1, B(wall, .1)]]) }));
+      if (o.window !== false) { const ww = Math.min(150, w * .2), wx = x + w * .72, wy = y + H * .14, wh = Math.min(ww * .85, H * .5); g.append(s('rect', { x: wx - 6, y: wy - 6, width: ww + 12, height: wh + 12, rx: 4, fill: core.face('#ffffff'), filter: 'url(#jm-sh)' }), s('rect', { x: wx, y: wy, width: ww, height: wh, fill: lin('ja-win', [[0, '#8fd3fb'], [1, '#e3f5ff']]) })); const c1 = cloud(wx + ww * .45, wy + wh * .55, .5); g.append(c1, s('path', { d: `M${wx + ww / 2},${wy} v${wh} M${wx},${wy + wh / 2} h${ww}`, stroke: '#fff', 'stroke-width': 5 }), path(`M${wx - ww * .9},${y + hh} L${wx},${gy} H${wx + ww} L${wx + ww * .35},${y + hh} Z`, '#fff', { opacity: .22 })); }
+      floor(mat.wood(o.floor || (kind === 'gym' ? '#d9a566' : '#cfa477')), depth); g.append(s('rect', { x, y: gy - 9, width: w, height: 9, fill: core.face('#ffffff') }), s('rect', { x, y: gy, width: w, height: 5, fill: '#0b2440', opacity: .14 }));
+      return g;
+    }
+    if (kind === 'night') {
+      bg('#0f2350', '#274a86', '#6f8fc4'); for (let i = 0; i < Math.round(w / 16); i++) g.append(s('circle', { cx: x + rd() * w, cy: y + rd() * H * .75, r: .7 + rd() * 1.5, fill: '#fff', opacity: .5 + rd() * .5, 'data-d3': 1, class: i % 3 ? '' : 'ja-twinkle', style: { animationDelay: -rd() * 4 + 's' } }));
+      g.append(s('circle', { cx: x + w * .84, cy: y + H * .22, r: 60, fill: 'url(#ja-sun)', opacity: .4, 'data-d3': 1 }), s('circle', { cx: x + w * .84, cy: y + H * .22, r: 21, fill: core.ball('#fbeec0'), 'data-d3': 1 }), path(ridge(x, gy - H * .12, w, H * .24, 5, rd, gy + 2), '#2b4476'), path(ridge(x, gy - H * .03, w, H * .14, 7, rd, gy + 2), '#1f3560')); floor('#1c3158', depth); return g;
+    }
+    bg('#58b7f3', '#a5dbfb', '#e8f7ff'); g.append(s('circle', { cx: x + w * .1, cy: y + H * .14, r: Math.min(120, H * .5), fill: 'url(#ja-sun)', opacity: .9, 'data-d3': 1 }));
+    const nC = o.clouds ?? Math.max(1, Math.round(w / 330)); for (let i = 0; i < nC; i++) g.append(cloud(x + w * ((i + .55 + rd() * .3) / nC), y + H * (.12 + rd() * .2), (.6 + rd() * .5) * Math.min(1, H / 240)));
+    if (kind === 'sea') { g.append(path(ridge(x, gy - 2, w, H * .12, 5, rd, gy + 2), '#a9cfe4')); floor(mat.water('#3fa3dc')); for (let i = 0; i < 9; i++) { const yy = gy + (y + hh - gy) * ((i + .7) / 9.4), l = 24 + i * 9; for (let j = 0; j < 4; j++) { const xx = x + rd() * w; g.append(s('path', { d: `M${xx - l / 2},${yy} q${l / 4},-4 ${l / 2},0 t${l / 2},0`, stroke: '#fff', 'stroke-opacity': .16 + i * .035, 'stroke-width': 1.2 + i * .22, fill: 'none', class: 'ja-wave', style: { animationDelay: -rd() * 4 + 's' } })); } } haze(gy, H * .2); return g; }
+    if (kind !== 'city') g.append(path(ridge(x, gy - H * .16, w, H * (kind === 'mount' ? .5 : .3), 4, rd, gy + 2), lin('ja-mt1', [[0, '#a8cbe4'], [1, '#d5e9f5']])), path(ridge(x, gy - H * .08, w, H * (kind === 'mount' ? .32 : .2), 6, rd, gy + 2), lin('ja-mt2', [[0, '#8ebccb'], [1, '#c4e2e2']])));
+    haze(gy, H * .34);
+    if (kind === 'city' || kind === 'school') { const n = Math.round(w / 62); for (let i = 0; i < n; i++) { const bw = w / n * (.7 + rd() * .5), bh = H * (.16 + rd() * (kind === 'city' ? .42 : .16)); g.append(s('rect', { x: x + w * i / n, y: gy - bh, width: bw, height: bh, fill: lin('ja-far', [[0, '#a9c7de'], [1, '#d7e8f4']]), opacity: .9 })); } haze(gy, H * .22); }
+    if (kind !== 'city') g.append(path(ridge(x, gy - H * .01, w, H * .09, 5, rd, gy + 3), lin('ja-hill', [[0, '#9bd27f'], [1, '#7cc067']])));
+    if (kind === 'city') floor(core.face('#c9d5de'), depth); else floor(mat.grass(o.grass || '#83c96d'), depth);
+    if (o.trees !== 0 && kind !== 'city') { const n = o.trees ?? Math.round(w / 260); for (let i = 0; i < n; i++) g.append(tree(x + w * ((i + .15 + rd() * .7) / n), gy + 3, (.38 + rd() * .24) * Math.min(1.2, H / 230), { kind: rd() > .65 ? 'pine' : '' })); }
+    const gh = y + hh - gy; if (gh > 40 && kind !== 'city') for (let i = 0; i < Math.round(w / 120); i++) g.append(grass(x + rd() * w, gy + gh * (.35 + rd() * .6), .5 + rd() * .5, '#5aa650'));
+    return g;
+  };
+
+  /* ---------- 인물 ----------
+     키 200 기준으로 그리고 h/200 배로 줄인다. 머리가 조금 큰 3등신, 둥근 얼굴, 같은 눈. */
+  const SK = ['#ffd9bd', '#f7c8a2', '#e9b086'];
+  const HAIR = {
+    short: ['M-37,-150 C-43,-196 -16,-204 2,-203 C28,-203 43,-190 37,-148 C34,-158 30,-164 26,-169 C10,-163 -14,-166 -24,-175 C-29,-168 -34,-160 -37,-150 Z', ''],
+    bob: ['M-39,-150 C-44,-198 -14,-205 2,-204 C28,-204 44,-190 39,-150 C36,-160 32,-166 28,-170 C12,-163 -12,-164 -26,-172 C-31,-167 -36,-160 -39,-150 Z', 'M-41,-158 C-45,-128 -38,-116 -27,-116 H27 C38,-116 45,-128 41,-158 Z'],
+    pony: ['M-37,-152 C-43,-197 -15,-205 2,-204 C28,-204 43,-191 37,-152 C33,-164 26,-172 14,-178 C4,-170 -18,-164 -30,-166 C-34,-162 -36,-157 -37,-152 Z', 'M26,-186 C54,-196 60,-160 50,-128 C46,-118 38,-122 40,-132 C44,-152 40,-168 24,-176 Z'],
+    long: ['M-38,-150 C-44,-198 -14,-206 2,-205 C28,-205 44,-191 38,-150 C34,-164 24,-174 8,-180 C-2,-170 -20,-164 -31,-165 C-35,-160 -37,-155 -38,-150 Z', 'M-41,-160 C-48,-112 -42,-92 -31,-88 H31 C42,-92 48,-112 41,-160 Z'],
+    curly: ['M-38,-152 C-50,-160 -46,-182 -34,-185 C-34,-200 -14,-208 -4,-202 C8,-212 28,-204 30,-192 C46,-188 48,-164 38,-152 C36,-160 32,-164 28,-168 C20,-162 12,-170 6,-166 C-2,-162 -10,-170 -16,-165 C-22,-162 -30,-168 -32,-162 Z', ''],
+    cap: ['M-38,-164 C-40,-200 -14,-207 2,-206 C26,-206 41,-196 38,-164 Q0,-174 -38,-164 Z M-6,-168 Q30,-176 58,-160 Q32,-158 -6,-162 Z', 'M-37,-166 C-40,-146 -36,-140 -33,-138 L-30,-160 Z M37,-166 C40,-146 36,-140 33,-138 L30,-160 Z'],
+  };
+  const FACES = { smile: ['M-9,-131 Q0,-121 9,-131', 0], happy: ['M-10,-133 Q0,-117 10,-133 Z', 1], calm: ['M-6,-129 Q0,-126 6,-129', 0], wow: ['M0,-134 a5.5,6.5 0 1 0 .1,0 Z', 2], think: ['M-5,-128 Q2,-131 8,-127', 0], sad: ['M-8,-125 Q0,-133 8,-125', 0] };
+  const BROW = { smile: 0, happy: -2, calm: 0, wow: -5, think: 2, sad: 1 };
+  const ARMS = { /* [팔꿈치 x, y, 손 x, y] 왼쪽 / 오른쪽 */
+    stand: [[-31, -84, -29, -62], [31, -84, 29, -62]], wave: [[-31, -84, -29, -62], [42, -112, 50, -150]], point: [[-31, -84, -29, -62], [46, -100, 76, -106]], pointL: [[-46, -100, -76, -106], [31, -84, 29, -62]], hold: [[-32, -84, -12, -76], [32, -84, 12, -76]], cheer: [[-44, -116, -46, -154], [44, -116, 46, -154]], think: [[-32, -84, -12, -80], [34, -90, 15, -118]], push: [[-14, -88, 34, -92], [38, -88, 60, -96]], sit: [[-28, -84, -6, -70], [30, -84, 26, -68]], up: [[-31, -84, -29, -62], [40, -122, 30, -160]] };
+  const person = (o = {}) => {
+    const c = { h: 130, hair: 'short', hairC: '#2b3447', skin: 0, top: '#3d8ad6', bottom: '#42547c', shoe: '#ffffff', look: 0, face: 'smile', pose: 'stand', ...o }, sk = typeof c.skin === 'number' ? SK[c.skin] : c.skin;
+    const k = c.h / 200, root = s('g', { class: 'ja-person' }), g = s('g', { transform: `scale(${k})` }); defs(); if (c.shadow !== false) root.append(shadow(0, 0, 34 * k)); root.append(g);
+    const back = s('g'), legs = s('g'), armB = s('g'), body = s('g'), headG = s('g'), armF = s('g'); g.append(back, armB, legs, body, headG, armF);
+    const st = (d, col, w) => s('path', { d, fill: 'none', stroke: col, 'stroke-width': w, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' });
+    const skinF = def('ja-skin' + key(sk), '<radialGradient id="ja-skin' + key(sk) + '" cx=".42" cy=".36" r=".74">' + stops([[0, W(sk, .42)], [.5, sk], [1, mix(sk, '#b5583a', .28)]]) + '</radialGradient>');
+    const hs = HAIR[c.hair] || HAIR.short, hc = c.hair === 'cap' ? (c.capC || '#ef5b4c') : c.hairC, hf = def('ja-hair' + key(hc), '<linearGradient id="ja-hair' + key(hc) + '" x1=".2" y1="0" x2=".7" y2="1">' + stops([[0, W(hc, .36)], [.35, W(hc, .1)], [1, B(hc, .3)]]) + '</linearGradient>');
+    /* 몸 */
+    body.append(s('rect', { x: -8, y: -122, width: 16, height: 16, rx: 6, fill: mix(sk, '#b5583a', .3) }),
+      path('M-12,-116 C-26,-115 -31,-106 -31,-96 L-27,-58 Q0,-51 27,-58 L31,-96 C31,-106 26,-115 12,-116 Q0,-107 -12,-116 Z', lin('ja-top' + key(c.top), [[0, W(c.top, .26)], [.4, c.top], [1, B(c.top, .3)]], 'd')),
+      path('M-12,-116 Q0,-105 12,-116 L9,-117.5 Q0,-110 -9,-117.5 Z', c.scrub ? W(c.top, .5) : '#ffffff', { opacity: .85 }), path('M14,-62 Q20,-76 21,-94', 'none', { stroke: B(c.top, .45), 'stroke-opacity': .28, 'stroke-width': 2.4, 'stroke-linecap': 'round' }));
+    if (c.scrub) body.append(path('M-11,-116 L0,-98 L11,-116', 'none', { stroke: W(c.top, .55), 'stroke-width': 4, 'stroke-linejoin': 'round' })); if (c.mark) body.append(s('text', { x: 0, y: -74, 'text-anchor': 'middle', 'font-size': 26, 'font-weight': 800, fill: '#fff', text: c.mark }));
+    /* 머리 */
+    if (hs[1]) back.append(path(hs[1], c.hair === 'cap' ? def('ja-hair' + key(c.hairC), '<linearGradient id="ja-hair' + key(c.hairC) + '" x1=".2" y1="0" x2=".7" y2="1">' + stops([[0, W(c.hairC, .36)], [.35, W(c.hairC, .1)], [1, B(c.hairC, .3)]]) + '</linearGradient>') : hf));
+    const ear = (x) => s('ellipse', { cx: x, cy: -146, rx: 6, ry: 8, fill: mix(sk, '#b5583a', .16) });
+    const feat = s('g'), eyes = s('g', { class: 'ja-blink', style: { animationDelay: -Math.random() * 5 + 's' } }), brow = s('g'), mouth = s('g');
+    [-13, 13].forEach((x) => { eyes.append(s('ellipse', { cx: x, cy: -147, rx: 4.3, ry: 5.8, fill: '#22304a' }), s('circle', { cx: x - 1.4, cy: -149.4, r: 1.7, fill: '#fff', 'data-d3': 1 })); brow.append(st(`M${x - 5.5},-159 Q${x},-162 ${x + 5.5},-159`, B(c.hairC, .1), 2.4)); });
+    feat.append(s('ellipse', { cx: -20, cy: -136, rx: 6.6, ry: 4.2, fill: '#ff8f7f', opacity: .38 }), s('ellipse', { cx: 20, cy: -136, rx: 6.6, ry: 4.2, fill: '#ff8f7f', opacity: .38 }), s('path', { d: 'M-1.5,-140 q1.5,2 3,0', stroke: mix(sk, '#a34a2e', .5), 'stroke-width': 1.8, fill: 'none', 'stroke-linecap': 'round' }), eyes, brow, mouth);
+    if (c.glasses) feat.append(...[-13, 13].map((x) => s('circle', { cx: x, cy: -147, r: 10, fill: '#fff', 'fill-opacity': .2, stroke: '#2c3e57', 'stroke-width': 2.4, 'data-d3': 1 })), st('M-3,-148 Q0,-150 3,-148', '#2c3e57', 2.4));
+    const eL = ear(-35), eR = ear(35), hairF = path(hs[0], hf), shine = path('M-24,-186 Q-10,-197 10,-196 Q-6,-191 -18,-180 Z', '#fff', { opacity: .26 });
+    headG.append(eL, eR, s('ellipse', { cx: 0, cy: -149, rx: 35, ry: 36, fill: skinF }), feat, path('M-34,-158 Q0,-150 34,-160 L30,-172 H-28 Z', '#6b3b20', { opacity: .1 }), hairF, shine);
+    const api = root; let cur = c.pose;
+    api.face = (n) => { const f = FACES[n] || FACES.smile; M.clear(mouth); mouth.append(f[1] ? path(f[0], f[1] === 1 ? '#a83a3a' : '#8f2f38') : st(f[0], '#8f4038', 2.8)); if (f[1] === 1) mouth.append(path('M-6,-124 Q0,-120 6,-124 Q0,-127.5 -6,-124 Z', '#ff9a94')); brow.setAttribute('transform', `translate(0,${BROW[n] || 0})`); return api; };
+    api.look = (v) => { v = Math.max(-1, Math.min(1, v)); feat.setAttribute('transform', `translate(${v * 10},0)`); eL.style.display = v < -.6 ? 'none' : ''; eR.style.display = v > .6 ? 'none' : ''; back.setAttribute('transform', c.hair === 'pony' && v > .3 ? 'scale(-1,1)' : ''); hairF.setAttribute('transform', c.hair === 'cap' && v < -.3 ? 'scale(-1,1)' : ''); return api; };
+    api.pose = (name, ph = 0) => {
+      cur = name; M.clear(legs); M.clear(armF); M.clear(armB); const walk = name === 'walk' || name === 'run', amp = name === 'run' ? 26 : 17, sw = walk ? Math.sin(ph) * amp : 0, bot = c.bottom, dk = B(bot, .2);
+      const leg = (hx, fx, fy, kx, ky, col) => { legs.append(st(`M${hx},-58 Q${kx},${ky} ${fx},${fy - 8}`, col, 17), s('path', { d: `M${fx - 8},${fy} q-2,-11 7,-11 q12,0 15,8 q0,3 -3,3 z`, fill: core.face(c.shoe), stroke: B(c.shoe, .3), 'stroke-width': 1.2 })); };
+      if (name === 'sit') { legs.append(st('M-10,-58 L22,-54 L26,-10', dk, 17), st('M8,-56 L36,-52 L40,-10', bot, 17), s('path', { d: 'M18,0 q-1,-11 8,-11 q12,0 14,8 q0,3 -3,3 z M32,0 q-1,-11 8,-11 q12,0 14,8 q0,3 -3,3 z', fill: core.face(c.shoe), stroke: B(c.shoe, .3), 'stroke-width': 1.2 })); }
+      else if (walk) { const l1 = Math.max(0, Math.cos(ph)) * 7, l2 = Math.max(0, -Math.cos(ph)) * 7; leg(4, -sw, -l2, 6 - sw * .3, -32, dk); leg(-3, sw, -l1, -1 + sw * .5, -32, bot); }
+      else { leg(12, 13, 0, 13, -30, bot); leg(-12, -13, 0, -13, -30, bot); }
+      const A = walk ? [[-24 - sw * .5, -84, -20 - sw * 1.2, -66], [24 + sw * .5, -84, 20 + sw * 1.2, -66]] : ARMS[name] || ARMS.stand;
+      const arm = (q, sx, back2) => { const [ex, ey, hx, hy] = q, t = back2 ? armB : armF, col = back2 ? B(c.top, .14) : c.top; t.append(st(`M${ex},${ey} L${hx},${hy}`, back2 ? mix(sk, '#b5583a', .2) : sk, 10.5), st(`M${sx},-104 Q${sx * 1.25},-94 ${ex},${ey}`, col, 14), st(`M${sx},-105 Q${sx * 1.2},-97 ${(ex + sx) / 2},${(ey - 104) / 2 - 2}`, W(col, .4), 3), s('circle', { cx: hx, cy: hy, r: 7, fill: skinF, 'data-d3': 1 })); };
+      arm(A[0], -24, walk); arm(A[1], 24, false); g.setAttribute('transform', `scale(${k}) translate(0,${walk ? -Math.abs(Math.cos(ph)) * 3 : 0})`); return api;
+    };
+    api.hand = (i = 1) => { const A = ARMS[cur] || ARMS.stand; return { x: A[i][2] * k, y: A[i][3] * k }; };
+    api.k = k; api.inner = g; api.pose(c.pose, c.ph || 0); api.face(c.face); api.look(c.look); return api;
+  };
+  /* 휠체어에 앉은 사람: 바퀴가 (0,0)에 닿는다. h는 전체 높이 */
+  const wheelchair = (who, hh = 100) => {
+    const k = hh / 172, root = s('g', { class: 'ja-person' }), g = s('g', { transform: `scale(${k})` }); root.append(g);
+    const wheel = (cx, cy, r, op = 1) => { const w = s('g', { opacity: op }); w.append(s('circle', { cx, cy, r, fill: 'none', stroke: '#2b3a4d', 'stroke-width': r > 20 ? 7 : 5, 'data-d3': 1 }), s('circle', { cx, cy, r: r - (r > 20 ? 5 : 3), fill: '#fff', 'fill-opacity': .25, stroke: '#cdd9e4', 'stroke-width': 2.4, 'data-d3': 1 })); for (let i = 0; i < (r > 20 ? 10 : 5); i++) { const a = i * Math.PI * 2 / (r > 20 ? 10 : 5); w.append(s('line', { x1: cx, y1: cy, x2: cx + Math.cos(a) * (r - 4), y2: cy + Math.sin(a) * (r - 4), stroke: '#b9c8d6', 'stroke-width': 1.5 })); } w.append(s('circle', { cx, cy, r: r > 20 ? 6 : 3, fill: core.ball('#8fa3b5'), 'data-d3': 1 })); return w; };
+    const bar = (d, c = '#4d6378', w = 6) => s('path', { d, fill: 'none', stroke: c, 'stroke-width': w, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' });
+    who.inner && who.inner.setAttribute('transform', 'scale(.78)'); const pg = s('g', { transform: 'translate(-4,-12)' }); pg.append(who);
+    g.append(wheel(6, -34, 32, .5), bar('M-30,-108 L-24,-46 H24 L34,-12 H48'), bar('M-44,-110 H-30', '#2b3a4d', 7), s('rect', { x: -32, y: -104, width: 11, height: 56, rx: 5, fill: core.face('#2f8fe0'), transform: 'rotate(-5 -26 -76)' }), s('rect', { x: -26, y: -54, width: 54, height: 10, rx: 5, fill: core.face('#2f8fe0') }), pg, wheel(-4, -34, 34), wheel(40, -10, 10)); return root;
+  };
+  const PEOPLE = {
+    jiu: { hair: 'bob', hairC: '#3a2c2a', top: '#ff8a7a', bottom: '#3f5684', skin: 0 }, minjun: { hair: 'short', hairC: '#24304a', top: '#2f8fe0', bottom: '#4b5b78', skin: 1 }, seoa: { hair: 'pony', hairC: '#5a3a28', top: '#ffc94d', bottom: '#3e6fb0', skin: 0 },
+    doyun: { hair: 'curly', hairC: '#2f2a35', top: '#35b58a', bottom: '#46506b', skin: 2 }, haneul: { hair: 'cap', hairC: '#2b3447', capC: '#2f8fe0', top: '#ffffff', bottom: '#3b6ea5', skin: 1 }, teacher: { hair: 'long', hairC: '#3b2b2b', top: '#1f9e8f', bottom: '#1b877b', skin: 0, scrub: true, glasses: false },
+  };
+  Object.keys(PEOPLE).forEach((n) => { const b = PEOPLE[n]; PEOPLE[n] = (o = {}) => person({ ...b, ...o }); });
+
+  /* ---------- 움직임 ---------- */
+  const E = { out: (t) => 1 - (1 - t) ** 3, in: (t) => t * t, inout: (t) => (t < .5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2), heavy: (t) => (t < .62 ? (t / .62) ** 2.4 : 1 - Math.sin((t - .62) / .38 * Math.PI) * .035), back: (t) => 1 + 2.4 * (t - 1) ** 3 + 1.4 * (t - 1) ** 2, spring: (t) => (t >= 1 ? 1 : 1 - Math.exp(-6.5 * t) * Math.cos(13 * t)), bounce: (t) => { const n = 7.5625, d = 2.75; if (t < 1 / d) return n * t * t; if (t < 2 / d) return n * (t -= 1.5 / d) * t + .75; if (t < 2.5 / d) return n * (t -= 2.25 / d) * t + .9375; return n * (t -= 2.625 / d) * t + .984375; } };
+  const tween = (ms, fn, ease = 'out', done) => { const e = typeof ease === 'function' ? ease : E[ease] || E.out; let on = true, t0 = null; if (quiet()) { fn(1); done && done(); return () => {}; } const f = (t) => { if (!on) return; t0 ??= t; const p = Math.min(1, (t - t0) / ms); fn(p >= 1 ? 1 : e(p)); if (p < 1) requestAnimationFrame(f); else done && done(); }; requestAnimationFrame(f); return () => { on = false; }; };
+  /* 움직이는 동안만 감싸는 <g>: 원래 transform을 건드리지 않는다 */
+  const wrapped = (el, frames, opt) => {
+    const p = el.parentNode; if (!p || quiet() || !el.isConnected) return Promise.resolve(); const w = s('g', { class: 'ja-w' }); p.insertBefore(w, el); w.append(el); const a = w.animate(frames, opt), end = () => { if (w.parentNode) { while (w.firstChild) w.parentNode.insertBefore(w.firstChild, w); w.remove(); } }; return a.finished.then(end, end);
+  };
+  const drop = (el, o = {}) => { const H = o.h || 90, hv = o.heavy; return wrapped(el, hv ? [{ translate: `0px ${-H}px`, scale: '1 1', easing: 'cubic-bezier(.55,0,.9,.5)' }, { translate: '0px 0px', scale: '1 1', offset: .7, easing: 'ease-out' }, { translate: '0px 0px', scale: '1.035 .95', offset: .8, easing: 'ease-in-out' }, { translate: '0px 0px', scale: '1 1' }] : [{ translate: `0px ${-H}px`, scale: '.97 1.04', easing: 'cubic-bezier(.5,0,.9,.6)' }, { translate: '0px 0px', scale: '1.1 .86', offset: .46, easing: 'cubic-bezier(.1,.5,.5,1)' }, { translate: `0px ${-H * .17}px`, scale: '.98 1.03', offset: .67, easing: 'cubic-bezier(.5,0,.9,.6)' }, { translate: '0px 0px', scale: '1.04 .95', offset: .84, easing: 'ease-out' }, { translate: '0px 0px', scale: '1 1' }], { duration: o.ms || (hv ? 720 : 640), delay: o.delay || 0, fill: 'backwards' }); };
+  const pop = (el, o = {}) => wrapped(el, [{ scale: '.2 .2', opacity: 0 }, { scale: '1.14 1.14', opacity: 1, offset: .55 }, { scale: '.96 .96', offset: .78 }, { scale: '1 1', opacity: 1 }], { duration: o.ms || 380, delay: o.delay || 0, easing: 'ease-out', fill: 'backwards' });
+  const nudge = (el) => wrapped(el, [{ translate: '0px 0px' }, { translate: '-7px 0px' }, { translate: '6px 0px' }, { translate: '-4px 0px' }, { translate: '0px 0px' }], { duration: 340 });
+  const CONF = ['#ff6b6b', '#ffd43b', '#37c98b', '#3aa8ff', '#b28bff', '#ff9f43'];
+  const SHAPE = {
+    star: (c, z) => path(`M0,${-z} L${z * .29},${-z * .4} L${z * .95},${-z * .31} L${z * .47},${z * .15} L${z * .59},${z * .81} L0,${z * .5} L${-z * .59},${z * .81} L${-z * .47},${z * .15} L${-z * .95},${-z * .31} L${-z * .29},${-z * .4} Z`, c),
+    confetti: (c, z) => s('rect', { x: -z * .5, y: -z * .3, width: z, height: z * .6, rx: 1, fill: c }), spark: (c, z) => path(`M0,${-z} Q${z * .12},${-z * .12} ${z},0 Q${z * .12},${z * .12} 0,${z} Q${-z * .12},${z * .12} ${-z},0 Q${-z * .12},${-z * .12} 0,${-z} Z`, c),
+    dust: (c, z) => s('circle', { r: z, fill: '#cbb89a', opacity: .55, 'data-d3': 1 }), drop: (c, z) => path(`M0,${-z} Q${z * .8},${z * .2} 0,${z * .7} Q${-z * .8},${z * .2} 0,${-z} Z`, '#6cc3f2'), snow: (c, z) => s('circle', { r: z * .6, fill: '#fff', 'data-d3': 1 }), leaf: (c, z) => path(`M${-z},0 Q0,${-z * .8} ${z},0 Q0,${z * .8} ${-z},0 Z`, '#7ec46a'),
+  };
+  const burst = (svg, x, y, o = {}) => {
+    if (!svg || quiet()) return; const g = s('g', { 'pointer-events': 'none', transform: `translate(${x},${y})` }), kind = o.kind || 'confetti', n = o.n || 18, R0 = o.spread || 110, L = []; svg.append(g);
+    for (let i = 0; i < n; i++) { const a = o.dir != null ? o.dir + (Math.random() - .5) * (o.fan || 1.2) : Math.random() * Math.PI * 2, d = R0 * (.45 + Math.random() * .6), el = (SHAPE[kind] || SHAPE.confetti)(o.c || CONF[i % CONF.length], (o.size || 7) * (.7 + Math.random() * .7)), dx = Math.cos(a) * d, dy = Math.sin(a) * d - (kind === 'dust' ? 6 : 26), fall = kind === 'dust' || kind === 'spark' || kind === 'star' ? 0 : 60 + Math.random() * 50, w = s('g'); w.append(el); g.append(w); L.push(w.animate([{ translate: '0px 0px', rotate: '0deg', scale: '.3', opacity: 1 }, { translate: `${dx}px ${dy}px`, rotate: `${(Math.random() - .5) * 500}deg`, scale: '1', opacity: 1, offset: .42, easing: 'ease-in' }, { translate: `${dx * 1.15}px ${dy + fall}px`, rotate: `${(Math.random() - .5) * 900}deg`, scale: kind === 'dust' ? '1.7' : '.8', opacity: 0 }], { duration: (o.ms || 1000) * (.8 + Math.random() * .4), easing: 'cubic-bezier(.12,.7,.4,1)', fill: 'forwards' }).finished); }
+    Promise.allSettled(L).then(() => g.remove());
+  };
+  const win = (svg, x, y, o = {}) => { if (!svg || quiet()) return; const r = s('circle', { cx: x, cy: y, r: 20, fill: 'none', stroke: o.c || '#ffd43b', 'stroke-width': 9, 'data-d3': 1, 'pointer-events': 'none' }); svg.append(r); tween(620, (p) => { r.setAttribute('r', 20 + p * (o.r || 110)); r.setAttribute('stroke-width', 9 * (1 - p)); r.setAttribute('opacity', 1 - p * .8); }, 'out', () => r.remove()); burst(svg, x, y, { kind: 'star', n: 9, spread: 90, size: 9 }); burst(svg, x, y, { kind: 'confetti', n: 16, spread: 140 }); };
+  const count = (el, a, b, ms = 700, fmt = (v) => M.num(v, 0)) => tween(ms, (p) => { el.textContent = fmt(p >= 1 ? b : a + (b - a) * p); }, 'out');
+
+  /* 끌기: 들면 떠오르고, 놓으면 착 붙는다 (좌표 계산에는 영향이 없다) */
+  const drag0 = M.drag;
+  M.drag = (svg, el, mv, end) => {
+    drag0(svg, el, mv, end); el.classList.add('ja-dr'); const knob = el.classList.contains('handle') || (el.tagName === 'circle' && +el.getAttribute('r') < 24); if (knob) el.classList.add(el.hasAttribute('transform') || el.tagName !== 'circle' ? 'ja-kg' : 'ja-kn');
+    const off = () => { if (!el.classList.contains('ja-lift')) return; el.classList.remove('ja-lift'); el.classList.add('ja-land'); setTimeout(() => el.classList.remove('ja-land'), 340); };
+    el.addEventListener('pointerdown', () => el.classList.add('ja-lift')); ['pointerup', 'pointercancel', 'lostpointercapture'].forEach((n) => el.addEventListener(n, off));
+  };
+  /* 정답이면 지금 보이는 그림 위로 조각이 살짝 튄다 */
+  const cheer0 = M.cheer; let last = 0;
+  M.cheer = (msg, kind = 'good') => {
+    cheer0(msg, kind); if (kind !== 'good' || quiet() || Date.now() - last < 900) return; last = Date.now();
+    let best = null, area = 0; document.querySelectorAll('.stage svg').forEach((v) => { const b = v.getBoundingClientRect(), hh = Math.min(b.bottom, innerHeight) - Math.max(b.top, 60); if (hh > 80 && b.width * hh > area && b.width > 220) { area = b.width * hh; best = v; } }); if (!best || best.dataset.noburst) return;
+    const vb = best.viewBox.baseVal; if (!vb || !vb.width) return; [.22, .78].forEach((k, i) => burst(best, vb.x + vb.width * k, vb.y + vb.height * .3, { n: 9, spread: vb.width * .11, size: vb.width / 130, dir: -Math.PI / 2 + (i ? -.35 : .35), fan: 1.7 }));
+  };
+  M.addCss('art', `
+@keyframes jaSway { 0%,100% { rotate: -1.6deg; } 50% { rotate: 1.8deg; } } @keyframes jaDrift { 0%,100% { translate: -9px 0; } 50% { translate: 11px 0; } } @keyframes jaTw { 0%,100% { opacity: .95; } 50% { opacity: .25; } } @keyframes jaWave { 0%,100% { translate: -7px 0; } 50% { translate: 7px 1px; } } @keyframes jaGlow { 0%,100% { opacity: .42; } 50% { opacity: .68; } } @keyframes jaBob { 0%,100% { translate: 0 -2.5px; } 50% { translate: 0 2.5px; } } @keyframes jaBlink { 0%,95.5%,100% { scale: 1 1; } 97.5% { scale: 1 .08; } } @keyframes jaFlag { 0%,100% { transform: skewY(-3deg) scaleX(1); } 50% { transform: skewY(4deg) scaleX(.95); } }
+.ja-sway { animation: jaSway 5.2s ease-in-out infinite; } .ja-drift { animation: jaDrift 18s ease-in-out infinite; } .ja-twinkle { animation: jaTw 3.6s ease-in-out infinite; } .ja-wave { animation: jaWave 4.4s ease-in-out infinite; } .ja-glow { animation: jaGlow 3s ease-in-out infinite; } .ja-bob { animation: jaBob 3.4s ease-in-out infinite; } .ja-flag { animation: jaFlag 2.6s ease-in-out infinite; } .ja-blink { animation: jaBlink 5.2s linear infinite; transform-box: fill-box; transform-origin: center; }
+.ja-w { transform-box: fill-box; transform-origin: 50% 100%; }
+.ja-dr { transition: translate .16s ease-out, filter .16s; } .ja-dr:hover { filter: brightness(1.05) drop-shadow(1px 3px 3px rgba(13,30,53,.28)); }
+.ja-lift { translate: 0 -5px; filter: drop-shadow(1px 3px 2px rgba(13,30,53,.18)) drop-shadow(4px 13px 8px rgba(13,30,53,.3)) brightness(1.04) !important; } .ja-kn, .ja-kg { translate: none !important; } .ja-kn { transform-box: fill-box; transform-origin: center; transition: scale .16s cubic-bezier(.3,1.6,.5,1), filter .16s; } .ja-kn.ja-lift { scale: 1.2; }
+@keyframes jaLand { 0% { translate: 0 -5px; } 45% { translate: 0 2px; } 72% { translate: 0 -1px; } 100% { translate: 0 0; } } .ja-land:not(.ja-kn):not(.ja-kg) { animation: jaLand .32s ease-out; }
+body.lite .stage [class*="ja-"], body.lite .ja-scene * { animation: none !important; } @media (prefers-reduced-motion: reduce) { [class*="ja-"] { animation: none !important; transition: none !important; } }
+`);
+  M.art = { quiet, def, lin, mat, person, wheelchair, PEOPLE, scene, tree, bush, cloud, house, building, lamp, grass, flower, flag, shadow, tween, E, drop, pop, nudge, burst, win, count, W, B, rng, hues: CONF };
+  if (document.body) defs();
+})();

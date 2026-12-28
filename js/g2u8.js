@@ -1,10 +1,11 @@
 /* 중2 Ⅷ. 경우의 수와 확률 : 직접 고르고 던지고 뽑으며 확률을 발견하는 활동 */
 (function () {
-  const { h, s, fr } = M;
+  const { h, s, fr } = M, AR = M.art;
+  const winAt = (svg, x, y, r = 120) => svg.isConnected && AR.win(svg, x, y, { r });
   const U = 'g2u8';
   const INK = '#112135', SUB = '#587186', RED = '#d23f3a', BLUE = '#2a62d4', GREEN = '#11895c', GOLD = '#e0a52c', ORG = '#e0762a';
   const mix = M.mixColor;
-  const T = (g, x, y, t, o = {}) => { const e = s('text', { x, y, 'text-anchor': o.a || 'middle', 'font-size': o.sz || 18, 'font-weight': o.w || 800, fill: o.c || INK, text: t }); g.append(e); return e; };
+  const T = (g, x, y, t, o = {}) => { const e = s('text', { x, y, 'text-anchor': o.a || 'middle', 'font-size': o.sz || 18, 'font-weight': o.w || 800, fill: o.c || INK, text: t }); if (o.halo) { e.setAttribute('stroke', o.halo); e.setAttribute('stroke-width', 5); e.setAttribute('paint-order', 'stroke'); e.setAttribute('stroke-linejoin', 'round'); } g.append(e); return e; };
   /* 기약분수와 처음 분수를 함께 보여 주기 */
   const fe = (a, b) => { const g = M.gcd(a, b); return a === 0 ? fr(0, b) + ' = 0' : a === b ? fr(a, b) + ' = 1' : g > 1 ? fr(a, b) + ' = ' + fr(a / g, b / g) : fr(a, b); };
   /* 숫자를 읽는 소리에 맞춘 조사 */
@@ -51,6 +52,12 @@
     .g8-pt td.b { background: linear-gradient(180deg, #ffb87a, #e0762a); color: #fff; box-shadow: 0 2px 0 #9c4b12; }
     .g8-pt td.hit { outline: 4px solid #e4f3fe; outline-offset: -3px; }
     .g8-scene { perspective: 900px; display: flex; flex-wrap: wrap; gap: 34px; justify-content: center; align-items: center; min-height: 170px; border-radius: 18px; background: radial-gradient(ellipse at 50% 20%, #3f7a5c, #1e4a38 70%, #12342a); box-shadow: inset 0 0 0 8px #185b8f, inset 0 0 0 10px #133561, inset 0 14px 30px rgba(0, 0, 0, .45); padding: 18px; }
+    /* 실험대: 나무 책상 위에서 던지고, 그림자가 높이를 따라 변한다 */
+    .g8-lab { position: relative; border-radius: 18px; overflow: hidden; background: #e4f1fa; box-shadow: 0 1px 2px rgba(13, 30, 53, .25), 0 10px 22px rgba(13, 30, 53, .2); } .g8-lab > svg { display: block; width: 100%; height: auto; }
+    .g8-hop { position: absolute; left: 58%; top: 50%; width: max-content; transform: translate(-50%, -50%); perspective: 900px; } .g8-hop .g8-obj::after { display: none; }
+    .g8-fsh { position: absolute; left: 58%; top: 52%; width: 150px; height: 34px; margin: 46px 0 0 -64px; border-radius: 50%; background: radial-gradient(closest-side, rgba(30, 14, 4, .62), rgba(30, 14, 4, .3) 45%, rgba(30, 14, 4, 0)); }
+    .g8-fsh.tall { margin-top: 62px; width: 116px; margin-left: -48px; }
+    .g8-say { position: absolute; right: 10px; top: 10px; padding: 5px 15px; border-radius: 14px 14px 4px 14px; font-weight: 800; font-size: 1.15rem; color: #112135; background: linear-gradient(135deg, #fff, #e9f4fc); box-shadow: 0 1px 2px rgba(13, 30, 53, .3), 2px 7px 12px rgba(13, 30, 53, .2); }
     .g8-obj { flex: none; position: relative; transform-style: preserve-3d; transform: rotateX(-16deg) rotateY(-20deg); }
     .g8-obj::after { content: ""; position: absolute; left: -12%; right: -12%; bottom: -26px; height: 24px; border-radius: 50%; background: rgba(0, 0, 0, .42); filter: blur(7px); transform: translateZ(-10px); }
     .g8-spin { position: relative; width: 100%; height: 100%; transform-style: preserve-3d; transition: transform .75s cubic-bezier(.2, .75, .25, 1.05); }
@@ -119,12 +126,14 @@
       let mode = 'and', m = 3, n = 2, guess = 5, grown = false, pick = null;
       const W = 760, H = 470, svg = M.svg(W, H), side = h('div', { class: 'col g8-side' }), eq = h('div', { class: 'g8-eq' });
       const pv = M.svg(300, 170);
+      /* 배경과 점원은 한 번만 만든다 */
+      const shop = AR.scene('room', { w: W, h: H, ground: H - 66, window: false, wall: '#dcecf8' }), clerk = AR.PEOPLE.jiu({ h: 150, pose: 'pointL', look: -.7 }), cg = s('g', { transform: 'translate(712,456)' }), leafBg = s('g'); cg.append(clerk); leafBg.append(s('rect', { x: 0, y: 0, width: W, height: H, fill: AR.mat.paper('#eef7fd') }), s('rect', { x: 0, y: 0, width: W, height: H, fill: 'url(#ja-vig)' }));
       const st1 = M.stepperNum({ label: '상의', min: 2, max: 4, value: m, onChange: (v) => { m = v; reset(); } });
       const st2 = M.stepperNum({ label: '하의', min: 2, max: 3, value: n, onChange: (v) => { n = v; reset(); } });
       const gs = M.stepperNum({ label: '내 예상', min: 1, max: 20, value: guess, onChange: (v) => { guess = v; if (!grown) say(); } });
       const total = () => (mode === 'and' ? m * n : m + n);
-      const grow = M.btn('나뭇가지 키우기', () => { grown = true; draw(true); A.wait(1500, () => M.cheer(guess === total() ? '예상이 맞았어요!' : '예상과 비교해 봐요', guess === total() ? 'good' : 'info')); }, 'primary');
-      function reset() { grown = false; pick = null; draw(false); }
+      const grow = M.btn('나뭇가지 키우기', () => { grown = true; draw(true); A.wait(1500, () => M.cheer(guess === total() ? '예상이 맞았어요!' : '예상과 비교해 봐요', guess === total() ? 'good' : 'info')); A.wait(1500, () => { clerk.pose('cheer').face('happy'); if (guess === total()) winAt(svg, 400, 230, 190); }); }, 'primary');
+      function reset() { grown = false; pick = null; clerk.pose('pointL').face('smile'); draw(false); }
       function say() {
         if (!grown) { eq.innerHTML = '모두 몇 가지일까요? 예상한 수를 정하고 <b style="font-size:1.15rem">나뭇가지 키우기</b>를 눌러요.'; return; }
         const t = total();
@@ -132,11 +141,12 @@
       }
       function drawPick() {
         M.clear(pv);
-        pv.append(s('rect', { x: 40, y: 24, width: 220, height: 9, rx: 4.5, fill: M.d3.face('#a9753e'), filter: 'url(#jm-sh)' }));
+        pv.append(s('rect', { x: 0, y: 0, width: 300, height: 170, fill: AR.mat.paper('#f3f9fd') }), s('rect', { x: 0, y: 0, width: 300, height: 170, fill: 'url(#ja-vig)' }), s('rect', { x: 14, y: 24, width: pick ? 200 : 272, height: 9, rx: 4.5, fill: AR.mat.wood('#a9753e'), filter: 'url(#jm-sh)' }));
         if (!pick) { T(pv, 150, 100, grown ? '끝에 있는 옷을 눌러 보세요' : '고른 옷이 여기에 걸려요', { sz: 19, c: SUB, w: 700 }); return; }
         const both = pick.a != null && pick.b != null;
-        [[pick.a, both ? 95 : 150], [pick.b, both ? 205 : 150]].forEach(([v, x], i) => { if (v == null) return; pv.append(s('path', { d: 'M' + x + ',33 v10 M' + (x - 26) + ',54 L' + x + ',43 L' + (x + 26) + ',54', stroke: '#6b8092', 'stroke-width': 4, fill: 'none', 'stroke-linecap': 'round' }), i ? pants(x, 98, 88, PANTS[v]) : shirt(x, 98, 88, SHIRTS[v])); });
-        T(pv, 150, 164, [pick.a != null ? SN[pick.a] : '', pick.b != null ? PN[pick.b] : ''].filter(Boolean).join(' + '), { sz: 17 });
+        { const w = AR.PEOPLE.seoa({ h: 122, top: pick.a != null ? SHIRTS[pick.a] : '#eef3f7', bottom: pick.b != null ? PANTS[pick.b] : '#c9d6e0', face: 'happy', pose: 'wave', look: -.4 }), q = s('g', { transform: 'translate(252,162)' }); q.append(w); pv.append(q); AR.pop(w); }
+        [[pick.a, both ? 64 : 114], [pick.b, both ? 164 : 114]].forEach(([v, x], i) => { if (v == null) return; pv.append(s('path', { d: 'M' + x + ',33 v10 M' + (x - 26) + ',54 L' + x + ',43 L' + (x + 26) + ',54', stroke: '#6b8092', 'stroke-width': 4, fill: 'none', 'stroke-linecap': 'round' }), i ? pants(x, 98, 88, PANTS[v]) : shirt(x, 98, 88, SHIRTS[v])); });
+        T(pv, 112, 164, [pick.a != null ? SN[pick.a] : '', pick.b != null ? PN[pick.b] : ''].filter(Boolean).join(' + '), { sz: 17 });
       }
       function branch(x1, y1, x2, y2, delay, animate, c) {
         const d = 'M' + x1 + ',' + y1 + ' C' + (x1 + (x2 - x1) * .5) + ',' + y1 + ' ' + (x1 + (x2 - x1) * .45) + ',' + y2 + ' ' + x2 + ',' + y2;
@@ -160,14 +170,14 @@
         const y0 = H / 2 + 8;
         if (!grown) {
           /* 옷걸이 봉에 걸린 옷 */
-          svg.append(s('rect', { x: 0, y: 0, width: W, height: H, fill: '#e3f3fe' }), s('rect', { x: 0, y: H - 52, width: W, height: 52, fill: M.d3.face('#c9a273') }));
+          svg.append(shop, cg);
           [['상의', m, 40, 96], ['하의', n, 40, 282]].forEach(([nm, k, x, y], r) => {
             T(svg, 62, y + 52, nm, { sz: 24 });
-            svg.append(s('rect', { x: 110, y: y - 12, width: 590, height: 13, rx: 6.5, fill: M.d3.face('#9aa3ad'), filter: 'url(#jm-sh)' }));
+            svg.append(s('rect', { x: 110, y: y - 12, width: 540, height: 13, rx: 6.5, fill: AR.mat.metal('#aebfcd'), filter: 'url(#jm-sh)' }));
             for (let i = 0; i < k; i++) { const cx = 190 + i * 140; svg.append(s('path', { d: 'M' + cx + ',' + (y - 6) + ' v14 M' + (cx - 32) + ',' + (y + 22) + ' L' + cx + ',' + (y + 8) + ' L' + (cx + 32) + ',' + (y + 22), stroke: '#7a5a36', 'stroke-width': 5, fill: 'none', 'stroke-linecap': 'round' }), r ? pants(cx, y + 72, 112, PANTS[i]) : shirt(cx, y + 72, 112, SHIRTS[i])); }
           });
         } else {
-          svg.append(s('rect', { x: 0, y: 0, width: W, height: H, fill: '#edf7fe' }));
+          svg.append(leafBg, cg);
           if (mode === 'and') {
             const L = m * n, gap = (H - 60) / L, ly = (i, j) => 48 + gap * (i * n + j + .5), sy = (i) => 48 + gap * (i * n + n / 2);
             T(svg, 270, 26, '상의 고르기', { c: SUB }); T(svg, 520, 26, '하의까지 고르면 한 벌', { c: SUB });
@@ -193,18 +203,14 @@
 
   /* 2. 줄 서기와 대표 뽑기 : 자리 채우기, 순서가 있는 경우와 없는 경우 */
   const KIDS = [['가온', '가', '#d8534f'], ['나래', '나', '#3f7fd8'], ['다솔', '다', '#2f9e68'], ['라온', '라', '#d9962a'], ['마루', '마', '#8a5cc9']];
-  function kid(cx, cy, k, c, name) {
-    const g = s('g', { transform: 'translate(' + cx + ',' + cy + ') scale(' + k + ')' });
-    g.append(M.d3.shadow(0, 54, 30, 7, .3),
-      s('path', { d: 'M-29,52 Q-32,4 0,2 Q32,4 29,52 Q0,60 -29,52 Z', fill: M.d3.cyl(c), filter: 'url(#jm-sh)' }),
-      s('path', { d: 'M-10,6 L0,18 L10,6', fill: 'none', stroke: '#fff', 'stroke-width': 4, 'stroke-linejoin': 'round', opacity: .85 }),
-      s('circle', { cx: 0, cy: -20, r: 25, fill: M.d3.ball('#f3c9a2'), 'data-d3': 1 }),
-      s('path', { d: 'M-26,-20 Q-28,-50 0,-49 Q28,-50 26,-20 Q19,-35 0,-35 Q-19,-35 -26,-20 Z', fill: M.d3.face('#1f3858') }),
-      s('path', { d: 'M-14,-43 Q-4,-48 8,-45', fill: 'none', stroke: '#fff', 'stroke-width': 3, 'stroke-linecap': 'round', opacity: .35 }),
-      s('circle', { cx: -9, cy: -18, r: 2.8, fill: '#112135' }), s('circle', { cx: 9, cy: -18, r: 2.8, fill: '#112135' }), s('path', { d: 'M-6,-8 Q0,-3 6,-8', fill: 'none', stroke: '#a3522f', 'stroke-width': 2.4, 'stroke-linecap': 'round' }));
-    T(g, 0, 42, name, { sz: 18, c: '#fff' });
-    return g;
+  /* 이름표와 옷 색은 그대로, 생김새는 저마다 다르게 */
+  const LOOK = [{ hair: 'bob', hairC: '#3a2c2a', skin: 0 }, { hair: 'pony', hairC: '#5a3a28', skin: 0 }, { hair: 'short', hairC: '#24304a', skin: 1 }, { hair: 'curly', hairC: '#2f2a35', skin: 2 }, { hair: 'cap', hairC: '#2b3447', capC: '#5b4bb5', skin: 1 }];
+  function kid(x, y, hh, c, name, o = {}) { /* (x, y)는 발끝 */
+    const i = KIDS.findIndex((q) => q[0] === name), g = s('g', { transform: 'translate(' + x + ',' + y + ')' }), w = AR.person({ ...LOOK[i], h: hh, top: c, bottom: '#44577d', ...o }), t = s('g', { transform: 'translate(0,' + (-hh * .41) + ')' });
+    t.append(s('rect', { x: -25, y: -13, width: 50, height: 25, rx: 7, fill: M.d3.face('#ffffff'), stroke: c, 'stroke-width': 2, filter: 'url(#jm-sh)' })); T(t, 0, 6.5, name, { sz: 19, c: mix(c, '#000000', .3) });
+    g.append(s('rect', { x: -44, y: -hh - 4, width: 88, height: hh + 8, fill: '#fff', 'fill-opacity': 0 }), w, t); return g;
   }
+
   M.reg('g2u8a2', {
     unit: U, sec: 0, order: 2, page: 236, kind: 'op', title: '사진 줄 서기와 대표 뽑기: 순서가 중요할까?',
     scene: { icon: '◎', tag: '동아리 사진 찍는 날', html: '동아리 친구들이 <b>한 줄로 서서</b> 사진을 찍고, <b>회장과 부회장</b>을 뽑고, 축제에 나갈 <b>대표 2명</b>도 뽑으려고 해요. 친구를 눌러 빈자리를 하나씩 채워 봐요.', q: '두 명을 뽑는 것은 같은데, 회장·부회장과 대표 2명은 경우의 수가 왜 다를까?' },
@@ -213,7 +219,7 @@
     mount(el) {
       const A = anims();
       let mode = 'line', n = 3, seat = [], found = [], showRule = false, last = null;
-      const W = 760, H = 380, svg = M.svg(W, H);
+      const W = 760, H = 380, svg = M.svg(W, H), stageBg = AR.scene('gym', { w: W, h: H, ground: 150, window: false, wall: '#dbeaf4' }); let drop = -1;
       const stat = h('div', { class: 'g8-eq' }), list = h('div', { class: 'g8-found' }), tb = h('div', { class: 'g8-tw' });
       const K = () => (mode === 'line' ? n : 2);
       const total = () => (mode === 'line' ? (n === 3 ? 6 : 24) : mode === 'role' ? n * (n - 1) : n * (n - 1) / 2);
@@ -222,12 +228,12 @@
       const nWrap = h('div');
       function drawN() { M.clear(nWrap).append(M.seg((mode === 'line' ? [3, 4] : [3, 4, 5]).map((v) => ({ label: v + '명', value: v })), n, (v) => { n = v; reset(); })); }
       function reset() { seat = []; found = []; showRule = false; last = null; draw(); }
-      function put(i) { if (seat.includes(i) || seat.length >= K()) return; seat.push(i); if (seat.length === K()) save(); draw(); }
+      function put(i) { if (seat.includes(i) || seat.length >= K()) return; seat.push(i); drop = seat.length - 1; if (seat.length === K()) save(); draw(); }
       function save() {
         const k = keyOf(seat);
         if (found.includes(k)) { last = k; M.cheer(mode === 'pair' ? '이미 뽑은 두 사람이에요' : '이미 찾은 순서예요', 'info'); return; }
         found.push(k); last = k;
-        if (found.length === total()) { showRule = true; M.cheer('모든 경우를 찾았어요!'); }
+        if (found.length === total()) { showRule = true; M.cheer('모든 경우를 찾았어요!'); A.wait(60, () => winAt(svg, W / 2, 110, 200)); }
       }
       function allCases() { const o = []; const go = (a) => { if (a.length === K()) { const k = keyOf(a); if (!o.includes(k)) o.push(k); return; } for (let i = 0; i < n; i++) if (!a.includes(i)) go(a.concat(i)); }; go([]); return o; }
       function rule() {
@@ -237,18 +243,18 @@
       }
       function draw() {
         M.clear(svg); M.d3.ensure();
-        svg.append(s('rect', { x: 0, y: 0, width: W, height: H, fill: '#e9f1f4' }), s('rect', { x: 0, y: 150, width: W, height: H - 150, fill: M.d3.face('#d9b98a') }), s('rect', { x: 0, y: 146, width: W, height: 8, fill: '#b08a58' }));
+        svg.append(stageBg); const full = seat.length === K();
         const k = K(), x0 = W / 2 - (k - 1) * 82, left = [];
         for (let i = 0; i < n; i++) if (!seat.includes(i)) left.push(i);
         for (let i = 0; i < k; i++) {
           const x = x0 + i * 164, cur = i === seat.length;
           svg.append(M.d3.box(x - 60, 158, 110, 30, 18, cur ? '#e0a52c' : '#a9753e')); T(svg, x - 5, 180, seatName(i), { sz: 18, c: '#fff' });
-          if (seat[i] != null) { const g = kid(x + 4, 94, 1, KIDS[seat[i]][2], KIDS[seat[i]][0]); g.style.cursor = 'pointer'; M.keyClick(g).addEventListener('click', () => { if (seat.length === k) seat = seat.slice(0, i); else seat = seat.slice(0, i); draw(); }); svg.append(g); }
+          if (seat[i] != null) { const g = kid(x + 4, 153, 116, KIDS[seat[i]][2], KIDS[seat[i]][0], full ? { pose: 'cheer', face: 'happy' } : {}); g.style.cursor = 'pointer'; M.keyClick(g).addEventListener('click', () => { if (seat.length === k) seat = seat.slice(0, i); else seat = seat.slice(0, i); draw(); }); svg.append(g); if (i === drop) { drop = -1; AR.drop(g, { h: 34, ms: 480 }); } }
           else { svg.append(s('rect', { x: x - 34, y: 50, width: 76, height: 98, rx: 30, fill: cur ? '#eef8fe' : '#ffffff', opacity: .8, stroke: cur ? '#c98a1e' : '#a9b6bc', 'stroke-width': 3, 'stroke-dasharray': '8 6' })); T(svg, x + 4, 108, '?', { sz: 30, c: cur ? '#c98a1e' : '#a9b6bc' }); }
-          if (i <= seat.length && (i < seat.length || seat.length < k)) T(svg, x + 2, 24, '올 수 있는 사람 ' + (n - i) + '명', { sz: 16.5, c: '#8a4a12' });
+          if (i <= seat.length && (i < seat.length || seat.length < k)) T(svg, x + 2, 24, '올 수 있는 사람 ' + (n - i) + '명', { sz: 17.5, c: '#8a4a12', halo: '#eef5fa' });
         }
-        T(svg, 20, 226, seat.length < k ? '누구를 ' + (mode === 'pair' ? '대표로 뽑을까요?' : seatName(seat.length) + (mode === 'line' ? '에 세울까요?' : '으로 뽑을까요?')) : '자리가 다 찼어요. 다음 경우를 만들어 봐요.', { a: 'start', sz: 20 });
-        left.forEach((i, j) => { const g = kid(90 + j * 140, 306, 1.05, KIDS[i][2], KIDS[i][0]); g.style.cursor = 'pointer'; M.keyClick(g).addEventListener('click', () => put(i)); g.setAttribute('role', 'button'); g.setAttribute('aria-label', KIDS[i][0]); svg.append(g); });
+        T(svg, 20, 226, seat.length < k ? '누구를 ' + (mode === 'pair' ? '대표로 뽑을까요?' : seatName(seat.length) + (mode === 'line' ? '에 세울까요?' : '으로 뽑을까요?')) : '자리가 다 찼어요. 다음 경우를 만들어 봐요.', { a: 'start', sz: 20, halo: '#f1dcc0' });
+        left.forEach((i, j) => { const g = kid(90 + j * 140, 368, 124, KIDS[i][2], KIDS[i][0], { look: .3 }); g.style.cursor = 'pointer'; M.keyClick(g).addEventListener('click', () => put(i)); g.setAttribute('role', 'button'); g.setAttribute('aria-label', KIDS[i][0]); svg.append(g); });
         /* 찾은 경우 */
         M.clear(list); found.forEach((c) => list.append(h('span', { class: 'g8-ord' + (c === last ? ' new' : '') }, [...c].map((d) => h('span', { class: 'g8-ball', style: { '--c': KIDS[d][2] } }, KIDS[d][1])))));
         stat.innerHTML = '찾은 경우 <b>' + found.length + '</b>가지' + (showRule ? '<br>' + rule() : '');
@@ -316,29 +322,37 @@
       };
       let tool = 'coin', obj, runs, cur, busy = false, showTh = false;
       const isHit = (v) => (tool === 'dice' ? v === 6 : v === 1);
-      const scene = h('div', { class: 'g8-scene' }), res = h('div', { style: { color: '#ffeec6', fontWeight: 800, fontSize: '1.3rem', minWidth: '150px', textAlign: 'center' } });
+      const scene = h('div', { class: 'g8-lab' }), res = h('div', { class: 'g8-say' }), hop = h('div', { class: 'g8-hop' }), fsh = h('div', { class: 'g8-fsh' }), desk = M.svg(420, 236), pal = AR.PEOPLE.doyun({ h: 164, pose: 'hold', look: .8, shadow: false }), pg = s('g', { transform: 'translate(70,226)' }); pg.append(pal);
+      desk.append(AR.scene('room', { w: 420, h: 236, ground: 136, window: false, wall: '#d8eaf6' }), pg, s('path', { d: 'M-10,158 H430 L450,214 H-30 Z', fill: AR.mat.wood('#d8a970') }), s('path', { d: 'M-10,158 H430 L450,214 H-30 Z', fill: 'url(#ja-vig)' }), s('rect', { x: 0, y: 157, width: 420, height: 2.5, fill: '#fff', opacity: .6 }), s('rect', { x: 0, y: 213, width: 420, height: 23, fill: AR.mat.wood('#a8743f') }), s('rect', { x: 0, y: 213, width: 420, height: 5, fill: '#2a1608', opacity: .25 }));
+      /* 위로 떠올랐다가 책상에 떨어져 튄다 */
+      const jump = (ms) => { if (AR.quiet() || !hop.animate) return; const E1 = 'cubic-bezier(.2,.6,.4,1)', E2 = 'cubic-bezier(.6,0,.9,.5)'; hop.animate([{ translate: '0 0', easing: E1 }, { translate: '0 -62px', offset: .42, easing: E2 }, { translate: '0 0', offset: .78, easing: E1 }, { translate: '0 -9px', offset: .89, easing: E2 }, { translate: '0 0' }], { duration: ms }); fsh.animate([{ scale: 1, opacity: 1, easing: E1 }, { scale: .55, opacity: .45, offset: .42, easing: E2 }, { scale: 1.06, opacity: 1, offset: .78 }, { scale: .93, opacity: .85, offset: .89 }, { scale: 1, opacity: 1 }], { duration: ms }); };
+      let settled = false;
+      const react = (v) => { pal.pose(v ? 'cheer' : 'hold').face(v ? 'happy' : 'smile'); };
       const W = 700, H = 330, svg = M.svg(W, H), log = h('div'), stat = h('div', { class: 'g8-eq' });
       const fresh = () => ({ n: 0, k: 0, pts: [], mile: {} });
-      function setTool(t) { tool = t; obj = TOOLS[t].mk(); M.clear(scene).append(obj.el, res); res.textContent = t === 'dice' ? '주사위를 던져요' : TOOLS[t].nm + '을 던져요'; runs = [fresh()]; cur = runs[0]; showTh = false; draw(); }
+      function setTool(t) { tool = t; obj = TOOLS[t].mk(); hop.replaceChildren(obj.el); fsh.className = 'g8-fsh' + (t === 'yut' ? ' tall' : ''); M.clear(scene).append(desk, fsh, hop, res); react(false); settled = false; res.textContent = t === 'dice' ? '주사위를 던져요' : TOOLS[t].nm + '을 던져요'; runs = [fresh()]; cur = runs[0]; showTh = false; draw(); }
       function add(cnt, last) { for (let i = 0; i < cnt; i++) { const v = i === cnt - 1 && last != null ? last : TOOLS[tool].hit(); cur.n++; if (isHit(v)) cur.k++; const n = cur.n; if (n <= 60 || (n <= 600 && n % 5 === 0) || n % 25 === 0 || i === cnt - 1) cur.pts.push([n, cur.k / n]); if ([10, 100, 1000, 5000].includes(n)) cur.mile[n] = cur.k; } }
       function toss(cnt) {
         if (busy) return; if (cur.n + cnt > LIM) { M.cheer(LIM + '번까지만 던져요. 새 실험을 해 봐요', 'info'); return; }
-        busy = true; const t = TOOLS[tool], last = t.hit(); t.show(obj, last, 2); res.textContent = '던지는 중…'; let done = 0;
-        if (cnt === 1) { A.wait(760, () => { add(1, last); res.textContent = t.word(last); busy = false; draw(); }); return; }
-        A.run(Math.min(2200, 700 + cnt), (k) => { const want = k >= 1 ? cnt : Math.floor(cnt * k * k); if (want > done) { add(want - done, k >= 1 ? last : null); done = want; draw(); } }, () => { res.innerHTML = cnt + '번 던졌어요'; busy = false; draw(); });
+        busy = true; const t = TOOLS[tool], last = t.hit(); t.show(obj, last, 2); jump(760); pal.pose('up').face('wow'); res.textContent = '던지는 중…'; let done = 0;
+        if (cnt === 1) { A.wait(760, () => { add(1, last); res.textContent = t.word(last); busy = false; draw(); react(isHit(last)); }); return; }
+        A.run(Math.min(2200, 700 + cnt), (k) => { const want = k >= 1 ? cnt : Math.floor(cnt * k * k); if (want > done) { add(want - done, k >= 1 ? last : null); done = want; draw(); } }, () => { res.innerHTML = cnt + '번 던졌어요'; busy = false; draw(); const near = cur.n >= 1000 && Math.abs(cur.k / cur.n - t.p) < .03; react(near); if (near && !settled) { settled = true; const e = svg._end; winAt(svg, e[0], e[1], 130); } });
       }
       function draw() {
         const t = TOOLS[tool]; M.clear(svg); M.d3.ensure();
         const x0 = 62, x1 = W - 22, y0 = H - 46, y1 = 34, mx = [10, 20, 50, 100, 200, 500, 1000, 2000, 5000].find((v) => v >= Math.max(10, ...runs.map((r) => r.n))), X = (n) => x0 + n / mx * (x1 - x0), Y = (v) => y0 - v * (y0 - y1);
-        svg.append(s('rect', { x: x0, y: y1, width: x1 - x0, height: y0 - y1, fill: '#f9fcfe', stroke: '#b0cee9' }));
+        svg.append(s('rect', { x: 0, y: 0, width: W, height: H, fill: AR.mat.paper('#eaf4fb') }), s('rect', { x: 0, y: 0, width: W, height: H, fill: 'url(#ja-vig)' }), s('rect', { x: x0 - 1, y: y1 - 1, width: x1 - x0 + 3, height: y0 - y1 + 3, rx: 3, fill: '#fff' }), s('rect', { x: x0, y: y1, width: x1 - x0, height: y0 - y1, fill: AR.lin('g8plot', [[0, '#eef6fc'], [.5, '#fbfdff'], [1, '#ffffff']]) }), s('rect', { x: x0, y: y1, width: x1 - x0, height: 10, fill: AR.lin('g8in', [[0, '#0d1e35', .2], [1, '#0d1e35', 0]]) }), s('rect', { x: x0, y: y1, width: 9, height: y0 - y1, fill: AR.lin('g8inh', [[0, '#0d1e35', .15], [1, '#0d1e35', 0]], 'h') }));
         for (let v = 0; v <= 10; v += 2) { svg.append(s('line', { x1: x0, x2: x1, y1: Y(v / 10), y2: Y(v / 10), stroke: '#c8dfef', 'stroke-width': 1 })); T(svg, x0 - 10, Y(v / 10) + 6, M.num(v / 10, 1), { a: 'end', sz: 16.5, w: 600, c: SUB }); }
         for (let i = 1; i <= 5; i++) { svg.append(s('line', { x1: X(mx * i / 5), x2: X(mx * i / 5), y1, y2: y0, stroke: '#d5e9f7' })); T(svg, X(mx * i / 5), y0 + 22, String(mx * i / 5), { sz: 16.5, w: 600, c: SUB, a: i === 5 ? 'end' : 'middle' }); }
         T(svg, x0, 22, '상대도수', { a: 'start', sz: 17 }); T(svg, x1, H - 3, '던진 횟수(번)', { a: 'end', sz: 16.5 });
         if (showTh && t.th) { svg.append(s('line', { x1: x0, x2: x1, y1: Y(t.p), y2: Y(t.p), stroke: '#c98a1e', 'stroke-width': 3, 'stroke-dasharray': '10 7' })); T(svg, x1 - 6, Y(t.p) + (tool === 'dice' ? -12 : 24), tool === 'coin' ? '0.5' : '약 0.167', { a: 'end', sz: 18, c: '#8a5a12' }); }
         runs.forEach((r, i) => {
           if (!r.pts.length) return; const d = r.pts.map((p, j) => (j ? 'L' : 'M') + X(p[0]).toFixed(1) + ',' + Y(p[1]).toFixed(1)).join(''), c = CL[i % 4], me = r === cur;
-          svg.append(s('path', { d, fill: 'none', stroke: c, 'stroke-width': me ? 4 : 2.5, 'stroke-linejoin': 'round', opacity: me ? 1 : .5, filter: me ? 'url(#jm-sh)' : null }));
-          const e = r.pts[r.pts.length - 1]; svg.append(s('circle', { cx: X(e[0]), cy: Y(e[1]), r: me ? 8 : 5, fill: M.d3.ball(c), 'data-d3': 1 }));
+          const e = r.pts[r.pts.length - 1], ex = X(e[0]), ey = Y(e[1]);
+          if (me) { svg._end = [ex, ey]; svg.append(s('path', { d: d + `L${ex.toFixed(1)},${y0} L${X(r.pts[0][0]).toFixed(1)},${y0}Z`, fill: AR.lin('g8ar' + i % 4, [[0, c, .34], [1, c, .04]]) }), s('path', { d, fill: 'none', stroke: '#0d1e35', 'stroke-width': 5, 'stroke-linejoin': 'round', opacity: .16, transform: 'translate(2.5,5)' })); }
+          svg.append(s('path', { d, fill: 'none', stroke: c, 'stroke-width': me ? 4.5 : 2.5, 'stroke-linejoin': 'round', opacity: me ? 1 : .5 }));
+          if (me) svg.append(s('path', { d, fill: 'none', stroke: '#fff', 'stroke-width': 1.3, 'stroke-linejoin': 'round', opacity: .6, transform: 'translate(-.6,-1.2)' }), s('ellipse', { cx: ex + 3, cy: ey + 7, rx: 10, ry: 5, fill: '#0d1e35', opacity: .22 }));
+          svg.append(s('circle', { cx: ex, cy: ey, r: me ? 9 : 5, fill: M.d3.ball(c), 'data-d3': 1, stroke: '#fff', 'stroke-width': me ? 1.5 : 0 }));
         });
         if (!cur.n) T(svg, (x0 + x1) / 2, (y0 + y1) / 2 + 6, runs.length > 1 ? '새 실험이에요. 다시 던져 봐요' : '아래 단추를 눌러 던져요', { sz: 21, c: '#a08a68' });
         stat.innerHTML = cur.n ? '<b>' + cur.n + '</b>번 던져서 ' + t.ev + '이 <b>' + cur.k + '</b>번 나왔어요.<br>상대도수 = ' + fr(cur.k, cur.n) + (Number.isInteger(cur.k / cur.n * 1000) ? ' = ' : ' ≈ ') + '<b>' + (cur.k / cur.n).toFixed(3) + '</b>' + (showTh ? '<br><span style="font-size:1.05rem">' + (t.th ? '경우의 수로 구한 확률은 ' + t.th + '이에요.' : '두 면의 모양이 달라 경우의 수로는 구할 수 없어요. 많이 던져서 짐작해요.') + '</span>' : '') : t.ev + '이 나오는 비율을 알아봐요.<br><span style="font-size:1.05rem">1000번을 던지면 몇 번쯤 나올지 먼저 말해 봐요.</span>';
@@ -370,15 +384,17 @@
       const A = anims(); let ri = 0, guess = null, wa = 0, wb = 0, table = false, last = null, busy = false, own = false;
       let mine = new Set([2, 3, 4, 5, 6, 7]);
       const d1 = die(88), d2 = die(88), res = h('div', { style: { color: '#ffeec6', fontWeight: 800, fontSize: '1.25rem', textAlign: 'center', minWidth: '130px' } });
+      const duo = M.svg(150, 96), tA = AR.PEOPLE.minjun({ h: 84, top: '#3f7fe0', look: .6 }), tB = AR.PEOPLE.seoa({ h: 84, top: '#ee8a3c', look: -.6 }); [[tA, 42], [tB, 108]].forEach(([w, x]) => { const q = s('g', { transform: 'translate(' + x + ',90)' }); q.append(w); duo.append(q); });
+      const feel = (w) => { [[tA, 'a'], [tB, 'b']].forEach(([p, k]) => { p.pose(w === k || w === 'e' ? 'cheer' : 'stand').face(w === k || w === 'e' ? 'happy' : w ? 'sad' : 'smile'); }); };
       const rule = h('div', { class: 'g8-eq' }), gbox = h('div', { class: 'g8-guess' }), la = h('div', { class: 'g8-lane' }), lb = h('div', { class: 'g8-lane' }), tw = h('div', { class: 'g8-tw' }), why = h('div');
       const R = () => (own ? { a: '내가 고른 합', b: '나머지 합', f: (x, y) => mine.has(x + y), c: (x, y) => x + y, cn: '합' } : RULES[ri]);
       const cntA = () => { let k = 0; for (let x = 1; x <= 6; x++) for (let y = 1; y <= 6; y++) if (R().f(x, y)) k++; return k; };
-      function reset() { A.stop(); busy = false; guess = null; wa = wb = 0; table = own; last = null; res.textContent = '던져 볼까요?'; draw(); }
+      function reset() { A.stop(); busy = false; guess = null; wa = wb = 0; table = own; last = null; res.textContent = '던져 볼까요?'; feel(''); draw(); }
       function toss(cnt) {
         if (busy) return; if (!guess && !own) { M.cheer('먼저 예상을 골라요', 'info'); M.shake(gbox); return; }
         busy = true; let done = 0; const f = [M.rand(1, 6), M.rand(1, 6)]; d1.roll(f[0]); d2.roll(f[1], 3); res.textContent = '던지는 중…';
         const one = (x, y) => (R().f(x, y) ? wa++ : wb++);
-        const fin = () => { last = f; const r = R(); res.innerHTML = r.cn + ' ' + r.c(f[0], f[1]) + '<br>' + (r.f(f[0], f[1]) ? '파랑 팀 승리' : '주황 팀 승리'); busy = false; draw(); };
+        const fin = () => { last = f; const r = R(); res.innerHTML = r.cn + ' ' + r.c(f[0], f[1]) + '<br>' + (r.f(f[0], f[1]) ? '파랑 팀 승리' : '주황 팀 승리'); busy = false; draw(); feel(cnt > 1 ? (wa > wb ? 'a' : wb > wa ? 'b' : 'e') : r.f(f[0], f[1]) ? 'a' : 'b'); };
         if (cnt === 1) { A.wait(780, () => { one(f[0], f[1]); fin(); }); return; }
         A.run(1300, (k) => { const w = k >= 1 ? cnt : Math.floor(cnt * k); while (done < w) { done++; if (done === cnt) one(f[0], f[1]); else one(M.rand(1, 6), M.rand(1, 6)); } lanes(); }, fin);
       }
@@ -386,7 +402,7 @@
       function draw() {
         const r = R(), n = cntA();
         rule.innerHTML = own ? '' : '<span class="tag" style="background:#dbe7ff;color:#1f429a">파랑 팀</span> ' + r.a + '이면 승리' + '<br><span class="tag" style="background:#d8effe;color:#9c4b12">주황 팀</span> ' + r.b + '이면 승리';
-        if (own) { M.clear(rule).append(h('div', { style: { fontWeight: 800, marginBottom: '8px' } }, '합을 눌러 팀을 바꿔요. 18칸씩 되게 나누면 공평한 게임!'), h('div', { class: 'g8-chips' }, Array.from({ length: 11 }, (_, i) => i + 2).map((v) => h('button', { class: 'g8-chip ' + (mine.has(v) ? 'a' : 'b'), onclick: () => { if (busy) return; mine.has(v) ? mine.delete(v) : mine.add(v); wa = wb = 0; last = null; draw(); if (cntA() === 18) M.cheer('18 : 18, 공평해요!'); } }, v)))); }
+        if (own) { M.clear(rule).append(h('div', { style: { fontWeight: 800, marginBottom: '8px' } }, '합을 눌러 팀을 바꿔요. 18칸씩 되게 나누면 공평한 게임!'), h('div', { class: 'g8-chips' }, Array.from({ length: 11 }, (_, i) => i + 2).map((v) => h('button', { class: 'g8-chip ' + (mine.has(v) ? 'a' : 'b'), onclick: () => { if (busy) return; mine.has(v) ? mine.delete(v) : mine.add(v); wa = wb = 0; last = null; draw(); if (cntA() === 18) { M.cheer('18 : 18, 공평해요!'); feel('e'); } else feel(''); } }, v)))); }
         M.clear(gbox);
         if (!own) gbox.append(h('span', null, '누가 유리할까요?'), h('div', { class: 'g8-chips' }, [['a', '파랑 팀'], ['b', '주황 팀'], ['e', '공평하다']].map(([k, t]) => h('button', { class: 'g8-chip' + (guess === k ? ' on' : ''), onclick: () => { if (table) return; guess = k; draw(); } }, t)))); gbox.style.display = own ? 'none' : '';
         lanes(); M.clear(tw); M.clear(why);
@@ -398,7 +414,7 @@
       }
       const tabs = M.seg(RULES.map((r, i) => ({ label: r.t, value: i })).concat({ label: '공평한 규칙 만들기', value: 9 }), 0, (v) => { own = v === 9; if (!own) ri = v; else mine = new Set([2, 3, 4, 5, 6, 7]); reset(); });
       el.append(h('div', { class: 'g8-top' }, tabs), M.row(
-        h('div', { class: 'col', style: { flexBasis: '400px', minWidth: 0 } }, rule, gbox, h('div', { class: 'g8-scene' }, d1.el, d2.el, res), h('div', { class: 'ctrls', style: { margin: 0 } }, M.btn('한 번 던지기', () => toss(1)), M.btn('100번 던지기', () => toss(100), 'primary'), M.btn('기록 지우기', () => { if (busy) return; wa = wb = 0; last = null; draw(); }, 'ghost')), la, lb),
+        h('div', { class: 'col', style: { flexBasis: '400px', minWidth: 0 } }, rule, gbox, h('div', { class: 'g8-scene' }, d1.el, d2.el, res), h('div', { class: 'ctrls', style: { margin: 0 } }, M.btn('한 번 던지기', () => toss(1)), M.btn('100번 던지기', () => toss(100), 'primary'), M.btn('기록 지우기', () => { if (busy) return; wa = wb = 0; last = null; draw(); }, 'ghost')), h('div', { style: { display: 'grid', gridTemplateColumns: '132px 1fr', gap: '12px', alignItems: 'center' } }, duo, h('div', { style: { display: 'grid', gap: '10px' } }, la, lb))),
         h('div', { class: 'col', style: { flexBasis: '380px', minWidth: 0 } }, h('div', { style: { textAlign: 'center', fontWeight: 800 } }, '두 주사위의 눈이 만드는 36가지'), tw, h('div', { class: 'ctrls', style: { margin: 0, justifyContent: 'center' } }, M.btn('표에 색칠해서 확인하기', () => { if (!guess && !own) { M.cheer('먼저 예상을 골라요', 'info'); M.shake(gbox); return; } table = true; draw(); }, 'primary')), why)));
       reset();
       return () => A.stop();
@@ -420,16 +436,17 @@
       const POS = []; for (let r = 0; r < 6; r++) { const y = 262 - r * 37, half = Math.sqrt(Math.max(0, 126 * 126 - (y - 160) ** 2)) , k = Math.floor((half * 2 + 1) / 43) + 0; const kk = (k % 2 === 1) === (r % 2 === 0) ? k : k - 1; for (let i = 0; i < kk; i++) POS.push([175 + (i - (kk - 1) / 2) * 43, y]); }
       const MIS = [['나올 확률을 0으로 만들기', () => N() && c[0] === 0], ['나올 확률을 1로 만들기', () => c[0] > 0 && c[0] === N()], ['나올 확률을 ' + fr(1, 2) + '로 만들기', () => c[0] > 0 && c[0] * 2 === N()], ['나오지 <u>않을</u> 확률을 ' + fr(3, 4) + '으로 만들기', () => c[0] > 0 && c[0] * 4 === N()]];
       const order = () => { const a = []; const left = c.slice(); let k = 0; while (left.some((v) => v)) { const i = [1, 2, 0, 2, 1, 0, 2][k % 7]; if (left[i]) { left[i]--; a.push(i); } k++; } return a; };
-      function check() { MIS.forEach((m, i) => { if (!ok.has(i) && m[1]()) { ok.add(i); M.cheer('임무 ' + (i + 1) + ' 성공!'); } }); }
+      const shopBg = s('g'); shopBg.append(AR.scene('room', { w: W, h: H, ground: 372, window: false, wall: '#e3f1fb' }), s('rect', { x: 0, y: 392, width: W, height: 40, fill: AR.mat.wood('#b98550') }), s('rect', { x: 0, y: 392, width: W, height: 40, fill: 'url(#ja-vig)' }), s('rect', { x: 0, y: 390, width: W, height: 4, fill: '#fff', opacity: .5 }));
+      function check() { MIS.forEach((m, i) => { if (!ok.has(i) && m[1]()) { ok.add(i); M.cheer('임무 ' + (i + 1) + ' 성공!'); A.wait(60, () => winAt(svg, 175, 165, 170)); } }); }
       const steps = NM.map((nm, i) => M.stepperNum({ label: nm + ' 공', min: 0, max: 6, value: c[i], onChange: (v) => { if (busy) { steps[i].set(c[i]); return; } c[i] = v; drawn = []; hit = null; check(); draw(); } }));
       function draw(fall) {
         M.clear(svg); M.d3.ensure(); const n = N(), a = order();
-        svg.append(s('rect', { x: 0, y: 0, width: W, height: H, fill: '#eaf6fe' }), s('rect', { x: 0, y: 392, width: W, height: 40, fill: M.d3.face('#cfa878') }), M.d3.shadow(175, 404, 130, 11, .35));
+        svg.append(shopBg, M.d3.shadow(186, 404, 140, 12, .4));
         /* 몸통 */
         svg.append(M.d3.box(80, 296, 180, 104, 20, '#c43a36'), s('rect', { x: 66, y: 278, width: 222, height: 22, rx: 11, fill: M.d3.cyl('#8f2420'), filter: 'url(#jm-sh)' }),
-          s('circle', { cx: 128, cy: 346, r: 25, fill: M.d3.ball('#cae1f1'), 'data-d3': 1 }), s('rect', { x: 122, y: 324, width: 12, height: 44, rx: 6, fill: M.d3.face('#7790a6'), transform: fall != null ? 'rotate(' + fall * 180 + ' 128 346)' : null }),
+          s('circle', { cx: 128, cy: 346, r: 25, fill: M.d3.ball('#cae1f1'), 'data-d3': 1 }), s('rect', { x: 122, y: 324, width: 12, height: 44, rx: 6, filter: 'url(#jm-sh)', fill: AR.mat.metal('#8fa5b8'), transform: fall != null ? 'rotate(' + fall * 180 + ' 128 346)' : null }),
           s('path', { d: 'M182,392 v-30 q0,-22 26,-22 q26,0 26,22 v30 Z', fill: '#4a1513' }), s('path', { d: 'M188,392 v-28 q0,-17 20,-17 q20,0 20,17 v28 Z', fill: '#22090a' }));
-        svg.append(s('circle', { cx: 175, cy: 160, r: 131, fill: '#dcebf1', 'data-d3': 1, stroke: '#9fb6c0', 'stroke-width': 5 }), s('ellipse', { cx: 175, cy: 270, rx: 72, ry: 12, fill: '#7f979f', opacity: .35 }));
+        svg.append(s('circle', { cx: 175, cy: 160, r: 131, fill: AR.def('g8globe', '<radialGradient id="g8globe" cx=".36" cy=".3" r=".8"><stop offset="0" stop-color="#ffffff"/><stop offset=".5" stop-color="#dcedf7"/><stop offset="1" stop-color="#9dbdd0"/></radialGradient>'), 'data-d3': 1, stroke: AR.mat.metal('#a9bccb'), 'stroke-width': 6 }), s('ellipse', { cx: 175, cy: 270, rx: 72, ry: 12, fill: '#7f979f', opacity: .35 }));
         a.forEach((k, i) => { const p = POS[i]; if (!p || (fall != null && i === hit.i)) return; svg.append(s('ellipse', { cx: p[0], cy: p[1] + 19, rx: 15, ry: 4, fill: '#33505c', opacity: .22 }), s('circle', { cx: p[0], cy: p[1], r: 20.5, fill: M.d3.ball(CO[k]), 'data-d3': 1 }), s('ellipse', { cx: p[0] - 7, cy: p[1] - 9, rx: 6, ry: 3.6, fill: '#fff', opacity: .75, transform: 'rotate(-32 ' + (p[0] - 7) + ' ' + (p[1] - 9) + ')' })); });
         if (!n) T(svg, 175, 168, '공이 없어요', { sz: 22, c: SUB });
         svg.append(s('path', { d: 'M78,110 Q98,60 146,46', fill: 'none', stroke: '#fff', 'stroke-width': 13, 'stroke-linecap': 'round', opacity: .75 }), s('path', { d: 'M282,190 Q276,226 252,250', fill: 'none', stroke: '#fff', 'stroke-width': 7, 'stroke-linecap': 'round', opacity: .5 }));
@@ -446,7 +463,7 @@
         /* 뽑은 기록 */
         T(svg, x0, 296, '뽑은 기록 (뽑은 공은 다시 넣어요)', { a: 'start', sz: 18 });
         drawn.slice(-20).forEach((k, i) => svg.append(s('circle', { cx: x0 + 14 + (i % 10) * 37, cy: 326 + Math.floor(i / 10) * 36, r: 14, fill: M.d3.ball(CO[k]), 'data-d3': 1 })));
-        if (drawn.length) T(svg, W - 28, 422, drawn.length + '번 중 빨간 공 ' + drawn.filter((k) => !k).length + '번', { a: 'end', sz: 19 });
+        if (drawn.length) T(svg, W - 28, 422, drawn.length + '번 중 빨간 공 ' + drawn.filter((k) => !k).length + '번', { a: 'end', sz: 19, halo: '#f6e3c6' });
         const q = n - c[0];
         stat.innerHTML = n ? '빨간 공이 나올 확률 = ' + fe(c[0], n) + '<br>빨간 공이 나오지 않을 확률<br>= 1 − ' + fr(c[0], n) + ' = ' + fe(q, n) + (c[0] === 0 ? '<br><b>절대로 일어나지 않는 사건</b>' : q === 0 ? '<br><b>반드시 일어나는 사건</b>' : '') : '공을 넣어야 뽑을 수 있어요.';
         M.clear(mis); MIS.forEach((m, i) => mis.append(h('div', { class: 'g8-mis' + (ok.has(i) ? ' ok' : '') }, h('i', null, ok.has(i) ? '✓' : i + 1), h('span', { html: m[0] }))));
@@ -481,13 +498,13 @@
         const cell = { ss: () => [0, 0, a, b], fs: () => [a, 0, 10 - a, b], sf: () => [0, b, a, 10 - b], ff: () => [a, b, 10 - a, 10 - b] }, col = { ss: '#e98a2d', sf: '#f3c46a', fs: '#f3c46a', ff: '#b9c0c6' };
         function draw() {
           M.clear(svg); M.d3.ensure(); const u = Q / 10, on = EV[ev][1];
-          svg.append(s('rect', { x: 0, y: 0, width: W, height: H, fill: '#edf7fe' }), M.d3.shadow(X0 + Q / 2 + 6, Y0 + Q + 12, Q / 2, 8, .3), s('path', { d: 'M' + (X0 + Q) + ',' + Y0 + ' l14,-9 v' + Q + ' l-14,9 Z', fill: '#b98a4c' }), s('path', { d: 'M' + X0 + ',' + Y0 + ' l14,-9 h' + Q + ' l-14,9 Z', fill: '#f2dcb0' }));
+          svg.append(s('rect', { x: 0, y: 0, width: W, height: H, fill: AR.mat.paper('#eef6fc') }), s('rect', { x: 0, y: 0, width: W, height: H, fill: 'url(#ja-vig)' }), M.d3.shadow(X0 + Q / 2 + 6, Y0 + Q + 12, Q / 2, 8, .3), s('path', { d: 'M' + (X0 + Q) + ',' + Y0 + ' l14,-9 v' + Q + ' l-14,9 Z', fill: '#b98a4c' }), s('path', { d: 'M' + X0 + ',' + Y0 + ' l14,-9 h' + Q + ' l-14,9 Z', fill: '#f2dcb0' }));
           R.forEach(([k, t]) => {
             const [x, y, w, hh] = cell[k](), px = X0 + x * u, py = Y0 + Q - (y + hh) * u, lit = on.includes(k);
             svg.append(s('rect', { x: px, y: py, width: w * u, height: hh * u, fill: M.d3.face(lit ? col[k] : '#d8e7f2'), stroke: '#fff', 'stroke-width': 3 }));
           });
           for (let i = 1; i < 10; i++) svg.append(s('line', { x1: X0 + i * u, x2: X0 + i * u, y1: Y0, y2: Y0 + Q, stroke: '#7a5a36', opacity: .2 }), s('line', { y1: Y0 + i * u, y2: Y0 + i * u, x1: X0, x2: X0 + Q, stroke: '#7a5a36', opacity: .2 }));
-          dots.forEach((d) => { const x = X0 + d[0] * Q, y = Y0 + Q - d[1] * Q; svg.append(s('circle', { cx: x, cy: y, r: 6, fill: M.d3.ball('#7a3d12'), 'data-d3': 1, stroke: '#fff', 'stroke-width': 1 })); });
+          dots.forEach((d) => { const x = X0 + d[0] * Q, y = Y0 + Q - d[1] * Q; svg.append(s('circle', { cx: x, cy: y, r: 7, fill: M.d3.ball('#d9652a'), 'data-d3': 1, stroke: '#5b2508', 'stroke-width': 1 }), s('path', { d: 'M' + (x - 7) + ',' + y + ' h14 M' + x + ',' + (y - 7) + ' v14', stroke: '#5b2508', 'stroke-width': .9, opacity: .7 })); });
           R.forEach(([k, t]) => { const [x, y, w, hh] = cell[k](), cx = X0 + (x + w / 2) * u, cy = Y0 + Q - (y + hh / 2) * u, lit = on.includes(k); if (w >= 3 && hh >= 2) { svg.append(s('rect', { x: cx - 56, y: cy - 27, width: 112, height: 52, rx: 10, fill: '#fdfdfd', opacity: .9 })); T(svg, cx, cy - 6, t, { sz: 17, c: lit ? '#6b3208' : '#768693' }); T(svg, cx, cy + 17, '넓이 ' + D(w * hh / 100), { sz: 17, c: lit ? '#6b3208' : '#768693' }); } });
           /* 가로는 첫 번째, 세로는 두 번째 */
           const by = Y0 + Q + 24; svg.append(s('rect', { x: X0, y: by, width: a * u - 2, height: 12, rx: 6, fill: M.d3.face('#d9741f') }), s('rect', { x: X0 + a * u + 2, y: by, width: Q - a * u - 2, height: 12, rx: 6, fill: M.d3.face('#8e98a1') }));
@@ -501,7 +518,7 @@
           stat.innerHTML = EV[ev][0] + '할 확률' + (open ? '<br>= ' + ex + '<br>= <b>' + D(sum) + '</b>' : '은 색칠한 넓이예요.<br><span style="font-size:1.05rem">얼마일지 먼저 짐작해 봐요.</span>') + (dots.length ? '<br><span style="font-size:1.05rem">던져 본 결과: ' + dots.length + '번 중 ' + dots.filter((d) => on.includes((d[0] < a / 10 ? 's' : 'f') + (d[1] < b / 10 ? 's' : 'f'))).length + '번</span>' : '');
         }
         const thr = () => { if (busy) return; busy = true; dots = []; let k0 = 0; A.run(1500, (k) => { const w = Math.floor(100 * k); while (k0 < w) { k0++; dots.push([Math.random(), Math.random()]); } draw(); }, () => { busy = false; }); };
-        M.clear(body).append(M.row(h('div', { class: 'g8-main', style: { flex: '1.5 1 440px' } }, h('div', { class: 'svgbox' }, svg)), h('div', { class: 'col g8-side' }, s1.el, s2.el, chips, stat, h('div', { class: 'ctrls', style: { margin: 0 } }, M.btn('계산식 보기', () => { open = true; draw(); }, 'primary'), M.btn('두 번 던지기를 100번 해 보기', thr)), M.info('넓이가 1인 네모를 가로는 첫 번째, 세로는 두 번째 확률로 나누었어요. 공 하나는 <b>두 번 던진 결과 하나</b>를 뜻해요.'))));
+        M.clear(body).append(M.row(h('div', { class: 'g8-main', style: { flex: '1.5 1 440px' } }, h('div', { class: 'svgbox' }, svg)), h('div', { class: 'col g8-side' }, s1.el, s2.el, chips, stat, h('div', { class: 'ctrls', style: { margin: 0 } }, M.btn('계산식 보기', () => { open = true; draw(); winAt(svg, X0 + Q / 2, Y0 + Q / 2, 190); }, 'primary'), M.btn('두 번 던지기를 100번 해 보기', thr)), M.info('넓이가 1인 네모를 가로는 첫 번째, 세로는 두 번째 확률로 나누었어요. 공 하나는 <b>두 번 던진 결과 하나</b>를 뜻해요.'))));
         draw();
       }
       function balls() {
@@ -512,8 +529,8 @@
         const p2 = (i, j) => (back ? [[r, b][j], r + b] : [[r, b][j] - (i === j ? 1 : 0), r + b - 1]);
         function draw() {
           M.clear(svg); M.d3.ensure(); const n = r + b;
-          svg.append(s('rect', { x: 0, y: 0, width: W, height: H, fill: '#edf7fe' }), M.d3.shadow(108, 346, 74, 10));
-          svg.append(s('path', { d: 'M52,150 Q14,250 40,322 Q108,358 176,322 Q202,250 164,150 Z', fill: M.d3.cyl('#8c6b45'), filter: 'url(#jm-sh)' }), s('ellipse', { cx: 108, cy: 150, rx: 57, ry: 15, fill: '#1a2f4b' }), s('path', { d: 'M50,162 Q108,192 166,162', fill: 'none', stroke: '#d9b166', 'stroke-width': 7, 'stroke-linecap': 'round' }));
+          svg.append(s('rect', { x: 0, y: 0, width: W, height: H, fill: AR.mat.paper('#eef6fc') }), s('rect', { x: 0, y: 0, width: W, height: H, fill: 'url(#ja-vig)' }), AR.shadow(108, 346, 74));
+          svg.append(s('path', { d: 'M52,150 Q14,250 40,322 Q108,358 176,322 Q202,250 164,150 Z', fill: AR.mat.fabric('#a47c4e') }), s('path', { d: 'M52,150 Q14,250 40,322 Q108,358 176,322 Q202,250 164,150 Z', fill: 'url(#ja-vig)' }), s('path', { d: 'M52,150 Q14,250 40,322 Q108,358 176,322 Q202,250 164,150 Z', fill: M.d3.cyl('#8c6b45'), opacity: .45 }), s('ellipse', { cx: 108, cy: 150, rx: 57, ry: 15, fill: '#1a2f4b' }), s('path', { d: 'M50,162 Q108,192 166,162', fill: 'none', stroke: '#d9b166', 'stroke-width': 7, 'stroke-linecap': 'round' }));
           for (let i = 0; i < n; i++) { const row = Math.floor(i / 3), inRow = Math.min(3, n - row * 3); ball(108 + (i % 3 - (inRow - 1) / 2) * 40, 300 - row * 40, i < r ? 0 : 1, 18); }
           T(svg, 108, 122, '공 ' + n + '개', { sz: 19 }); T(svg, 355, 32, '첫 번째', { sz: 19, c: SUB }); T(svg, 590, 32, '두 번째', { sz: 19, c: SUB });
           const y1 = [130, 324], y2 = [[78, 180], [274, 376]];
@@ -525,7 +542,7 @@
         }
         const one = () => { const i = Math.random() < r / (r + b) ? 0 : 1, [p, q] = p2(i, 0), j = Math.random() < p / q ? 0 : 1; path = [i, j]; cnt.n++; if (!i && !j) cnt.rr++; };
         const again = () => { path = null; cnt = { n: 0, rr: 0 }; draw(); };
-        const go = (k) => { if (busy) return; if (k === 1) { one(); draw(); return; } busy = true; let d = 0; A.run(1200, (t) => { const w = Math.floor(k * t); while (d < w) { d++; one(); } draw(); }, () => { busy = false; }); };
+        const go = (k) => { if (busy) return; if (k === 1) { one(); draw(); if (!path[0] && !path[1]) winAt(svg, 588, 78, 90); return; } busy = true; let d = 0; A.run(1200, (t) => { const w = Math.floor(k * t); while (d < w) { d++; one(); } draw(); }, () => { busy = false; }); };
         const sr = M.stepperNum({ label: '빨간 공', min: 2, max: 5, value: r, onChange: (v) => { r = v; again(); } }), sb = M.stepperNum({ label: '파란 공', min: 1, max: 4, value: b, onChange: (v) => { b = v; again(); } });
         M.clear(body).append(M.row(h('div', { class: 'g8-main' }, h('div', { class: 'svgbox' }, svg)), h('div', { class: 'col g8-side' }, M.seg([{ label: '뽑은 공 다시 넣기', value: true }, { label: '다시 넣지 않기', value: false }], back, (v) => { back = v; again(); }), M.row(sr.el, sb.el), stat, h('div', { class: 'ctrls', style: { margin: 0 } }, M.btn('두 번 뽑기', () => go(1), 'primary'), M.btn('200번 해 보기', () => go(200)), M.btn('지우기', again, 'ghost')))));
         draw();

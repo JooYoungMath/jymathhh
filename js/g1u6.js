@@ -41,6 +41,8 @@
   `);
 
   /* ---------- 그리기 도우미 ---------- */
+  const AR = M.art;
+  const folk = (box, nm, x, y, hh, o = {}) => { const p = AR.PEOPLE[nm](Object.assign({ h: hh }, o)), w = s('g', { transform: 'translate(' + x + ',' + y + ')', 'pointer-events': 'none' }, p); w.who = p; w.mood = (ps, fc) => { p.pose(ps); p.face(fc); }; box.append(w); return w; };
   const add = (a, b) => [a[0] + b[0], a[1] + b[1]], sub = (a, b) => [a[0] - b[0], a[1] - b[1]], mul = (a, k) => [a[0] * k, a[1] * k];
   const dot = (a, b) => a[0] * b[0] + a[1] * b[1], cross = (a, b) => a[0] * b[1] - a[1] * b[0];
   const len = (a) => Math.hypot(a[0], a[1]), dist = (a, b) => len(sub(a, b)), unit = (a) => { const l = len(a) || 1; return [a[0] / l, a[1] / l]; };
@@ -61,16 +63,20 @@
   };
   /* 꼭짓점 v에서 두 반직선 사이의 각을 색칠 */
   const angle = (g, v, a, b, r, col, label, o) => { let x = hd(v, a), y = hd(v, b); if (norm(y - x) > 180) [x, y] = [y, x]; wedge(g, v, r, x, x + norm(y - x), col, label, o); };
+  /* 둥근 막대: 갈색은 나뭇결, 나머지는 칠한 막대. 어느 쪽으로 기울어도 왼쪽 위가 밝다 */
+  const WOODY = ['#b98a54', '#b08a5a'];
   const stick = (g, a, b, c, w = 13) => {
-    line(g, add(a, [3, 7]), add(b, [3, 7]), '#0d1e35', w, { opacity: .2, filter: 'url(#jm-blur)' });
-    line(g, a, b, M.mixColor(c, '#000000', .36), w); line(g, add(a, [-.5, -1]), add(b, [-.5, -1]), c, w * .74); line(g, add(a, [-1, -w * .2]), add(b, [-1, -w * .2]), M.mixColor(c, '#ffffff', .6), w * .2, { opacity: .85 });
+    const L = dist(a, b), t = Math.atan2(b[1] - a[1], b[0] - a[0]), up = Math.cos(t) - Math.sin(t) >= 0 ? -1 : 1, deg = M.deg(t);
+    const bar = (dx, dy, o) => s('rect', Object.assign({ x: -w / 2, y: -w / 2, width: L + w, height: w, rx: w / 2, transform: 'translate(' + (a[0] + dx) + ',' + (a[1] + dy) + ') rotate(' + deg + ')' }, o));
+    const at = (y, hh, f, op) => s('rect', { x: -w * .3, y: y - hh / 2, width: L + w * .6, height: hh, rx: hh / 2, fill: f, opacity: op, transform: 'translate(' + a + ') rotate(' + deg + ')', 'pointer-events': 'none' });
+    g.append(bar(5, 9, { fill: '#0d1e35', opacity: .2, filter: 'url(#jm-blur)' }), bar(2, 3.5, { fill: '#0d1e35', opacity: .24 }), bar(0, 0, { fill: WOODY.includes(c) ? AR.mat.wood(c) : c }), at(-up * w * .3, w * .36, '#0b1a30', .3), at(up * w * .2, w * .22, '#ffffff', .55));
   };
   const ball = (g, p, r, c) => g.append(s('circle', { cx: p[0], cy: p[1], r, fill: M.d3.ball(c), 'data-d3': 1 }));
   const handle = (svg, c, label, onMove) => { const e = s('circle', { r: 15, class: 'handle', fill: '#ffffff', stroke: c, 'stroke-width': 5, 'aria-label': label }); M.drag(svg, e, (p) => onMove([p.x, p.y])); svg.append(e); return { el: e, pos: (p) => { e.setAttribute('cx', p[0]); e.setAttribute('cy', p[1]); }, show: (v) => (e.style.display = v ? '' : 'none') }; };
   const tween = (ms, fn, done) => { let id = 0, t0 = 0, dead = false; if (document.hidden) { fn(1); done && done(); return () => {}; } const late = setTimeout(() => { if (dead) return; dead = true; cancelAnimationFrame(id); fn(1); done && done(); }, ms + 700); const st = (t) => { if (dead) return; if (!t0) t0 = t; const k = Math.min(1, (t - t0) / ms); fn(k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2); if (dead) return; if (k < 1) id = requestAnimationFrame(st); else { dead = true; clearTimeout(late); done && done(); } }; id = requestAnimationFrame(st); return () => { dead = true; clearTimeout(late); cancelAnimationFrame(id); }; };
   const grad = (id, stops, o = {}) => { const l = s('linearGradient', Object.assign({ id, x1: 0, y1: 0, x2: 0, y2: 1 }, o)); stops.forEach(([f, c]) => l.append(s('stop', { offset: f, 'stop-color': c }))); return l; };
   let uid = 0; const nid = () => 'm6x' + (++uid);
-  const table = (svg, W, H, cs = ['#ceeafd', '#ead6ae', '#dcc190'], vein = '#a77b3f') => { const id = nid(), d = s('defs'); d.append(grad(id, [[0, cs[0]], [.5, cs[1]], [1, cs[2]]])); svg.append(s('rect', { x: 0, y: 0, width: W, height: H, fill: 'url(#' + id + ')' }), d); for (let i = 0; i < 9; i++) svg.append(s('path', { d: 'M0,' + (26 + i * 54) + ' C200,' + (14 + i * 54 + (i % 3) * 9) + ' 480,' + (44 + i * 54 - (i % 2) * 12) + ' ' + W + ',' + (24 + i * 54), fill: 'none', stroke: vein, 'stroke-opacity': .15, 'stroke-width': 2 + (i % 3) })); };
+  const table = (svg, W, H, cs) => { M.d3.ensure(); svg.append(s('rect', { x: 0, y: 0, width: W, height: H, fill: cs ? AR.mat.fabric(cs[1]) : AR.mat.wood('#e2c592') }), s('rect', { x: 0, y: 0, width: W, height: H, fill: 'url(#ja-vig)' })); };
   const rr = (label, val, cls = '') => h('div', { class: 'm6-rr ' + cls }, h('span', { html: label }), h('b', { html: val }));
   const lay = (el, left, side) => el.append(M.row(h('div', { class: 'col m6-wide' }, left), h('div', { class: 'col m6-side' }, side)));
   const card = (label, on, f, cls = '') => h('button', { class: 'm6-card ' + cls + (on ? ' on' : ''), 'aria-pressed': on ? 'true' : 'false', html: label, onclick: f });
@@ -85,7 +91,7 @@
   /* 보기 고르기 문제 한 판 */
   const choiceQ = (box, q, opts, a, why, next) => {
     const msg = h('div'), cs = h('div', { class: 'm6-cards' }); let done = false;
-    opts.forEach((t, i) => { const b = card(t, false, () => { if (done) return; if (i === a) { done = true; b.classList.add('good'); M.cheer('정답!'); M.clear(msg).append(find(why)); next && msg.append(h('div', { class: 'ctrls' }, M.btn('다음 문제', next, 'primary'))); } else { b.classList.add('bad'); M.shake(b); M.clear(msg).append(info('다시 생각해 봐요. 그림에서 어떤 각이나 길이인지 짚어 보세요.')); } }); cs.append(b); });
+    opts.forEach((t, i) => { const b = card(t, false, () => { if (done) return; if (i === a) { done = true; b.classList.add('good'); M.cheer('정답!'); const sv = document.querySelector('.stage .svgbox svg'); if (sv) AR.win(sv, sv.viewBox.baseVal.width / 2, sv.viewBox.baseVal.height / 2, { r: 190 }); M.clear(msg).append(find(why)); next && msg.append(h('div', { class: 'ctrls' }, M.btn('다음 문제', next, 'primary'))); } else { b.classList.add('bad'); M.shake(b); M.clear(msg).append(info('다시 생각해 봐요. 그림에서 어떤 각이나 길이인지 짚어 보세요.')); } }); cs.append(b); });
     M.clear(box).append(h('div', { class: 'm6-ask', html: q }), cs, msg);
   };
 
@@ -98,12 +104,12 @@
     mount(el) {
       function ribbons(box) {
         let n = 5, sel = null, links = new Map(), guess = 0, msgT = ''; const log = new Map(); const c = [390, 226], R = 162;
-        const svg = M.svg(780, 466); table(svg, 780, 466); const g = s('g'); svg.append(g);
+        const svg = M.svg(780, 466); M.d3.ensure(); svg.append(s('rect', { x: 0, y: 0, width: 780, height: 466, fill: AR.mat.grass('#b4dc9c') }), s('rect', { x: 0, y: 0, width: 780, height: 466, fill: 'url(#ja-vig)' }), AR.tree(64, 150, 1.05), AR.bush(700, 118, .8), AR.tree(716, 420, 1), AR.bush(84, 424, .9)); const g = s('g'); svg.append(g); const HR = ['bob', 'short', 'pony', 'curly', 'cap', 'short', 'pony', 'bob', 'curly'];
         const side = h('div', { class: 'm6-read' }), out = h('div', { class: 'm6-read' });
         const total = () => n * (n - 3) / 2, adj = (i, j) => (i - j + n) % n === 1 || (j - i + n) % n === 1;
         const key = (i, j) => Math.min(i, j) + '-' + Math.max(i, j);
         const reset = () => { links = new Map(); sel = null; msgT = ''; draw(); };
-        const check = () => { if (links.size === total() && !log.has(n)) { log.set(n, guess); M.cheer('리본 ' + total() + '개로 모두 이었어요!'); } };
+        const check = () => { if (links.size === total() && !log.has(n)) { log.set(n, guess); AR.win(svg, c[0], c[1], { r: 200 }); M.cheer('리본 ' + total() + '개로 모두 이었어요!'); } };
         const toss = (i, j) => { const k = key(i, j); if (!links.has(k)) links.set(k, new Set()); const st = links.get(k); if (st.has(i)) return false; st.add(i); return true; };
         function tap(i) {
           const N = 'ABCDEFGHI';
@@ -123,9 +129,9 @@
           p.forEach((q, i) => {
             const u = unit(sub(q, c)), gg = s('g', { class: 'm6-pick', role: 'button', 'aria-label': '친구 ' + 'ABCDEFGHI'[i], onclick: () => tap(i) }); g.append(gg);
             if (sel === i) gg.append(s('circle', { cx: q[0], cy: q[1], r: 36, fill: '#fff2bf', stroke: '#f0a52e', 'stroke-width': 4, 'data-d3': 1 }));
-            gg.append(M.d3.shadow(q[0], q[1] + 25, 24, 7, .32), s('path', { d: 'M' + (q[0] - 21) + ',' + (q[1] + 24) + ' c0,-22 9,-27 21,-27 s21,5 21,27 q-21,8 -42,0 Z', fill: M.d3.face(PAL[i % 9]) }));
-            ball(gg, [q[0], q[1] - 12], 13, '#f3c9a0'); gg.append(s('circle', { cx: q[0], cy: q[1], r: 34, fill: 'transparent', 'data-d3': 1 }));
-            T(g, q[0] + u[0] * 44, q[1] + u[1] * (u[1] > 0 ? 50 : 38) + 7, 'ABCDEFGHI'[i], { sz: 23, halo: WOOD });
+            const won = links.size === total(), kid = AR.person({ h: 66, hair: HR[i], hairC: ['#3a2c2a', '#24304a', '#5a3a28'][i % 3], capC: PAL[i % 9], top: PAL[i % 9], bottom: '#42547c', skin: i % 3 === 1 ? 1 : 0, look: sel === i ? 0 : -u[0] * .8, pose: won ? 'cheer' : sel === i ? 'up' : 'stand', face: won || sel === i ? 'happy' : 'smile' });
+            gg.append(s('g', { transform: 'translate(' + q[0] + ',' + (q[1] + 27) + ')' }, kid), s('circle', { cx: q[0], cy: q[1], r: 36, fill: 'transparent', 'data-d3': 1 }));
+            T(g, q[0] + u[0] * 46, q[1] + u[1] * (u[1] > 0 ? 52 : 50) + 7, 'ABCDEFGHI'[i], { sz: 23, halo: '#f6fcef' });
           });
           let thrown = 0; links.forEach((st) => (thrown += st.size)); const full = links.size === total();
           M.clear(side).append(h('div', { class: 'm6-two' }, rr('던진 횟수', thrown + '번'), rr('리본(대각선)', links.size + '개', full ? 'same' : '')));
@@ -145,13 +151,13 @@
         const hs = 'ABCDE'.split('').map((nm, i) => handle(svg, PAL[i], '꼭짓점 ' + nm, (q) => { k = i; if (put(i, q)) { const a = angleAt(p[i], p[(i + 4) % 5], p[(i + 1) % 5]); if (Math.abs(a - 90) < 1.6) setA(90); } draw(); }));
         function draw() {
           M.clear(g); const n = 5, v = p[k], a = p[(k + 4) % n], b = p[(k + 1) % n], c = cen(p);
-          poly(g, p.map((q) => add(q, [6, 10])), { fill: '#122a49', opacity: .24, filter: 'url(#jm-blur)' }); poly(g, p.map((q) => add(q, [2, 5])), { fill: '#c99a3c' }); poly(g, p, { fill: M.d3.face('#ffe3a0'), stroke: '#b97a20', 'stroke-width': 3 });
+          poly(g, p.map((q) => add(q, [6, 10])), { fill: '#122a49', opacity: .24, filter: 'url(#jm-blur)' }); poly(g, p.map((q) => add(q, [2, 5])), { fill: '#c99a3c' }); poly(g, p, { fill: AR.mat.paper('#ffe3a0'), stroke: '#b97a20', 'stroke-width': 3 }); poly(g, p, { fill: 'url(#ja-vig)' });
           const ea = add(v, mul(unit(sub(v, a)), 105)), eb = add(v, mul(unit(sub(v, b)), 105)), I = cur(), E = 180 - I;
           line(g, v, ea, '#7a4a10', 4, { 'stroke-dasharray': '10 8' }); if (both) line(g, v, eb, '#7a4a10', 4, { 'stroke-dasharray': '10 8' });
           angle(g, v, a, b, 52, C2, I + '°', { halo: '#ffe9b8', op: .4 }); angle(g, v, ea, b, 60, C1, E + '°', { halo: WOOD, op: .42 }); if (both) angle(g, v, eb, a, 60, C4, E + '°', { halo: WOOD, op: .36 });
           p.forEach((q, i) => { hs[i].pos(q); if (i !== k) { const u = unit(sub(q, c)); T(g, q[0] + u[0] * 34, q[1] + u[1] * 34 + 8, 'ABCDE'[i], { sz: 24, halo: WOOD }); } });
           sl.set(I); M.clear(vs).append(...'ABCDE'.split('').map((x, i) => card('∠' + x, i === k, () => { k = i; draw(); })));
-          if (I === 90 && !won) { won = true; M.cheer('내각과 외각이 똑같이 90°!'); }
+          if (I === 90 && !won) { won = true; AR.win(svg, v[0], v[1]); M.cheer('내각과 외각이 똑같이 90°!'); }
           const nm = '∠' + 'ABCDE'[k];
           M.clear(out).append(h('div', { class: 'm6-two' }, rr(nm + '의 내각', '<span style="color:' + C2 + '">' + I + '°</span>'), rr(nm + '의 외각', '<span style="color:' + C1 + '">' + E + '°</span>')), rr('내각 + 외각', I + '° + ' + E + '° = 180°', 'same'),
             find(both ? '연장선을 그리는 방법이 두 가지라 외각도 두 개예요. 하지만 <b>맞꼭지각</b>이라 크기가 같아서, 둘 중 하나만 생각하면 돼요.' : '변을 곧게 늘인 <b>연장선</b> 위에서 내각과 외각이 일직선을 나누어 가져요. 그래서 합이 언제나 180°예요.'),
@@ -179,7 +185,7 @@
         const out = h('div', { class: 'm6-read' }), gb = h('div', { class: 'm6-read' });
         const OPT = ['∠A + ∠B', '∠A와 ∠B의 차', '∠A와 ∠B 중 큰 각'];
         const val = () => { const a = Math.round(angleAt(A, B, C)), b = Math.round(angleAt(B, A, C)); return [a, b, 180 - a - b]; };
-        function landed() { const v = val(); if (!log.some((x) => x.join() === v.join())) { log.push(v); if (log.length > 4) log.shift(); } if (guess != null && !judged) { judged = true; if (guess === 0) M.cheer('예상이 맞았어요!'); } draw(); }
+        function landed() { const v = val(); if (!log.some((x) => x.join() === v.join())) { log.push(v); if (log.length > 4) log.shift(); } if (guess != null && !judged) { judged = true; if (guess === 0) M.cheer('예상이 맞았어요!'); } draw(); AR.win(svg, C[0], C[1] - 20, { r: 130 }); }
         const move = () => { stop(); const f = t, to = t > .5 ? 0 : 1; stop = tween(1500, (k) => { t = f + (to - f) * k; sl.set(Math.round(t * 100)); draw(); }, () => { if (to === 1) landed(); }); };
         const shape = () => { const S = [[[235, 105], [100, 356]], [[400, 95], [150, 356]], [[130, 130], [215, 356]], [[300, 170], [60, 356]]]; let i = S.findIndex((x) => dist(x[0], A) < 1 && x[1][0] === B[0]); [A, B] = S[(i + 1) % 4]; t = 0; stop(); sl.set(0); draw(); };
         /* 찢은 자리가 삐뚤빼뚤한 귀퉁이 조각 */
@@ -187,7 +193,7 @@
         function draw() {
           M.clear(g); const [a, b, c] = val(), e = add(C, mul(unit(sub(A, B)), 200)), up = Math.sin(Math.PI * t) * 26;
           line(g, B, D, '#46696e', 4); line(g, C, D, '#46696e', 4);
-          const tri = [A, B, C]; poly(g, tri.map((q) => add(q, [5, 9])), { fill: '#16343a', opacity: .24, filter: 'url(#jm-blur)' }); poly(g, tri.map((q) => add(q, [2, 4])), { fill: '#c98f2c' }); poly(g, tri, { fill: M.d3.face('#ffd98a'), stroke: '#b97a20', 'stroke-width': 1.5 });
+          const tri = [A, B, C]; poly(g, tri.map((q) => add(q, [5, 9])), { fill: '#16343a', opacity: .24, filter: 'url(#jm-blur)' }); poly(g, tri.map((q) => add(q, [2, 4])), { fill: '#c98f2c' }); poly(g, tri, { fill: AR.mat.paper('#ffd98a'), stroke: '#b97a20', 'stroke-width': 1.5 }); poly(g, tri, { fill: 'url(#ja-vig)' });
           const pA = torn(A, B, C), pB = torn(B, A, C);
           if (t > 0) [pA, pB].forEach((q) => poly(g, q, { fill: BG, stroke: '#fff', 'stroke-width': 4, 'fill-opacity': 1 }));
           angle(g, C, A, B, r - 4, C3, c + '°', { lr: 46, halo: '#d9e6b8', op: .45 });
@@ -212,7 +218,7 @@
         function next() {
           const type = no++ % 3; let a, b; do { a = M.rand(38, 85); b = M.rand(38, 80); } while (180 - a - b < 35 || a === b);
           const E = a + b, c = 180 - E, ans = type === 0 ? E : type === 1 ? b : a; const W = 400, x0 = 110, ta = Math.tan(M.rad(b)), tc = Math.tan(M.rad(c)), hh = W * ta * tc / (ta + tc), k = Math.min(1, 275 / hh), Bp = [x0, 340], Cp = [x0 + W * k, 340], Ap = [x0 + hh * k / ta, 340 - hh * k], Dp = [Cp[0] + 170, 340];
-          M.clear(g); const tri = [Ap, Bp, Cp]; poly(g, tri.map((z) => add(z, [5, 10])), { fill: '#16343a', opacity: .25, filter: 'url(#jm-blur)' }); poly(g, tri.map((z) => add(z, [2, 5])), { fill: '#3b7f63' }); poly(g, tri, { fill: M.d3.face('#a9dcc6'), stroke: '#2f7d5f', 'stroke-width': 2 }); line(g, Cp, Dp, '#46696e', 4);
+          M.clear(g); const tri = [Ap, Bp, Cp]; poly(g, tri.map((z) => add(z, [5, 10])), { fill: '#16343a', opacity: .25, filter: 'url(#jm-blur)' }); poly(g, tri.map((z) => add(z, [2, 5])), { fill: '#3b7f63' }); poly(g, tri, { fill: AR.mat.paper('#a9dcc6'), stroke: '#2f7d5f', 'stroke-width': 2 }); poly(g, tri, { fill: 'url(#ja-vig)' }); line(g, Cp, Dp, '#46696e', 4);
           angle(g, Ap, Bp, Cp, 42, C1, type === 2 ? 'x' : a + '°', { halo: '#c5e8d9' }); angle(g, Bp, Ap, Cp, 46, C2, type === 1 ? 'x' : b + '°', { halo: '#c5e8d9' }); angle(g, Cp, Ap, Dp, 46, C5, type === 0 ? 'x' : E + '°', { halo: BG });
           T(g, Ap[0], Ap[1] - 12, 'A', { halo: BG, sz: 24 }); T(g, Bp[0] - 20, 362, 'B', { halo: BG, sz: 24 }); T(g, Cp[0], 376, 'C', { halo: BG, sz: 24 }); T(g, Dp[0], 376, 'D', { halo: BG, sz: 24 });
           const pool = M.shuffle([180 - ans, ans + 10, ans - 10, 180 - E, ans + 20].filter((z) => z > 0 && z < 180 && z !== ans)); const set = [...new Set(pool)].slice(0, 3).concat(ans).sort((x, y) => x - y);
@@ -232,18 +238,19 @@
     concept: '<ul><li>n각형의 한 꼭짓점에서 대각선을 모두 그으면 <b>(n − 2)개</b>의 삼각형으로 나누어져요.</li><li>삼각형의 세 내각의 크기의 합이 180°이므로 n각형의 내각의 크기의 합은 <b>180° × (n − 2)</b>예요.</li><li>정n각형은 내각의 크기가 모두 같으므로 한 내각의 크기는 ' + fr('180° × (n − 2)', 'n') + '예요.</li><li>안쪽의 한 점과 꼭짓점을 모두 이으면 삼각형 n개가 생겨요. 점 둘레의 360°를 빼면 180° × n − 360°로, 같은 값이에요.</li></ul>',
     notes: { ask: ['살을 다르게 놓아도 세모 유리의 개수가 같은 까닭은 무엇일까요?', '대각선의 개수보다 삼각형의 개수가 하나 더 많은 까닭은 무엇일까요?', '안쪽에 점을 찍는 방법에서는 왜 360°를 빼야 하나요?'], err: ['삼각형의 개수를 한 꼭짓점에서 그은 대각선의 개수(n − 3)와 같다고 봄', '안쪽 점으로 나눌 때 점 둘레의 360°를 빼지 않음'], min: 12 },
     mount(el) {
-      function bg(svg) { const id = nid(), d = s('defs'); d.append(grad(id, [[0, '#4d3a58'], [1, '#241a30']])); svg.append(s('rect', { x: 0, y: 0, width: 780, height: 460, fill: 'url(#' + id + ')' }), d); }
+      /* 해 질 녘 돌벽 앞의 창틀 */
+      function bg(svg) { M.d3.ensure(); const id = nid(), d = s('defs'); d.append(grad(id, [[0, '#4d3a58'], [1, '#241a30']])); svg.append(d, s('rect', { x: 0, y: 0, width: 780, height: 460, fill: AR.mat.brick('#6a5478') }), s('rect', { x: 0, y: 0, width: 780, height: 460, fill: 'url(#' + id + ')', opacity: .66 }), s('ellipse', { cx: 390, cy: 228, rx: 360, ry: 260, fill: 'url(#ja-sun)', opacity: .22, 'data-d3': 1 }), s('rect', { x: 0, y: 424, width: 780, height: 36, fill: AR.mat.wood('#5d4433') }), s('rect', { x: 0, y: 424, width: 780, height: 3, fill: '#fff', opacity: .25 })); }
       const DK = '#2c2039';
-      const glass = (g, pts, col) => { poly(g, pts, { fill: M.d3.face(col), 'fill-opacity': .93 }); const c = cen(pts); poly(g, pts.map((q) => lerp(q, c, .16)), { fill: '#ffffff', opacity: .16 }); const a = lerp(pts[0], c, .3), b = lerp(pts[1], c, .3); line(g, a, b, '#ffffff', 5, { opacity: .5 }); };
+      const glass = (g, pts, col) => { poly(g, pts, { fill: M.d3.face(col), 'fill-opacity': .93 }); const c = cen(pts); poly(g, pts, { fill: AR.mat.glass('#ffffff'), opacity: .45 }); poly(g, pts.map((q) => lerp(q, c, .16)), { fill: '#ffffff', opacity: .14 }); const a = lerp(pts[0], c, .3), b = lerp(pts[1], c, .3); line(g, a, b, '#ffffff', 5, { opacity: .5 }); };
       const frame = (g, p) => { p.forEach((q, i) => stick(g, q, p[(i + 1) % p.length], '#c9a24e', 14)); };
       function cut(box) {
         let n = 6, sel = null, parts, cuts, msg = ''; const log = new Set(); let quizOn = false; const c = [390, 228];
-        const svg = M.svg(780, 460); bg(svg); const g = s('g'); svg.append(g); const out = h('div', { class: 'm6-read' }), last = h('div', { class: 'm6-read' });
+        const svg = M.svg(780, 460); bg(svg); const who = folk(svg, 'seoa', 700, 450, 150, { look: -.7 }); const g = s('g'); svg.append(g); const out = h('div', { class: 'm6-read' }), last = h('div', { class: 'm6-read' });
         const P = () => ring(n, c, 205, 178, -90, .13);
-        const reset = () => { parts = [Array.from({ length: n }, (_, i) => i)]; cuts = []; sel = null; msg = ''; draw(); };
+        const reset = () => { parts = [Array.from({ length: n }, (_, i) => i)]; cuts = []; sel = null; msg = ''; who.mood('stand', 'smile'); draw(); };
         const full = () => parts.every((x) => x.length === 3);
         const link = (i, j) => { const at = parts.findIndex((x) => x.includes(i) && x.includes(j)); if (at < 0) return false; const x = parts[at], a = x.indexOf(i), b = x.indexOf(j), lo = Math.min(a, b), hi = Math.max(a, b); if (hi - lo < 2 || (lo === 0 && hi === x.length - 1)) return false; parts.splice(at, 1, x.slice(lo, hi + 1), x.slice(hi).concat(x.slice(0, lo + 1))); cuts.push([i, j]); return true; };
-        const done = () => { if (full() && !log.has(n)) { log.add(n); M.cheer('세모 유리 ' + (n - 2) + '장으로 완성!'); if (log.size >= 3 && !quizOn) { quizOn = true; choiceQ(last, '십이각형 창틀이라면 내각의 크기의 합은?', ['1440°', '1800°', '1980°', '2160°'], 1, '세모 유리가 12 − 2 = 10(장) 들어가니 180° × 10 = <b>1800°</b>예요.'); } } };
+        const done = () => { if (full()) { who.mood('cheer', 'happy'); AR.win(svg, c[0], c[1], { r: 230 }); } if (full() && !log.has(n)) { log.add(n); M.cheer('세모 유리 ' + (n - 2) + '장으로 완성!'); if (log.size >= 3 && !quizOn) { quizOn = true; choiceQ(last, '십이각형 창틀이라면 내각의 크기의 합은?', ['1440°', '1800°', '1980°', '2160°'], 1, '세모 유리가 12 − 2 = 10(장) 들어가니 180° × 10 = <b>1800°</b>예요.'); } } };
         function tap(i) {
           if (sel == null) { sel = i; msg = '이을 꼭짓점을 하나 더 눌러요.'; } else if (sel === i) { sel = null; msg = ''; }
           else { const d = Math.abs(sel - i); if (d === 1 || d === n - 1) msg = '이웃한 꼭짓점 사이에는 이미 창틀(변)이 있어요.'; else if (cuts.some((x) => x.includes(sel) && x.includes(i))) msg = '이미 살을 놓은 자리예요.'; else if (link(sel, i)) { msg = full() ? '' : '좋아요. 아직 세모가 아닌 칸이 남아 있어요.'; } else msg = '먼저 놓은 살과 엇갈려요. 다른 꼭짓점을 골라 주세요.'; sel = null; done(); }
@@ -267,7 +274,7 @@
         lay(box, [h('div', { class: 'svgbox' }, svg), ctr(st.el, M.btn('살 치우기', reset))], [ctr(M.btn('한 꼭짓점에서 모두 잇기', auto, 'primary'), M.btn('아무렇게나 잇기', mix)), out, last]); reset();
       }
       function inner(box) {
-        let n = 5, X = [400, 235], open = false, seen = false; const c = [390, 228]; const svg = M.svg(780, 460); bg(svg); const g = s('g'); svg.append(g); const out = h('div', { class: 'm6-read' });
+        let n = 5, X = [400, 235], open = false, seen = false; const c = [390, 228]; const svg = M.svg(780, 460); bg(svg); const who = folk(svg, 'minjun', 700, 450, 154, { look: -.7 }); const g = s('g'); svg.append(g); const out = h('div', { class: 'm6-read' });
         const P = () => ring(n, c, 205, 178, -90, .13), inside = (q) => { const p = P(); return p.every((a, i) => { const b = p[(i + 1) % n]; return cross(unit(sub(b, a)), sub(q, a)) > 48; }); };
         const hP = handle(svg, C5, '안쪽의 점 P', (q) => { if (inside(q)) { X = q; draw(); } });
         const jump = () => { let q, k = 0; do { q = [M.rand(230, 550), M.rand(90, 370)]; } while ((!inside(q) || dist(q, X) < 40) && k++ < 500); if (inside(q)) X = q; draw(); };
@@ -280,7 +287,7 @@
           M.clear(out).append(rr('세모 유리', n + '장'), rr('세모 유리의 각을 모두 더하면', '180° × ' + n + ' = ' + 180 * n + '°'));
           if (open) out.append(rr('점 P 둘레의 각을 빼면', 180 * n + '° − 360° = ' + (180 * n - 360) + '°', 'same'), find('점 P를 어디로 옮겨도 둘레의 각은 360°예요. ' + 180 * n + '° − 360°는 <b>180° × (' + n + ' − 2)</b>와 같은 값이에요.')); else out.append(info('이 값에는 ' + gon(n) + '의 내각이 <b>아닌</b> 각도 섞여 있어요. 어디에 모여 있을까요?'));
         }
-        lay(box, [h('div', { class: 'svgbox' }, svg), ctr(st.el, M.btn('점 P 옮기기', jump))], [ctr(M.btn('내각이 아닌 각 찾기 / 숨기기', () => { open = !open; if (open && !seen) { seen = true; M.cheer('점 P 둘레의 360°를 찾았어요!'); } draw(); }, 'primary')), out]); draw();
+        lay(box, [h('div', { class: 'svgbox' }, svg), ctr(st.el, M.btn('점 P 옮기기', jump))], [ctr(M.btn('내각이 아닌 각 찾기 / 숨기기', () => { open = !open; if (open && !seen) { seen = true; who.mood('cheer', 'happy'); AR.win(svg, X[0], X[1], { r: 170 }); M.cheer('점 P 둘레의 360°를 찾았어요!'); } draw(); }, 'primary')), out]); draw();
       }
       return tabs(el, [['꼭짓점끼리 잇기', cut], ['안쪽에 점 찍기', inner]]);
     },
@@ -293,16 +300,23 @@
     concept: '<ul><li>로봇이 모퉁이에서 도는 각은 다각형의 <b>외각</b>이에요.</li><li>n각형의 각 꼭짓점에서 내각과 외각의 크기의 합이 180°이므로, 모두 더하면 180° × n이에요.</li><li>외각의 크기의 합은 180° × n − 180° × (n − 2) = <b>360°</b>예요. n이 무엇이든 언제나 같아요.</li><li>정n각형은 외각의 크기가 모두 같으므로 한 외각의 크기는 ' + fr('360°', 'n') + '예요.</li></ul>',
     notes: { ask: ['로봇이 모퉁이에서 도는 각은 내각인가요, 외각인가요?', '처음과 같은 방향을 보게 되었다면 모두 몇 도를 돈 것일까요?', '한 외각의 크기만 알고도 정다각형의 이름을 알 수 있을까요?'], err: ['꼭짓점이 많을수록 외각의 크기의 합도 커진다고 생각함', '로봇이 도는 각을 내각으로 착각함 (정오각형에 108°를 입력)'], min: 13 },
     mount(el) {
-      function floor(svg) { const id = nid(), d = s('defs'); d.append(grad(id, [[0, '#dfe5ea'], [1, '#bcc7d0']])); svg.append(s('rect', { x: 0, y: 0, width: 780, height: 460, fill: 'url(#' + id + ')' }), d); for (let i = 1; i < 13; i++) line(svg, [i * 60, 0], [i * 60, 460], '#ffffff', 1.5, { opacity: .55 }); for (let i = 1; i < 8; i++) line(svg, [0, i * 60], [780, i * 60], '#ffffff', 1.5, { opacity: .55 }); }
+      function floor(svg) { const id = nid(), d = s('defs'); d.append(grad(id, [[0, '#dfe5ea'], [1, '#bcc7d0']])); M.d3.ensure(); svg.append(s('rect', { x: 0, y: 0, width: 780, height: 460, fill: 'url(#' + id + ')' }), d); for (let i = 0; i < 13; i++) for (let j = 0; j < 8; j++) if ((i + j) % 2) svg.append(s('rect', { x: i * 60, y: j * 60, width: 60, height: 60, fill: '#ffffff', opacity: .28 })); svg.append(s('rect', { x: 0, y: 0, width: 780, height: 460, fill: 'url(#ja-vig)' })); for (let i = 1; i < 13; i++) line(svg, [i * 60, 0], [i * 60, 460], '#ffffff', 1.5, { opacity: .55 }); for (let i = 1; i < 8; i++) line(svg, [0, i * 60], [780, i * 60], '#ffffff', 1.5, { opacity: .55 }); }
       const FL = '#d3dbe1';
-      const robot = (g, p, a) => { g.append(M.d3.shadow(p[0] + 2, p[1] + 12, 25, 12, .4)); ball(g, p, 23, '#4a5a70'); g.append(s('circle', { cx: p[0] - 1, cy: p[1] - 2, r: 16, fill: M.d3.face('#8fa3bb'), 'data-d3': 1 })); const u = dir(a), v = [-u[1], u[0]]; poly(g, [add(p, mul(u, 20)), add(p, add(mul(u, 2), mul(v, 10))), add(p, add(mul(u, 2), mul(v, -10)))], { fill: '#ffd34d', stroke: '#8a5a12', 'stroke-width': 1.5 }); };
+      /* 위에서 본 순찰 로봇: 앞을 비추는 불빛, 바퀴, 금속 몸통 */
+      const robot = (g, p, a) => {
+        const u = dir(a), v = [-u[1], u[0]], at = (f, r) => add(p, add(mul(u, f), mul(v, r)));
+        g.append(s('path', { d: wedgeD(p, 96, a - 20, a + 20), fill: '#fff0a0', opacity: .42 }), M.d3.shadow(p[0] + 7, p[1] + 11, 27, 15, .4), M.d3.shadow(p[0] + 2, p[1] + 5, 24, 18, .34));
+        [18, -18].forEach((r) => stick(g, at(-9, r), at(9, r), '#2c3745', 9)); ball(g, p, 21, '#5c7089');
+        g.append(s('circle', { cx: p[0] - 1, cy: p[1] - 2, r: 15, fill: AR.mat.metal('#b4c5d6', 'd'), 'data-d3': 1 }), s('circle', { cx: at(13, 6)[0], cy: at(13, 6)[1], r: 3.6, fill: '#fff6c0', 'data-d3': 1 }), s('circle', { cx: at(13, -6)[0], cy: at(13, -6)[1], r: 3.6, fill: '#fff6c0', 'data-d3': 1 }));
+        poly(g, [at(11, 0), at(-8, 7), at(-4, 0), at(-8, -7)], { fill: '#ffd34d', stroke: '#8a5a12', 'stroke-width': 1.5 });
+      };
       function patrol(box) {
         let n = 5, p, t = 0, stop = () => {}, guess = null, judged = false; const walked = new Set(), c = [245, 232], O = [635, 222], B = [45, 45, 455, 420];
         const svg = M.svg(780, 460); floor(svg); const g = s('g'); svg.append(g); const out = h('div', { class: 'm6-read' }), gb = h('div', { class: 'm6-read' }); let hs = [];
         const make = () => { stop(); t = 0; sl.set(0); p = ring(n, c, 180, 172, -100, n > 3 ? .15 : .05); hs.forEach((x) => x.el.remove()); hs = p.map((_, i) => handle(svg, PAL[(i + n - 1) % n], '모퉁이 ' + (i + 1), (q) => { const z = p.slice(); z[i] = q; if (okPoly(z, 32, 166, 62, B)) { p = z; stop(); t = 0; sl.set(0); draw(); } })); draw(); };
         const ext = () => { const e = p.map((_, i) => { const v = p[(i + 1) % n]; return 180 - angleAt(v, p[i], p[(i + 2) % n]); }), k = e.map(Math.round); k[n - 1] = 360 - k.slice(0, -1).reduce((x, y) => x + y, 0); return [e, k]; };
         const sl = M.slider({ label: '순찰 진행', min: 0, max: 100, value: 0, fmt: (v) => v + '%', onInput: (v) => { stop(); t = v / 100; draw(); if (t === 1) arrive(); } });
-        function arrive() { walked.add(n); if (walked.size >= 2 && guess != null && !judged) { judged = true; if (guess === 2) M.cheer('예상이 맞았어요!'); } draw(); }
+        function arrive() { walked.add(n); AR.win(svg, p[0][0], p[0][1]); AR.burst(svg, O[0], O[1], { kind: 'star', n: 12, spread: 130 }); if (walked.size >= 2 && guess != null && !judged) { judged = true; if (guess === 2) M.cheer('예상이 맞았어요!'); } draw(); }
         const go = () => { stop(); t = 0; stop = tween(1100 * n, (k) => { t = k; sl.set(Math.round(k * 100)); draw(); }, arrive); };
         const st = M.stepperNum({ label: '모퉁이 수', min: 3, max: 8, value: n, onChange: (v) => { n = v; make(); } });
         function draw() {
@@ -328,7 +342,7 @@
         const NS = [3, 4, 5, 6, 8, 9, 10, 12]; let n = 5, x = 60, j = 0, ran = false, stop = () => {}; const got = new Set(); const svg = M.svg(780, 460); floor(svg); const g = s('g'); svg.append(g); const out = h('div', { class: 'm6-read' }), cs = h('div', { class: 'm6-cards' });
         const sl = M.slider({ label: '한 번에 도는 각', min: 20, max: 150, value: x, fmt: (v) => v + '°', onInput: (v) => { x = v; ran = false; j = 0; stop(); draw(); } });
         const pm = (d) => () => { x = Math.max(20, Math.min(150, x + d)); sl.set(x); ran = false; j = 0; stop(); draw(); };
-        const go = () => { stop(); ran = false; j = 0; stop = tween(420 * n + 500, (k) => { j = k * n; draw(); }, () => { j = n; ran = true; if (n * x === 360 && !got.has(n)) { got.add(n); M.cheer(reg(n) + ' 완성!'); } draw(); }); };
+        const go = () => { stop(); ran = false; j = 0; stop = tween(420 * n + 500, (k) => { j = k * n; draw(); }, () => { j = n; ran = true; if (n * x === 360 && !got.has(n)) { got.add(n); AR.win(svg, 390, 232, { r: 210 }); M.cheer(reg(n) + ' 완성!'); } draw(); }); };
         function draw() {
           M.clear(g); const q = [[0, 0]]; let a = 0; for (let i = 0; i < n; i++) { q.push(add(q[i], dir(a))); a += x; }
           const X = q.map((z) => z[0]), Y = q.map((z) => z[1]), w = Math.max(...X) - Math.min(...X), hh = Math.max(...Y) - Math.min(...Y), k = Math.min(150, 560 / Math.max(w, .1), 320 / Math.max(hh, .1)), o = [390 - k * (Math.max(...X) + Math.min(...X)) / 2, 232 - k * (Math.max(...Y) + Math.min(...Y)) / 2], z = q.map((u) => add(o, mul(u, k)));
@@ -363,9 +377,9 @@
       const svg = M.svg(780, 480); table(svg, 780, 480, ['#d9e5ed', '#c2d3df', '#a5bbcf'], '#658098'); const g = s('g'); svg.append(g); const BG = '#c7d7e2';
       const out = h('div', { class: 'm6-read' }), mx = h('div'), cs = h('div', { class: 'm6-tiles' }), sum = () => ts.reduce((x, n) => x + al(n), 0);
       const tile = (n, a, L) => { const q = [O]; let d = a; for (let i = 0; i < n - 1; i++) { q.push(add(q[i], mul(dir(d), L))); d += 180 - al(n); } return q; };
-      const paint = (gg, q, col, op = 1) => { const t = s('g', op < 1 ? { opacity: op } : {}); gg.append(t); poly(t, q.map((z) => add(z, [2, 7])), { fill: M.mixColor(col, '#000000', .45), stroke: M.mixColor(col, '#000000', .45), 'stroke-width': 1 }); poly(t, q, { fill: M.d3.face(col), stroke: M.mixColor(col, '#000000', .35), 'stroke-width': 2 }); const c = cen(q); poly(t, q.map((z) => lerp(z, c, .1)), { fill: 'none', stroke: '#ffffff', 'stroke-opacity': .5, 'stroke-width': 2.5 }); };
+      const paint = (gg, q, col, op = 1) => { const t = s('g', op < 1 ? { opacity: op } : {}); gg.append(t); poly(t, q.map((z) => add(z, [5, 11])), { fill: '#0d1e35', opacity: .16 }); poly(t, q.map((z) => add(z, [2, 6])), { fill: M.mixColor(col, '#000000', .45), stroke: M.mixColor(col, '#000000', .45), 'stroke-width': 1 }); poly(t, q, { fill: M.d3.face(col), stroke: M.mixColor(col, '#000000', .35), 'stroke-width': 2 }); poly(t, q, { fill: AR.mat.stone(col), opacity: .22 }); poly(t, q, { fill: 'url(#ja-vig)' }); const c = cen(q); poly(t, q.map((z) => lerp(z, c, .1)), { fill: 'none', stroke: '#ffffff', 'stroke-opacity': .5, 'stroke-width': 2.5 }); };
       const nameMix = (a) => SH.filter((n) => a.includes(n)).map((n) => reg(n) + ' ' + a.filter((x) => x === n).length + '개').join(' + ');
-      function put(n) { if (sum() > 360.01) { M.shake(cs); return; } if (Math.abs(sum() - 360) < .01) { ts = []; } known.add(n); ts.push(n); wide = false; judge(); stop(); grow = 0; draw(); stop = tween(380, (k) => { grow = k; draw(); }); }
+      function put(n) { if (sum() > 360.01) { M.shake(cs); return; } if (Math.abs(sum() - 360) < .01) { ts = []; } known.add(n); ts.push(n); wide = false; judge(); stop(); grow = 0; draw(); stop = tween(380, (k) => { grow = k; draw(); }, () => { if (Math.abs(sum() - 360) < .01) AR.win(svg, O[0], O[1], { r: 180 }); else if (sum() < 360) AR.burst(svg, O[0], O[1], { kind: 'dust', n: 10, spread: 60 }); }); }
       function judge() { const S = sum(), kinds = new Set(ts), n = ts[0]; if (Math.abs(S - 360) < .01) { if (kinds.size === 1) { if (!one.get(n)) { one.set(n, true); M.cheer(reg(n) + ' ' + ts.length + '개로 틈 0°!'); } } else { const k = nameMix(ts); if (!mixes.includes(k)) { mixes.push(k); M.cheer('섞어서 틈 0° 성공!'); } } } else if (kinds.size === 1 && S + al(n) > 360.01 && !one.has(n)) one.set(n, false); if (one.size === 6 && !fin) { fin = true; M.cheer('여섯 종류를 모두 확인했어요!'); } }
       function spread(n, L) { const seen = new Set(), all = [], q = [tile(n, 0, L)]; const key = (z) => { const c = cen(z); return Math.round(c[0] / 4) + ',' + Math.round(c[1] / 4); }; const near = (c) => all.some((w) => dist(w[1], c) < 6); while (q.length && all.length < 260) { const z = q.shift(), c = cen(z); if (seen.has(key(z)) || near(c) || c[0] < -L || c[0] > 780 + L || c[1] < -L || c[1] > 480 + L) continue; seen.add(key(z)); all.push([z, c]); z.forEach((a, i) => { const b = z[(i + 1) % n], u = unit(sub(b, a)); q.push(z.map((w) => { const d = sub(w, a), f = add(a, mul(u, dot(d, u))); return sub(mul(f, 2), w); })); }); } return all; }
       function draw() {
@@ -393,18 +407,19 @@
     concept: '<ul><li>원 위의 두 점을 양 끝으로 하는 원의 일부분이 <b>호</b>, 두 점을 이은 선분이 <b>현</b>, 두 점을 지나는 직선이 <b>할선</b>이에요.</li><li>두 반지름과 호로 이루어진 도형이 <b>부채꼴</b>, 두 반지름이 이루는 각이 <b>중심각</b>, 현과 호로 이루어진 도형이 <b>활꼴</b>이에요.</li><li>한 원에서 부채꼴의 <b>호의 길이와 넓이는 중심각의 크기에 정비례</b>해요.</li><li>한 원에서 <b>현의 길이는 중심각의 크기에 정비례하지 않아요</b>.</li></ul>',
     notes: { ask: ['큰 부채꼴 안에 작은 부채꼴이 몇 개 들어가나요?', '작은 현을 이어 붙인 길과 큰 현 가운데 어느 쪽이 더 짧은가요? 왜 그런가요?', '크기가 다른 두 원에서도 중심각이 같으면 호의 길이가 같을까요?'], err: ['중심각의 크기가 2배이면 현의 길이도 2배라고 생각함', '부채꼴과 활꼴을 서로 바꿔 부름'], min: 13 },
     mount(el) {
-      function bg(svg, H) { const id = nid(), d = s('defs'); d.append(grad(id, [[0, '#3a2b4a'], [1, '#1d1428']])); svg.append(s('rect', { x: 0, y: 0, width: 780, height: H, fill: 'url(#' + id + ')' }), d); }
+      /* 주름진 막이 드리운 어두운 무대 */
+      function bg(svg, H) { M.d3.ensure(); const id = nid(), d = s('defs'); d.append(grad(id, [[0, '#3a2b4a'], [1, '#1d1428']])); svg.append(s('rect', { x: 0, y: 0, width: 780, height: H, fill: 'url(#' + id + ')' }), d); for (let i = 0; i < 20; i++) svg.append(s('rect', { x: i * 39, y: 0, width: 39, height: H - 34, fill: M.d3.cyl('#5a3a66'), opacity: .3 })); svg.append(s('rect', { x: 0, y: H - 34, width: 780, height: 34, fill: AR.mat.wood('#54402f') }), s('rect', { x: 0, y: H - 34, width: 780, height: 3, fill: '#fff', opacity: .22 })); }
       const DK = '#281c37', LT = '#eaf6fe';
       function light(box) {
-        const O = [195, 235], r = 158; let a = 40, k = 2, f = 0, stop = () => {}, shown = false; const pred = {}; const svg = M.svg(780, 470); bg(svg, 470); const g = s('g'); svg.append(g); const pq = h('div', { class: 'm6-read' }), out = h('div', { class: 'm6-read' });
+        const O = [195, 235], r = 158; let a = 40, k = 2, f = 0, stop = () => {}, shown = false; const pred = {}; const svg = M.svg(780, 470); bg(svg, 470); const p1 = folk(svg, 'doyun', 34, 462, 78, { look: .6 }), p2 = folk(svg, 'jiu', 358, 462, 76, { look: -.6 }), g = s('g'); svg.append(g); const pq = h('div', { class: 'm6-read' }), out = h('div', { class: 'm6-read' });
         const sa = M.slider({ label: '처음 각', min: 20, max: 60, step: 5, value: a, fmt: (v) => v + '°', onInput: (v) => { a = v; draw(); } });
         const sk = M.seg([{ label: '2배로', value: 2 }, { label: '3배로', value: 3 }], 2, (v) => { k = v; if (!shown) { f = 0; for (const x in pred) delete pred[x]; } draw(); });
         const IT = [['호의 길이', true], ['부채꼴의 넓이', true], ['현의 길이', false]];
-        const go = () => { stop(); f = 0; stop = tween(1500, (t) => { f = t; draw(); }, () => { const first = !shown; shown = true; if (first && IT.every((x, i) => pred[i] === x[1])) M.cheer('세 가지 예상이 모두 맞았어요!'); draw(); }); };
+        const go = () => { stop(); f = 0; stop = tween(1500, (t) => { f = t; draw(); }, () => { const first = !shown, hit = IT.every((x, i) => pred[i] === x[1]); shown = true; [p1, p2].forEach((z) => z.mood(hit ? 'cheer' : 'think', hit ? 'happy' : 'wow')); AR.win(svg, O[0], O[1], { r: 170 }); if (first && IT.every((x, i) => pred[i] === x[1])) M.cheer('세 가지 예상이 모두 맞았어요!'); draw(); }); };
         const chord = (d) => 2 * Math.sin(M.rad(d / 2)), bulbs = (a0, a1, col) => { for (let d = a0; d <= a1 + .01; d += 5) { const q = add(O, mul(dir(d), r)); ball(g, q, 5.5, col); } };
         function draw() {
           M.clear(g); const sw = a + a * (k - 1) * f, a0 = -90 - a * k / 2 < -180 ? -180 : -90 - a * k / 2, end = f > .99;
-          g.append(s('ellipse', { cx: O[0] + 3, cy: O[1] + 14, rx: r + 14, ry: r + 10, fill: '#000000', opacity: .5, filter: 'url(#jm-blur)' }), s('circle', { cx: O[0], cy: O[1] + 6, r: r + 9, fill: '#5b3a1c', 'data-d3': 1 }), s('circle', { cx: O[0], cy: O[1], r: r + 7, fill: M.d3.face('#b98a54'), 'data-d3': 1 }), s('circle', { cx: O[0], cy: O[1], r, fill: M.d3.face('#6d5684'), 'data-d3': 1 }));
+          g.append(s('ellipse', { cx: O[0] + 3, cy: O[1] + 14, rx: r + 14, ry: r + 10, fill: '#000000', opacity: .5, filter: 'url(#jm-blur)' }), s('circle', { cx: O[0], cy: O[1] + 6, r: r + 9, fill: '#5b3a1c', 'data-d3': 1 }), s('circle', { cx: O[0], cy: O[1], r: r + 7, fill: M.d3.face('#b98a54'), 'data-d3': 1 }), s('circle', { cx: O[0], cy: O[1], r, fill: AR.mat.wood('#8b7199'), 'data-d3': 1 }), s('circle', { cx: O[0], cy: O[1], r, fill: 'url(#ja-vig)', 'data-d3': 1 }));
           const n = Math.ceil(sw / a - 1e-6); for (let i = 0; i < n; i++) g.append(s('path', { d: wedgeD(O, r, a0 + a * i, a0 + Math.min(sw, a * (i + 1))), fill: i % 2 ? '#ffd76a' : '#fff0b0', 'fill-opacity': .92, stroke: '#8a5a12', 'stroke-width': 1.5 }));
           const pt = (d) => add(O, mul(dir(d), r)); bulbs(a0, a0 + sw, '#ff6a4d');
           if (end) for (let i = 0; i < k; i++) line(g, pt(a0 + a * i), pt(a0 + a * (i + 1)), '#2a62d4', 4, { 'stroke-dasharray': '8 7' }); line(g, pt(a0), pt(a0 + sw), '#1f49b0', 6);
@@ -427,9 +442,9 @@
         const O = [390, 232], r = 172, pt = (d, k = r) => add(O, mul(dir(d), k)); const svg = M.svg(780, 466); bg(svg, 466); const g = s('g'); svg.append(g); const out = h('div', { class: 'm6-read' }); let ask, found, msg, order;
         const DEF = { 호: '원 위의 두 점을 양 끝으로 하는 원의 일부분', 현: '원 위의 두 점을 이은 선분', 할선: '원 위의 두 점을 지나는 직선', 부채꼴: '두 반지름과 호로 이루어진 도형', 활꼴: '현과 호로 이루어진 도형', 중심각: '부채꼴의 두 반지름이 이루는 각' }, K = Object.keys(DEF);
         const restart = () => { order = M.shuffle(K); ask = 0; found = new Set(); msg = ''; draw(); };
-        const tap = (k) => { if (ask >= 6) return; const w = order[ask]; if (k === w) { found.add(k); ask++; msg = '맞아요. <b>' + k + '</b>: ' + DEF[k]; if (ask === 6) M.cheer('여섯 가지 이름을 모두 찾았어요!'); } else msg = found.has(k) ? '이미 찾은 ' + k + '이에요.'.replace('이에요', /[각꼴선현]$/.test(k) ? '이에요' : '예요') : '그것은 <b>' + w + '</b>' + (w === '호' ? '가' : '이') + ' 아니에요. 뜻을 다시 읽어 보세요.'; draw(); };
+        const tap = (k) => { if (ask >= 6) return; const w = order[ask]; if (k === w) { found.add(k); ask++; msg = '맞아요. <b>' + k + '</b>: ' + DEF[k]; AR.burst(svg, O[0], O[1], { kind: 'star', n: 9, spread: 120 }); if (ask === 6) AR.win(svg, O[0], O[1], { r: 210 }); if (ask === 6) M.cheer('여섯 가지 이름을 모두 찾았어요!'); } else msg = found.has(k) ? '이미 찾은 ' + k + '이에요.'.replace('이에요', /[각꼴선현]$/.test(k) ? '이에요' : '예요') : '그것은 <b>' + w + '</b>' + (w === '호' ? '가' : '이') + ' 아니에요. 뜻을 다시 읽어 보세요.'; draw(); };
         function draw() {
-          M.clear(g); g.append(s('circle', { cx: O[0] + 3, cy: O[1] + 10, r: r + 4, fill: '#000', opacity: .45, filter: 'url(#jm-blur)', 'data-d3': 1 }), s('circle', { cx: O[0], cy: O[1], r, fill: M.d3.face('#cbe8fb'), stroke: '#a8854a', 'stroke-width': 4, 'data-d3': 1 }));
+          M.clear(g); g.append(s('circle', { cx: O[0] + 3, cy: O[1] + 10, r: r + 4, fill: '#000', opacity: .45, filter: 'url(#jm-blur)', 'data-d3': 1 }), s('circle', { cx: O[0], cy: O[1], r, fill: AR.mat.paper('#cbe8fb'), stroke: '#a8854a', 'stroke-width': 4, 'data-d3': 1 }));
           const G = (k, kids, tag, tp, tc) => { const on = found.has(k), gg = s('g', { class: 'm6-pick', role: 'button', 'aria-label': on ? k : '표시 ' + tag, onclick: () => tap(k) }, kids); g.append(gg); gg.append(s('circle', { cx: tp[0], cy: tp[1], r: 19, fill: on ? '#1c9c69' : '#1d2f46', stroke: '#ffe9b8', 'stroke-width': 2, 'data-d3': 1 })); T(gg, tp[0], tp[1] + 7, tag, { c: '#fff', halo: null, sz: 20 }); if (on) T(g, tp[0] + tc[0], tp[1] + tc[1] + 7, k, { c: LT, halo: DK, sz: 23, a: tc[2] }); };
           const fat = (a, b) => s('line', { x1: a[0], y1: a[1], x2: b[0], y2: b[1], stroke: 'transparent', 'stroke-width': 30 });
           G('부채꼴', [s('path', { d: wedgeD(O, r, -70, -12), fill: M.d3.face('#ffb454'), stroke: '#a2600f', 'stroke-width': 3 })], '가', pt(-41, 118), [68, -58, 'start']);
@@ -457,18 +472,18 @@
     mount(el) {
       const crust = '#c9822f', cheese = '#ffd166';
       function pizza(g, c, r, a0, a1, tops = true) {
-        const t = s('g'); g.append(t); t.append(s('path', { d: wedgeD(add(c, [4, 12]), r, a0, a1), fill: '#122a49', opacity: .28, filter: 'url(#jm-blur)' }), s('path', { d: wedgeD(add(c, [1, 6]), r, a0, a1), fill: '#8a5218' }), s('path', { d: wedgeD(c, r, a0, a1), fill: M.d3.face(crust), stroke: '#8a5218', 'stroke-width': 1 }), s('path', { d: wedgeD(c, r * .89, a0, a1), fill: M.d3.face(cheese) }));
-        if (tops) [.55, .78].filter((q) => r * q > 65).forEach((q) => { const R = r * q, w = a1 - a0, pr = 11, m = M.deg(Math.asin(Math.min(1, (pr + 5) / R))), n = Math.floor((w - 2 * m) / 32) + 1; if (w > 2 * m) for (let i = 0; i < n; i++) { const d = n === 1 ? (a0 + a1) / 2 : a0 + m + (w - 2 * m) * i / (n - 1); ball(t, add(c, mul(dir(d), R)), pr, '#c8402f'); } });
+        const t = s('g'); g.append(t); t.append(s('path', { d: wedgeD(add(c, [4, 12]), r, a0, a1), fill: '#122a49', opacity: .28, filter: 'url(#jm-blur)' }), s('path', { d: wedgeD(add(c, [1, 6]), r, a0, a1), fill: '#8a5218' }), s('path', { d: wedgeD(c, r, a0, a1), fill: M.d3.face(crust), stroke: '#8a5218', 'stroke-width': 1 }), s('path', { d: wedgeD(c, r * .9, a0, a1), fill: '#d9622b' }), s('path', { d: wedgeD(c, r * .87, a0, a1), fill: M.d3.face(cheese) }), s('path', { d: wedgeD(c, r * .87, a0, a1), fill: AR.mat.stone(cheese), opacity: .45 }));
+        if (tops) [.55, .78].filter((q) => r * q > 65).forEach((q) => { const R = r * q, w = a1 - a0, pr = 11, m = M.deg(Math.asin(Math.min(1, (pr + 5) / R))), n = Math.floor((w - 2 * m) / 32) + 1; if (w > 2 * m) for (let i = 0; i < n; i++) { const d = n === 1 ? (a0 + a1) / 2 : a0 + m + (w - 2 * m) * i / (n - 1); const o = add(c, mul(dir(d), R)), lf = add(c, mul(dir(d + Math.min(14, (w - 2 * m) / (n - 1) / 2)), R * (i % 2 ? .86 : 1.06))); t.append(s('ellipse', { cx: o[0] + 2, cy: o[1] + 3.5, rx: pr, ry: pr * .9, fill: '#7a3a08', opacity: .4 })); ball(t, o, pr, '#c8402f'); t.append(s('circle', { cx: o[0] + 3, cy: o[1] + 2, r: 1.7, fill: '#8f2417', 'data-d3': 1 }), s('circle', { cx: o[0] - 3, cy: o[1] + 4, r: 1.4, fill: '#8f2417', 'data-d3': 1 })); if (w > 50 && n > 1 && i < n - 1) t.append(s('path', { d: 'M-8,0 Q0,-7 8,0 Q0,7 -8,0 Z M-6,0 H6', fill: M.d3.face('#4f9a48'), stroke: '#2f6d2c', 'stroke-width': .8, transform: 'translate(' + lf + ') rotate(' + (d * 2) + ')' })); } });
         t.append(s('path', { d: arcD(c, r * .945, a0 + 1, a1 - 1), fill: 'none', stroke: '#f0bd77', 'stroke-width': 3, opacity: .8 }));
       }
       function compare(box) {
         const RD = [{ q: [[12, 90], [9, 160]] }, { q: [[10, 72], [6, 180]] }, { q: [[12, 60], [9, 120]] }], area = ([r, x]) => r * r * x / 360, arc = ([r, x]) => 2 * r * x / 360; let i = 0, pick = null; const solved = [false, false, false];
-        const svg = M.svg(780, 460); table(svg, 780, 460); const g = s('g'); svg.append(g); const out = h('div', { class: 'm6-read' }), low = h('div'), nav = h('div', { class: 'm6-cards' });
+        const svg = M.svg(780, 460); table(svg, 780, 460); const who = folk(svg, 'jiu', 390, 450, 96); const g = s('g'); svg.append(g); const out = h('div', { class: 'm6-read' }), low = h('div'), nav = h('div', { class: 'm6-cards' });
         function draw() {
           M.clear(g); const q = RD[i].q, d = area(q[0]) - area(q[1]), ans = d > .001 ? 0 : d < -.001 ? 1 : 2;
           q.forEach(([r, x], k) => { const c = [k ? 580 : 200, 226], R = r * 15; g.append(s('circle', { cx: c[0], cy: c[1], r: R, fill: '#eff8fe', 'fill-opacity': .55, stroke: '#9a7440', 'stroke-width': 2.5, 'stroke-dasharray': '9 8', 'data-d3': 1 })); const a0 = -90 - x / 2, a1 = -90 + x / 2; pizza(g, c, R, a0, a1); wedge(g, c, 30, a0, a1, '#7a2a10', null, { op: .5 }); T(g, c[0], c[1] - (x < 80 ? 62 : 44), x + '°', { sz: 22, halo: '#ffe3a0' }); const n = dir(a0 - 90), m = add(c, mul(dir(a0), R * .55)); T(g, m[0] + n[0] * 24, m[1] + n[1] * 24 + 7, r + ' cm', { sz: 21, halo: WOOD, a: 'end' }); T(g, c[0], 446, k ? '나 가게' : '가 가게', { sz: 25, halo: WOOD }); });
-          M.clear(nav).append(...RD.map((_, k) => card((k + 1) + '번째 대결', k === i, () => { i = k; pick = null; draw(); }, solved[k] ? 'good' : '')));
-          M.clear(out).append(h('div', { class: 'm6-ask' }, '눈으로만 보고 더 넓은 조각을 골라요.'), h('div', { class: 'm6-cards' }, ['가 조각', '나 조각', '똑같아요'].map((t, k) => card(t, pick === k, () => { if (pick != null) return; pick = k; if (k === ans && !solved[i]) { solved[i] = true; M.cheer('눈썰미가 대단해요!'); } draw(); }, pick != null ? (k === ans ? 'good' : k === pick ? 'bad' : '') : ''))));
+          M.clear(nav).append(...RD.map((_, k) => card((k + 1) + '번째 대결', k === i, () => { i = k; pick = null; who.mood('stand', 'smile'); draw(); }, solved[k] ? 'good' : '')));
+          M.clear(out).append(h('div', { class: 'm6-ask' }, '눈으로만 보고 더 넓은 조각을 골라요.'), h('div', { class: 'm6-cards' }, ['가 조각', '나 조각', '똑같아요'].map((t, k) => card(t, pick === k, () => { if (pick != null) return; pick = k; who.mood(k === ans ? 'cheer' : 'think', k === ans ? 'happy' : 'wow'); if (k === ans) AR.win(svg, ans === 2 ? 390 : ans ? 580 : 200, 200, { r: 170 }); if (k === ans && !solved[i]) { solved[i] = true; M.cheer('눈썰미가 대단해요!'); } draw(); }, pick != null ? (k === ans ? 'good' : k === pick ? 'bad' : '') : ''))));
           M.clear(low); if (pick == null) return;
           q.forEach(([r, x], k) => out.append(rr((k ? '나' : '가') + ' 조각의 넓이', 'π × ' + r + '<sup>2</sup> × ' + fr(x, 360) + ' = ' + piH(r * r * x, 360) + ' cm<sup>2</sup>', ans === 2 || ans === k ? 'same' : '')));
           const A = q.map(arc), B = A[0] > A[1] ? 0 : 1; q.forEach(([r, x], k) => out.append(rr((k ? '나' : '가') + ' 조각의 호의 길이', '2π × ' + r + ' × ' + fr(x, 360) + ' = ' + piH(2 * r * x, 360) + ' cm')));
@@ -480,7 +495,7 @@
         let r = 8, x = 90, m = 8, t = 0, stop = () => {}, qn = 0; const svg = M.svg(780, 440); table(svg, 780, 440); const g = s('g'); svg.append(g); const out = h('div', { class: 'm6-read' }), qb = h('div', { class: 'm6-read' });
         const sr = M.slider({ label: '반지름', min: 5, max: 10, value: r, fmt: (v) => v + ' cm', onInput: (v) => { r = v; draw(); } }), sx = M.slider({ label: '중심각', min: 60, max: 240, step: 30, value: x, fmt: (v) => v + '°', onInput: (v) => { x = v; draw(); } }), st = M.slider({ label: '다시 놓기', min: 0, max: 100, value: 0, fmt: (v) => v + '%', onInput: (v) => { stop(); t = v / 100; draw(); } });
         const seg = M.seg([4, 8, 16, 32].map((v) => ({ label: v + '조각', value: v })), m, (v) => { m = v; draw(); });
-        const go = () => { stop(); const f = t, to = t > .5 ? 0 : 1; stop = tween(1700, (k) => { t = f + (to - f) * k; st.set(Math.round(t * 100)); draw(); }); };
+        const go = () => { stop(); const f = t, to = t > .5 ? 0 : 1; stop = tween(1700, (k) => { t = f + (to - f) * k; st.set(Math.round(t * 100)); draw(); }, () => { if (to === 1) AR.win(svg, 577, 220, { r: 170 }); }); };
         function draw() {
           M.clear(g); const R = r * 15, c = [185, x > 180 ? 200 : 235], b = x / m, w = 2 * R * Math.sin(M.rad(b / 2)), H = R * Math.cos(M.rad(b / 2)), tot = w * (m + 1) / 2, X = 392 + (370 - tot) / 2, Y = 220 - R / 2;
           g.append(s('path', { d: wedgeD(c, R, -90 - x / 2, -90 + x / 2), fill: '#eff8fe', 'fill-opacity': .4, stroke: '#9a7440', 'stroke-width': 2.5, 'stroke-dasharray': '9 8' }));

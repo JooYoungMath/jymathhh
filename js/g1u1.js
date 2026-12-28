@@ -1,6 +1,9 @@
 /* 1학년 Ⅰ. 소인수분해 */
 (function () {
-  const { h, s, fr } = M;
+  const { h, s, fr } = M, AR = M.art;
+  const winAt = (svg, x, y, r = 120) => svg.isConnected && AR.win(svg, x, y, { r });
+  const VIG = (w, hh, y = 0) => s('rect', { x: 0, y, width: w, height: hh, fill: 'url(#ja-vig)' });
+  const put = (p, x, y) => { const q = s('g', { transform: `translate(${x},${y})` }); q.append(p); return q; };
   const U = 'g1u1', D3 = M.d3;
   const INK = '#112135', SUB = '#486176', BLUE = '#2f6fd6', ORG = '#d9661f', GRN = '#12905c', RED = '#cf3f34', VIO = '#7a4ff0';
   /* 소인수마다 정해 둔 색 (단원 내내 같다) */
@@ -91,6 +94,27 @@
   /* =========================================================
      1. 직사각형 상자와 약수 탑
      ========================================================= */
+  /* 마카롱: 위 과자, 물결 모양 발, 크림, 아래 과자 (반지름 50 기준) */
+  const wavy = (y, d) => { let p = `M-48,${y}`; for (let k = 0; k < 8; k++) p += ` q3,${d} 6,${d * .9} t6,${-d * .9}`; return p + ` L48,${y - 6} H-48 Z`; };
+  function macaron(cx, cy, r, c) {
+    const g = s('g', { transform: `translate(${cx},${cy}) scale(${r / 50})` }), dk = M.mixColor(c, '#7a3b1e', .26), lt = M.mixColor(c, '#ffffff', .3);
+    g.append(s('ellipse', { cx: 6, cy: 38, rx: 52, ry: 13, fill: '#4a2a10', opacity: .3 }), s('path', { d: 'M-47,10 C-48,34 -27,43 0,43 C27,43 48,34 47,10 Z', fill: D3.face(dk) }), s('path', { d: wavy(13, 7), fill: M.mixColor(c, '#7a3b1e', .1) }),
+      s('rect', { x: -44, y: -7, width: 88, height: 18, rx: 8, fill: D3.face('#fff4dc') }), s('path', { d: 'M-42,8 Q0,14 42,8', stroke: '#b98a4a', 'stroke-width': 2.4, fill: 'none', opacity: .4 }),
+      s('path', { d: wavy(-5, 8), fill: lt }), s('path', { d: 'M-48,-8 C-51,-36 -29,-47 0,-47 C29,-47 51,-36 48,-8 Q0,-1 -48,-8 Z', fill: D3.ball(c) }), s('path', { d: 'M-34,-24 Q-26,-38 -4,-40', stroke: '#fff', 'stroke-width': 6.5, 'stroke-linecap': 'round', fill: 'none', opacity: .72 }));
+    return g;
+  }
+  /* 가게 진열대: 따뜻한 불빛, 유리 선반, 뒤에 흐릿하게 놓인 케이크 */
+  function showcase(W, H) {
+    const g = s('g'), back = s('g', { opacity: .42, filter: 'url(#ja-haze)' });
+    g.append(AR.scene('room', { w: W, h: 310, ground: 292, window: false, wall: '#dff0fa' }), s('rect', { x: 0, y: 312, width: W, height: H - 312, fill: AR.lin('m1case', [[0, '#fff6df'], [.55, '#ffe9c2'], [1, '#e9c48c']]) }));
+    [40, 940].forEach((x) => g.append(s('ellipse', { cx: x + (x < 100 ? 200 : -200), cy: 316, rx: 260, ry: 80, fill: 'url(#ja-sun)', opacity: .75 })));
+    for (let k = 0; k < 9; k++) { const x = 66 + k * 106, c = ['#f7b7c5', '#c79a6b', '#bfe0c4', '#f8dc94', '#cbb8ee'][k % 5], tall = k % 3 === 1 ? 46 : 32; back.append(s('rect', { x: x - 30, y: 402 - tall, width: 60, height: tall, rx: 7, fill: D3.face(c) }), s('path', { d: `M${x - 30},${402 - tall + 9} q7,13 15,0 q7,13 15,0 q7,13 15,0 q7,13 15,0 v-6 q0,-8 -8,-8 h-44 q-8,0 -8,8 Z`, fill: '#fff' }), s('circle', { cx: x, cy: 392 - tall, r: 6, fill: D3.ball('#e14a4a'), 'data-d3': 1 }), s('rect', { x: x - 38, y: 402, width: 76, height: 5, rx: 2.5, fill: '#fff' }), s('rect', { x: x - 4, y: 407, width: 8, height: 14, fill: '#e7eef4' })); }
+    g.append(back, s('rect', { x: 0, y: 422, width: W, height: 8, fill: AR.mat.metal('#c9d8e4') }), s('rect', { x: 0, y: 430, width: W, height: 6, fill: '#5a3514', opacity: .2 }), s('rect', { x: 10, y: 432, width: W - 20, height: 31, rx: 8, fill: AR.mat.paper('#fffaf0') }));
+    g.append(s('path', { d: `M60,312 H190 L70,430 H-60 Z M230,312 H262 L142,430 H110 Z M700,312 H800 L680,430 H580 Z`, fill: '#fff', opacity: .22 }));
+    /* 계산대 윗면과 나무 틀 */
+    g.append(s('rect', { x: 0, y: 290, width: W, height: 13, fill: '#fbfdff' }), s('rect', { x: 0, y: 302, width: W, height: 11, fill: AR.mat.wood('#c08a52') }), s('rect', { x: 0, y: 313, width: W, height: 7, fill: '#3b2008', opacity: .16 }), s('rect', { x: 0, y: H - 12, width: W, height: 12, fill: AR.mat.wood('#a8743f') }), s('rect', { x: 0, y: 312, width: 9, height: H - 312, fill: AR.mat.wood('#b57f48', 'v') }), s('rect', { x: W - 9, y: 312, width: 9, height: H - 312, fill: AR.mat.wood('#a06c39', 'v') }));
+    return g;
+  }
   M.reg('g1u1a1', {
     unit: U, sec: 0, order: 1, page: 12, kind: 'op', title: '마카롱 상자: 한 줄로만 담기는 수',
     scene: {
@@ -108,14 +132,15 @@
       let n = 12, rows = 1, found, done, guess = null;
       const tower = {};
       const W = 980, H = 478, svg = M.svg(W, H, 'm1-pan'), lay = s('g'), tw = s('g');
-      svg.append(s('rect', { x: 0, y: 0, width: W, height: H, fill: D3.face('#ddf1ff') }), s('rect', { x: 0, y: 304, width: W, height: 174, fill: D3.face('#e3c496') }), s('rect', { x: 0, y: 300, width: W, height: 6, fill: '#fbe6c4' }), lay, tw);
+      const clerk = AR.PEOPLE.seoa({ h: 172, pose: 'pointL', look: -.7 }), cg = put(clerk, 902, 296); let fresh = 0;
+      svg.append(showcase(W, H), cg, lay, tw);
       const msg = h('div', { class: 'infobox m1-msg' }), bins = h('div', { class: 'm1-two' }), gs = h('div', { class: 'seg' });
       const ways = (k) => divs(k).filter((d) => d * d <= k);
       const COL = ['#f3a6b4', '#a9d8b0', '#f5d487', '#bba7ec', '#f2b98a'];
       const sN = slPlus({ label: '마카롱', min: 1, max: 30, value: n, fmt: (v) => v + '개', onInput: (v) => { n = v; load(); } });
       const sR = slPlus({ label: '줄 수', min: 1, max: 6, value: 1, fmt: (v) => v + '줄', onInput: (v) => { rows = Math.min(v, n); if (rows !== v) sR.set(rows); look(); } });
       const drawG = () => { M.clear(gs); [['one', '한 가지뿐'], ['many', '두 가지 이상']].forEach(([k, t]) => gs.append(h('button', { class: 'segb' + (guess === k ? ' on' : ''), onclick: () => { if (done) return; guess = k; drawG(); } }, t))); };
-      function load() { rows = 1; sR.set(1); found = new Set(); done = false; guess = null; drawG(); look(); }
+      function load() { clerk.pose('pointL').face('smile'); rows = 1; sR.set(1); found = new Set(); done = false; guess = null; drawG(); look(); }
       function look() {
         const fit = n % rows === 0, c = n / rows;
         if (fit && rows <= c) { found.add(rows); msg.innerHTML = `${n} = ${rows} × ${c}, 빈칸 없이 담겼어요. 이 상자에서 ${n}의 약수 ${rows === c ? rows : rows + ', ' + c}${J(c, '을', '를')} 찾았어요.`; }
@@ -130,17 +155,17 @@
         done = true; tower[n] = w.length;
         const ds = divs(n).join(', '), k = w.length === 1 ? 'one' : 'many';
         msg.innerHTML = (n === 1 ? '1의 약수는 1 하나뿐이에요. 그래서 1은 소수도 합성수도 아니에요.' : `${n}의 약수: ${ds}. ` + (k === 'one' ? `1과 자기 자신뿐이니까 ${n}${J(n, '은', '는')} <b>소수</b>예요.` : `1과 자기 자신 말고도 약수가 있으니까 ${n}${J(n, '은', '는')} <b>합성수</b>예요.`)) + (guess ? (guess === k ? ' 예상이 맞았어요.' : ' 예상과는 달랐네요.') : '');
-        M.cheer(k === 'one' ? '상자 모양은 하나!' : `상자 모양 ${w.length}가지!`); draw();
+        M.cheer(k === 'one' ? '상자 모양은 하나!' : `상자 모양 ${w.length}가지!`); fresh = n; draw(); clerk.pose('cheer').face('happy'); winAt(svg, 40 + (n - 1) * 31.3, 392, 90);
       }
       function draw() {
         M.clear(lay);
-        const c = Math.ceil(n / rows), miss = c * rows - n, cell = Math.min(860 / c, 208 / rows, 66), bw = c * cell, bh = rows * cell, x0 = 490 - bw / 2, y0 = 160 - bh / 2, okk = miss === 0;
+        const c = Math.ceil(n / rows); cg.style.display = Math.min(860 / c, 208 / rows, 66) * c > 660 ? 'none' : ''; const miss = c * rows - n, cell = Math.min(860 / c, 208 / rows, 66), bw = c * cell, bh = rows * cell, x0 = 490 - bw / 2, y0 = 160 - bh / 2, okk = miss === 0;
         T(lay, 490, 30, okk ? `${rows} × ${c} 상자` : `${rows}줄로 놓으면 빈칸 ${miss}개`, { sz: 23, c: okk ? GRN : RED });
-        lay.append(D3.shadow(490, y0 + bh + 24, bw / 2 + 22, 9, .3), s('rect', { x: x0 - 14, y: y0 - 14, width: bw + 28, height: bh + 34, rx: 14, fill: '#9a6a3c' }), s('rect', { x: x0 - 14, y: y0 - 14, width: bw + 28, height: bh + 28, rx: 14, fill: D3.face('#d7a769'), filter: 'url(#jm-sh)' }), s('rect', { x: x0 - 5, y: y0 - 5, width: bw + 10, height: bh + 10, rx: 8, fill: '#6f4a26' }), s('rect', { x: x0 - 5, y: y0 - 1, width: bw + 10, height: bh + 6, rx: 8, fill: D3.face('#daeffe') }));
+        lay.append(D3.shadow(490, y0 + bh + 24, bw / 2 + 22, 9, .3), s('rect', { x: x0 - 14, y: y0 - 14, width: bw + 28, height: bh + 34, rx: 14, fill: '#9a6a3c' }), s('rect', { x: x0 - 14, y: y0 - 14, width: bw + 28, height: bh + 28, rx: 14, fill: D3.face('#d7a769'), filter: 'url(#jm-sh)' }), s('rect', { x: x0 - 5, y: y0 - 5, width: bw + 10, height: bh + 10, rx: 8, fill: '#6f4a26' }), s('rect', { x: x0 - 5, y: y0 - 1, width: bw + 10, height: bh + 6, rx: 8, fill: AR.mat.paper('#fdf1e3') }), s('rect', { x: x0 - 5, y: y0 - 1, width: bw + 10, height: 9, rx: 4, fill: '#4a2a10', opacity: .18 }));
         for (let i = 0; i < c * rows; i++) {
           const rr = Math.floor(i / c), cx = x0 + (i % c + .5) * cell, cy = y0 + (rr + .5) * cell, r = cell * .39;
           if (i >= n) { lay.append(s('circle', { cx, cy, r: r * .92, fill: '#fde2dc', stroke: RED, 'stroke-width': 2.5, 'stroke-dasharray': '5 4', 'data-d3': 1 })); continue; }
-          const g = s('g'); g.append(s('ellipse', { cx, cy: cy + r * .28, rx: r, ry: r * .92, fill: '#5a3514', opacity: .3 }), s('circle', { cx, cy: cy + r * .12, r, fill: M.mixColor(COL[rr % 5], '#5a2a10', .35), 'data-d3': 1 }), s('circle', { cx, cy, r, fill: D3.ball(COL[rr % 5]), 'data-d3': 1 }), s('ellipse', { cx: cx - r * .3, cy: cy - r * .38, rx: r * .3, ry: r * .17, fill: '#fff', opacity: .7 })); lay.append(g);
+          lay.append(macaron(cx, cy, r * 1.12, COL[rr % 5]));
         }
         /* 1부터 30까지의 상자 탑 */
         M.clear(tw);
@@ -149,9 +174,10 @@
           const x = 27 + (k - 1) * 31.3, t = tower[k];
           if (k === n) tw.append(s('rect', { x: x - 3, y: 432, width: 31, height: 30, rx: 8, fill: '#112135' }));
           T(tw, x + 12.5, 453, k, { sz: 17, c: k === n ? '#ffe9b0' : '#4a2f10' });
-          tw.append(s('rect', { x: x - 1, y: 424, width: 27, height: 4, rx: 2, fill: '#a87a42' }));
-          for (let j = 0; j < (t || 0); j++) tw.append(D3.box(x + 1, 406 - j * 20, 20, 17, 7, k === 1 ? '#91a0ad' : t === 1 ? '#f0b429' : '#5b8fe0'));
+          tw.append(s('rect', { x: x - 1, y: 424, width: 27, height: 4, rx: 2, fill: '#8a5f2f' }));
+          for (let j = 0; j < (t || 0); j++) { const q = s('g'); q.append(D3.box(x + 1, 406 - j * 20, 20, 17, 7, k === 1 ? '#91a0ad' : t === 1 ? '#f0b429' : '#5b8fe0'), s('rect', { x: x + 9, y: 406 - j * 20, width: 4, height: 17, fill: '#fff', opacity: .75 })); tw.append(q); if (k === fresh) AR.drop(q, { h: 70, delay: j * 110, ms: 520 }); }
         }
+        fresh = 0;
         const ls = (f) => Object.keys(tower).map(Number).filter(f).join(', ');
         M.clear(bins).append(h('div', { class: 'm1-bin', style: { '--c': '#b57a08' } }, h('b', null, '1층 탑: 소수'), h('div', null, ls((k) => k > 1 && tower[k] === 1) || '아직 없어요')), h('div', { class: 'm1-bin', style: { '--c': BLUE } }, h('b', null, '2층 이상인 탑: 합성수'), h('div', null, ls((k) => tower[k] > 1) || '아직 없어요')));
       }
@@ -210,7 +236,7 @@
         const c = left().find((k) => !isP(k));
         if (c) { const d = divs(c)[1]; M.shake(net); M.cheer('아직 아니에요', 'bad'); say(`아직 합성수가 섞여 있어요. 예를 들어 ${c} = ${d} × ${c / d}${J(c / d, '이에요', '예요')}.`); return; }
         phase = 'end'; left().forEach((k) => (mark[k] = 1)); const q = log.filter((x) => x[1].length).pop()[0];
-        say(`맞아요. ${q}의 배수까지만 걸러도 소수만 남아요. 남은 구슬이 1부터 ${N}까지의 소수예요.`); M.cheer(`소수 ${left().length}개를 모두 찾았어요!`); draw();
+        say(`맞아요. ${q}의 배수까지만 걸러도 소수만 남아요. 남은 구슬이 1부터 ${N}까지의 소수예요.`); M.cheer(`소수 ${left().length}개를 모두 찾았어요!`); draw(); if (!AR.quiet()) left().forEach((k, q) => bs[k].animate && bs[k].animate([{ transform: 'none' }, { transform: 'translateY(-14px) scale(1.12)', easing: 'ease-in' }, { transform: 'translateY(2px) scale(1.06,.92)' }, { transform: 'none' }], { duration: 480, delay: q * 45, easing: 'ease-out' }));
       }
       function draw() {
         for (let k = 1; k <= N; k++) { const b = bs[k]; b.className = 'm1-b' + (out[k] ? ' out' : mark[k] ? ' pr' : ''); b.style.setProperty('--c', out[k] ? (k === 1 ? '#788590' : pc(out[k])) : pc(k)); b.setAttribute('aria-label', k + (out[k] ? ', 떨어진 구슬' : mark[k] ? ', 소수' : '')); }
@@ -244,15 +270,17 @@
       const NS = [24, 36, 60, 72, 84, 90, 100, 120, 126];
       let i = 0, root, sel, lines, guess = null; const hist = {};
       const W = 980, H = 492, svg = M.svg(W, H, 'm1-pan'), lay = s('g');
-      svg.append(s('rect', { x: 0, y: 0, width: W, height: H, fill: D3.face('#eef1ef') }));
-      for (let k = 0; k < 5; k++) svg.append(s('rect', { x: 0, y: 64 + k * 74, width: W, height: 3, fill: '#c9d3d1', opacity: .55 }));
+      const worker = AR.PEOPLE.doyun({ h: 104, look: -.6, pose: 'pointL' });
+      svg.append(s('rect', { x: 0, y: 0, width: W, height: H, fill: AR.mat.brick('#dfe6ea') }), s('rect', { x: 0, y: 0, width: W, height: H, fill: '#f2f7fa', opacity: .72 }), VIG(W, H));
+      for (let k = 0; k < 5; k++) svg.append(s('rect', { x: 0, y: 64 + k * 74, width: W, height: 4, fill: AR.mat.metal('#c5d2da'), opacity: .7 }));
+      svg.append(D3.shadow(914, 138, 56, 6, .25), D3.box(866, 130, 100, 12, 10, '#f0b429'), s('path', { d: 'M876,142 v262 M956,142 v262', stroke: '#8fa1b0', 'stroke-width': 6, opacity: .35 }), put(worker, 918, 130));
       svg.append(lay);
       const top = h('div'), pan = h('div', { class: 'ctrls' }), msg = h('div', { class: 'infobox m1-msg' }), out = h('div', { class: 'col' }), gs = h('div', { class: 'seg' });
       const leaves = (t) => (t.k ? t.k.flatMap(leaves) : [t]);
       const sig = (t) => t.v + (t.k ? '(' + t.k.map(sig).sort().join(',') + ')' : '');
       const line = () => { const l = leaves(root).map((x) => x.v); return l.join(' × '); };
       const drawG = () => { M.clear(gs); [['same', '같을 거예요'], ['diff', '다를 거예요']].forEach(([k, t]) => gs.append(h('button', { class: 'segb' + (guess === k ? ' on' : ''), onclick: () => { guess = k; drawG(); } }, t))); };
-      function load(k) { i = k; root = { v: NS[k] }; sel = root; lines = [String(NS[k])]; msg.innerHTML = '블록을 누르고, 아래에서 쪼개는 방법을 골라요.'; draw(); }
+      function load(k) { worker.pose('pointL').face('smile'); i = k; root = { v: NS[k] }; sel = root; lines = [String(NS[k])]; msg.innerHTML = '블록을 누르고, 아래에서 쪼개는 방법을 골라요.'; draw(); }
       function split(a, b) {
         if (!sel) return;
         if (a === 1) { msg.innerHTML = `1 × ${b}${J(b, '으로', '로')} 쪼개면 ${b} 블록이 그대로 남아요. 이렇게는 아무리 해도 끝나지 않아요.`; M.cheer('그대로예요', 'info'); return; }
@@ -266,7 +294,7 @@
           else if (old) { msg.innerHTML = '아까와 같은 방법으로 쪼갰어요. 처음에 다른 곱을 골라 봐요.'; M.cheer('같은 방법이에요', 'info'); }
           else { msg.innerHTML = `쪼갠 순서는 달라도 마지막 블록은 똑같아요. (<b>${N} = ${facHTML(N)}</b>)${guess ? (guess === 'same' ? ' 예상이 맞았어요.' : ' 예상과는 달랐네요.') : ''}`; M.cheer('순서가 달라도 결과는 하나!'); }
         }
-        draw(); [root].forEach(function f(t) { t.n = 0; (t.k || []).forEach(f); });
+        if (!sel) { worker.pose('cheer').face('happy'); } draw(); if (!sel) winAt(svg, 490, 430, 200); [root].forEach(function f(t) { t.n = 0; (t.k || []).forEach(f); });
       }
       function draw() {
         M.clear(lay);
@@ -283,7 +311,7 @@
           lay.append(g); (t.k || []).forEach(node);
         })(root);
         /* 소수 블록 상자 */
-        lay.append(D3.shadow(490, 484, 452, 7, .3), s('path', { d: 'M30,404 L46,392 H950 L934,404 Z', fill: '#e8c48e' }), s('rect', { x: 30, y: 404, width: 904, height: 76, rx: 6, fill: D3.face('#b98246') }), s('path', { d: 'M934,404 L950,392 V468 L934,480 Z', fill: '#7a5020' }), s('rect', { x: 40, y: 412, width: 884, height: 60, rx: 6, fill: '#5f3d18' }));
+        lay.append(D3.shadow(490, 484, 452, 7, .3), s('path', { d: 'M30,404 L46,392 H950 L934,404 Z', fill: '#e8c48e' }), s('rect', { x: 30, y: 404, width: 904, height: 76, rx: 6, fill: AR.mat.wood('#b98246') }), s('path', { d: 'M934,404 L950,392 V468 L934,480 Z', fill: '#7a5020' }), s('rect', { x: 40, y: 412, width: 884, height: 60, rx: 6, fill: '#5f3d18' }));
         const ps = lv.filter((t) => isP(t.v)).map((t) => t.v).sort((a, b) => a - b);
         if (!ps.length) T(lay, 482, 449, '소수 블록이 여기에 모여요', { sz: 20, c: '#e9cfa6' });
         ps.forEach((v, k) => { const x = 58 + k * 60; lay.append(D3.box(x, 424, 40, 40, 9, pc(v))); T(lay, x + 20, 452, v, { sz: 24, c: '#fff', w: 900 }); });
@@ -325,7 +353,7 @@
       const NS = [40, 72, 63, 225, 16, 25];
       let i = 0, P, A, B, a, b, rec, guess, ask, over;
       const W = 560, H = 430, svg = M.svg(W, H, 'm1-pan'), lay = s('g');
-      svg.append(s('rect', { x: 0, y: 0, width: W, height: H, fill: D3.face('#f1e9f3') }), s('rect', { x: 0, y: 296, width: W, height: 134, fill: D3.face('#cfa06a') }), s('rect', { x: 0, y: 292, width: W, height: 6, fill: '#f0cd98' }), lay);
+      svg.append(s('rect', { x: 0, y: 0, width: W, height: 300, fill: AR.mat.fabric('#efe6f3') }), VIG(W, 300), s('rect', { x: 0, y: 296, width: W, height: 134, fill: AR.mat.wood('#cfa06a') }), VIG(W, 134, 296), s('rect', { x: 0, y: 292, width: W, height: 6, fill: '#fbe6c4' }), lay);
       const top = h('div'), tb = h('div', { class: 'm1-tb' }), msg = h('div', { class: 'infobox m1-msg' }), askEl = h('div'), gEl = h('div', { class: 'ctrls', style: { margin: 0 } }), cEl = h('div', { class: 'ctrls' }), info = h('div', { class: 'm1-res' });
       const tot = () => (A + 1) * (B + 1), nm = () => P[0] ** a * (P[1] ? P[1] ** b : 1);
       function load(k) { i = k; const e = exps(NS[k]); P = Object.keys(e).map(Number); A = e[P[0]]; B = P[1] ? e[P[1]] : 0; a = b = 0; rec = new Set(); guess = null; ask = null; over = false; gN.set(1); msg.innerHTML = '구슬을 누르면 팔찌에 꿰거나 뺄 수 있어요. 먼저 몇 가지가 나올지 예상해 봐요.'; draw(); }
@@ -337,7 +365,7 @@
       function full() {
         if (over || rec.size < tot()) return; over = true;
         msg.innerHTML = `빈칸 없이 다 채웠어요. ${NS[i]}의 약수는 모두 <b>${tot()}개</b>예요.${guess ? (guess === tot() ? ' 예상이 딱 맞았어요.' : ` 예상한 ${guess}개와 견주어 봐요.`) : ''} 아래 문제로 확인해 봐요.`;
-        M.cheer('약수를 빠짐없이 찾았어요!'); mkAsk();
+        M.cheer('약수를 빠짐없이 찾았어요!'); mkAsk(); setTimeout(() => winAt(svg, 280, 142, 190), 40);
       }
       function mkAsk() {
         const E = (x, y, q) => ({ html: [[P[0], x], [P[1], y], [q, q ? 1 : 0]].filter((z) => z[1]).sort((u, v) => u[0] - v[0]).map((z) => pw(...z)).join(' × '), ok: x <= A && y <= B && !q });
@@ -434,26 +462,27 @@
       const top = h('div'), body = h('div', { class: 'm1-gap' });
       const seg = M.seg([{ label: '꾸러미로 나누어 담기', value: 'bag' }, { label: '소인수 블록으로 찾기', value: 'blk' }], view, (v) => { view = v; show(); });
       const W = 980, H = 420, svg = M.svg(W, H, 'm1-pan'), lay = s('g');
-      svg.append(s('rect', { x: 0, y: 0, width: W, height: H, fill: D3.face('#e8f1e2') }), s('rect', { x: 0, y: 326, width: W, height: 94, fill: D3.face('#d8a96a') }), s('rect', { x: 0, y: 321, width: W, height: 7, fill: '#f3d3a0' }), lay);
+      const pals = s('g'); svg.append(AR.scene('field', { w: W, h: 330, ground: 296, seed: 7, trees: 3, clouds: 2 }), s('rect', { x: 0, y: 326, width: W, height: 94, fill: AR.mat.wood('#d8a96a') }), VIG(W, 94, 326), s('rect', { x: 0, y: 321, width: W, height: 7, fill: '#fbe6c4' }), lay, pals);
       const res = h('div', { class: 'm1-res' }), msg = h('div', { class: 'infobox m1-msg' }), gB = h('div', { class: 'ctrls', style: { margin: 0 } });
-      const sK = slPlus({ label: '꾸러미', min: 1, max: 36, value: 1, fmt: (v) => v + '개', onInput: (v) => { k = v; const [a, b] = SET[i]; msg.innerHTML = a % k || b % k ? '남는 간식이 있어요. 꾸러미 수를 바꿔 봐요.' : `남김없이 담겼어요. ${k}${J(k, '은', '는')} ${a}의 약수이면서 ${b}의 약수예요. 더 많이 만들 수도 있을까요?`; draw(); } });
+      const sK = slPlus({ label: '꾸러미', min: 1, max: 36, value: 1, fmt: (v) => v + '개', onInput: (v) => { k = v; won = false; const [a, b] = SET[i]; msg.innerHTML = a % k || b % k ? '남는 간식이 있어요. 꾸러미 수를 바꿔 봐요.' : `남김없이 담겼어요. ${k}${J(k, '은', '는')} ${a}의 약수이면서 ${b}의 약수예요. 더 많이 만들 수도 있을까요?`; draw(); } });
       const food = (g, t, x, y, r) => {
         if (t === 'g') g.append(s('ellipse', { cx: x + 1, cy: y + r * .5, rx: r, ry: r * .75, fill: '#5a3514', opacity: .25 }), s('circle', { cx: x, cy: y, r, fill: D3.ball('#f58a1f'), 'data-d3': 1 }), s('ellipse', { cx: x - r * .3, cy: y - r * .4, rx: r * .28, ry: r * .16, fill: '#fff', opacity: .75 }), s('ellipse', { cx: x + r * .22, cy: y - r * .88, rx: r * .34, ry: r * .16, fill: '#3f8f3a', transform: `rotate(-25 ${x + r * .22} ${y - r * .88})` }));
         else { g.append(s('ellipse', { cx: x + 1, cy: y + r * .55, rx: r, ry: r * .75, fill: '#5a3514', opacity: .25 })); for (let q = 0; q < 6; q++) { const t1 = q * Math.PI / 3; g.append(s('circle', { cx: x + Math.cos(t1) * r * .56, cy: y + Math.sin(t1) * r * .56, r: r * .46, fill: D3.ball('#b8692a'), 'data-d3': 1 })); } g.append(s('circle', { cx: x, cy: y, r: r * .55, fill: D3.ball('#cf8136'), 'data-d3': 1 }), s('circle', { cx: x, cy: y, r: r * .16, fill: '#7c3f12', 'data-d3': 1 })); }
       };
       const grid = (n, w, hh, mx) => { let best = [1, 0]; for (let c = 1; c <= n; c++) { const z = Math.min(w / c, hh / Math.ceil(n / c), mx); if (z > best[1] + 1e-6) best = [c, z]; } return best; };
       const pouch = (g, x, y, z) => { const u = z / 100, p = s('g', { transform: `translate(${x},${y}) scale(${u})` }); p.append(s('ellipse', { cx: 50, cy: 92, rx: 38, ry: 7, fill: '#0d1e35', opacity: .22 }), s('path', { d: 'M18,90 C6,66 24,46 40,38 H60 C76,46 94,66 82,90 C70,96 30,96 18,90 Z', fill: D3.ball('#e46f86'), 'data-d3': 1 }), s('path', { d: 'M34,14 C42,24 40,32 40,38 H60 C60,32 58,24 66,14 C58,20 54,12 50,16 C46,12 42,20 34,14 Z', fill: D3.face('#f3a3b2') }), s('rect', { x: 37, y: 34, width: 26, height: 8, rx: 4, fill: '#ffd35c' }), s('path', { d: 'M28,62 C34,52 42,50 46,49', stroke: '#fff', 'stroke-width': 5, 'stroke-linecap': 'round', fill: 'none', opacity: .5 })); g.append(p); };
-      function load(q) { i = q; k = 1; hit = new Set(); guess = null; won = false; sK.range(1, Math.min(...SET[q])); sK.set(1); msg.innerHTML = '꾸러미 수를 바꿔 가며 상 위에 남는 간식이 없는 때를 찾아요.'; show(); }
+      function load(q) { i = q; k = 1; hit = new Set(); guess = null; won = false; M.clear(pals); sK.range(1, Math.min(...SET[q])); sK.set(1); msg.innerHTML = '꾸러미 수를 바꿔 가며 상 위에 남는 간식이 없는 때를 찾아요.'; show(); }
       function judge() {
         const [a, b] = SET[i], g = M.gcd(a, b);
         if (a % k || b % k) { M.cheer('남는 간식이 있어요', 'bad'); msg.innerHTML = '상 위에 간식이 남아 있어요. 남김없이 담아야 해요.'; return; }
         if (k < g) { M.cheer('더 만들 수 있어요', 'info'); msg.innerHTML = `${k}개로도 남김없이 담을 수 있지만, 꾸러미를 더 많이 만들 수 있어요.`; return; }
-        won = true; divs(g).forEach((d) => hit.add(d)); M.cheer(`최대공약수 ${g}!`);
+        won = true; M.clear(pals); [['jiu', 60, .5], ['minjun', 132, -.5]].forEach(([n, x, l]) => { const q = AR.PEOPLE[n]({ h: 116, pose: 'cheer', face: 'happy', look: l }); pals.append(put(q, x, 414)); AR.pop(q); }); setTimeout(() => winAt(svg, 325, 180, 190), 40); divs(g).forEach((d) => hit.add(d)); M.cheer(`최대공약수 ${g}!`);
         msg.innerHTML = (g === 1 ? `${a}, ${b}의 공약수는 1뿐이에요. 최대공약수가 1인 두 자연수를 <b>서로소</b>라고 해요.` : `공약수 ${divs(g).join(', ')} 중 가장 큰 ${g}${J(g, '이', '가')} 최대공약수예요. 공약수는 모두 ${g}의 약수이기도 해요.`) + (guess ? (guess === g ? ' 예상이 맞았어요.' : ` 예상은 ${guess}개였어요.`) : '') + ' 이제 [소인수 블록으로 찾기]에서 같은 답이 나오는지 봐요.'; draw();
       }
       function draw() {
         const [a, b] = SET[i], qa = Math.floor(a / k), qb = Math.floor(b / k), ra = a % k, rb = b % k, okk = !ra && !rb;
         if (okk) hit.add(k);
+        if (!won || !okk) M.clear(pals);
         M.clear(lay);
         T(lay, 30, 34, `꾸러미 ${k}개`, { sz: 23, a: 'start' });
         const [c, z] = grid(k, 600, 250, 118), rw = Math.ceil(k / c), x0 = 325 - c * z / 2, y0 = 184 - rw * z / 2;
@@ -500,7 +529,9 @@
       const seg = M.seg([{ label: '연주해 보기', value: 'play' }, { label: '소인수 블록으로 찾기', value: 'blk' }], view, (v) => { view = v; pause(); show(); });
       const W = 980, H = 396, X = (v) => 176 + v * 10.6, YA = 112, YB = 250;
       const svg = M.svg(W, H, 'm1-pan'), back = s('g'), lay = s('g'), head = s('g'), insA = s('g'), insB = s('g');
-      svg.append(s('rect', { x: 0, y: 0, width: W, height: H, fill: D3.face('#22334a') }), s('rect', { x: 0, y: 340, width: W, height: 56, fill: D3.face('#b3793d') }), s('rect', { x: 0, y: 336, width: W, height: 6, fill: '#e9bd80' }), back, lay, insA, insB, head);
+      const pA = AR.PEOPLE.minjun({ h: 120, look: .7, pose: 'hold' }), pB2 = AR.PEOPLE.jiu({ h: 120, look: .7, pose: 'hold' });
+      svg.append(AR.scene('night', { w: W, h: 340, ground: 322, seed: 9 }), s('rect', { x: 0, y: 340, width: W, height: 56, fill: AR.mat.wood('#a87040') }), VIG(W, 56, 340), s('rect', { x: 0, y: 336, width: W, height: 6, fill: '#e9bd80' }), back, lay, put(pA, 132, YA + 60), put(pB2, 132, YB + 62), insA, insB, head);
+      const strike = (p) => { p.pose('up'); clearTimeout(p._t); p._t = setTimeout(() => p.isConnected && !met2 && p.pose('hold'), 190); }; let met2 = false;
       [YA, YB].forEach((y) => back.append(s('rect', { x: 160, y: y - 9, width: 800, height: 18, rx: 9, fill: D3.face('#5b6f8a') }), s('rect', { x: 164, y: y - 7, width: 792, height: 5, rx: 2.5, fill: '#fff', opacity: .25 })));
       for (let v = 0; v <= END; v++) back.append(s('line', { x1: X(v), y1: 326, x2: X(v), y2: v % 10 ? 333 : 318, stroke: '#a9bdd6', 'stroke-width': v % 10 ? 1.5 : 3 }));
       for (let v = 0; v <= 70; v += 10) T(back, X(v), 382, v, { sz: 19, c: '#ebf6fe' });
@@ -529,11 +560,11 @@
       function load(q) { pause(); i = q; t = mx = 0; guess = null; met = false; build(); const [a, b] = SET[q]; msg.innerHTML = `북은 ${a}박마다, 징은 ${b}박마다 쳐요. 언제 처음으로 다시 함께 칠지 예상하고 시작해요.`; show(); }
       function go(v) {
         const [a, b] = SET[i], L = lcm(a, b), o = Math.floor(t), n = Math.floor(v); t = v; mx = Math.max(mx, n);
-        if (n > o) for (let q = Math.max(o + 1, n - 1); q <= n; q++) { if (q % a === 0) { bang(insA); beep(120, .28, .5); } if (q % b === 0) { bang(insB); beep(330, .9, .3); } }
+        if (n > o) for (let q = Math.max(o + 1, n - 1); q <= n; q++) { if (q % a === 0) { bang(insA); strike(pA); beep(120, .28, .5); } if (q % b === 0) { bang(insB); strike(pB2); beep(330, .9, .3); } }
         if (!met && mx >= L) {
           met = true; if (on) { t = L; pause(); }
           msg.innerHTML = `<b>${L}박</b>에 처음으로 다시 함께 쳤어요. ${L}${J(L, '은', '는')} ${a}의 배수이면서 ${b}의 배수인 가장 작은 수, 곧 <b>최소공배수</b>예요.` + (a * b === L ? ` 이번에는 두 수의 곱 ${a} × ${b}${J(b, '과', '와')} 같아요.` : ` ${a} × ${b} = ${a * b}보다 빨리 만났어요.`) + (guess ? (guess === L ? ' 예상이 맞았어요.' : ` 예상은 ${guess}박이었어요.`) : '');
-          M.cheer(guess === L ? '예상 적중!' : `${L}박에 만났어요!`, guess === L ? 'good' : 'info'); gDraw();
+          M.cheer(guess === L ? '예상 적중!' : `${L}박에 만났어요!`, guess === L ? 'good' : 'info'); gDraw(); met2 = true; [pA, pB2].forEach((p) => { p.pose('cheer').face('happy'); setTimeout(() => { met2 = false; p.isConnected && p.pose('hold'); }, 1600); }); setTimeout(() => winAt(svg, X(L), 190, 150), 40);
         }
         draw();
       }

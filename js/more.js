@@ -639,27 +639,55 @@
     return { hit: false, end: FX1, why: miss };
   }
   const cEq = (t) => { const A = t.a === -1 ? '−' : M.num(t.a), B = t.p === 0 ? 'x²' : `(x − ${t.p})²`; return 'y = ' + A + B + (t.q ? ' + ' + t.q : ''); };
+  /* 바뀌지 않는 배경(하늘, 산, 성벽, 벽, 과녁)은 한 번만 그려 두고 다시 쓴다 */
+  const mixC = (c, k) => M.mixColor(c, k > 0 ? '#ffffff' : '#0b1a30', Math.abs(k));
+  function fieldBg(W, H, lv, fs) {
+    const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const c = cv.getContext('2d'), U = W / (FX1 - FX0), X = (x) => (x - FX0) * U, Y = (y) => H - (y - FY0) * U, G = Y(0);
+    const lin = (x1, y1, x2, y2, st) => { const g = c.createLinearGradient(x1, y1, x2, y2); st.forEach(([p, q]) => g.addColorStop(p, q)); return g; };
+    const sh = (on, k = 1) => { c.shadowColor = on ? 'rgba(15,35,64,.34)' : 'transparent'; c.shadowBlur = on ? U * .16 * k : 0; c.shadowOffsetX = on ? U * .08 * k : 0; c.shadowOffsetY = on ? U * .1 * k : 0; };
+    c.fillStyle = lin(0, 0, 0, G, [[0, '#7cc8f6'], [.6, '#c3e6fb'], [1, '#eef9ff']]); c.fillRect(0, 0, W, G);
+    const sun = c.createRadialGradient(W * .2, H * .1, 0, W * .2, H * .1, W * .2); sun.addColorStop(0, 'rgba(255,248,214,.95)'); sun.addColorStop(1, 'rgba(255,248,214,0)'); c.fillStyle = sun; c.fillRect(0, 0, W, G);
+    [[.34, .13, 1], [.62, .2, .8], [.88, .1, 1.1]].forEach(([a, b, k]) => { c.fillStyle = 'rgba(255,255,255,.8)'; [[-.7, 0, .34], [-.25, -.16, .46], [.3, -.08, .4], [.75, .05, .28]].forEach(([dx, dy, r]) => { c.beginPath(); c.arc(W * a + dx * U * k, H * b + dy * U * k, r * U * k, 0, 7); c.fill(); }); });
+    [['rgba(150,190,216,.6)', 2.6, .9, .3], ['rgba(134,190,178,.75)', 1.5, .6, 1.4], ['#8fcb7c', .7, .28, 2.5]].forEach(([col, h0, amp, ph]) => { c.fillStyle = col; c.beginPath(); c.moveTo(0, G); for (let x = 0; x <= W; x += 8) c.lineTo(x, G - U * (h0 + Math.sin(x / W * 9 + ph) * amp + Math.sin(x / W * 21 + ph * 2) * amp * .25)); c.lineTo(W, G); c.fill(); });
+    c.lineWidth = 1; c.strokeStyle = 'rgba(30,70,110,.17)'; c.beginPath(); for (let x = 0; x <= FX1; x++) { c.moveTo(X(x), 0); c.lineTo(X(x), G); } for (let y = 1; y <= 10; y++) { c.moveTo(X(0), Y(y)); c.lineTo(W, Y(y)); } c.stroke();
+    c.fillStyle = lin(0, G, 0, H, [[0, '#93d07c'], [.25, '#7fc069'], [1, '#5b9c4e']]); c.fillRect(0, G, W, H - G);
+    /* 돌로 쌓은 탑: x = 0, 높이 0~8 */
+    const tx0 = X(-.75), tw = U * .75, brick = (x, y, w, h2, col) => { c.fillStyle = lin(x, 0, x + w, 0, [[0, mixC(col, .3)], [.45, col], [1, mixC(col, -.32)]]); c.fillRect(x, y, w, h2); const bh = U * .25; c.lineWidth = 1.4; for (let i = 0, yy = y; yy < y + h2 - 1; yy += bh, i++) { c.strokeStyle = 'rgba(11,26,48,.28)'; c.beginPath(); c.moveTo(x, yy); c.lineTo(x + w, yy); for (let q = i % 2 ? .5 : 1; q * U * .38 < w; q++) { c.moveTo(x + q * U * .38, yy); c.lineTo(x + q * U * .38, Math.min(yy + bh, y + h2)); } c.stroke(); c.strokeStyle = 'rgba(255,255,255,.28)'; c.beginPath(); c.moveTo(x, yy + 1.6); c.lineTo(x + w, yy + 1.6); c.stroke(); } };
+    sh(1, 1.6); c.fillStyle = '#8fa9bd'; c.fillRect(tx0, Y(TOWER), tw, G - Y(TOWER)); sh(0); brick(tx0, Y(TOWER), tw, G - Y(TOWER), '#93adc0');
+    for (let i = 0; i < 2; i++) { c.fillStyle = lin(0, Y(TOWER) - U * .24, 0, Y(TOWER), [[0, '#c5d6e2'], [1, '#8fa9bd']]); c.fillRect(tx0 + i * U * .45, Y(TOWER) - U * .22, U * .3, U * .24); }
+    c.font = `800 ${fs}px Pretendard, sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineWidth = 5; c.lineJoin = 'round'; for (let y = 2; y <= TOWER; y += 2) { c.strokeStyle = '#4c667c'; c.strokeText(y, X(-.38), Y(y) + fs * .6); c.fillStyle = '#fff'; c.fillText(y, X(-.38), Y(y) + fs * .6); }
+    c.strokeStyle = '#1d2f46'; c.lineWidth = 3; c.beginPath(); c.moveTo(X(0), 0); c.lineTo(X(0), G); c.lineTo(W, G); c.stroke();
+    c.fillStyle = '#16301c'; for (let x = 0; x <= 14; x += 2) c.fillText(x, X(x), G + (H - G) / 2);
+    lv.ws.forEach((w) => {
+      const x = X(w.x) - U * .16, ww = U * .32;
+      if (w.up) { sh(1); c.fillStyle = '#b8653f'; c.fillRect(x, Y(w.h), ww, G - Y(w.h)); sh(0); brick(x, Y(w.h), ww, G - Y(w.h), '#c4714a'); c.fillStyle = '#f0c3a6'; c.fillRect(x, Y(w.h), ww, 3); }
+      else { const y2 = Y(w.h); sh(1); c.fillStyle = lin(x, 0, x + ww, 0, [[0, '#e9f8ff'], [.3, '#bfe6fb'], [.6, '#8fc8ea'], [1, '#5a97c4']]); c.beginPath(); c.moveTo(x, 0); c.lineTo(x + ww, 0); c.lineTo(x + ww, y2 - U * .3); c.lineTo(x + ww * .78, y2); c.lineTo(x + ww * .55, y2 - U * .26); c.lineTo(x + ww * .3, y2); c.lineTo(x, y2 - U * .34); c.fill(); sh(0); c.fillStyle = 'rgba(255,255,255,.75)'; c.fillRect(x + ww * .18, 0, ww * .14, y2 - U * .45); }
+    });
+    const px = X(lv.tx), py = Y(lv.ty); if (lv.ty > .6) { c.fillStyle = lin(px - 5, 0, px + 5, 0, [[0, '#c99a62'], [.4, '#e3bd8b'], [1, '#875a2e']]); c.fillRect(px - U * .05, py, U * .1, G - py); }
+    sh(1); c.fillStyle = '#d6453d'; c.beginPath(); c.arc(px, py, U * .5, 0, 7); c.fill(); sh(0);
+    [[.5, '#d6453d'], [.33, '#ffffff'], [.17, '#d6453d']].forEach(([k, col]) => { const g = c.createRadialGradient(px - U * k * .35, py - U * k * .4, 0, px, py, U * k); g.addColorStop(0, mixC(col, .35)); g.addColorStop(.6, col); g.addColorStop(1, mixC(col, -.22)); c.fillStyle = g; c.beginPath(); c.arc(px, py, U * k, 0, 7); c.fill(); });
+    const lab = `(${lv.tx}, ${lv.ty})`; c.textAlign = lv.tx > 12 ? 'right' : 'center'; c.lineWidth = 6; c.strokeStyle = '#fff'; const lx = px + (lv.tx > 12 ? U * .5 : 0), ly = py - U * .8; c.strokeText(lab, lx, ly); c.fillStyle = '#7a1f19'; c.fillText(lab, lx, ly);
+    return cv;
+  }
   function drawField(cv, lv, trails, o = {}) {
-    const c = cv.getContext('2d'), W = cv.width, H = cv.height, U = W / (FX1 - FX0), X = (x) => (x - FX0) * U, Y = (y) => H - (y - FY0) * U, fs = o.fs || 20;
-    const sky = c.createLinearGradient(0, 0, 0, H); sky.addColorStop(0, '#d8ecfb'); sky.addColorStop(1, '#f8fbff'); c.fillStyle = sky; c.fillRect(0, 0, W, H);
-    c.lineWidth = 1; c.strokeStyle = 'rgba(40,80,120,.16)'; c.beginPath(); for (let x = 0; x <= FX1; x++) { c.moveTo(X(x), 0); c.lineTo(X(x), Y(0)); } for (let y = 1; y <= 10; y++) { c.moveTo(X(0), Y(y)); c.lineTo(W, Y(y)); } c.stroke();
-    c.fillStyle = '#8fb77a'; c.fillRect(0, Y(0), W, H - Y(0)); c.fillStyle = '#1f3a22'; c.font = `800 ${fs}px Pretendard, sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle';
-    for (let x = 0; x <= 14; x += 2) c.fillText(x, X(x), Y(0) + (H - Y(0)) / 2);
-    /* 탑: x = 0, 높이 0~8 */
-    c.fillStyle = '#80a4bd'; c.fillRect(X(-0.75), Y(TOWER), U * 0.75, U * TOWER); c.fillStyle = '#fff'; c.textAlign = 'center'; for (let y = 2; y <= TOWER; y += 2) c.fillText(y, X(-0.38), Y(y) + fs * 0.6);
-    c.strokeStyle = '#1d2f46'; c.lineWidth = 3; c.beginPath(); c.moveTo(X(0), 0); c.lineTo(X(0), Y(0)); c.lineTo(W, Y(0)); c.stroke();
-    lv.ws.forEach((w) => { const y1 = w.up ? Y(w.h) : 0, y2 = w.up ? Y(0) : Y(w.h); c.fillStyle = w.up ? '#a5522f' : '#5f8fb8'; c.fillRect(X(w.x) - U * 0.16, y1, U * 0.32, y2 - y1); c.fillStyle = 'rgba(255,255,255,.25)'; c.fillRect(X(w.x) - U * 0.16, y1, U * 0.1, y2 - y1); });
-    [[0.5, '#d6453d'], [0.33, '#fff'], [0.17, '#d6453d']].forEach(([k, col]) => { c.fillStyle = col; c.beginPath(); c.arc(X(lv.tx), Y(lv.ty), U * k, 0, 7); c.fill(); });
-    c.fillStyle = '#7a1f19'; const lab = `(${lv.tx}, ${lv.ty})`; c.textAlign = lv.tx > 12 ? 'right' : 'center'; c.fillText(lab, X(lv.tx) + (lv.tx > 12 ? U * 0.5 : 0), Y(lv.ty) - U * 0.8);
+    const c = cv.getContext('2d'), W = cv.width, H = cv.height, U = W / (FX1 - FX0), X = (x) => (x - FX0) * U, Y = (y) => H - (y - FY0) * U, fs = o.fs || 20, key = JSON.stringify([lv.tx, lv.ty, lv.ws, W, fs]);
+    if (cv._bgk !== key) { cv._bg = fieldBg(W, H, lv, fs); cv._bgk = key; } c.drawImage(cv._bg, 0, 0);
+    const ball = (x, y, r, col) => { const g = c.createRadialGradient(x - r * .35, y - r * .4, r * .05, x, y, r); g.addColorStop(0, '#ffffff'); g.addColorStop(.25, mixC(col, .35)); g.addColorStop(.65, col); g.addColorStop(1, mixC(col, -.45)); c.fillStyle = g; c.beginPath(); c.arc(x, y, r, 0, 7); c.fill(); };
     trails.forEach((t) => {
-      const e = t.x == null ? t.end : Math.min(t.x, t.end); c.globalAlpha = t.al == null ? 1 : t.al; c.strokeStyle = t.col; c.lineWidth = o.lw || 5; c.beginPath();
-      for (let x = 0; x <= e + 1e-9; x += 0.05) x ? c.lineTo(X(x), Y(fy(t, x))) : c.moveTo(X(0), Y(fy(t, 0))); c.stroke();
-      c.fillStyle = t.col; c.beginPath(); c.arc(X(e), Y(fy(t, e)), U * 0.2, 0, 7); c.fill();
-      if (t.vx) { c.setLineDash([8, 8]); c.lineWidth = 2; c.beginPath(); c.moveTo(X(t.p), Y(t.q)); c.lineTo(X(t.p), Y(0)); c.stroke(); c.setLineDash([]); c.beginPath(); c.arc(X(t.p), Y(t.q), U * 0.13, 0, 7); c.fill(); }
-      if (t.name) { const ny = Y(fy(t, e)) + (t.hit && t.over ? U * 0.85 : -U * 0.42); c.font = `800 ${fs}px Pretendard, sans-serif`; c.textAlign = 'center'; c.lineWidth = 5; c.strokeStyle = '#fff'; c.strokeText(t.name, X(e), ny); c.fillText(t.name, X(e), ny); }
+      const e = t.x == null ? t.end : Math.min(t.x, t.end), ex = X(e), ey = Y(fy(t, e)); c.globalAlpha = t.al == null ? 1 : t.al;
+      const line = () => { c.beginPath(); for (let x = 0; x <= e + 1e-9; x += 0.05) x ? c.lineTo(X(x), Y(fy(t, x))) : c.moveTo(X(0), Y(fy(t, 0))); c.stroke(); };
+      c.lineCap = 'round'; c.strokeStyle = 'rgba(255,255,255,.85)'; c.lineWidth = (o.lw || 5) + 5; line(); c.strokeStyle = t.col; c.lineWidth = o.lw || 5; line();
+      c.fillStyle = 'rgba(15,35,64,.25)'; c.beginPath(); c.ellipse(ex + 3, Y(0) + 4, U * .2, U * .06, 0, 0, 7); c.fill(); ball(ex, ey, U * .22, t.col);
+      if (t.vx) { c.setLineDash([8, 8]); c.lineWidth = 2; c.strokeStyle = t.col; c.beginPath(); c.moveTo(X(t.p), Y(t.q)); c.lineTo(X(t.p), Y(0)); c.stroke(); c.setLineDash([]); ball(X(t.p), Y(t.q), U * .14, t.col); }
+      if (t.fx > 0 && t.fx < 1) { const n = t.hit ? 22 : 10, k = 1 - (1 - t.fx) ** 2; for (let i = 0; i < n; i++) { const a = i * 2.399, r = U * (.5 + (i % 5) * .32) * k; c.globalAlpha = 1 - t.fx; c.fillStyle = t.hit ? ['#ff6b6b', '#ffd43b', '#37c98b', '#3aa8ff', '#b28bff'][i % 5] : '#b9a58c'; c.save(); c.translate(ex + Math.cos(a) * r, ey + Math.sin(a) * r + (t.hit ? U * .9 * t.fx * t.fx : 0)); c.rotate(a + t.fx * 5); c.fillRect(-U * .07, -U * .05, U * .14, U * .1); c.restore(); } c.globalAlpha = t.al == null ? 1 : t.al; }
+      if (t.name) { const ny = ey + (t.hit && t.over ? U * 0.85 : -U * 0.42); c.font = `800 ${fs}px Pretendard, sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineWidth = 5; c.strokeStyle = '#fff'; c.strokeText(t.name, ex, ny); c.fillStyle = t.col; c.fillText(t.name, ex, ny); }
       c.globalAlpha = 1;
     });
-    if (o.can != null && o.can >= 0 && o.can <= TOWER) { c.save(); c.translate(X(0), Y(o.can)); c.rotate(-0.5); c.fillStyle = '#112135'; c.fillRect(-U * 0.35, -U * 0.17, U * 0.85, U * 0.34); c.restore(); c.fillStyle = '#374c68'; c.beginPath(); c.arc(X(0) - U * 0.1, Y(o.can) + U * 0.12, U * 0.22, 0, 7); c.fill(); }
+    if (o.can != null && o.can >= 0 && o.can <= TOWER) {
+      const kick = (o.kick || 0) * U * .16; c.save(); c.translate(X(0), Y(o.can)); c.shadowColor = 'rgba(15,35,64,.4)'; c.shadowBlur = U * .12; c.shadowOffsetX = U * .05; c.shadowOffsetY = U * .08; c.rotate(-0.5); c.translate(-kick, 0);
+      const g = c.createLinearGradient(0, -U * .2, 0, U * .2); g.addColorStop(0, '#8ea4b8'); g.addColorStop(.3, '#4f6a84'); g.addColorStop(.75, '#22364f'); g.addColorStop(1, '#111f33'); c.fillStyle = g; c.beginPath(); c.arc(-U * .28, 0, U * .19, Math.PI / 2, Math.PI * 1.5); c.lineTo(U * .46, -U * .15); c.lineTo(U * .46, U * .15); c.closePath(); c.fill(); c.shadowColor = 'transparent'; c.fillRect(U * .4, -U * .2, U * .12, U * .4); c.fillStyle = 'rgba(255,255,255,.5)'; c.fillRect(-U * .25, -U * .11, U * .62, U * .035); c.restore();
+      ball(X(0) - U * .12, Y(o.can) + U * .14, U * .22, '#a87445'); ball(X(0) - U * .12, Y(o.can) + U * .14, U * .08, '#5b3a20');
+    }
   }
   const SA = { min: -2, max: -0.25, step: 0.25, value: -0.25 }, SP = { min: 0, max: 12, value: 4 }, SQ = { min: 0, max: 10, value: 6 };
   const TEAM = [['파랑 팀', '#2f6fed'], ['주황 팀', '#d9741f']];
@@ -708,9 +736,10 @@
       function side() { M.clear(sc); if (!api || !api.clients.size) return; TEAM.forEach(([n, col], k) => sc.append(h('div', { style: { background: col } }, h('span', null, n), h('b', null, st.score[k] + '점')))); sc.append(h('p', { class: 'lh-p' }, `이번 판에서 맞힌 학생 ${st.hits.length} / ${api.on.length}명`)); }
       function paint() {
         raf = requestAnimationFrame(paint); const now = performance.now(); let mv = false;
-        st.shots.forEach((x) => { if (!x.over) { x.x = Math.min(x.end, (now - x.t0) / 1000 * 7); mv = true; } });
+        let kick = 0; const still = M.art.quiet();
+        st.shots.forEach((x) => { const t = (now - x.t0) / 1000; if (!x.over) { x.x = Math.min(x.end, t * 7); mv = true; if (!still && t < .3) kick = Math.max(kick, 1 - t / .3); } if (still) return; const f = (t - x.end / 7) / .9; if (f > 0 && f < 1.1) { x.fx = f; mv = true; } });
         if (!mv && !dirty) return; dirty = false;
-        drawField(cv, st.lv, st.shots.map((x) => Object.assign({}, x, { al: x.over && x.cid ? 0.55 : 1 })), { can: fy(st.cur, 0) });
+        drawField(cv, st.lv, st.shots.map((x) => Object.assign({}, x, { al: x.over && x.cid ? 0.55 : 1 })), { can: fy(st.cur, 0), kick });
       }
       newLv(); upd(); paint();
       return () => { cancelAnimationFrame(raf); timers.forEach(clearTimeout); if (api) api.close(); };
@@ -753,15 +782,24 @@
     notes: { ask: ['중심에서 현까지의 거리를 x로 어떻게 나타낼 수 있을까요?', '현의 길이를 그대로 쓰지 않고 절반을 쓰는 까닭은?'], err: ['현의 절반이 아니라 전체 길이를 식에 넣음', '중심에서 현까지의 거리를 h로 생각'], min: 12 },
     mount(el) {
       let R0, d, c, hh, step, last = -1;
-      const svg = M.svg(640, 560), g = s('g'); svg.append(g);
+      const svg = M.svg(640, 560), bg = s('g'), plate = s('g'), g = s('g'), glass = s('g', { 'pointer-events': 'none' }), A0 = M.art; svg.append(bg, plate, g, glass);
+      /* 박물관 진열장: 천 바닥, 조명, 유리 */
+      bg.append(s('rect', { width: 640, height: 560, rx: 16, fill: A0.mat.wood('#a9764a') }), s('rect', { x: 16, y: 16, width: 608, height: 528, rx: 10, fill: A0.mat.fabric('#cbdced') }), s('rect', { x: 16, y: 16, width: 608, height: 528, rx: 10, fill: '#fff', opacity: .35 }), s('ellipse', { cx: 300, cy: 170, rx: 330, ry: 250, fill: 'url(#ja-sun)', opacity: .7 }), s('path', { d: 'M16,544 V26 q0,-10 10,-10 H624', fill: 'none', stroke: '#0b1a30', 'stroke-width': 7, opacity: .2 }));
+      glass.append(s('path', { d: 'M40,30 H150 L52,250 H40 Z', fill: '#fff', opacity: .2 }), s('path', { d: 'M176,30 H200 L70,330 H48 Z', fill: '#fff', opacity: .13 }), s('rect', { x: 16, y: 16, width: 608, height: 528, rx: 10, fill: 'none', stroke: '#fff', 'stroke-width': 2.5, opacity: .75 }));
+      let solved = false;
+      /* 접시 무늬: 유약, 금빛 띠, 파란 무늬 (clip이 있으면 조각만) */
+      const dish = (O, r, o = {}) => { const gg = s('g', o), c = (k, a) => s('circle', { cx: O[0], cy: O[1], r: r * k, 'data-d3': 1, ...a }); gg.append(c(1, { fill: M.d3.face('#f6fbff') }), c(1, { fill: 'url(#ja-vig)' }), c(.985, { fill: 'none', stroke: '#fff', 'stroke-width': r * .03, opacity: .9 }), c(.95, { fill: 'none', stroke: '#cfa863', 'stroke-width': r * .016 }), c(.87, { fill: 'none', stroke: '#3d6fb5', 'stroke-width': r * .055, 'stroke-dasharray': `${r * .09} ${r * .05}`, opacity: .8 }), c(.79, { fill: 'none', stroke: '#3d6fb5', 'stroke-width': r * .012, opacity: .7 }), c(.56, { fill: 'none', stroke: '#b9d3e8', 'stroke-width': r * .02 })); for (let k = 0; k < 8; k++) gg.append(s('path', { d: `M0,${-r * .5} q${r * .1},${r * .12} 0,${r * .24} q${-r * .1},${-r * .12} 0,${-r * .24} z`, fill: '#6f9bd0', opacity: .5, transform: `translate(${O[0]},${O[1]}) rotate(${k * 45})` })); return gg; };
       const side = h('div', { class: 'mo-cctl' });
-      const fresh = () => { let i; do i = R(0, TRI.length - 1); while (i === last); last = i; [R0, d, c] = TRI[i]; hh = R0 - d; step = 0; draw(); };
+      const fresh = () => { let i; do i = R(0, TRI.length - 1); while (i === last); last = i; [R0, d, c] = TRI[i]; hh = R0 - d; step = 0; solved = false; draw(); };
       function draw() {
         M.clear(g); const K = 225 / R0, O = [320, 300], y = O[1] - d * K, A = [O[0] - c * K, y], B = [O[0] + c * K, y], Mx = [O[0], y], T = [O[0], O[1] - R0 * K];
         const ro = R0 * K;
-        g.append(s('rect', { x: 0, y: 0, width: 640, height: 560, fill: '#ddeefa', rx: 16 }));
+        const segD = `M${A[0]},${A[1]} A${ro},${ro} 0 0 1 ${B[0]},${B[1]} Z`, cid = 'u6d' + Math.random().toString(36).slice(2, 7); M.clear(plate);
+        if (step === 4) { const w = dish(O, ro, { opacity: .92 }); plate.append(s('ellipse', { cx: O[0] + 12, cy: O[1] + 20, rx: ro * 1.1, ry: ro * 1.08, fill: 'url(#ja-gsh)', opacity: .55 }), s('circle', { cx: O[0], cy: O[1] + 9, r: ro, fill: '#a98a5e', 'data-d3': 1 }), w, s('circle', { cx: O[0], cy: O[1], r: ro, fill: '#fff', opacity: .45, 'data-d3': 1 })); if (!solved) { solved = true; A0.pop(w, { ms: 520 }); A0.win(svg, O[0], O[1]); } }
+        /* 조각: 그림자, 깨진 옆면, 유약 바른 윗면 */
+        plate.append(s('path', { d: segD, fill: '#8d6f45', transform: 'translate(3,10)', filter: 'url(#jm-sh-lg)', 'stroke-linejoin': 'round' }), s('path', { d: segD, fill: '#c9ac7d', transform: 'translate(1.5,5)' }), s('clipPath', { id: cid }, s('path', { d: segD })), dish(O, ro, { 'clip-path': `url(#${cid})` }), s('path', { d: segD, fill: 'none', stroke: '#9c7d50', 'stroke-width': 2, 'stroke-linejoin': 'round' }));
         if (step >= 1) g.append(s('circle', { cx: O[0], cy: O[1], r: ro, fill: 'none', stroke: '#86abc4', 'stroke-width': 3, 'stroke-dasharray': '10 9', 'data-flat': '1' }));
-        g.append(s('path', { d: `M${A[0]},${A[1]} A${ro},${ro} 0 0 1 ${B[0]},${B[1]} Z`, fill: '#e9f1f6', stroke: '#4c7f9e', 'stroke-width': 5, 'stroke-linejoin': 'round' }));
+
         line(g, A, B, '#2f6fed', 5); line(g, Mx, T, '#d9741f', 5);
         txt(g, A[0] - 18, A[1] + 8, 'A'); txt(g, B[0] + 18, B[1] + 8, 'B'); txt(g, T[0], T[1] - 14, `높이 ${hh} cm`, '#b4560f');
         if (step < 2) txt(g, O[0], y + 34, `현 AB = ${2 * c} cm`, '#1d4fb8'); else txt(g, (A[0] + Mx[0]) / 2, y + (y > O[1] - 60 ? -14 : 32), c + ' cm', '#1d4fb8');
@@ -794,31 +832,38 @@
     notes: { ask: ['평균을 그대로 두려면 점을 몇 개씩 옮겨야 하나요?', '같은 표준편차가 되는 다른 배치도 있을까요?'], err: ['평균이 같으면 표준편차도 같다고 생각', '점들이 한 값에 많이 몰려 있으면 무조건 표준편차가 작다고 생각 (0점과 10점에 몰린 경우)'], min: 12 },
     mount(el) {
       let v, mi = 0, goal, done = false, wins = 0;
-      const W = 960, H = 385, X = (x) => 100 + x * 76, BY = 222;
-      const svg = M.svg(W, H), base = s('g'), beam = s('g'), sqs = s('g'); svg.append(base, beam, sqs);
+      const W = 960, H = 414, X = (x) => 100 + x * 76, BY = 222;
+      const A0 = M.art, svg = M.svg(W, H), bg = s('g'), base = s('g'), beam = s('g'), sqs = s('g'); svg.append(bg, base, beam, sqs);
+      /* 교실 책상 위의 나무 시소 */
+      bg.append(A0.scene('room', { w: W, h: H, ground: BY + 84, window: false, wall: '#e3f1fa' }), A0.shadow(W / 2, BY + 96, 380)); let rot = 0, stopB = null;
+      const pals = ['minjun', 'seoa'].map((k, i) => { const p = A0.PEOPLE[k]({ h: 118, pose: 'think', look: i ? -.7 : .7 }), q = s('g', { transform: `translate(${i ? W - 34 : 34},${BY + 146})` }); q.append(p); bg.append(q); return p; });
       const dots = [], info = h('div', { class: 'mo-exit' }), mis = h('div', { class: 'mo-prob' }), msg = h('div', { class: 'mo-cmsg' });
       const mean = () => sum(v) / N7, vari = () => { const m = mean(); return sum(v.map((x) => (x - m) ** 2)) / N7; };
-      line(beam, [X(-0.5), BY], [X(10.5), BY], '#8a6038', 12); for (let i = 0; i <= 10; i++) { line(beam, [X(i), BY - 6], [X(i), BY + 6], '#fff', 2); txt(beam, X(i), BY + 34, i, INK, 22); }
-      for (let i = 0; i < N7; i++) { const c = s('circle', { r: 15, class: 'mo-dot', fill: '#2f6fed', stroke: '#fff', 'stroke-width': 3, 'data-flat': '1' }); dots.push(c); beam.append(c); M.drag(svg, c, (p) => { const n = Math.max(0, Math.min(10, Math.round((p.x - 100) / 76))); if (n !== v[i]) { v[i] = n; draw(); } }, () => check()); }
+      { const bx = X(-0.5), bw = X(10.5) - bx, wd = s('g', { filter: 'url(#jm-sh-lg)' }); wd.append(s('path', { d: `M${bx},${BY - 6} l12,-9 h${bw} l-12,9 z`, fill: '#efcf9f' }), s('path', { d: `M${bx + bw},${BY - 6} l12,-9 v36 l-12,9 z`, fill: '#8a5a2e' }), s('rect', { x: bx, y: BY - 6, width: bw, height: 36, rx: 3, fill: A0.mat.wood('#d3a066') }), s('path', { d: `M${bx + 2},${BY - 5} h${bw - 4}`, stroke: '#fff', 'stroke-width': 2, opacity: .6 })); beam.append(wd); }
+      for (let i = 0; i <= 10; i++) { line(beam, [X(i), BY - 5], [X(i), BY + 3], '#5b3a1c', 3); beam.append(s('text', { x: X(i), y: BY + 24, 'text-anchor': 'middle', 'font-size': 22, 'font-weight': 800, fill: '#3d2511', stroke: '#f6dfbd', 'stroke-width': 4, 'paint-order': 'stroke', text: i })); }
+      for (let i = 0; i < N7; i++) { const c = s('circle', { r: 15.5, class: 'mo-dot', fill: M.d3.ball('#2f6fed'), 'data-d3': 1, filter: 'url(#jm-sh)' }); dots.push(c); beam.append(c); M.drag(svg, c, (p) => { const n = Math.max(0, Math.min(10, Math.round((p.x - 100) / 76))); if (n !== v[i]) { v[i] = n; draw(); } }, () => check()); }
       function load(k) {
         mi = k; done = false;
         if (k < MIS.length) goal = { m: MIS[k][0], v: MIS[k][1], t: MIS[k][2] };
         else { let a, m; do { a = Array.from({ length: N7 }, () => R(1, 9)); m = sum(a) / N7; } while (!Number.isInteger(m) || !Number.isInteger(sum(a.map((x) => (x - m) ** 2)) / N7) || new Set(a).size < 3); goal = { m, v: sum(a.map((x) => (x - m) ** 2)) / N7 }; goal.t = `평균 ${goal.m}, 표준편차 ${M.sqrtHTML(goal.v)}` + (Number.isInteger(Math.sqrt(goal.v)) ? '' : ` (분산 ${goal.v})`); }
         v = [2, 4, 4, 5, 5, 6, 7, 7]; msg.textContent = '점을 끌어서 옮겨 보세요. 막대가 수평이 되면 평균이 맞은 거예요.'; draw();
       }
-      function check() { if (done || Math.abs(mean() - goal.m) > 1e-9 || Math.abs(vari() - goal.v) > 1e-9) return; done = true; wins++; M.cheer('미션 성공!'); msg.textContent = '성공! 같은 평균과 표준편차가 나오는 다른 배치도 찾아보세요.'; draw(); }
+      function check() { if (done || Math.abs(mean() - goal.m) > 1e-9 || Math.abs(vari() - goal.v) > 1e-9) return; done = true; wins++; M.cheer('미션 성공!'); A0.win(svg, X(goal.m), BY + 40); A0.burst(svg, X(goal.m), BY - 90, { kind: 'confetti', n: 26, spread: 220 }); msg.textContent = '성공! 같은 평균과 표준편차가 나오는 다른 배치도 찾아보세요.'; draw(); }
       function draw() {
         const m = mean(), va = vari(), cnt = {}, off = Math.max(-6, Math.min(6, (m - goal.m) * 5));
-        beam.setAttribute('transform', `rotate(${off} ${X(goal.m)} ${BY})`);
-        M.clear(base).append(s('path', { d: `M${X(goal.m)},${BY + 6} l-28,56 h56 Z`, fill: Math.abs(m - goal.m) < 1e-9 ? '#12a36d' : '#c97f3d' })); txt(base, X(goal.m), BY + 86, '받침점 = 목표 평균 ' + goal.m, '#6b4a12', 20);
-        v.forEach((x, i) => { cnt[x] = (cnt[x] || 0) + 1; dots[i].setAttribute('cx', X(x)); dots[i].setAttribute('cy', BY - 23 - (cnt[x] - 1) * 26); });
-        M.clear(sqs); txt(sqs, 90, BY + 150, '편차²', '#6b4a12', 20); let px = 140; v.slice().sort((a, b) => a - b).forEach((x) => { const a = Math.max(3, Math.abs(x - m) * 9); sqs.append(s('rect', { x: px, y: BY + 156 - a, width: a, height: a, fill: '#d6453d', opacity: 0.65 })); px += a + 14; });
+        const even = Math.abs(m - goal.m) < 1e-9, tilt = (a) => { rot = a; beam.setAttribute('transform', `rotate(${a.toFixed(2)} ${X(goal.m)} ${BY + 30})`); };
+        if (stopB) stopB(); { const o = rot; stopB = Math.abs(o - off) < .01 ? (tilt(off), null) : A0.tween(520, (t) => tilt(o + (off - o) * t), 'spring', () => { stopB = null; }); }
+        const fx = X(goal.m), fc = even ? '#12a36d' : '#d98a3d'; M.clear(base).append(A0.shadow(fx + 4, BY + 92, 46), s('path', { d: `M${fx},${BY + 28} L${fx + 34},${BY + 92} l12,-8 L${fx + 9},${BY + 24} Z`, fill: M.mixColor(fc, '#0b1a30', .35) }), s('path', { d: `M${fx},${BY + 28} L${fx - 34},${BY + 92} H${fx + 34} Z`, fill: M.d3.face(fc) }), s('path', { d: `M${fx - 1},${BY + 32} L${fx - 31},${BY + 89}`, stroke: '#fff', 'stroke-width': 2.4, opacity: .55, 'stroke-linecap': 'round' }));
+        txt(base, fx, BY + 118, '받침점 = 목표 평균 ' + goal.m, '#5a3c0c', 21); pals.forEach((p) => p.pose(done ? 'cheer' : even ? 'hold' : 'think').face(done ? 'happy' : even ? 'smile' : 'think'));
+        v.forEach((x, i) => { cnt[x] = (cnt[x] || 0) + 1; dots[i].setAttribute('cx', X(x)); dots[i].setAttribute('cy', BY - 26 - (cnt[x] - 1) * 29); });
+        M.clear(sqs); const sm = v.slice().sort((a, b) => a - b), full = sum(sm.map((x) => Math.abs(x - m) * 9 + 18)), k9 = Math.min(1, 700 / full); txt(sqs, 116, BY + 172, '편차²', '#5a3c0c', 20); let px = 156; sm.forEach((x) => { const a = Math.max(3, Math.abs(x - m) * 9 * k9), y = BY + 178 - a; sqs.append(a > 6 ? M.d3.box(px, y, a, a, Math.min(9, a * .3), '#e0675c') : s('rect', { x: px, y, width: a, height: a, fill: '#e0675c' })); px += a + 18; });
         mis.innerHTML = `미션 ${mi + 1}: ${goal.t}`;
         const okM = Math.abs(m - goal.m) < 1e-9, okV = Math.abs(va - goal.v) < 1e-9, sd = Number.isInteger(+va.toFixed(6)) ? M.sqrtHTML(Math.round(va)) : '약 ' + M.num(Math.sqrt(va));
         M.clear(info).append(...[['평균', M.num(m, 3), okM], ['분산', M.num(va, 3), okM && okV], ['표준편차', sd, okM && okV]].map(([t, x, ok]) => h('div', { class: 'mo-card' + (ok ? ' ok' : '') }, h('small', null, t), h('b', { html: x }))));
       }
       el.append(h('div', { class: 'mo-sdtop' }, mis, info), h('div', { class: 'svgbox' }, svg), msg, h('div', { class: 'lh-row' }, M.btn('다음 미션 ▶', () => load(mi + 1), 'primary'), M.btn('점 되돌리기', () => load(mi), 'ghost'), M.btn('첫 미션으로', () => load(0), 'ghost')));
       load(0);
+      return () => { if (stopB) stopB(); };
     },
   });
 
@@ -880,7 +925,8 @@
 .mo-sq { font-size: 2.6rem; font-weight: 900; text-align: center; } .mo-disp { height: 58px; line-height: 58px; text-align: center; font-size: 2.1rem; font-weight: 900; background: #f2f5f9; border-radius: 14px; white-space: pre; }
 .mo-pad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; } .mo-pad button { font: inherit; font-size: 1.6rem; font-weight: 900; height: 58px; border: 0; border-radius: 14px; background: #eef3fa; color: #16243a; touch-action: manipulation; } .mo-pad .ok { background: #2563eb; color: #fff; font-size: 1.2rem; } .mo-pad .sub { font-size: 1.1rem; }
 .mo-g { color: #0e7a4f; } .mo-r { color: #b3392c; } .mo-pcv { width: 100%; border-radius: 14px; display: block; } .mo-pban { font-size: 1rem; min-height: 2.8em; } .mo-sl { grid-template-columns: 26px 44px 1fr 44px 58px; }
-.lv-c.wrong.mo-ox { border-color: #e5484d; } .mo-dot { cursor: grab; }
+.lv-c.wrong.mo-ox { border-color: #e5484d; } .mo-dot { cursor: grab; transition: cx .22s ease-out, cy .3s cubic-bezier(.4,1.5,.6,1); }
+@media (prefers-reduced-motion: reduce) { .mo-dot { transition: none; } }
 .tm-menu { max-height: calc(100vh - 80px); overflow-y: auto; }
 .mo-sdtop { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; } .mo-sdtop .mo-exit { margin: 0 0 10px; } .mo-sdtop .mo-card { padding: 4px 18px; } .mo-sdtop .mo-card b { font-size: 1.8rem; }
 @media (max-width: 980px) { .mo-grade, .mo-can { grid-template-columns: 1fr; } }
