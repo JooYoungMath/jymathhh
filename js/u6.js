@@ -29,6 +29,7 @@
     txt(g, [P[0] + labelR * Math.cos(mid), P[1] - labelR * Math.sin(mid) + 7], Math.round(v) + '°', col, 19);
     return v;
   };
+  const ART = M.art;
   /* 입체감: 지역 방사형 그라디언트 (stops: [offset, color, opacity]) */
   const rgrad = (svg, stops, at = {}) => {
     let d = svg.querySelector('defs'); if (!d) { d = s('defs'); svg.prepend(d); }
@@ -76,10 +77,9 @@
       const clipPath = s('path'); clip.append(clipPath);
       M.d3.ensure();
       const cloth = rgrad(svg, [[0, '#e7f4fd'], [0.65, '#cde4f4'], [1, '#aacae6']], { cx: 0.45, cy: 0.42, r: 0.75 });
-      svg.append(s('rect', { x: 0, y: 0, width: 540, height: 540, fill: cloth.url }));
-      for (let i = 0; i < 540; i += 18) svg.append(s('line', { x1: 0, y1: i, x2: 540, y2: i, stroke: '#b3cfe7', 'stroke-width': 0.8, opacity: 0.5 }), s('line', { x1: i, y1: 0, x2: i, y2: 540, stroke: '#b3cfe7', 'stroke-width': 0.8, opacity: 0.35 }));
+      svg.append(s('rect', { x: 0, y: 0, width: 540, height: 540, fill: ART.mat.fabric('#cfe2f1') }), s('rect', { x: 0, y: 0, width: 540, height: 540, fill: cloth.url, opacity: .62 }), s('rect', { x: 0, y: 0, width: 540, height: 540, fill: 'url(#ja-vig)' }));
       const glaze = rgrad(svg, [[0, '#fdfdfd'], [0.62, '#e5f4ff'], [0.9, '#cbe7fa'], [1, '#a5ceea']], { gradientUnits: 'userSpaceOnUse' });
-      const plate = s('g'); svg.append(plate);
+      const whole = s('g', { opacity: 0, style: { transition: 'opacity .8s' } }), plate = s('g'); svg.append(whole, plate);
       const layer = s('g'); svg.append(layer);
       const hs = ['A', 'B', 'C', 'D'].map((k, i) => handle(svg, i < 2 ? C.blue : C.green));
       const side = h('div', { class: 'col', style: { gap: '10px' } });
@@ -103,7 +103,11 @@
         }
         st.frag = 'M' + pts.map((p) => p[0].toFixed(1) + ',' + p[1].toFixed(1)).join(' L') + ' Z';
         clipPath.setAttribute('d', st.frag);
-        M.clear(plate);
+        M.clear(plate); M.clear(whole);
+        { /* 복원된 온전한 접시: 겹쳐 볼 때만 나타난다 */
+          const c = (r, a) => s('circle', { cx: st.O[0], cy: st.O[1], r, 'data-d3': 1, ...a });
+          whole.append(s('ellipse', { cx: st.O[0] + 12, cy: st.O[1] + 20, rx: st.R + 14, ry: st.R + 12, fill: 'url(#ja-gsh)', opacity: .5 }), s('circle', { cx: st.O[0], cy: st.O[1] + 8, r: st.R, fill: '#b39467', 'data-d3': 1 }), c(st.R, { fill: glaze.url, stroke: '#b99a6c', 'stroke-width': 2 }), c(st.R - 14, { fill: 'none', stroke: '#c7a46b', 'stroke-width': 3 }), c(st.R - 32, { fill: 'none', stroke: '#3d6fb5', 'stroke-width': 9, 'stroke-dasharray': '16 9', opacity: .5 }), c(st.R - 48, { fill: 'none', stroke: '#3d6fb5', 'stroke-width': 2, opacity: .5 }), c(st.R * .55, { fill: 'none', stroke: '#b9d6ea', 'stroke-width': 3, opacity: .8 }));
+        }
         glaze.el.setAttribute('cx', st.O[0]); glaze.el.setAttribute('cy', st.O[1]); glaze.el.setAttribute('r', st.R);
         /* 탁자 위 그림자 → 도자기 두께(옆면) → 유약 바른 윗면 */
         plate.append(s('path', { d: st.frag, fill: '#122a49', transform: 'translate(10,16)', opacity: 0.28, filter: 'url(#jm-blur)' }));
@@ -162,10 +166,11 @@
             txt(layer, [X[0] + 26, X[1] - 12], 'X', C.red, 22);
           }
         }
+        whole.setAttribute('opacity', st.reveal ? 1 : 0);
         if (st.reveal) {
           layer.append(s('circle', { cx: st.O[0], cy: st.O[1], r: st.R, fill: 'none', stroke: '#8a6a43', 'stroke-width': 2.5, 'stroke-dasharray': '9 7' }));
           layer.append(s('circle', { cx: st.O[0], cy: st.O[1], r: 7, fill: 'none', stroke: INK, 'stroke-width': 2.5 }));
-          txt(layer, [st.O[0] - 22, st.O[1] + 30], '원래 중심', INK, 15);
+          txt(layer, [st.O[0] - 22, st.O[1] + 34], '원래 중심', INK, 18);
         }
         hs.forEach((hd, i) => place(hd, P(i)));
         const stage = !st.bis[0] ? 1 : !st.bis[1] ? 2 : !st.reveal ? 4 : 5;
@@ -191,7 +196,7 @@
       const bBtn2 = M.btn('② CD의 수직이등분선', () => { st.bis[1] = !st.bis[1]; draw(); });
       side.append(steps,
         h('div', { class: 'ctrls' }, bBtn1, bBtn2,
-          M.btn('원래 접시 겹쳐 보기', () => { st.reveal = !st.reveal; draw(); }, 'primary'),
+          M.btn('원래 접시 겹쳐 보기', () => { st.reveal = !st.reveal; draw(); if (st.reveal && st.bis[0] && st.bis[1]) { M.cheer('접시 복원!'); ART.win(svg, st.O[0], st.O[1]); } }, 'primary'),
           M.btn('새 조각', newPlate)),
         out);
       el.append(layout(svg, side, '580px'));
@@ -214,18 +219,19 @@
       M.d3.ensure();
       const lawn = rgrad(svg, [[0, '#eef5e4'], [0.7, '#dde9cc'], [1, '#c4d8ad']], { cx: 0.5, cy: 0.45, r: 0.75 });
       const water = rgrad(svg, [[0, '#5f9cb3'], [0.5, '#8bc0d2'], [0.88, '#c3e1eb'], [1, '#dcf0f6']], { gradientUnits: 'userSpaceOnUse', cx: O[0], cy: O[1], r: R });
-      svg.append(s('rect', { x: 0, y: 0, width: 540, height: 520, fill: lawn.url }));
-      for (let i = 0; i < 46; i++) svg.append(s('circle', { cx: (i * 137) % 540, cy: (i * 89) % 520, r: 3, fill: i % 3 ? '#c3d8ab' : '#b2cb97' }));
+      svg.append(s('rect', { x: 0, y: 0, width: 540, height: 520, fill: ART.mat.grass('#aedb96') }), s('rect', { x: 0, y: 0, width: 540, height: 520, fill: 'url(#ja-vig)' }));
+      [[40, 48, 1], [498, 52, 1.1], [508, 470, 1], [34, 486, 1.05], [84, 20, .7]].forEach(([x, y, k]) => svg.append(ART.bush(x, y, k)));
+      [[478, 96, '#ff8fa8'], [60, 440, '#ffd24a'], [500, 420, '#ff8fa8'], [26, 100, '#ffd24a']].forEach(([x, y, c]) => svg.append(ART.flower(x, y, .8, c)));
       /* 연못 그림자 → 돌 테두리(옆면·윗면·돌 블록) → 물 */
       svg.append(softSh(svg, O[0] + 6, O[1] + 14, R + 20, R + 16, 0.3));
-      svg.append(s('circle', { cx: O[0], cy: O[1] + 7, r: R + 16, fill: '#8a7552', opacity: 1 }));
-      svg.append(s('circle', { cx: O[0], cy: O[1], r: R + 16, fill: M.d3.face('#a5c9e1', 'v'), opacity: 1 }));
+      svg.append(s('circle', { cx: O[0], cy: O[1] + 7, r: R + 16, fill: '#7b8894', opacity: 1 }));
+      svg.append(s('circle', { cx: O[0], cy: O[1], r: R + 16, fill: ART.mat.stone('#c3cfd9'), opacity: 1 }));
       svg.append(s('circle', { cx: O[0], cy: O[1], r: R + 8, fill: 'none', stroke: '#a38d63', 'stroke-width': 15, 'stroke-dasharray': '24 3', opacity: 0.45 }));
       svg.append(s('circle', { cx: O[0], cy: O[1], r: R + 15, fill: 'none', stroke: '#dcf0fe', 'stroke-width': 2, opacity: 0.9 }));
       svg.append(s('circle', { cx: O[0], cy: O[1], r: R + 1, fill: '#6f5d3e', opacity: 1 }));
       svg.append(s('circle', { cx: O[0], cy: O[1] + 3, r: R, fill: water.url, stroke: '#4f7f90', 'stroke-width': 2.5, opacity: 1 }));
       svg.append(s('circle', { cx: O[0], cy: O[1], r: R - 6, fill: 'none', stroke: '#2f5866', 'stroke-width': 12, opacity: 0.2, filter: 'url(#jm-blur)' }));
-      [60, 110, 160].forEach((r) => svg.append(s('circle', { cx: O[0], cy: O[1], r, fill: 'none', stroke: '#eaf6fa', 'stroke-width': 2, opacity: 0.55 })));
+      [60, 110, 160].forEach((r) => svg.append(s('circle', { cx: O[0], cy: O[1], r, fill: 'none', stroke: '#eaf6fa', 'stroke-width': 2, opacity: 0.55, class: 'ja-wave', style: { animationDelay: -r / 40 + 's' } })));
       svg.append(s('ellipse', { cx: O[0] - 70, cy: O[1] - 95, rx: 95, ry: 30, fill: '#ffffff', opacity: 0.2, transform: `rotate(-28 ${O[0] - 70} ${O[1] - 95})` }));
       /* 분수대: 받침 + 물 돔 + 물방울 */
       svg.append(s('ellipse', { cx: O[0] + 4, cy: O[1] + 8, rx: 26, ry: 10, fill: '#24434e', opacity: 0.3 }));
@@ -236,6 +242,9 @@
       for (let k = 0; k < 10; k++) { const a = M.rad(k * 36 + 10); svg.append(s('circle', { cx: O[0] + 30 * Math.cos(a), cy: O[1] + 30 * Math.sin(a), r: 2.4, fill: '#ffffff', opacity: 0.85 })); }
       const lay = s('g'); svg.append(lay);
       const hd = [handle(svg, C.brown, 15), handle(svg, C.green, 15)];
+      /* 다리가 완성되면 지우가 건너간다 */
+      const jiu = ART.PEOPLE.jiu({ h: 62 }), jG = s('g', { display: 'none', 'pointer-events': 'none' }); jG.append(jiu); svg.append(jG); let stopW = null;
+      const cross = () => { if (stopW) stopW(); const b = bridge(0), [a, z] = b.E1[0] < b.E2[0] ? [b.E1, b.E2] : [b.E2, b.E1]; jG.setAttribute('display', ''); jiu.look(.8).face('happy'); stopW = ART.tween(1500, (t) => { jG.setAttribute('transform', `translate(${a[0] + (z[0] - a[0]) * t},${a[1] + (z[1] - a[1]) * t + 3})`); jiu.pose('walk', t * 22); }, (t) => t, () => { jiu.pose('cheer').look(0); stopW = null; }); };
       const out = h('div', { class: 'col', style: { gap: '10px' } });
       const bridge = (i) => {
         const Mp = st.M[i]; const d = dist(Mp, O);
@@ -276,7 +285,7 @@
         const b1 = bridge(0), b2 = st.two ? bridge(1) : null;
         const target = missions[st.mi], len1 = (b1.half * 2) / PX;
         const ok = Math.abs(len1 - target) < 0.15;
-        if (ok && !st.solved) { st.solved = true; M.cheer('다리 완성!'); }
+        if (ok && !st.solved) { st.solved = true; M.cheer('다리 완성!'); cross(); } else if (!ok) { if (stopW) { stopW(); stopW = null; } jG.setAttribute('display', 'none'); }
         drawBridge(b1, C.brown, '1번 다리', st.solved);
         if (b2) drawBridge(b2, C.green, '2번 다리', false);
         place(hd[0], b1.Mp); place(hd[1], st.M[1]); hd[1].style.display = st.two ? '' : 'none';
@@ -308,6 +317,7 @@
           M.btn('두 다리를 같은 거리로', () => { st.two = true; const d = dist(st.M[0], O), a = M.rad(st.ang[0] + 130); st.M[1] = [O[0] + d * Math.cos(a), O[1] - d * Math.sin(a)]; draw(); })),
         out)));
       draw();
+      return () => { if (stopW) stopW(); };
     },
   });
 
@@ -324,7 +334,8 @@
       const svg = M.svg(600, 500);
       M.d3.ensure();
       const ground = rgrad(svg, [[0, '#eff8ff'], [0.7, '#d7ebf8'], [1, '#bcd9ec']], { cx: 0.37, cy: 0.5, r: 0.8 });
-      svg.append(s('rect', { x: 0, y: 0, width: 600, height: 500, fill: ground.url }));
+      svg.append(s('rect', { x: 0, y: 0, width: 600, height: 500, fill: ART.mat.stone('#dbe5ec') }), s('rect', { x: 0, y: 0, width: 600, height: 500, fill: ground.url, opacity: .55 }), s('rect', { x: 0, y: 0, width: 600, height: 500, fill: 'url(#ja-vig)' }));
+      [[44, 52, 1.1], [92, 40, .8], [556, 60, 1.1], [40, 480, 1], [556, 484, .9]].forEach(([x, y, k]) => svg.append(ART.bush(x, y, k)));
       // 회전목마: 그림자 → 원판 두께 → 원판 윗면 → 말·기둥 → 줄무늬 지붕
       const car = s('g'); svg.append(car);
       car.append(softSh(svg, O[0] + 10, O[1] + 18, R + 12, R + 6, 0.32));
@@ -355,6 +366,9 @@
       car.append(s('circle', { cx: O[0], cy: O[1], r: 4, fill: INK, 'data-flat': '1' }));
       const lay = s('g'); svg.append(lay);
       const hP = handle(svg, C.red, 16), hV = handle(svg, C.purple, 12);
+      const pho = ART.PEOPLE.haneul({ h: 92, pose: 'pointL', look: -.7 }), pG = s('g', { 'pointer-events': 'none' }); pG.append(pho); svg.insertBefore(pG, lay); let stopR = null;
+      /* 접선 두 개를 다 찾으면 회전목마가 한 바퀴 돈다 */
+      const spin = () => { if (stopR) stopR(); pho.pose('cheer').face('happy'); stopR = ART.tween(1500, (t) => roof.setAttribute('transform', `rotate(${(-360 * t).toFixed(1)} ${O[0]} ${O[1]})`), 'inout', () => { roof.removeAttribute('transform'); stopR = null; }); };
       const out = h('div', { class: 'col', style: { gap: '10px' } });
       const geo = () => { const d = dist(st.P, O), be = Math.atan2(O[1] - st.P[1], O[0] - st.P[0]), al = Math.asin(R / d); return { d, be, al }; };
       const tanPt = (sgn) => { const { be, al, d } = geo(); const ph = be + sgn * al, L = Math.sqrt(d * d - R * R); return [st.P[0] + Math.cos(ph) * L, st.P[1] + Math.sin(ph) * L]; };
@@ -401,15 +415,15 @@
           status = '시선이 회전목마에 <b>닿지 않아요</b>. 만나는 점이 없어요.';
         }
         line(lay, O, P, '#7691a8', 2, { 'stroke-dasharray': '4 6' });
-        // 사진사: 그림자 + 몸 + 카메라 (머리는 빨간 손잡이)
-        lay.append(s('ellipse', { cx: P[0] + 6, cy: P[1] + 30, rx: 22, ry: 7, fill: '#0d1e35', opacity: 0.22 }));
-        lay.append(s('path', { d: `M${P[0] - 15},${P[1] + 29} L${P[0] - 12},${P[1] + 10} Q${P[0]},${P[1] + 4} ${P[0] + 12},${P[1] + 10} L${P[0] + 15},${P[1] + 29} Z`, fill: M.d3.cyl('#4a6fa5'), stroke: '#2c4468', 'stroke-width': 1.5, opacity: 1 }));
+        /* 사진사는 삼각대 옆에 선다. 삼각대가 선 자리가 점 P */
+        pG.setAttribute('transform', `translate(${P[0] + (P[0] > 530 ? -40 : 40)},${Math.min(494, P[1] + 34)})`);
+        lay.append(ART.shadow(P[0], P[1] + 22, 16), s('path', { d: `M${P[0]},${P[1]} l-12,24 M${P[0]},${P[1]} l12,24 M${P[0]},${P[1]} v26`, stroke: '#3a4a5e', 'stroke-width': 4, 'stroke-linecap': 'round' }));
         const cam = s('g', { transform: `translate(${P[0]},${P[1]}) rotate(${M.deg(st.phi)})` });
         cam.append(s('rect', { x: 10, y: -8, width: 20, height: 16, rx: 3, fill: M.d3.face('#3a3330', 'v'), stroke: '#051326', 'stroke-width': 1.2, opacity: 1 }),
           s('rect', { x: 14, y: -11, width: 7, height: 4, rx: 1, fill: '#4d5256', opacity: 1 }),
           s('circle', { cx: 31, cy: 0, r: 5, fill: '#6d8fb3', stroke: '#051326', 'stroke-width': 1.5 }));
         lay.append(cam);
-        txt(lay, [P[0] + 4, Math.min(P[1] + 48, 494)], '사진사 P', C.red, 18);
+        txt(lay, [P[0] - 4, Math.min(P[1] + 50, 494)], '사진사 P', C.red, 19, P[0] > 530 ? 'middle' : 'end');
         place(hP, P);
         const V = [P[0] + u[0] * 110, P[1] + u[1] * 110];
         place(hV, V);
@@ -428,7 +442,7 @@
       M.drag(svg, hV, (p) => {
         let ph = Math.atan2(p.y - st.P[1], p.x - st.P[0]);
         const { be, al } = geo();
-        [1, -1].forEach((sgn, i) => { const t = be + sgn * al; if (angDiff(t, ph) < M.rad(3)) { ph = t; if (!st.found[i]) { st.found[i] = true; M.cheer('접선 발견!'); } } });
+        [1, -1].forEach((sgn, i) => { const t = be + sgn * al; if (angDiff(t, ph) < M.rad(3)) { ph = t; if (!st.found[i]) { st.found[i] = true; M.cheer('접선 발견!'); const T = tanPt(sgn); ART.burst(svg, T[0], T[1], { kind: 'spark', n: 12, spread: 60 }); if (st.found[0] && st.found[1]) spin(); } } });
         st.phi = ph; draw();
       });
       M.drag(svg, hP, (p) => {
@@ -443,10 +457,11 @@
       });
       el.append(layout(svg, h('div', { class: 'col', style: { gap: '10px' } },
         h('div', { class: 'ctrls' },
-          M.btn('두 접선 바로 보기', () => { st.found = [true, true]; draw(); }),
-          M.btn('처음부터', () => { st.found = [false, false]; st.P = [500, 330]; init(); draw(); })),
+          M.btn('두 접선 바로 보기', () => { st.found = [true, true]; draw(); spin(); }),
+          M.btn('처음부터', () => { st.found = [false, false]; pho.pose('pointL').face('smile'); st.P = [500, 330]; init(); draw(); })),
         out), '640px'));
       init(); draw();
+      return () => { if (stopR) stopR(); };
     },
   });
 
@@ -461,10 +476,10 @@
       const O = [270, 262], R = 200;
       const st = { A: 230, B: 310, seats: [90, 30, 150], more: false };
       const COLS = [C.red, C.green, C.purple], NM = ['P', 'Q', 'S'];
-      const svg = M.svg(540, 530);
+      const svg = M.svg(540, 530); svg.setAttribute('viewBox', '-62 -92 664 692');
       M.d3.ensure();
       const hall = rgrad(svg, [[0, '#d9edfa'], [1, '#a9cce5']], { cx: 0.5, cy: 0.5, r: 0.72 });
-      svg.append(s('rect', { x: 0, y: 0, width: 540, height: 530, fill: hall.url }));
+      svg.append(s('rect', { x: -62, y: -92, width: 664, height: 692, fill: ART.mat.fabric('#c4d9e9') }), s('rect', { x: -62, y: -92, width: 664, height: 692, fill: hall.url, opacity: .5 }), s('rect', { x: -62, y: -92, width: 664, height: 692, fill: 'url(#ja-vig)' }));
       /* 계단식 객석: 바깥 줄일수록 높고 어두운 단 + 붉은 좌석 */
       svg.append(softSh(svg, O[0] + 5, O[1] + 10, R + 50, R + 46, 0.25));
       const tiers = [['#b58a5c', 46], ['#c99f72', 36], ['#dab487', 26], ['#e8cba1', 16]];
@@ -479,6 +494,8 @@
       const lay = s('g'); svg.append(lay);
       const hA = handle(svg, INK, 12), hB = handle(svg, INK, 12);
       const hS = st.seats.map((_, i) => handle(svg, COLS[i], 15));
+      /* 좌석 뒤에 앉아 화면을 보는 친구들 */
+      const pplG = s('g', { 'pointer-events': 'none' }), ppl = ['jiu', 'doyun', 'haneul'].map((k) => { const g = s('g'), p = ART.PEOPLE[k]({ h: 74 }); g.append(p); g.who = p; pplG.append(g); return g; }); svg.insertBefore(pplG, lay); let was90 = false;
       const out = h('div', { class: 'col', style: { gap: '8px' } });
       const w = () => norm(st.B - st.A);
       const okSeat = (a) => { const r = norm(a - st.A); return r > w() + 5 && r < 355; };
@@ -504,9 +521,9 @@
         // 좌석
         const vals = [];
         st.seats.forEach((a, i) => {
-          if (i > 0 && !st.more) { hS[i].style.display = 'none'; return; }
+          if (i > 0 && !st.more) { hS[i].style.display = 'none'; ppl[i].setAttribute('display', 'none'); return; }
           hS[i].style.display = '';
-          const X = onC(O, R, a);
+          const X = onC(O, R, a); { const o = unit(O, X); ppl[i].setAttribute('display', ''); ppl[i].setAttribute('transform', `translate(${X[0] + o[0] * 78},${X[1] + o[1] * 84 + 34})`); ppl[i].who.look(-o[0]); }
           lay.append(s('path', { d: `M${X[0]},${X[1]} L${A[0]},${A[1]} L${B[0]},${B[1]} Z`, fill: COLS[i], opacity: 0.07 }));
           line(lay, X, A, COLS[i], 3); line(lay, X, B, COLS[i], 3);
           const v = angleMark(lay, X, A, B, COLS[i], 30, true, 56);
@@ -514,6 +531,7 @@
           const ou = unit(O, X); txt(lay, [X[0] + ou[0] * 32, X[1] + ou[1] * 32 + 7], NM[i], COLS[i], 22);
           place(hS[i], X); vals.push(v);
         });
+        const is90 = Math.abs(cen - 180) < .5; ppl.forEach((g) => g.who.face(is90 ? 'happy' : 'smile')); if (is90 && !was90) ART.burst(svg, O[0], O[1] - 60, { kind: 'star', n: 16, spread: 150 }); was90 = is90;
         place(hA, A); place(hB, B);
         const ua = unit(O, A), ub = unit(O, B);
         txt(lay, [A[0] + ua[0] * 26, A[1] + ua[1] * 26 + 7], 'A', INK, 20); txt(lay, [B[0] + ub[0] * 26, B[1] + ub[1] * 26 + 7], 'B', INK, 20);
@@ -534,7 +552,7 @@
       M.drag(svg, hA, dragEnd('A')); M.drag(svg, hB, dragEnd('B'));
       el.append(layout(svg, h('div', { class: 'col', style: { gap: '10px' } },
         h('div', { class: 'ctrls' },
-          M.btn('친구 두 명 더 앉히기', (e) => { st.more = !st.more; fixSeats(); e.currentTarget.classList.toggle('on', st.more); draw(); }),
+          M.btn('친구 두 명 더 앉히기', (e) => { st.more = !st.more; fixSeats(); e.currentTarget.classList.toggle('on', st.more); draw(); if (st.more) ppl.slice(1).forEach((g, i) => ART.pop(g.who, { delay: i * 140 })); }),
           M.btn('스크린을 지름만큼 넓히기', () => { st.A = 180; st.B = 0; st.seats = [90, 30, 150]; draw(); }),
           M.btn('처음 극장', () => { st.A = 230; st.B = 310; st.seats = [90, 30, 150]; draw(); })),
         out)));
@@ -552,10 +570,10 @@
     mount(el) {
       const O = [270, 222], R = 195;
       const st = { b: 40, t: 0.3 };
-      const svg = M.svg(540, 560);
+      const svg = M.svg(540, 560); svg.setAttribute('viewBox', '-72 -84 684 650');
       M.d3.ensure();
       const arena = rgrad(svg, [[0, '#eef3f6'], [1, '#cbd8e0']], { cx: 0.5, cy: 0.42, r: 0.75 });
-      svg.append(s('rect', { x: 0, y: 0, width: 540, height: 560, fill: arena.url }));
+      svg.append(s('rect', { x: -72, y: -84, width: 684, height: 650, fill: ART.mat.stone('#d3dfe8') }), s('rect', { x: -72, y: -84, width: 684, height: 650, fill: arena.url, opacity: .6 }), s('rect', { x: -72, y: -84, width: 684, height: 650, fill: 'url(#ja-vig)' }));
       /* 링크 그림자 → 펜스(옆면·윗면·광고띠) → 안쪽 벽 → 빙판 */
       svg.append(softSh(svg, O[0] + 6, O[1] + 16, R + 18, R + 12, 0.3));
       svg.append(s('circle', { cx: O[0], cy: O[1] + 9, r: R + 12, fill: '#3b5f70', opacity: 1 }));
@@ -572,15 +590,20 @@
       svg.append(s('circle', { cx: O[0], cy: O[1], r: 4, fill: '#6f97ab' }));
       const lay = s('g'); svg.append(lay);
       const hB = handle(svg, C.blue, 13), hP = handle(svg, C.red, 15);
+      /* 나(지우)와 스케이트를 타고 오는 친구(민준) */
+      const me = ART.PEOPLE.jiu({ h: 92, pose: 'wave', look: .3 }), fr1 = ART.PEOPLE.minjun({ h: 82, pose: 'hold' }), mG = s('g', { transform: 'translate(206,540)' }), fG = s('g'), pG = s('g', { 'pointer-events': 'none' }); mG.append(me); fG.append(fr1); pG.append(mG, fG); svg.insertBefore(pG, lay); let stopP = null, arr0 = false;
+      const goT = (to) => { if (stopP) stopP(); const o = st.t; stopP = ART.tween(300 + 1300 * Math.abs(to - o), (t) => { st.t = t >= 1 ? to : o + (to - o) * t; sl.set(st.t); draw(); }, 'inout', () => { stopP = null; }); };
       const out = h('div', { class: 'col', style: { gap: '8px' } });
       const A = onC(O, R, 270);
       const rb = () => norm(st.b - 270); // A에서 반시계로 B까지 호의 크기
       const pAng = () => 270 + rb() + (360 - rb()) * (0.08 + 0.92 * st.t); // B → A 방향 호 위
-      const sl = M.slider({ label: '친구 P가 다가오기', min: 0, max: 1, step: 0.005, value: st.t, fmt: (v) => (v >= 1 ? '도착!' : Math.round(v * 100) + '%'), onInput: (v) => { st.t = v; draw(); } });
+      const sl = M.slider({ label: '친구 P가 다가오기', min: 0, max: 1, step: 0.005, value: st.t, fmt: (v) => (v >= 1 ? '도착!' : Math.round(v * 100) + '%'), onInput: (v) => { if (stopP) { stopP(); stopP = null; } st.t = v; draw(); } });
       function draw() {
         M.clear(lay);
         const B = onC(O, R, st.b), alpha = rb() / 2;
-        const arrived = st.t >= 0.999;
+        const arrived = st.t >= 0.999, Pp = arrived ? [A[0] + 62, A[1] + 28] : onC(O, R, pAng()), po = unit(O, Pp);
+        fG.setAttribute('transform', arrived ? 'translate(292,540)' : `translate(${Pp[0] + po[0] * 82},${Pp[1] + po[1] * 88 + 38})`); fr1.look(arrived ? -.6 : -po[0]);
+        if (arrived !== arr0) { arr0 = arrived; me.pose(arrived ? 'cheer' : 'wave').face(arrived ? 'happy' : 'smile'); fr1.pose(arrived ? 'cheer' : 'hold').face(arrived ? 'happy' : 'smile'); if (arrived) ART.win(svg, A[0], A[1]); }
         // 호 AB (P 반대쪽)
         lay.append(s('path', { d: M.arcPath(O[0], O[1], R, 270, st.b), fill: 'none', stroke: C.blue, 'stroke-width': 9, opacity: 0.35 }));
         line(lay, A, B, C.blue, 4);
@@ -595,7 +618,7 @@
           const vB = angleMark(lay, B, A, P, C.green, 26, false, 50);
           const vX = angleMark(lay, A, B, E, C.orange, 42, true, 72);
           lay.append(s('ellipse', { cx: P[0] + 4, cy: P[1] + 13, rx: 15, ry: 5, fill: '#24404e', opacity: 0.22 }));
-          const ou = unit(O, P); txt(lay, [P[0] + ou[0] * 44, P[1] + ou[1] * 44 + 7], '친구 P', C.red, 18);
+          const ou = unit(O, P); txt(lay, [P[0] + ou[0] * 82, Math.min(558, P[1] + ou[1] * 88 + 59)], '친구 P', C.red, 19);
           place(hP, P); hP.style.display = '';
           M.clear(out).append(
             h('div', { class: 'muted' }, '슬라이더나 빨간 점으로 친구를 나(A)에게 데려가 보세요. 파란 점으로 깃발 B를 옮길 수 있어요.'),
@@ -617,7 +640,7 @@
             M.info('깃발 B를 옮겨도 늘 같은지 확인해 보세요. 접선과 현이 이루는 각은 그 안쪽 호(파란 호)에 대한 원주각과 같아요.'));
         }
         const ub = unit(O, B);
-        txt(lay, [B[0] + ub[0] * 52, B[1] + ub[1] * 52 + 7], '깃발 B', C.blue, 18);
+        txt(lay, [B[0] + (ub[0] < 0 ? -22 : 36), B[1] - 12], '깃발 B', C.blue, 19, ub[0] < 0 ? 'end' : 'start');
         /* 깃발: 그림자 + 기둥 + 펄럭이는 천 */
         lay.append(s('ellipse', { cx: B[0] + 5, cy: B[1] + 3, rx: 10, ry: 3.5, fill: '#24404e', opacity: 0.28 }));
         line(lay, B, [B[0], B[1] - 36], '#2e3f55', 3.2);
@@ -636,10 +659,11 @@
       });
       el.append(layout(svg, h('div', { class: 'col', style: { gap: '10px' } }, sl.el,
         h('div', { class: 'ctrls' },
-          M.btn('끝까지 다가가기', () => { st.t = 1; sl.set(1); draw(); }, 'primary'),
-          M.btn('다시 멀리', () => { st.t = 0.3; sl.set(0.3); draw(); })),
+          M.btn('끝까지 다가가기', () => goT(1), 'primary'),
+          M.btn('다시 멀리', () => goT(.3))),
         out)));
       draw();
+      return () => { if (stopP) stopP(); };
     },
   });
 

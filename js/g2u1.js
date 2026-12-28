@@ -1,7 +1,7 @@
 /* 2학년 Ⅰ. 유리수와 순환소수 */
 (function () {
   const { h, s, fr } = M;
-  const U = 'g2u1', D3 = M.d3;
+  const U = 'g2u1', D3 = M.d3, A3 = M.art, later = (ms, el, fn) => setTimeout(() => { if (el.isConnected) fn(); }, A3.quiet() ? 0 : ms);
   const INK = '#112135', SUB = '#486176', BLUE = '#2f6fd6', ORG = '#e0762f', GRN = '#12905c', RED = '#cf3f34', VIO = '#7a4ff0', GOLD = '#d9a441';
 
   M.addCss('g2u1', `
@@ -17,6 +17,12 @@
     @keyframes g1pop { from { opacity: 0; transform: translateY(-16px) scale(.6); } to { opacity: 1; transform: none; } }
     .g1-pop { animation: g1pop .42s cubic-bezier(.3, 1.4, .5, 1) both; transform-box: fill-box; transform-origin: center; }
     .g1-row { cursor: pointer; }
+    .g1-jury { margin: 10px 0 12px; border-radius: 20px; overflow: hidden; box-shadow: 0 6px 16px rgba(29, 93, 145, .16); } .g1-jury svg { display: block; }
+    .g1-mc i.bk::before { content: ""; position: absolute; inset: 7px; border-radius: 11px; border: 2px solid rgba(255, 255, 255, .55); background: repeating-linear-gradient(45deg, rgba(255, 255, 255, .1) 0 6px, transparent 6px 14px); }
+    .g1-mc { transition: transform .22s cubic-bezier(.3, 1.5, .5, 1); } .g1-mc:not(.up):hover { transform: translateY(-3px); }
+    @keyframes g1won { 0% { scale: 1; } 40% { scale: 1.1; filter: brightness(1.12); } 100% { scale: 1; } } .g1-mc.t0, .g1-mc.t1 { animation: g1won .6s ease-out .3s 1; }
+    @keyframes g1big { 0%, 100% { scale: 1; } 45% { scale: 1.06; } } .g1-vs .g1-card.won { animation: g1big .6s ease-out; border-color: #f2c14e; box-shadow: 0 7px 0 #e8b23a, 0 18px 32px rgba(29, 93, 145, .22); }
+    body.lite .g1-mc, body.lite .g1-vs .g1-card.won { animation: none !important; } @media (prefers-reduced-motion: reduce) { .g1-mc, .g1-vs .g1-card.won { animation: none !important; } }
     .g1-cube { display: inline-grid; place-items: center; min-width: 46px; height: 46px; padding: 0 8px; border-radius: 9px; color: #fff; font-weight: 900; font-size: 1.35rem; box-shadow: 0 5px 0 rgba(5, 25, 52, .35), 0 9px 14px rgba(5, 25, 52, .2), inset 0 2px 0 rgba(255, 255, 255, .45); margin: 0 3px 6px; }
     .g1-cube.c2 { background: linear-gradient(#6ea2f3, #2a62cc); } .g1-cube.c5 { background: linear-gradient(#f6a266, #d3641f); } .g1-cube.cx { background: linear-gradient(#a98af5, #6a3fdc); }
     .g1-cube.off { opacity: .32; text-decoration: line-through; box-shadow: none; }
@@ -41,7 +47,7 @@
     .g1-mc i.ft { background: linear-gradient(#fff, #e3f2fe); color: #112135; font-size: 1.75rem; border: 2px solid #b6d6ed; box-shadow: 0 5px 0 #a5cfec, 0 12px 18px rgba(26, 61, 107, .18); transform: rotateY(180deg); }
     .g1-mc.up i.bk { transform: rotateY(180deg); } .g1-mc.up i.ft { transform: rotateY(360deg); }
     .g1-mc.t0 i.ft { background: linear-gradient(#e6f0ff, #c8ddff); border-color: #2f6fd6; box-shadow: 0 5px 0 #2f6fd6; }
-    .g1-mc.t1 i.ft { background: linear-gradient(#e7f5ff, #c4e7fe); border-color: #e0762f; box-shadow: 0 5px 0 #e0762f; }
+    .g1-mc.t1 i.ft { background: linear-gradient(#fff4ea, #ffd9b8); border-color: #e0762f; box-shadow: 0 5px 0 #e0762f; }
     .g1-mc.sel i.ft { border-color: #7a4ff0; background: linear-gradient(#fff, #e9dfff); }
     .g1-team { padding: 6px 18px; border-radius: 999px; font-weight: 800; border: 2px solid var(--c); color: var(--c); background: #fff; }
     .g1-team.on { background: var(--c); color: #fff; box-shadow: 0 4px 12px rgba(0, 0, 0, .2); }
@@ -85,7 +91,7 @@
   const longDec = (int, non, rep, k) => { let t = non; while (t.length < k) t += rep; return int + '.' + t + '…'; };
   const factor = (n) => { const o = []; for (let p = 2; n > 1; p++) while (n % p === 0) { o.push(p); n /= p; } return o; };
   const facHTML = (list) => { const c = {}; list.forEach((p) => (c[p] = (c[p] || 0) + 1)); return Object.keys(c).map((p) => p + (c[p] > 1 ? `<sup>${c[p]}</sup>` : '')).join(' × ') || '1'; };
-  const T = (g, x, y, t, o = {}) => { const e = s('text', { x, y, 'text-anchor': o.a || 'middle', 'font-size': o.sz || 20, 'font-weight': o.w || 800, fill: o.c || INK, text: t }); if (o.cls) e.setAttribute('class', o.cls); g.append(e); return e; };
+  const T = (g, x, y, t, o = {}) => { const e = s('text', { x, y, 'text-anchor': o.a || 'middle', 'font-size': o.sz || 20, 'font-weight': o.w || 800, fill: o.c || INK, text: t }); if (o.cls) e.setAttribute('class', o.cls); if (o.halo) { e.setAttribute('stroke', '#fff'); e.setAttribute('stroke-width', 6); e.setAttribute('stroke-linejoin', 'round'); e.setAttribute('paint-order', 'stroke'); } g.append(e); return e; };
 
   /* =========================================================
      1. 나눗셈 기계
@@ -108,13 +114,14 @@
       const tried = new Map();
       const W = 980, H = 476, svg = M.svg(W, H);
       const bg = s('g'), lay = s('g'); svg.append(bg, lay);
-      bg.append(s('rect', { x: 0, y: 0, width: W, height: H, fill: D3.face('#ddf0fd') }));
+      const who = A3.PEOPLE.seoa({ h: 190, shadow: false, look: -.7 }); who.setAttribute('transform', 'translate(884,506)');
+      bg.append(A3.scene('room', { w: W, h: H, ground: 446, window: false, wall: '#dcedf8' }), who);
       /* 기계 몸통 */
       bg.append(D3.shadow(490, 124, 460, 9, .3), s('path', { d: 'M24,24 L40,10 H956 L940,24 Z', fill: '#e8eef2' }), s('path', { d: 'M940,24 L956,10 V104 L940,120 Z', fill: '#5c6b78' }),
-        s('rect', { x: 24, y: 24, width: 916, height: 96, rx: 6, fill: D3.face('#8fa1af') }), s('rect', { x: 44, y: 34, width: 876, height: 74, rx: 10, fill: '#182430' }), s('rect', { x: 46, y: 36, width: 872, height: 26, rx: 9, fill: '#ffffff', opacity: .07 }));
+        s('rect', { x: 24, y: 24, width: 916, height: 96, rx: 6, fill: A3.mat.metal('#a9bac7') }), s('rect', { x: 41, y: 31, width: 882, height: 80, rx: 12, fill: '#6d808f' }), s('rect', { x: 44, y: 34, width: 876, height: 74, rx: 10, fill: '#182430' }), s('rect', { x: 46, y: 36, width: 872, height: 26, rx: 9, fill: '#ffffff', opacity: .07 }));
       [[33, 33], [931, 33], [33, 111], [931, 111]].forEach(([x, y]) => bg.append(s('circle', { cx: x, cy: y, r: 5, fill: D3.ball('#c9d3da') })));
       /* 선반 */
-      bg.append(D3.shadow(490, 462, 450, 7, .28), s('path', { d: 'M24,432 L40,420 H956 L940,432 Z', fill: '#e2b67c' }), s('rect', { x: 24, y: 432, width: 916, height: 20, rx: 3, fill: D3.face('#b9803f') }), s('path', { d: 'M940,432 L956,420 V440 L940,452 Z', fill: '#80531f' }));
+      bg.append(s('path', { d: 'M8,432 L30,416 H966 L972,432 Z', fill: A3.mat.wood('#e6bf8a') }), s('rect', { x: 8, y: 432, width: 964, height: 44, rx: 3, fill: A3.mat.wood('#bf8647') }), s('rect', { x: 8, y: 432, width: 964, height: 44, rx: 3, fill: 'url(#ja-vig)' }), s('path', { d: 'M9,432.8 H971', stroke: '#fff', 'stroke-width': 1.8, opacity: .6 }));
       const res = h('div', { class: 'g1-res' });
       const bins = h('div', { class: 'g1-two' });
       const slN = M.slider({ label: '떡 (분자)', min: 1, max: 12, value: n, fmt: (v) => v + '덩이', onInput: (v) => { n = Math.min(v, d - 1); if (n !== v) slN.set(n); reset(); } });
@@ -123,7 +130,7 @@
       const gs = h('div', { class: 'seg' });
       const drawG = () => { M.clear(gs); [['fin', '언젠가 멈춘다'], ['rep', '끝없이 되풀이된다']].forEach(([k, t]) => gs.append(h('button', { class: 'segb' + (guess === k ? ' on' : ''), onclick: () => { if (digs.length) { M.cheer('처음부터 다시 할 때 예상해요', 'info'); return; } guess = k; drawG(); } }, t))); };
       function stop() { clearInterval(timer); timer = 0; autoB.textContent = '자동으로'; }
-      function reset() { stop(); rems = [n]; digs = []; done = null; j = -1; guess = null; last = -1; drawG(); draw(); }
+      function reset() { stop(); rems = [n]; digs = []; done = null; j = -1; guess = null; last = -1; who.pose('stand').face('smile').look(-.7); drawG(); draw(); }
       function step() {
         if (done) { stop(); return; }
         const r = rems[rems.length - 1] * 10; digs.push(Math.floor(r / d)); const nr = r % d;
@@ -131,6 +138,7 @@
         if (nr === 0) done = 'fin'; else if (j >= 0) done = 'rep';
         if (done) { stop(); tried.set(n + '/' + d, [n, d, done]); if (guess) M.cheer(guess === done ? '예상이 맞았어요!' : '예상과 달라요', guess === done ? 'good' : 'bad'); }
         draw();
+        if (done) { const fin = done === 'fin', bx = 128 + (rems.length - 1) * 104; later(620, svg, () => { if (!done) return; who.pose(fin ? 'cheer' : 'think').face(fin ? 'happy' : 'wow'); if (fin) A3.win(svg, bx, 400, { r: 70, c: '#37c98b' }); else A3.burst(svg, 128 + j * 104, 400, { kind: 'spark', n: 9, spread: 58 }); }); }
       }
       function draw() {
         M.clear(lay);
@@ -202,12 +210,13 @@
       let i = 0, num, den, hist, state;
       const okSet = new Map();
       const W = 980, H = 390, svg = M.svg(W, H), lay = s('g');
-      svg.append(s('rect', { x: 0, y: 0, width: W, height: H, fill: D3.face('#d9effe') }), s('rect', { x: 0, y: 322, width: W, height: 68, fill: D3.face('#d8a96a') }), s('rect', { x: 0, y: 318, width: W, height: 6, fill: '#f0cd98' }), lay);
+      const who = A3.PEOPLE.doyun({ h: 238, shadow: false, look: -.7 }); who.setAttribute('transform', 'translate(921,392)'); let bagG = null, disp = null, landed = false;
+      svg.append(A3.scene('room', { w: W, h: H, ground: 330, window: false, wall: '#dcedf8' }), who, s('rect', { x: 0, y: 322, width: W, height: 68, fill: A3.mat.wood('#d8a96a') }), s('rect', { x: 0, y: 322, width: W, height: 68, fill: 'url(#ja-vig)' }), s('rect', { x: 0, y: 317, width: W, height: 7, fill: '#f4d8ab' }), lay);
       const chips = h('div', { class: 'ctrls', style: { marginTop: 0 } }), eq = h('div', { class: 'g1-res' }), msg = h('div', { class: 'infobox', style: { fontSize: '1.15rem' } }), bins = h('div', { class: 'g1-two' });
       const cnt = (p) => factor(den).filter((x) => x === p).length, oth = () => factor(den).filter((x) => x !== 2 && x !== 5);
       const ok = () => !oth().length && cnt(2) === cnt(5) && den > 1;
       const F = (a, b) => fr(a, b);
-      function load(k) { i = k; [num, den] = LIST[k]; hist = [F(num, den), F(num, facHTML(factor(den)))]; state = 'go'; say(`분모 ${den}${J(den, '을', '를')} 소인수 블록으로 쪼갰어요. 빈자리가 있는지 살펴봐요.`); draw(); }
+      function load(k) { i = k; [num, den] = LIST[k]; hist = [F(num, den), F(num, facHTML(factor(den)))]; state = 'go'; landed = false; who.pose('stand').face('smile'); say(`분모 ${den}${J(den, '을', '를')} 소인수 블록으로 쪼갰어요. 빈자리가 있는지 살펴봐요.`); draw(); }
       function say(t) { msg.innerHTML = t; }
       function mul(p) {
         if (state !== 'go') return;
@@ -253,13 +262,14 @@
         T(lay, 544, 296, o.length ? '짝이 없어요' : '비어 있어요', { sz: 18, c: o.length ? VIO : '#a07a48' });
         /* 저울 */
         const X = 640; lay.append(D3.shadow(X + 160, 364, 158, 10, .35));
-        lay.append(s('path', { d: `M${X + 4},250 L${X + 34},228 H${X + 288} L${X + 318},250 Z`, fill: '#f4f7f9' }), s('rect', { x: X + 4, y: 250, width: 314, height: 13, rx: 3, fill: D3.face('#b7c3cc') }), s('path', { d: `M${X + 24},263 H${X + 298} L${X + 314},358 H${X + 8} Z`, fill: D3.face('#8fa0ae') }), s('rect', { x: X + 50, y: 276, width: 222, height: 66, rx: 10, fill: '#13211a', stroke: '#5d6d79', 'stroke-width': 3 }));
-        const bag = s('g', { filter: 'url(#jm-sh)' }); bag.append(s('path', { d: `M${X + 104},236 C${X + 88},190 ${X + 96},126 ${X + 112},104 H${X + 210} C${X + 226},126 ${X + 234},190 ${X + 218},236 Z`, fill: D3.cyl('#c6e6fc') }), s('path', { d: `M${X + 112},104 L${X + 122},84 H${X + 200} L${X + 210},104 Z`, fill: '#d9bd8c' }), s('rect', { x: X + 122, y: 144, width: 78, height: 44, rx: 8, fill: '#fbfdff', stroke: '#c79a55', 'stroke-width': 2 })); T(bag, X + 161, 174, '밀가루', { sz: 21, c: '#7c4f18' }); lay.append(bag);
-        T(lay, X + 161, 322, state === 'ok' ? (num / den) + ' kg' : state === 'no' ? '표시 못 함' : '- - -', { sz: state === 'no' ? 29 : 36, c: state === 'no' ? '#ff9a86' : '#8dffb0' });
+        lay.append(s('path', { d: `M${X + 4},250 L${X + 34},228 H${X + 288} L${X + 318},250 Z`, fill: '#f4f7f9' }), s('rect', { x: X + 4, y: 250, width: 314, height: 13, rx: 3, fill: A3.mat.metal('#c3cfd8') }), s('path', { d: `M${X + 24},263 H${X + 298} L${X + 314},358 H${X + 8} Z`, fill: D3.face('#8fa0ae') }), s('rect', { x: X + 50, y: 276, width: 222, height: 66, rx: 10, fill: '#13211a', stroke: '#5d6d79', 'stroke-width': 3 }), s('path', { d: `M${X + 56},281 h210 l-40,18 h-170 z`, fill: '#fff', opacity: .07 }));
+        const bag = s('g', { filter: 'url(#jm-sh)' }); bag.append(s('path', { d: `M${X + 104},236 C${X + 88},190 ${X + 96},126 ${X + 112},104 H${X + 210} C${X + 226},126 ${X + 234},190 ${X + 218},236 Z`, fill: D3.cyl('#f0e0c2') }), s('path', { d: `M${X + 120},112 q-10,60 -4,118 M${X + 203},112 q8,50 3,116`, fill: 'none', stroke: '#b99a66', 'stroke-width': 2, opacity: .45 }), s('path', { d: `M${X + 112},104 L${X + 122},84 H${X + 200} L${X + 210},104 Z`, fill: D3.face('#d9bd8c') }), s('path', { d: `M${X + 114},100 H${X + 208}`, stroke: '#a37f49', 'stroke-width': 3, 'stroke-dasharray': '7 5' }), s('rect', { x: X + 122, y: 144, width: 78, height: 44, rx: 8, fill: '#fbfdff', stroke: '#c79a55', 'stroke-width': 2 })); T(bag, X + 161, 174, '밀가루', { sz: 21, c: '#7c4f18' }); lay.append(bag); bagG = bag;
+        disp = T(lay, X + 161, 322, state === 'ok' ? (num / den) + ' kg' : state === 'no' ? '표시 못 함' : '- - -', { sz: state === 'no' ? 29 : 36, c: state === 'no' ? '#ff9a86' : '#8dffb0' });
         T(lay, X + 161, 42, '디지털 저울', { sz: 21, c: SUB });
         eq.innerHTML = hist.join(' = ') + (state === 'ok' ? ' = ' + num / den : '');
         M.clear(chips).append(h('b', null, '조리법 고르기'), ...LIST.map(([p, q], k) => h('button', { class: 'btn sm' + (k === i ? ' primary' : ''), html: fr(p, q), 'aria-label': q + '분의 ' + p, onclick: () => load(k) })));
         const ls = (v) => [...okSet].filter((x) => x[1] === v).map(([k]) => h('span', { html: fr(LIST[k][0], LIST[k][1]) + (v ? ' = ' + LIST[k][0] / LIST[k][1] : '') }));
+        if (state !== 'go' && !landed) { landed = true; const yes = state === 'ok', v = num / den; who.pose(yes ? 'cheer' : 'think').face(yes ? 'happy' : 'calm'); if (yes) { A3.drop(bagG, { h: 46, heavy: true }); A3.count(disp, 0, v, 620, (t) => (t === v ? v : t.toFixed(3)) + ' kg'); later(520, svg, () => A3.win(svg, X + 161, 190, { r: 120 })); } }
         M.clear(bins).append(h('div', { class: 'g1-bin', style: { '--c': GRN } }, h('b', null, '저울에 올린 분수 (유한소수)'), h('div', null, ls(1))), h('div', { class: 'g1-bin', style: { '--c': RED } }, h('b', null, '올릴 수 없는 분수'), h('div', null, ls(0))));
       }
       el.append(chips, h('div', { class: 'svgbox' }, svg), h('div', { class: 'ctrls' }, M.btn('약분하기', cut), M.btn('분모와 분자에 × 2', () => mul(2), 'primary'), M.btn('분모와 분자에 × 5', () => mul(5), 'primary'), M.btn('10의 거듭제곱으로 만들 수 없어요', nope), M.btn('처음으로', () => load(i), 'ghost')), eq, h('div', { style: { height: '10px' } }), msg, h('div', { style: { height: '10px' } }), bins);
@@ -282,10 +292,15 @@
     mount(el) {
       const POOL = [[3, 8, '끈 3 m를 8명이 똑같이 나눈 한 사람의 길이 (m)'], [9, 12, '12번 던져 9번 넣은 자유투 성공률'], [7, 12, '12번 던져 7번 넣은 자유투 성공률'], [5, 6, '주스 5 L를 6모둠이 나눈 한 모둠의 양 (L)'], [11, 20, '응원 점수 20점 만점에 11점, 만점에 대한 비율'], [14, 35, '35명 중 안경 쓴 학생 14명의 비율'], [6, 45, '45명 중 결승에 간 6명의 비율'], [21, 28, '28경기 중 21경기를 이긴 승률'], [8, 11, '11경기 중 8경기를 이긴 승률'], [27, 60, '한 시간 중 27분의 비율'], [22, 60, '한 시간 중 22분의 비율'], [33, 150, '화단 150 m² 중 꽃을 심은 33 m²의 비율'], [13, 40, '표 40장 중 팔린 13장의 비율'], [15, 42, '좌석 42개 중 찬 좌석 15개의 비율'], [18, 48, '이어달리기 48바퀴 중 달린 18바퀴의 비율'], [10, 26, '26명 중 청팀 10명의 비율']];
       let deck, k, sc, st, wsel, whys;
-      const root = h('div'); el.append(root);
+      /* 판정단 세 사람: 한 번만 그리고 자세와 표정만 바꾼다 */
+      const jsv = M.svg(980, 172), P3 = ['jiu', 'teacher', 'minjun'].map((n, i) => { const p = A3.PEOPLE[n]({ h: 184, shadow: false, look: [.5, 0, -.5][i] }); p.setAttribute('transform', `translate(${250 + i * 240},202)`); return p; });
+      jsv.append(A3.scene('room', { w: 980, h: 172, ground: 150, window: false }), ...P3, s('path', { d: 'M96,124 L112,113 H868 L884,124 Z', fill: A3.mat.wood('#e9c794') }), s('rect', { x: 96, y: 124, width: 788, height: 48, fill: A3.mat.wood('#c18a4d') }), s('rect', { x: 96, y: 124, width: 788, height: 48, fill: 'url(#ja-vig)' }));
+      [['끝난다', GRN], ['판정단', INK], ['되풀이', RED]].forEach(([t, c], i) => { const x = 250 + i * 240; jsv.append(s('rect', { x: x - 58, y: 132, width: 116, height: 32, rx: 8, fill: D3.face('#ffffff'), filter: 'url(#jm-sh)' })); T(jsv, x, 155, t, { sz: 20, c }); });
+      const react = (good) => P3.forEach((p) => p.pose(good == null ? 'stand' : good ? 'cheer' : 'think').face(good == null ? 'smile' : good ? 'happy' : 'think'));
+      const root = h('div'); el.append(h('div', { class: 'g1-jury', 'aria-hidden': 'true' }, jsv), root);
       function start() { const f = POOL.filter(([a, b]) => !expand(a, b).rep), g = POOL.filter(([a, b]) => expand(a, b).rep); deck = M.shuffle(M.shuffle(f).slice(0, 5).concat(M.shuffle(g).slice(0, 5))); k = 0; sc = 0; begin(); }
       function begin() {
-        st = 0; wsel = new Set();
+        st = 0; wsel = new Set(); react(k < deck.length ? null : sc >= 12);
         if (k < deck.length) {
           const [a, b] = deck[k], g = M.gcd(a, b), dn = b / g, ps = [...new Set(factor(dn))], bad = ps.filter((p) => p !== 2 && p !== 5), F = fr(a / g, dn), only = g > 1 ? '기약분수 ' + F + '의 분모' : F + '의 분모';
           const good = bad.length ? `${only}에 2나 5가 아닌 소인수 ${bad.join(', ')}${J(bad[bad.length - 1], '이', '가')} 있어요.` : `${only}의 소인수가 ${ps.join('와 ')}뿐이에요.`;
@@ -300,11 +315,11 @@
         if (k >= deck.length) { root.append(h('div', { class: 'g1-card' }, h('div', { class: 'ctx' }, '판정 끝! 20점 만점에'), h('div', { class: 'num' }, sc + '점'), h('div', { class: 'ctx' }, sc >= 18 ? '훌륭한 판정단이에요.' : sc >= 12 ? '까닭까지 잘 살폈어요. 놓친 분수를 다시 볼까요?' : '기약분수로 고치는 일부터 다시 연습해 봐요.')), h('div', { class: 'ctrls', style: { justifyContent: 'center', marginTop: '20px' } }, M.btn('다시 하기', start, 'primary'))); return; }
         const [a, b, ctx] = deck[k], rep = !!expand(a, b).rep, g = M.gcd(a, b);
         root.append(h('div', { class: 'g1-stat' }, h('span', null, `${k + 1} / ${deck.length}번째 분수`), h('span', { html: `점수 <b>${sc}</b>` }), h('span', { class: 'muted' }, '판정 1점, 까닭 1점')));
-        const J0 = (key, t, sub, c) => h('button', { style: { '--c': c }, class: st ? ((key === 'rep') === rep ? 'on' : 'dim') : '', onclick: () => { if (st) return; const good = (key === 'rep') === rep; st = 1; if (good) sc++; M.cheer(good ? '맞았어요! 까닭은?' : '아쉬워요. 까닭을 찾아봐요', good ? 'good' : 'bad'); draw(); } }, t, h('small', null, sub));
+        const J0 = (key, t, sub, c) => h('button', { style: { '--c': c }, class: st ? ((key === 'rep') === rep ? 'on' : 'dim') : '', onclick: () => { if (st) return; const good = (key === 'rep') === rep; st = 1; if (good) sc++; react(good); M.cheer(good ? '맞았어요! 까닭은?' : '아쉬워요. 까닭을 찾아봐요', good ? 'good' : 'bad'); draw(); } }, t, h('small', null, sub));
         root.append(h('div', { class: 'g1-card' }, h('div', { class: 'ctx' }, ctx), h('div', { class: 'num', html: fr(a, b) }), st ? h('div', { class: 'g1-stamp', style: { '--c': rep ? RED : GRN } }, rep ? '순환소수' : '유한소수') : null),
           h('div', { class: 'g1-judge' }, J0('fin', '유한소수', '끝까지 적을 수 있다', GRN), J0('rep', '순환소수', '끝없이 되풀이된다', RED)));
         if (!st) { root.append(h('p', { class: 'muted', style: { textAlign: 'center', fontSize: '1.1rem' } }, '손을 들어 반 전체의 판정을 먼저 모아 봐요.')); return; }
-        if (st === 1 || st === 2) root.append(h('div', { class: 'big', style: { marginTop: '10px' } }, '그렇게 판정한 까닭은?'), h('div', { class: 'g1-why' }, whys.map(([t, y], q) => h('button', { class: st === 2 && y ? 'ok' : wsel.has(q) ? 'no' : '', html: t, onclick: () => { if (st !== 1) return; if (y) { if (!wsel.size) sc++; st = 2; M.cheer('바른 까닭이에요!'); } else { wsel.add(q); M.cheer('다시 생각해 봐요', 'bad'); } draw(); } }))));
+        if (st === 1 || st === 2) root.append(h('div', { class: 'big', style: { marginTop: '10px' } }, '그렇게 판정한 까닭은?'), h('div', { class: 'g1-why' }, whys.map(([t, y], q) => h('button', { class: st === 2 && y ? 'ok' : wsel.has(q) ? 'no' : '', html: t, onclick: () => { if (st !== 1) return; if (y) { if (!wsel.size) sc++; st = 2; react(true); M.cheer('바른 까닭이에요!'); } else { wsel.add(q); react(false); M.cheer('다시 생각해 봐요', 'bad'); } draw(); } }))));
         if (st === 2) { const off = factor(g); root.append(h('div', { class: 'g1-res', style: { marginTop: '14px', textAlign: 'center' } }, h('div', null, '분모 ' + b + ' = ', cubes(factor(b), off)), h('div', { html: `${fr(a, b)}${g > 1 ? ' = ' + fr(a / g, b / g) : ''} = ${fr(a / g, facHTML(factor(b / g)))} = ${decOf(a, b)}` }), g > 1 ? h('small', null, '흐린 블록은 분자와 약분되어 사라졌어요.') : null), h('div', { class: 'ctrls', style: { justifyContent: 'center' } }, M.btn(k < 9 ? '다음 분수 ▶' : '결과 보기', () => { k++; begin(); }, 'primary'))); }
       }
       start();
@@ -328,9 +343,8 @@
       let n = 1, d = 7, rep, raf = 0, prog = 0, showAx = false, q = 50, open = false;
       const S = 540, C = S / 2, svg = M.svg(S, S), board = s('g'), lay = s('g'); svg.append(board, lay);
       const pt = (k, r = 192) => { const a = M.rad(90 - 36 * k); return [C + r * Math.cos(a), C - r * Math.sin(a)]; };
-      board.append(D3.shadow(C + 4, C + 16, 254, 250, .32), s('circle', { cx: C, cy: C, r: 256, fill: D3.face('#8a5a2b') }), s('circle', { cx: C, cy: C, r: 246, fill: D3.face('#e9cda0') }), s('circle', { cx: C, cy: C, r: 192, fill: 'none', stroke: '#b98d55', 'stroke-width': 2, 'stroke-dasharray': '3 7' }));
-      [70, 120, 160, 214].forEach((r) => board.append(s('circle', { cx: C, cy: C, r, fill: 'none', stroke: '#a87840', 'stroke-opacity': .13, 'stroke-width': 7 })));
-      for (let k = 0; k < 10; k++) { const [x, y] = pt(k, 224); T(board, x, y + 10, k, { sz: 29, c: '#5a3714', w: 900 }); }
+      board.append(D3.shadow(C + 4, C + 16, 254, 250, .32), s('circle', { cx: C, cy: C, r: 256, fill: A3.mat.wood('#94602f') }), s('circle', { cx: C, cy: C, r: 256, fill: 'url(#ja-vig)' }), s('circle', { cx: C, cy: C, r: 254, fill: 'none', stroke: '#fff', 'stroke-opacity': .3, 'stroke-width': 2 }), s('circle', { cx: C + 1.5, cy: C + 2, r: 246, fill: '#5d3a18' }), s('circle', { cx: C + 1, cy: C + 1.5, r: 243, fill: A3.mat.wood('#ecd2a8') }), s('circle', { cx: C, cy: C, r: 243, fill: 'url(#ja-vig)' }), s('circle', { cx: C, cy: C, r: 192, fill: 'none', stroke: '#b98d55', 'stroke-width': 2, 'stroke-dasharray': '3 7' }));
+            for (let k = 0; k < 10; k++) { const [x, y] = pt(k, 224); T(board, x, y + 10, k, { sz: 29, c: '#5a3714', w: 900 }); }
       const info = h('div', { class: 'g1-res' }), nth = h('div', { class: 'panel' });
       const slN = M.slider({ label: '분자', min: 1, max: 6, value: 1, onInput: (v) => { n = v; run(); } });
       const dSeg = M.seg([7, 11, 13, 17, 21, 37, 41].map((v) => ({ label: '분모 ' + v, value: v })), 7, (v) => { d = v; slN.input.max = d - 1; if (n > d - 1) n = d - 1; slN.set(n); run(); });
@@ -343,7 +357,7 @@
         for (const c of [9, 0, 1, 2, 3, 4, 5, 6, 7, 8]) if ([...E].every((e) => { const [a, b] = e.split('-').map(Number); return E.has(key((c - a + 10) % 10, (c - b + 10) % 10)); })) return c;
         return -1;
       }
-      function run() { rep = expand(n, d).rep; cancelAnimationFrame(raf); prog = 0; open = false; const t0 = performance.now(), D = Math.min(5200, 480 * rep.length); const f = (t) => { prog = Math.min(1, (t - t0) / D) * rep.length; draw(true); if (prog < rep.length) raf = requestAnimationFrame(f); else draw(); }; draw(); raf = requestAnimationFrame(f); }
+      function run() { rep = expand(n, d).rep; cancelAnimationFrame(raf); prog = 0; open = false; if (A3.quiet()) { prog = rep.length; draw(); return; } const t0 = performance.now(), D = Math.min(5200, 480 * rep.length); const f = (t) => { prog = Math.min(1, (t - t0) / D) * rep.length; draw(true); if (prog < rep.length) { if (svg.isConnected) raf = requestAnimationFrame(f); } else { draw(); if (rep.length > 1) { const p = pt(+rep[0]); A3.burst(svg, p[0], p[1], { kind: 'spark', n: 8, spread: 60 }); } } }; draw(); raf = requestAnimationFrame(f); }
       function draw(anim) {
         M.clear(lay); const L = rep.length, cur = Math.floor(prog);
         const pts = []; for (let i = 0; i <= cur && i <= L; i++) pts.push(pt(+rep[i % L]));
@@ -362,7 +376,7 @@
         M.clear(nth).append(h('div', { class: 'ptitle' }, `소수점 아래 ${q}째 자리 숫자는?`), slQ.el,
           h('div', { class: 'big', style: { margin: '6px 0' } }, `${q} ÷ ${L} = ${dv}` + (r ? ` … ${r}` : ', 나누어떨어짐')),
           open ? h('p', { style: { margin: '0 0 8px', fontSize: '1.15rem' }, html: (dv ? `순환마디 ${rep}${J(rep, '이', '가')} ${dv}번 지나가고 ` : `첫 번째 순환마디 ${rep}의 `) + `${r ? `${r}번째 숫자에서 멈춰요.` : '마지막 숫자에서 딱 멈춰요.'} 답은 <b style="color:${GRN};font-size:1.6rem">${rep[(q - 1) % L]}</b>` }) : null,
-          h('div', { class: 'ctrls', style: { margin: 0 } }, M.btn(open ? '답 가리기' : '답 확인', () => { open = !open; draw(); side(); }, 'primary'), M.btn('다른 자리 묻기', () => { q = M.rand(30, 100); slQ.set(q); open = false; draw(); side(); })));
+          h('div', { class: 'ctrls', style: { margin: 0 } }, M.btn(open ? '답 가리기' : '답 확인', () => { open = !open; draw(); side(); if (open) { const p = pt(+rep[(q - 1) % rep.length]); A3.win(svg, p[0], p[1], { r: 60, c: '#37c98b' }); } }, 'primary'), M.btn('다른 자리 묻기', () => { q = M.rand(30, 100); slQ.set(q); open = false; draw(); side(); })));
       }
       const slQ = M.slider({ label: '몇째 자리', min: 1, max: 100, value: q, fmt: (v) => v + '째', onInput: (v) => { q = v; open = false; draw(); side(); } });
       el.append(h('div', { class: 'ctrls', style: { marginTop: 0 } }, dSeg), h('div', { class: 'row g1-rw' }, h('div', { class: 'col', style: { maxWidth: '560px' } }, svg), h('div', { class: 'col' }, slN.el, info, h('div', { class: 'ctrls', style: { margin: 0 } }, M.btn('다시 잇기', run), axB), nth)));
@@ -389,8 +403,7 @@
       const SET = [[0, '', '7'], [0, '', '36'], [0, '2', '7'], [1, '', '4'], [0, '5', '81'], [0, '', '216'], [0, '41', '6'], [2, '1', '3']];
       let x = SET[0], rows, sel, cutRes, raf = 0; const found = [];
       const W = 980, CW = 56, PX = 398, RH = 76, H = 4 * RH + 34, svg = M.svg(W, H), bg = s('g'), lay = s('g'); svg.append(bg, lay);
-      bg.append(s('rect', { x: 0, y: 0, width: W, height: H, fill: D3.face('#cbe6f9') }));
-      for (let i = 0; i < 6; i++) bg.append(s('rect', { x: 0, y: i * 58, width: W, height: 2, fill: '#c9a873', opacity: .28 }));
+      bg.append(s('rect', { x: 0, y: 0, width: W, height: H, fill: A3.mat.wood('#e8cfa9') }), s('rect', { x: 0, y: 0, width: W, height: H, fill: 'url(#ja-vig)' }));
       bg.append(s('rect', { x: PX - 5, y: 6, width: 10, height: H - 12, rx: 5, fill: D3.cyl('#d9534a'), filter: 'url(#jm-sh)' }));
       const dig = (k) => (k < x[1].length ? x[1][k] : x[2][(k - x[1].length) % x[2].length]);
       const intOf = (m) => { let t = String(x[0]); for (let k = 0; k < m; k++) t += dig(k); return +t; };
@@ -410,13 +423,13 @@
         const a = Math.max(...sel), b = Math.min(...sel); if (!same(a, b)) { M.cheer('꼬리가 남아요', 'bad'); M.shake(svg.parentNode); return; }
         const A = 10 ** a - 10 ** b, N = intOf(a) - intOf(b); cutRes = { a, b, A, N };
         const key = recur(...x); if (!found.some((f) => f.key === key)) found.push({ key, N, A });
-        msg.innerHTML = `꼬리가 통째로 사라지고 <b>${A}x = ${N}</b>만 남았어요. 정수끼리의 식이니까 분수로 쓸 수 있어요.`; M.cheer('꼬리가 사라졌어요!'); draw(); drawOut();
+        msg.innerHTML = `꼬리가 통째로 사라지고 <b>${A}x = ${N}</b>만 남았어요. 정수끼리의 식이니까 분수로 쓸 수 있어요.`; M.cheer('꼬리가 사라졌어요!'); draw(); drawOut(); svg.dataset.noburst = 1; [a, b].forEach((m) => { for (let q = 0; q < 3; q++) A3.burst(svg, PX + 120 + q * 170, 44 + m * RH, { kind: 'confetti', c: q % 2 ? '#8fdcb0' : '#eefaf2', n: 8, spread: 80, size: 13 }); });
       }
       function draw(newRow) {
         M.clear(lay); const two = sel.length === 2;
         for (let m = 0; m < rows; m++) {
           const y = 14 + m * RH, on = sel.includes(m), g = s('g', { class: 'g1-row', opacity: two && !on ? .5 : 1, onclick: () => pickRow(m) }); const it = String(intOf(m));
-          g.append(s('rect', { x: 14, y: y + 5, width: 118, height: 50, rx: 14, fill: D3.face(on ? '#e08a3c' : '#a4835a'), filter: 'url(#jm-sh)' })); T(g, 73, y + 39, nm(m), { sz: 27, c: '#fff' });
+          g.append(s('rect', { x: 14, y: y + 5, width: 118, height: 50, rx: 14, fill: on ? D3.face('#e08a3c') : A3.mat.leather('#8f6a44'), filter: 'url(#jm-sh)' }), s('rect', { x: 19, y: y + 10, width: 108, height: 40, rx: 10, fill: 'none', stroke: '#fff', 'stroke-opacity': .5, 'stroke-width': 1.6, 'stroke-dasharray': '5 4' })); T(g, 73, y + 39, nm(m), { sz: 27, c: '#fff' });
           T(g, 146, y + 40, '=', { sz: 27 });
           const strip = s('g'); g.append(strip);
           const x0 = PX - it.length * CW - 8, cut = cutRes && on;
@@ -424,7 +437,7 @@
           strip.append(s('rect', { x: x0, y, width: (cut ? PX - 6 : W + 20) - x0, height: 58, rx: 7, fill: D3.face(stripC), filter: 'url(#jm-sh)' }), s('rect', { x: x0 + 4, y: y + 4, width: (cut ? PX - 14 : W + 12) - x0, height: 12, rx: 5, fill: '#fff', opacity: .7 }));
           [...it].forEach((c, i) => T(strip, PX - (it.length - i) * CW + CW / 2 - 6, y + 42, c, { sz: 35, w: 900 }));
           if (!cut) for (let k = 0; k * CW < W - PX; k++) { const xx = PX + k * CW + CW / 2 + 6; let col = '#fff', tc = INK; if (two && on) { const eq = dig(sel[0] + k) === dig(sel[1] + k); col = eq ? '#cdeedb' : '#fbd0c8'; tc = eq ? '#0b6d45' : '#a8281b'; strip.append(s('rect', { x: xx - 24, y: y + 6, width: 48, height: 46, rx: 8, fill: D3.face(col) })); } T(strip, xx, y + 42, dig(m + k), { sz: 35, w: 900, c: tc }); }
-          else T(strip, PX + 24, y + 40, '꼬리가 서로 지워졌어요', { sz: 21, c: GRN, a: 'start' });
+          else T(strip, PX + 24, y + 40, '꼬리가 서로 지워졌어요', { sz: 21, c: '#0b6d45', a: 'start', halo: 1 });
           lay.append(g);
           if (m === newRow) { const t0 = performance.now(), f = (t) => { const k = Math.min(1, (t - t0) / 650), e = 1 - (1 - k) ** 3; strip.setAttribute('transform', `translate(${(CW * (1 - e)).toFixed(1)},${(-RH * (1 - e)).toFixed(1)})`); if (k < 1) raf = requestAnimationFrame(f); }; strip.setAttribute('transform', `translate(${CW},${-RH})`); raf = requestAnimationFrame(f); }
         }
@@ -499,7 +512,7 @@
           if (k >= list.length) { root.append(h('div', { class: 'g1-card' }, h('div', { class: 'num' }, `${sc} / ${list.length}`), h('div', { class: 'ctx' }, '순환마디를 풀어 쓰고 높은 자리부터 견주면 틀리지 않아요.')), h('div', { class: 'ctrls', style: { justifyContent: 'center', marginTop: '20px' } }, M.btn('다시 하기', () => { list = M.shuffle(Q).slice(0, 8); k = 0; sc = 0; st = null; draw(); }, 'primary'), M.btn('0.999…의 정체 보러 가기', () => el.querySelectorAll('.seg .segb')[2].click()))); return; }
           const [a, b, why] = list[k], v = val(a) - val(b), ans = v > 1e-12 ? '&gt;' : v < -1e-12 ? '&lt;' : '=';
           root.append(h('div', { class: 'g1-stat' }, h('span', null, `${k + 1} / ${list.length}`), h('span', { html: `맞힌 개수 <b>${sc}</b>` })),
-            h('div', { class: 'g1-vs' }, h('div', { class: 'g1-card' }, h('div', { class: 'num', html: a.html })), h('div', { class: 'g1-sg', html: st ? ans : '?' }), h('div', { class: 'g1-card' }, h('div', { class: 'num', html: b.html }))),
+            h('div', { class: 'g1-vs' }, h('div', { class: 'g1-card' + (st && ans !== '&lt;' ? ' won' : '') }, h('div', { class: 'num', html: a.html })), h('div', { class: 'g1-sg', html: st ? ans : '?' }), h('div', { class: 'g1-card' + (st && ans !== '&gt;' ? ' won' : '') }, h('div', { class: 'num', html: b.html }))),
             h('div', { class: 'g1-judge' }, [['&lt;', '오른쪽이 크다'], ['=', '두 수가 같다'], ['&gt;', '왼쪽이 크다']].map(([g, t]) => h('button', { style: { '--c': g === '=' ? GRN : g === '&lt;' ? ORG : BLUE }, class: st ? (g === ans ? 'on' : 'dim') : '', onclick: () => { if (st) return; st = g; if (g === ans) sc++; M.cheer(g === ans ? '정답!' : '아쉬워요', g === ans ? 'good' : 'bad'); draw(); } }, t))));
           if (st) {
             const A = a.dg.split('|'), B = b.dg.split('|'), sa = A[0] + A[1], sb = B[0] + B[1]; let f = 0; while (f < sa.length && sa[f] === sb[f]) f++;
@@ -512,12 +525,12 @@
 
       function nineG() {
         let z = 1, raf = 0, an = 1; const W = 980, H = 250, svg = M.svg(W, H), lay = s('g');
-        svg.append(s('rect', { x: 0, y: 0, width: W, height: H, fill: D3.face('#dbeefc') }), lay);
+        svg.append(A3.scene('room', { w: W, h: H, ground: H + 12, window: false, wall: '#dcedf8' }), lay);
         const X = (t) => 90 + t * 800, cap = h('div', { class: 'g1-res' }), pf = h('div');
         const nin = (k) => '0.' + '9'.repeat(k), low = (k) => (k ? '0.' + '9'.repeat(k) : '0');
         function draw() {
           M.clear(lay);
-          lay.append(D3.shadow(490, 156, 430, 8, .3), s('rect', { x: 50, y: 126, width: 880, height: 24, rx: 12, fill: D3.face('#caa468'), filter: 'url(#jm-sh)' }), s('rect', { x: 60, y: 129, width: 860, height: 6, rx: 3, fill: '#fff', opacity: .4 }));
+          lay.append(D3.shadow(490, 156, 430, 8, .3), s('rect', { x: 50, y: 126, width: 880, height: 24, rx: 12, fill: A3.mat.wood('#d3ab6c'), filter: 'url(#jm-sh)' }), s('rect', { x: 60, y: 129, width: 860, height: 6, rx: 3, fill: '#fff', opacity: .4 }));
           for (let i = 0; i <= 10; i++) lay.append(s('line', { x1: X(i / 10), y1: 116, x2: X(i / 10), y2: 160, stroke: i % 10 ? '#6b4a22' : INK, 'stroke-width': i % 10 ? 2.5 : 4 }));
           T(lay, X(0), 192, low(z - 1), { sz: 24 }); T(lay, X(1), 192, '1', { sz: 28 });
           lay.append(D3.shadow(X(.9), 160, 17, 5, .35), s('circle', { cx: X(.9), cy: 138, r: 18, fill: D3.ball('#e2604a') })); T(lay, X(.9), 100, nin(z), { sz: 24, c: RED });
@@ -528,7 +541,7 @@
           cap.innerHTML = `9를 ${z}개 쓰면 1까지 0.${'0'.repeat(z - 1)}1이 남아요.<small>9를 하나 더 쓸 때마다 틈은 ${fr(1, 10)}로 줄어요. 9가 <b>끝없이</b> 이어지면 남을 수 있는 틈이 하나도 없어요.</small>`;
           M.clear(pf).append(h('div', { class: 'panel' }, h('div', { class: 'ptitle' }, '꼬리를 잘라서 확인하기'), h('table', { class: 'g1-sub', html: `<tr><td></td><td>10x</td><td>=</td><td>9</td><td class="l"><span class="g1-cut">.999999…</span></td></tr><tr><td>−</td><td>x</td><td>=</td><td>0</td><td class="l"><span class="g1-cut">.999999…</span></td></tr><tr class="ln"><td></td><td>9x</td><td>=</td><td>9</td><td></td></tr>` }), h('div', { class: 'big', style: { marginTop: '8px' }, html: `x = 1, 곧 ${recur(0, '', '9')} = 1` })));
         }
-        const go = (nz) => { if (nz < 1 || nz > 7) { if (nz > 7) M.cheer('확대해도 끝없이 같은 모습이에요', 'info'); return; } z = nz; const t0 = performance.now(); cancelAnimationFrame(raf); const f = (t) => { if (!svg.isConnected) return; an = .25 + .75 * Math.min(1, (t - t0) / 420); draw(); if (an < 1) raf = requestAnimationFrame(f); }; an = .25; draw(); raf = requestAnimationFrame(f); };
+        const go = (nz) => { if (nz < 1 || nz > 7) { if (nz > 7) M.cheer('확대해도 끝없이 같은 모습이에요', 'info'); return; } z = nz; const t0 = performance.now(); cancelAnimationFrame(raf); const f = (t) => { if (!svg.isConnected) return; an = A3.quiet() ? 1 : .25 + .75 * Math.min(1, (t - t0) / 420); draw(); if (an < 1) raf = requestAnimationFrame(f); }; an = .25; draw(); raf = requestAnimationFrame(f); };
         body.append(h('div', { class: 'svgbox' }, svg), h('div', { class: 'ctrls' }, M.btn('1 근처를 10배로 확대', () => go(z + 1), 'primary'), M.btn('한 단계 뒤로', () => go(z - 1), 'ghost')), h('div', { class: 'row g1-rw' }, h('div', { class: 'col' }, cap, M.info(`같은 방법으로 ${recur(2, '', '9')} = 3, ${recur(0, '4', '9')} = 0.5예요. 순환마디가 9인 수는 언제나 유한소수나 정수와 같아요.`)), h('div', { class: 'col' }, pf)));
         draw();
       }

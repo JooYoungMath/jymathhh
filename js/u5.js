@@ -47,62 +47,40 @@
       const find = h('div');
       const slA = M.slider({ label: '기울어진 각', min: 2, max: 40, step: 0.1, value: A, fmt: (v) => M.num(v, 1) + '°', onInput: (v) => { A = v; draw(); } });
       const slL = M.slider({ label: '경사로 길이', min: 2, max: 12, step: 0.5, value: L, fmt: (v) => M.num(v, 1) + ' m', onInput: (v) => { L = v; draw(); } });
+      /* 배경과 사람은 한 번만 만들고, 경사로만 다시 그린다 */
+      const A0 = M.art, bg = s('g'), dyn = s('g'), who = s('g'), lab = s('g'); svg.append(bg, dyn, who, lab);
+      who.append(A0.wheelchair(A0.PEOPLE.minjun({ pose: 'sit', look: .7, face: 'happy', shadow: false }), 92));
+      let bgH = 0;
+      const L2 = (x, y, t, o = {}) => lab.append(s('text', { x, y, 'text-anchor': o.a || 'middle', 'font-size': o.sz || 20, 'font-weight': 800, fill: o.c || INK, text: t, stroke: '#fff', 'stroke-width': 6, 'stroke-linejoin': 'round', 'paint-order': 'stroke' }));
       function draw() {
-        M.clear(svg);
-        const k = Math.min(680 / (12 * cos(A)), 300 / (12 * sin(A)));
-        const VH = Math.max(230, Math.round(12 * sin(A) * k + 130));
-        svg.setAttribute('viewBox', '0 0 780 ' + VH);
-        const ox = 50, oy = VH - 50;
-        const w = L * cos(A), hh = L * sin(A);
-        const bx = ox + w * k, by = oy - hh * k;
-        const DX = 18, DY = -11; /* 깊이 방향 (비스듬히 뒤로) */
-        /* 바닥: 윗면(보도) + 앞면 두께 */
-        svg.append(s('path', { d: `M0,${oy} L${DX},${oy + DY} H780 V${oy} Z`, fill: '#d6ebf9', opacity: 1 }));
-        svg.append(s('rect', { x: 0, y: oy, width: 780, height: 50, fill: M.d3.face('#bbd9ed'), opacity: 1 }));
-        svg.append(s('line', { x1: 0, y1: oy + .5, x2: 780, y2: oy + .5, stroke: '#f3faff', 'stroke-width': 1.5 }));
-        /* 최대 길이(12 m) 경사로의 윤곽: 닮음 */
-        const mx = ox + 12 * cos(A) * k, my = oy - 12 * sin(A) * k;
-        svg.append(s('path', { d: `M${ox},${oy} L${mx},${oy} L${mx},${my} Z`, fill: 'none', stroke: '#a1c2d9', 'stroke-width': 2, 'stroke-dasharray': '6 6' }));
-        /* 현관(계단) */
-        const stepH = (oy - by) / 4;
-        /* 현관 벽(입체 상자) */
-        const wallTop = Math.min(by - 70, oy - 120);
-        svg.append(s('path', { d: `M${bx + 112},${wallTop} l${DX},${DY} V${oy + DY} l${-DX},${-DY} Z`, fill: '#97bdd6', opacity: 1 }));
-        svg.append(s('rect', { x: bx + 112, y: wallTop, width: 40, height: oy - wallTop, fill: M.d3.face('#b0d1e8', 'h'), opacity: 1 }));
-        svg.append(s('rect', { x: bx + 118, y: Math.max(wallTop + 12, by - 62), width: 26, height: Math.min(56, oy - wallTop - 20), rx: 3, fill: M.d3.face('#8a6a43'), opacity: 1 }));
-        /* 계단: 디딤판 윗면 + 챌판 앞면 */
-        for (let i = 3; i >= 0; i--) {
-          const x0 = bx, x1 = bx + 20 + i * 22, yTop = by + stepH * i;
-          svg.append(s('path', { d: `M${x0},${yTop} l${DX},${DY} H${x1 + DX} l${-DX},${-DY} Z`, fill: '#cfe8f9', stroke: '#b89c6b', 'stroke-width': 1, opacity: 1 }));
-          svg.append(s('rect', { x: x0, y: yTop, width: x1 - x0, height: oy - yTop, fill: M.d3.face('#aecee9'), stroke: '#a88a5a', 'stroke-width': 1.2, opacity: 1 }));
-        }
-        svg.append(s('path', { d: `M${bx},${by - 6} l${DX},${DY} h140 l${-DX},${-DY} Z`, fill: '#c7ab7a', opacity: 1 }));
-        svg.append(s('rect', { x: bx, y: by - 6, width: 140, height: 6, fill: '#a88a5a', opacity: 1 }));
-        /* 경사로: 입체 쐐기 (경사면 윗면 + 앞 삼각형) */
-        svg.append(M.d3.shadow((ox + bx) / 2 + 10, oy + 4, (bx - ox) / 2 + 10, 5, .22));
-        svg.append(s('path', { d: `M${ox},${oy} L${bx},${by} l${DX},${DY} L${ox + DX},${oy + DY} Z`, fill: '#cfd9ea', stroke: '#8fa3c4', 'stroke-width': 1, opacity: 1 }));
-        for (let q = 1; q < 6; q++) { const xq = ox + (bx - ox) * q / 6, yq = oy + (by - oy) * q / 6; svg.append(s('line', { x1: xq, y1: yq, x2: xq + DX, y2: yq + DY, stroke: '#a9b8d2', 'stroke-width': 1.2 })); }
-        svg.append(s('line', { x1: ox + DX, y1: oy + DY, x2: bx + DX, y2: by + DY, stroke: '#9fb2d6', 'stroke-width': 3, 'stroke-linecap': 'round' }));
-        svg.append(s('path', { d: `M${ox},${oy} L${bx},${oy} L${bx},${by} Z`, fill: M.d3.face('#dfe8f6'), opacity: 1 }));
-        svg.append(s('line', { x1: ox, y1: oy, x2: bx, y2: oy, stroke: C2, 'stroke-width': 6 }));
-        svg.append(s('line', { x1: bx, y1: oy, x2: bx, y2: by, stroke: C1, 'stroke-width': 6 }));
-        svg.append(s('line', { x1: ox, y1: oy, x2: bx, y2: by, stroke: C3, 'stroke-width': 9, 'stroke-linecap': 'round' }));
-        svg.append(s('path', { d: `M${bx - 16},${oy} V${oy - 16} H${bx}`, fill: 'none', stroke: INK, 'stroke-width': 2 }));
-        /* 휠체어 */
-        const t = 0.55, wx = ox + (bx - ox) * t, wy = oy + (by - oy) * t;
-        svg.append(s('ellipse', { cx: wx + 4, cy: wy - 2, rx: 22, ry: 4, fill: '#0d1e35', opacity: .22, transform: `rotate(${-A} ${wx} ${wy})` }));
-        const g = s('g', { transform: `translate(${wx},${wy}) rotate(${-A})` });
-        g.append(s('circle', { cx: 9, cy: -22, r: 13, fill: '#a1b2c1', stroke: '#4c6071', 'stroke-width': 2.5, 'data-flat': 1 }),
-          s('circle', { cx: 0, cy: -16, r: 14, fill: '#fff', stroke: INK, 'stroke-width': 3 }),
-          s('circle', { cx: 0, cy: -16, r: 3, fill: INK, 'data-flat': 1 }),
-          s('path', { d: 'M-4,-30 V-52 M-4,-34 H14 M-4,-52 h-6', stroke: INK, 'stroke-width': 4, fill: 'none', 'stroke-linecap': 'round' }),
-          s('circle', { cx: 2, cy: -62, r: 7, fill: '#f2c9a4', stroke: INK, 'stroke-width': 2 }));
-        svg.append(g);
-        svg.append(s('path', { d: M.arcPath(ox, oy, 70, 0, A), fill: 'none', stroke: INK, 'stroke-width': 2 }));
-        T(svg, ox + 78, A > 12 ? oy - 8 : oy + 24, M.num(A, 1) + '°', { a: 'start', sz: 18 });
-        T(svg, (ox + bx) / 2 + 40, oy + 34, `수평 거리 ${f2(w)} m`, { c: C2 });
-        if (oy - by > 70) T(svg, bx - 12, (oy + by) / 2 + 30, `높이 ${f2(hh)} m`, { c: C1, a: 'end', sz: 18 }); else T(svg, bx + 8, by - 16, `높이 ${f2(hh)} m`, { c: C1, a: 'middle', sz: 18 });
-        T(svg, (ox + bx) / 2 - 20, (oy + by) / 2 - 22, `경사로 ${M.num(L, 1)} m`, { c: C3, a: 'end' });
+        M.clear(dyn); M.clear(lab);
+        const k = Math.min(620 / (12 * cos(A)), 300 / (12 * sin(A)));
+        const VH = Math.max(290, Math.round(12 * sin(A) * k + 150)), ox = 50, oy = VH - 54;
+        if (bgH !== VH) { bgH = VH; svg.setAttribute('viewBox', '0 0 780 ' + VH); M.clear(bg).append(A0.scene('school', { w: 780, h: VH, ground: oy - 11, seed: 4, clouds: 3, trees: 3 }), s('path', { d: `M0,${oy - 11} H780 V${VH} H0 Z`, fill: A0.mat.stone('#cfd9e1') }), s('rect', { x: 0, y: oy, width: 780, height: VH - oy, fill: M.d3.face('#b4c5d3'), opacity: .72 }), s('line', { x1: 0, y1: oy + .5, x2: 780, y2: oy + .5, stroke: '#fff', 'stroke-width': 2, opacity: .7 })); }
+        const w = L * cos(A), hh = L * sin(A), bx = ox + w * k, by = oy - hh * k, DX = 18, DY = -11; /* 깊이: 비스듬히 뒤로 */
+        /* 현관 건물 */
+        const wt = Math.min(by - 112, oy - 150), wx0 = bx + 96;
+        dyn.append(M.d3.shadow(wx0 + 60, oy + 5, 74, 9, .3),
+          s('rect', { x: wx0, y: wt, width: 104, height: oy - wt, fill: A0.mat.brick('#d98a6c'), filter: 'url(#jm-sh)' }), s('path', { d: `M${wx0 + 104},${wt} l${DX},${DY} V${oy + DY} l${-DX},${-DY} Z`, fill: '#a35f48' }),
+          s('path', { d: `M${wx0 - 12},${wt} l${DX},${DY} h128 l${-DX},${-DY} Z`, fill: '#f4f8fb' }), s('rect', { x: wx0 - 12, y: wt, width: 128, height: 12, rx: 2, fill: M.d3.face('#dfe9f1'), filter: 'url(#jm-sh)' }),
+          s('rect', { x: wx0 + 28, y: by - 82, width: 48, height: 76, rx: 4, fill: M.d3.face('#ffffff') }), s('rect', { x: wx0 + 33, y: by - 77, width: 38, height: 71, rx: 2, fill: A0.mat.glass('#7cc3ea') }), s('path', { d: `M${wx0 + 52},${by - 77} v71`, stroke: '#fff', 'stroke-width': 3 }), s('circle', { cx: wx0 + 57, cy: by - 40, r: 2.6, fill: '#51677b', 'data-d3': 1 }));
+        /* 계단 */
+        const n = Math.max(1, Math.min(4, Math.ceil((oy - by) / 16))), sh = (oy - by) / n;
+        for (let i = n - 1; i >= 0; i--) { const x1 = bx + 96 + i * 22 * (i ? 1 : 0), y0 = by + sh * i; if (i) dyn.append(s('path', { d: `M${bx},${y0} l${DX},${DY} H${x1 + DX} l${-DX},${-DY} Z`, fill: '#f3f8fc' }), s('rect', { x: bx, y: y0, width: x1 - bx, height: oy - y0, fill: M.d3.face('#c2d2df') })); }
+        dyn.append(s('path', { d: `M${bx},${by} l${DX},${DY} h200 l${-DX},${-DY} Z`, fill: '#f8fbfd' }), s('rect', { x: bx, y: by, width: 200, height: Math.max(7, oy - by), fill: M.d3.face('#c9d7e2') }), s('path', { d: `M${bx},${by + .8} h200`, stroke: '#fff', 'stroke-width': 1.8 }));
+        /* 가장 긴 경사로(12 m)의 윤곽: 닮음 */
+        const mx = ox + 12 * cos(A) * k, my = oy - 12 * sin(A) * k; dyn.append(s('path', { d: `M${ox},${oy} L${mx},${oy} L${mx},${my} Z`, fill: '#fff', 'fill-opacity': .16, stroke: '#4d7796', 'stroke-width': 2.2, 'stroke-dasharray': '7 7' }));
+        /* 경사로: 금속 미끄럼 방지판 + 나무 옆면 */
+        dyn.append(M.d3.shadow((ox + bx) / 2 + 12, oy + 5, (bx - ox) / 2 + 12, 7, .3), s('path', { d: `M${ox},${oy} L${bx},${by} l${DX},${DY} L${ox + DX},${oy + DY} Z`, fill: A0.mat.metal('#c3d2df'), stroke: '#8ba1b4', 'stroke-width': 1 }));
+        const nq = Math.max(4, Math.round((bx - ox) / 26)); for (let q = 1; q < nq; q++) { const xq = ox + (bx - ox) * q / nq, yq = oy + (by - oy) * q / nq; dyn.append(s('line', { x1: xq + 2, y1: yq - 1, x2: xq + DX - 2, y2: yq + DY + 1, stroke: '#7d94a8', 'stroke-width': 1.6, opacity: .7 })); }
+        dyn.append(s('path', { d: `M${ox},${oy} L${bx},${oy} L${bx},${by} Z`, fill: '#eaf3fa' }), s('path', { d: `M${ox},${oy} L${bx},${oy} L${bx},${by} Z`, fill: A0.mat.wood('#dcb788'), opacity: .55 }),
+          s('line', { x1: ox, y1: oy, x2: bx, y2: oy, stroke: C2, 'stroke-width': 6, 'stroke-linecap': 'round' }), s('line', { x1: bx, y1: oy, x2: bx, y2: by, stroke: C1, 'stroke-width': 6, 'stroke-linecap': 'round' }), s('line', { x1: ox, y1: oy, x2: bx, y2: by, stroke: C3, 'stroke-width': 8, 'stroke-linecap': 'round' }), s('line', { x1: ox + 3, y1: oy - 2.5, x2: bx - 2, y2: by - 2, stroke: '#fff', 'stroke-width': 1.8, opacity: .5, 'stroke-linecap': 'round' }));
+        const q = Math.min(14, (oy - by) * .6); dyn.append(s('path', { d: `M${bx - q},${oy} v${-q} h${q}`, fill: 'none', stroke: INK, 'stroke-width': 2 }), s('path', { d: M.arcPath(ox, oy, 74, 0, A), fill: 'none', stroke: INK, 'stroke-width': 2.6 }));
+        const t = Math.min(.62, 1 - 46 / Math.max(80, bx - ox)); who.setAttribute('transform', `translate(${ox + (bx - ox) * t + 8},${oy + (by - oy) * t - 5}) rotate(${-A})`);
+        L2(ox + 82, A > 12 ? oy - 8 : oy + 26, M.num(A, 1) + '°', { a: 'start', sz: 19 });
+        const low = oy - by <= 70, short = bx - ox < 290; if (short && low) L2(bx + 150, oy + 26, `수평 거리 ${f2(w)} m`, { c: C2, a: 'start' }); else L2(Math.max(ox + 210, (ox + bx) / 2 + 40), oy + 40, `수평 거리 ${f2(w)} m`, { c: C2 });
+        if (oy - by > 70) L2(bx + 12, (oy + by) / 2 + 24, `높이 ${f2(hh)} m`, { c: C1, a: 'start', sz: 19 }); else L2(bx > 620 ? bx + 4 : bx + 14, oy + 26, `높이 ${f2(hh)} m`, { c: C1, a: bx > 620 ? 'end' : 'start', sz: 19 });
+        const lx = ox + (bx - ox) * (t - .3), ly = oy + (by - oy) * (t - .3); if (bx - ox < 330) L2(ox + (bx - ox) * t + 10, oy + (by - oy) * t - 108, `경사로 ${M.num(L, 1)} m`, { c: C3 }); else L2(Math.max(ox + 96, lx), ly - 26, `경사로 ${M.num(L, 1)} m`, { c: C3, a: A > 14 ? 'end' : 'middle' });
         const tv = hh / w, ok = tv <= 1 / 12 + 1e-9;
         M.clear(read).append(
           h('div', { class: 'rr' }, h('span', { html: `<span style="color:${C1}">높이</span> ÷ <span style="color:${C3}">경사로</span>` }), h('b', null, f4(hh / L))),
@@ -137,6 +115,10 @@
     },
   });
 
+  const ART = M.art;
+  /* 흰 테두리를 두른 글자 */
+  const lb = (x, y, t, o = {}) => s('text', { x, y, 'text-anchor': o.a || 'middle', 'font-size': o.sz || 18, 'font-weight': 800, fill: o.c || INK, text: t, stroke: '#fff', 'stroke-width': o.sw || 5, 'stroke-linejoin': 'round', 'paint-order': 'stroke', 'pointer-events': 'none' });
+
   /* 2. 타일과 표지판에서 찾는 30°, 45°, 60° */
   M.reg('u5a2', {
     unit: U, sec: 1, page: 156, kind: 'game', title: '타일과 표지판으로 30°, 45°, 60° 표 채우기',
@@ -149,8 +131,8 @@
       const cutBtn = M.btn('', () => { cut = !cut; drawFig(); }, 'primary');
       /* 두께 있는 판: 아래쪽 옆면(짙은 색)을 먼저 깔고 윗면을 올린다 */
       const slab = (d, top, edge, stroke, sw, extra = {}) => {
-        const g = s('g');
-        g.append(s('path', { d, fill: edge, transform: 'translate(5,8)', opacity: 1 }),
+        const g = s('g', { filter: 'url(#jm-sh-lg)' });
+        g.append(s('path', { d, fill: M.mixColor(edge, '#0b1a30', .25), transform: 'translate(5,8)', opacity: 1 }),
           s('path', { d, fill: edge, transform: 'translate(2.5,4)', opacity: 1 }),
           s('path', Object.assign({ d, fill: top, stroke, 'stroke-width': sw, 'stroke-linejoin': 'round' }, extra)));
         return g;
@@ -160,19 +142,21 @@
         cutBtn.textContent = cut ? '↺ 다시 붙이기' : (fig === 45 ? '✂ 대각선으로 자르기' : '✂ 반으로 접어 자르기');
         if (fig === 45) {
           const o = [120, 360], k = 250;
-          T(svg, 260, 34, cut ? '잘라 낸 조각 (직각이등변삼각형)' : '한 변이 1인 정사각형 타일', { c: SUB, sz: 18 });
-          svg.append(M.d3.shadow(o[0] + k / 2 + 8, o[1] + 14, k / 2 + 10, 8, .2));
+          /* 인테리어 가게의 작업대 */
+          svg.append(s('rect', { x: 0, y: 0, width: 520, height: 420, fill: ART.mat.wood('#ecd9bd') }), s('rect', { x: 0, y: 0, width: 520, height: 420, fill: 'url(#ja-vig)' }), s('rect', { x: 40, y: 54, width: 440, height: 352, rx: 14, fill: M.d3.face('#dff0ea'), filter: 'url(#jm-sh)' }));
+          { let gd = ''; for (let q = 1; q < 11; q++) gd += `M${40 + q * 40},60 V400 `; for (let q = 1; q < 9; q++) gd += `M46,${54 + q * 39} H474 `; svg.append(s('path', { d: gd, stroke: '#a9d3c4', 'stroke-width': 1, opacity: .7 })); }
+          svg.append(lb(260, 34, cut ? '잘라 낸 조각 (직각이등변삼각형)' : '한 변이 1인 정사각형 타일', { c: '#43586b', sz: 20 }));
           const other = slab(`M${o[0]},${o[1]} V${o[1] - k} H${o[0] + k} Z`, M.d3.face('#d6edfc'), '#8cb6d2', '#94bdd8', 3);
           other.style.transition = 'transform .6s, opacity .6s';
           svg.append(other);
           svg.append(slab(`M${o[0]},${o[1]} H${o[0] + k} V${o[1] - k} Z`, cut ? M.d3.face('#dfe8f8') : M.d3.face('#d6edfc'), cut ? '#8ea6d6' : '#8cb6d2', cut ? C2 : '#94bdd8', cut ? 4 : 3));
-          if (!cut) svg.append(s('path', { d: `M${o[0] + 10},${o[1] - k + 10} h${k - 20}`, stroke: '#f8fbfd', 'stroke-width': 3, 'stroke-linecap': 'round', opacity: .8 }));
+          if (!cut) svg.append(s('path', { d: `M${o[0] + 10},${o[1] - 14} V${o[1] - k + 10} h${k - 20}`, stroke: '#fff', 'stroke-width': 4, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', fill: 'none', opacity: .85 }), s('path', { d: `M${o[0] + 30},${o[1] - k + 26} h70 L${o[0] + 26},${o[1] - k + 100} z`, fill: '#fff', opacity: .28 }));
           if (!cut) svg.append(s('line', { x1: o[0], y1: o[1], x2: o[0] + k, y2: o[1] - k, stroke: C1, 'stroke-width': 3, 'stroke-dasharray': '10 7' }));
           T(svg, o[0] + k / 2, o[1] + 32, '1', { c: C2, sz: 24 }); T(svg, o[0] + k + 22, o[1] - k / 2, '1', { c: C1, sz: 24 });
           if (cut) {
             requestAnimationFrame(() => requestAnimationFrame(() => { other.style.transform = 'translate(-60px,-30px)'; other.style.opacity = '.35'; }));
             T(svg, o[0] + k / 2 - 26, o[1] - k / 2 - 8, '√2', { c: C3, sz: 28, a: 'end' });
-            T(svg, o[0] + k / 2 + 4, o[1] - k / 2 + 64, '대각선 = √(1² + 1²) = √2', { c: C3, sz: 17, a: 'start' });
+            T(svg, o[0] + k - 10, o[1] - 46, '대각선 = √(1² + 1²) = √2', { c: C3, sz: 16, a: 'end' });
             svg.append(s('path', { d: M.arcPath(o[0], o[1], 48, 0, 45), fill: 'none', stroke: INK, 'stroke-width': 2 }));
             T(svg, o[0] + 72, o[1] - 12, '45°', { sz: 18 });
             T(svg, o[0] + k - 26, o[1] - k + 66, '45°', { sz: 18 });
@@ -180,11 +164,12 @@
           }
         } else {
           const b = [100, 370], k = 320, hg = k * Math.sqrt(3) / 2;
-          T(svg, 260, 34, cut ? '반으로 접은 조각 (30°·60°·90°)' : '한 변이 2인 정삼각형 양보 표지판', { c: SUB, sz: 18 });
-          if (!cut) { /* 표지판 기둥 (뒤) */
-            svg.append(M.d3.shadow(b[0] + k / 2 + 6, 414, 26, 5, .3));
+          if (!cut) { /* 길가 풍경과 표지판 기둥 (뒤) */
+            const seoa = ART.PEOPLE.seoa({ h: 128, pose: 'think', look: .7 }); seoa.setAttribute('transform', 'translate(52,408)');
+            svg.append(ART.scene('city', { w: 520, h: 420, ground: 366, seed: 4, clouds: 2 }), s('rect', { x: 0, y: 366, width: 520, height: 7, fill: '#fff', opacity: .6 }), ART.shadow(b[0] + k / 2 + 4, 412, 30), seoa);
             svg.append(s('rect', { x: b[0] + k / 2 - 7, y: b[1] - hg / 2, width: 14, height: 420 - (b[1] - hg / 2), fill: M.d3.cyl('#9aa5ae'), opacity: 1 }));
-          } else svg.append(M.d3.shadow(b[0] + k / 2, b[1] + 14, k / 2 + 10, 8, .2));
+          } else svg.append(s('rect', { x: 0, y: 0, width: 520, height: 420, fill: ART.mat.wood('#ecd9bd') }), s('rect', { x: 0, y: 0, width: 520, height: 420, fill: 'url(#ja-vig)' }), s('rect', { x: 40, y: 50, width: 460, height: 362, rx: 14, fill: M.d3.face('#dff0ea'), filter: 'url(#jm-sh)' }));
+          svg.append(lb(260, 34, cut ? '반으로 접은 조각 (30°, 60°, 90°)' : '한 변이 2인 정삼각형 양보 표지판', { c: '#43586b', sz: 20 }));
           const other = slab(`M${b[0] + k / 2},${b[1]} H${b[0] + k} L${b[0] + k / 2},${b[1] - hg} Z`, M.d3.face('#fff1ec'), '#c98f84', C1, 3);
           other.style.transition = 'transform .6s, opacity .6s';
           svg.append(other);
@@ -195,7 +180,7 @@
             svg.append(s('path', { d: `M${b[0] + 22},${b[1] - 13} H${b[0] + k - 22} L${b[0] + k / 2},${b[1] - hg + 30} Z`, fill: 'none', stroke: '#fff', 'stroke-width': 2, 'stroke-linejoin': 'round', opacity: .9 }));
             svg.append(s('line', { x1: b[0] + k / 2, y1: b[1], x2: b[0] + k / 2, y2: b[1] - hg, stroke: C1, 'stroke-width': 3, 'stroke-dasharray': '10 7' }));
             T(svg, b[0] + k / 2, b[1] - hg / 3, '양보', { c: C1, sz: 30 });
-            T(svg, b[0] + k / 2, b[1] + 32, '2', { c: C2, sz: 24 });
+            svg.append(lb(b[0] + k / 2 + 40, b[1] + 34, '2', { c: C2, sz: 26 }));
           } else {
             requestAnimationFrame(() => requestAnimationFrame(() => { other.style.transform = 'translate(60px,0)'; other.style.opacity = '.3'; }));
             T(svg, b[0] + k / 4, b[1] + 32, '1', { c: C2, sz: 24 });
@@ -235,7 +220,7 @@
       Object.entries(V).forEach(([k, html]) => palette.append(h('button', { class: 'ncard', html, onclick: (e) => {
         if (!sel) { M.cheer('빈칸부터!', 'info'); return; }
         const f = sel.slice(0, 3), d = sel.slice(3);
-        if (ans[f][d] === k) { filled[sel] = true; sel = null; const n = Object.keys(filled).length; M.cheer(n === 9 ? '표 완성!' : '정답!'); msg.textContent = n === 9 ? '표 완성! sin과 cos 줄에서 어떤 규칙이 보이나요?' : '좋아요! 다음 칸을 골라요.'; }
+        if (ans[f][d] === k) { filled[sel] = true; sel = null; const n = Object.keys(filled).length; M.cheer(n === 9 ? '표 완성!' : '정답!'); { const sv = figBox.querySelector('svg'); if (sv && n === 9) { ART.win(sv, 260, 200); ART.burst(sv, 260, 120, { kind: 'confetti', n: 26, spread: 190 }); } } msg.textContent = n === 9 ? '표 완성! sin과 cos 줄에서 어떤 규칙이 보이나요?' : '좋아요! 다음 칸을 골라요.'; }
         else { M.shake(e.currentTarget); M.cheer('조각의 변의 길이를 보세요', 'bad'); }
         drawTable();
       } })));
@@ -259,87 +244,82 @@
       const svg = M.svg(640, 560);
       const layer = s('g');
       const handle = s('circle', { r: 18, class: 'handle', stroke: INK, fill: '#fff' });
-      /* 대관람차 바퀴(일부는 화면 밖) */
-      /* 바닥 */
-      svg.append(s('rect', { x: 0, y: OY + 34, width: 640, height: 30, fill: M.d3.face('#c2ddf0'), opacity: 1 }));
+      /* 놀이공원 풍경: 눈금을 읽기 쉽게 옅게 깐다 */
+      svg.append(ART.scene('field', { w: 640, h: 560, ground: OY + 30, seed: 11, trees: 4, clouds: 3 }), s('rect', { x: 0, y: 0, width: 640, height: OY + 30, fill: '#fff', opacity: .42 }));
       /* 뒤쪽 바퀴 테 (깊이) */
       const BDX = 14, BDY = -9;
       svg.append(s('circle', { cx: OX + BDX, cy: OY + BDY, r: R, fill: 'none', stroke: '#94bdd9', 'stroke-width': 5 }));
       for (let a = 0; a <= 90; a += 15) svg.append(s('line', { x1: OX + R * cos(a), y1: OY - R * sin(a), x2: OX + BDX + R * cos(a), y2: OY + BDY - R * sin(a), stroke: '#b58e5a', 'stroke-width': 3, 'stroke-linecap': 'round' }));
-      svg.append(s('circle', { cx: OX, cy: OY, r: R, fill: 'rgba(175,216,244,.10)', stroke: 'none' }));
+
       /* 바큇살: 그늘 + 하이라이트 두 겹 */
       for (let a = 0; a <= 90; a += 15) {
         svg.append(s('line', { x1: OX, y1: OY, x2: OX + R * cos(a), y2: OY - R * sin(a), stroke: '#9ec0d8', 'stroke-width': 5, 'stroke-linecap': 'round' }));
         svg.append(s('line', { x1: OX - 1, y1: OY - 1.5, x2: OX + R * cos(a) - 1, y2: OY - R * sin(a) - 1.5, stroke: '#dbeefc', 'stroke-width': 1.6 }));
       }
       /* 앞쪽 바퀴 테: 금속 관 (짙은 테 + 밝은 선) */
-      svg.append(s('circle', { cx: OX, cy: OY, r: R, fill: 'none', stroke: '#8f6a3a', 'stroke-width': 9 }));
+      svg.append(s('circle', { cx: OX + 3, cy: OY + 5, r: R, fill: 'none', stroke: '#0f2340', 'stroke-width': 10, opacity: .16, 'data-d3': 1 }), s('circle', { cx: OX, cy: OY, r: R, fill: 'none', stroke: '#8f6a3a', 'stroke-width': 10 }));
       svg.append(s('circle', { cx: OX, cy: OY, r: R - 1.5, fill: 'none', stroke: '#d9b07a', 'stroke-width': 3.5 }));
       svg.append(s('circle', { cx: OX, cy: OY, r: R - 18, fill: 'none', stroke: '#a6cce6', 'stroke-width': 2 }));
       /* 안전 기둥: 원기둥 */
-      svg.append(M.d3.shadow(OX + R + 6, OY + 40, 18, 4, .3));
+      svg.append(ART.shadow(OX + R + 2, OY + 40, 20));
       svg.append(s('rect', { x: OX + R - 6, y: 6, width: 12, height: OY + 34, fill: M.d3.cyl('#c9bcf5'), opacity: 1 }));
-      T(svg, OX + R + 10, 26, '안전 기둥', { c: C4, a: 'start', sz: 15 });
-      [0.2, 0.4, 0.6, 0.8, 1].forEach((t) => { T(svg, OX + t * R, OY + 24, String(t), { c: SUB, sz: 14, w: 600 }); T(svg, OX - 10, OY - t * R + 5, String(t), { c: SUB, sz: 14, w: 600, a: 'end' }); });
+      svg.append(lb(OX + R + 12, 26, '안전 기둥', { c: C4, a: 'start', sz: 17 }));
+      [0.2, 0.4, 0.6, 0.8, 1].forEach((t) => svg.append(lb(OX + t * R - (t === 1 ? 12 : 0), OY + 25, String(t), { c: '#43586b', sz: 16, sw: 4 }), lb(OX - 10, OY - t * R + 5, String(t), { c: '#43586b', sz: 16, a: 'end', sw: 4 })));
       /* 중심 축: 받침대 + 입체 원판 */
       svg.append(s('path', { d: `M${OX},${OY} L${OX - 34},${OY + 34} H${OX + 34} Z`, fill: M.d3.face('#a8875a'), opacity: 1 }));
       svg.append(s('circle', { cx: OX + 3, cy: OY - 2, r: 20, fill: '#6b4f2a', 'data-flat': 1 }));
       svg.append(s('circle', { cx: OX, cy: OY, r: 18, fill: M.d3.ball('#b8915a'), stroke: '#6b4f2a', 'stroke-width': 2, 'data-flat': 1 }));
       svg.append(s('circle', { cx: OX, cy: OY, r: 6, fill: M.d3.ball('#6b4f2a'), 'data-flat': 1 }));
-      svg.append(layer, handle);
+      /* 지우가 탄 곤돌라: 한 번만 그리고 옮기기만 한다 */
+      const gonG = s('g'), gon = s('g'), jiu = ART.PEOPLE.jiu({ h: 62, shadow: false, pose: 'hold' }), cid = 'u5g' + Math.random().toString(36).slice(2, 7), sit = s('g', { transform: 'translate(0,82)' }); sit.append(jiu); let top = false;
+      gon.append(s('path', { d: 'M-24,30 L0,0 L24,30', stroke: '#6b8092', 'stroke-width': 4, fill: 'none', 'stroke-linejoin': 'round' }), s('path', { d: 'M-30,34 q30,-22 60,0 l6,-5 q-30,-22 -58,-3 z', fill: '#b9462f' }), s('path', { d: 'M-31,35 q31,-24 62,0 z', fill: M.d3.face('#ff8a72') }), s('rect', { x: -27, y: 34, width: 54, height: 46, rx: 6, fill: M.d3.face('#d9effb') }),
+        s('clipPath', { id: cid }, s('rect', { x: -26, y: 15, width: 52, height: 64 })), s('g', { 'clip-path': `url(#${cid})` }, sit), s('path', { d: 'M27,58 l7,-5 v24 q0,6 -7,10 z', fill: '#a93d28' }), s('path', { d: 'M-30,58 h60 v18 q0,12 -12,12 h-36 q-12,0 -12,-12 z', fill: M.d3.face('#ef6a50') }), s('path', { d: 'M-26,62 h48', stroke: '#fff', 'stroke-width': 2.4, opacity: .6, 'stroke-linecap': 'round' }), s('path', { d: 'M-27,34 v26 M27,34 v26', stroke: '#c9462f', 'stroke-width': 3.4 }));
+      gonG.append(gon); svg.append(layer, gonG, handle);
+      /* 단추를 누르면 바퀴가 천천히 돌아간다 */
+      let stopG = null; const turn = (d) => { if (stopG) stopG(); const o = th; sl.set(d); stopG = ART.tween(Math.min(1100, 260 + Math.abs(d - o) * 12), (t) => { th = t >= 1 ? d : Math.round(o + (d - o) * t); draw(t < 1); }, 'inout', () => { stopG = null; }); };
       /* 오른쪽: 높이 기록 그래프 */
       const mini = M.svg(320, 190, 'u5-mini');
       const seen = new Map();
       const read = h('div', { class: 'u5-read' });
-      const sl = M.slider({ label: '회전한 각 x', min: 0, max: 90, value: th, fmt: (v) => v + '°', onInput: (v) => { th = v; draw(); } });
+      const sl = M.slider({ label: '회전한 각 x', min: 0, max: 90, value: th, fmt: (v) => v + '°', onInput: (v) => { if (stopG) { stopG(); stopG = null; } th = v; draw(); } });
       function drawMini() {
         M.clear(mini);
         const X = (d) => 30 + d / 90 * 270, Y = (v) => 165 - v * 140;
         mini.append(s('line', { x1: 30, y1: 165, x2: 305, y2: 165, stroke: '#6c859a', 'stroke-width': 1.5 }), s('line', { x1: 30, y1: 15, x2: 30, y2: 165, stroke: '#6c859a', 'stroke-width': 1.5 }));
-        [0, 30, 60, 90].forEach((d) => mini.append(s('text', { x: X(d), y: 182, 'text-anchor': 'middle', 'font-size': 12, fill: SUB, text: d + '°' })));
-        mini.append(s('text', { x: 24, y: Y(1) + 4, 'text-anchor': 'end', 'font-size': 12, fill: SUB, text: '1' }));
-        mini.append(s('text', { x: 300, y: 14, 'text-anchor': 'end', 'font-size': 13, 'font-weight': 700, fill: SUB, text: '돌려 본 각마다 찍히는 점' }));
+        [0, 30, 60, 90].forEach((d) => mini.append(s('text', { x: X(d), y: 184, 'text-anchor': 'middle', 'font-size': 15, 'font-weight': 700, fill: SUB, text: d + '°' })));
+        mini.append(s('text', { x: 24, y: Y(1) + 4, 'text-anchor': 'end', 'font-size': 15, 'font-weight': 700, fill: SUB, text: '1' }));
         seen.forEach((_, d) => { mini.append(s('circle', { cx: X(d), cy: Y(sin(d)), r: 3.5, fill: C1 }), s('circle', { cx: X(d), cy: Y(cos(d)), r: 3.5, fill: C2 })); });
         mini.append(s('line', { x1: X(th), y1: 15, x2: X(th), y2: 165, stroke: '#d9b166', 'stroke-width': 2, 'stroke-dasharray': '4 4' }));
-        mini.append(s('text', { x: 40, y: 34, 'font-size': 13, 'font-weight': 800, fill: C1, text: '● 높이(sin)' }), s('text', { x: 130, y: 34, 'font-size': 13, 'font-weight': 800, fill: C2, text: '● 옆 거리(cos)' }));
+        mini.append(s('text', { x: 46, y: 14, 'font-size': 15, 'font-weight': 800, fill: C1, text: '● 높이(sin)' }), s('text', { x: 150, y: 14, 'font-size': 15, 'font-weight': 800, fill: C2, text: '● 옆 거리(cos)' }));
       }
-      function draw() {
-        seen.set(th, true);
+      function draw(moving) {
+        if (moving !== true) seen.set(th, true);
         M.clear(layer);
         const px = OX + R * cos(th), py = OY - R * sin(th);
         if (th < 90) {
           const ty = OY - R * tan(th);
           layer.append(s('line', { x1: OX, y1: OY, x2: OX + R, y2: Math.max(ty, -400), stroke: '#f0b400', 'stroke-width': 2.5, 'stroke-dasharray': '7 5' }));
           layer.append(s('line', { x1: OX + R, y1: OY, x2: OX + R, y2: Math.max(ty, 0), stroke: C4, 'stroke-width': 8 }));
-          if (ty > 24) { T(layer, OX + R + 14, ty + 6, 'T', { c: C4, a: 'start' }); T(layer, OX + R + 14, Math.max(ty + 34, (OY + ty) / 2), `tan = ${f4(tan(th))}`, { c: C4, a: 'start', sz: 17 }); }
-          else T(layer, OX + R + 14, 60, `tan = ${f4(tan(th))} ↑`, { c: C4, a: 'start', sz: 17 });
+          if (ty > 24) { layer.append(lb(OX + R + 14, Math.max(52, ty + 6), 'T', { c: C4, a: 'start', sz: 20 }), lb(OX + R + 14, Math.max(ty + 34, (OY + ty) / 2, 80), `tan = ${f4(tan(th))}`, { c: C4, a: 'start', sz: 19 })); }
+          else layer.append(lb(OX + R + 14, 60, `tan = ${f4(tan(th))} ↑`, { c: C4, a: 'start', sz: 19 }));
         }
-        T(layer, OX + R + 12, OY + 26, 'A', { a: 'start' });
+        layer.append(lb(OX + R + 12, OY + 26, 'A', { a: 'start', sz: 20 }));
         layer.append(s('line', { x1: OX, y1: OY, x2: px, y2: py, stroke: C3, 'stroke-width': 5 }));
         layer.append(s('line', { x1: OX, y1: OY, x2: px, y2: OY, stroke: C2, 'stroke-width': 8 }));
         layer.append(s('line', { x1: px, y1: OY, x2: px, y2: py, stroke: C1, 'stroke-width': 8 }));
         if (th > 0 && th < 90) layer.append(s('path', { d: `M${px - 14},${OY} V${OY - 14} H${px}`, fill: 'none', stroke: INK, 'stroke-width': 2 }));
         layer.append(s('path', { d: M.arcPath(OX, OY, 50, 0, th), fill: 'none', stroke: INK, 'stroke-width': 2 }));
-        T(layer, OX + 60, OY - 12, th + '°', { a: 'start', sz: 18 });
-        T(layer, OX - 18, OY + 24, 'O'); T(layer, px, OY + 46, 'H');
-        T(layer, (OX + px) / 2 - 14, (OY + py) / 2 - 10, '1', { c: C3, a: 'end', sz: 24 });
+        layer.append(lb(OX + 60, OY - 12, th + '°', { a: 'start', sz: 20 }), lb(OX - 20, OY + 26, 'O', { sz: 20 }), lb(px, OY + 48, 'H', { sz: 20 }), lb((OX + px) / 2 - 14, (OY + py) / 2 - 10, '1', { c: C3, a: 'end', sz: 26 }));
         /* 곤돌라 */
-        const gon = s('g');
-        gon.append(
-          s('path', { d: `M${px},${py} v14`, stroke: INK, 'stroke-width': 3 }),
-          s('path', { d: `M${px + 22},${py + 18} l7,-5 v30 l-7,5 Z`, fill: '#b9604c', opacity: 1 }),
-          s('path', { d: `M${px - 22},${py + 18} l7,-5 h44 l-7,5 Z`, fill: '#f3b3a2', opacity: 1 }),
-          s('rect', { x: px - 22, y: py + 14, width: 44, height: 34, rx: 9, fill: M.d3.face('#ec9a85'), stroke: INK, 'stroke-width': 2.5 }),
-          s('rect', { x: px - 14, y: py + 20, width: 28, height: 12, rx: 3, fill: M.d3.face('#e9f3fb'), stroke: '#a85a48', 'stroke-width': 1, opacity: 1 }),
-          s('rect', { x: px - 20, y: py + 16, width: 40, height: 8, rx: 4, fill: 'url(#jm-gloss)', opacity: 1 }));
+        gonG.setAttribute('transform', `translate(${px.toFixed(1)},${py.toFixed(1)})`);
+        jiu.face(th >= 80 ? 'happy' : th < 10 ? 'smile' : 'wow'); if (th === 90 && !top) ART.burst(svg, px + 30, py + 20, { kind: 'star', n: 12, spread: 90 }); top = th === 90;
         const sw = Math.max(-16, Math.min(16, -(th - lastTh) * 1.2)); lastTh = th;
-        gon.style.transformOrigin = px + 'px ' + py + 'px';
-        if (Math.abs(sw) > .5 && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
-          gon.style.transform = 'rotate(' + sw + 'deg)';
+        gon.style.transformOrigin = '0px 0px';
+        if (Math.abs(sw) > .5 && !ART.quiet()) {
+          gon.style.transition = 'none'; gon.style.transform = 'rotate(' + sw + 'deg)';
           requestAnimationFrame(() => requestAnimationFrame(() => { gon.style.transition = 'transform .9s cubic-bezier(.3,1.7,.5,1)'; gon.style.transform = 'rotate(0deg)'; }));
         }
-        layer.append(gon);
-        T(layer, px + 28, py - 8, 'P', { a: 'start' });
+        layer.append(lb(px + 24, py - 12, 'P', { a: 'start', sz: 20 }));
         handle.setAttribute('cx', px); handle.setAttribute('cy', py);
         M.clear(read).append(
           h('div', { class: 'rr' }, h('span', { html: `곤돌라 높이 PH = <span style="color:${C1}">sin ${th}°</span>` }), h('b', null, f4(sin(th)))),
@@ -349,13 +329,14 @@
       }
       M.drag(svg, handle, (pt) => {
         const ang = Math.round(M.deg(Math.atan2(OY - pt.y, pt.x - OX)));
-        th = Math.max(0, Math.min(90, ang)); sl.set(th); draw();
+        if (stopG) { stopG(); stopG = null; } th = Math.max(0, Math.min(90, ang)); sl.set(th); draw();
       });
       el.append(h('div', { class: 'row' }, h('div', { class: 'svgbox', style: { flex: '1 1 420px', maxWidth: '660px' } }, svg),
         h('div', { class: 'col' }, h('div', { class: 'muted' }, '곤돌라를 끌어 돌리거나 슬라이더를 움직여요'), sl.el,
-          h('div', { class: 'ctrls' }, ...[0, 30, 45, 60, 90].map((d) => M.btn(d + '°', () => { th = d; sl.set(d); draw(); }, 'sm')), M.btn('점 지우기', () => { seen.clear(); draw(); }, 'sm ghost')),
-          read, mini, M.info('곤돌라를 천천히 끝까지 돌려 보세요. 높이는 0 → 1, 옆 거리는 1 → 0으로 바뀌어요.'))));
+          h('div', { class: 'ctrls' }, ...[0, 30, 45, 60, 90].map((d) => M.btn(d + '°', () => turn(d), 'sm')), M.btn('점 지우기', () => { seen.clear(); draw(); }, 'sm ghost')),
+          read, mini, M.info('곤돌라를 천천히 끝까지 돌려 보세요. 높이는 0 → 1, 옆 거리는 1 → 0으로 바뀌어요. 그래프에는 돌려 본 각마다 점이 찍혀요.'))));
       draw();
+      return () => { if (stopG) stopG(); };
     },
   });
 
@@ -367,40 +348,38 @@
     mount(el) {
       let m, th = 20, aimed = false, shown = false;
       const W = 920, H = 430, GY = 395, S = 17, OXp = 90;
-      const svg = M.svg(W, H);
+      const svg = M.svg(W, H), bg = s('g'), dyn = s('g'), hero = ART.PEOPLE.haneul({ h: 38, pose: 'up', look: .8 }), hG = s('g', { transform: `translate(${OXp - 6},${GY + 2})` }), zoom = s('g'), zid = 'u5z' + Math.random().toString(36).slice(2, 7); hG.append(hero); svg.append(bg, dyn, hG, zoom); let won = false;
+      /* 돋보기 창: 휴대폰 각도기로 꼭대기를 올려다보는 하늘이 */
+      const zi = ART.PEOPLE.haneul({ h: 168, pose: 'hold', look: .75, shadow: false }), zp = s('g', { transform: 'translate(66,178)' }), dev = s('g'), devT = s('text', { x: 0, y: 6, 'text-anchor': 'middle', 'font-size': 17, 'font-weight': 800, fill: '#fff' }); zp.append(zi);
+      dev.append(s('path', { d: 'M22,0 H86', stroke: '#e07a2e', 'stroke-width': 3, 'stroke-dasharray': '7 5' }), s('rect', { x: -25, y: -15, width: 50, height: 30, rx: 6, fill: '#22304a', filter: 'url(#jm-sh)' }), s('rect', { x: -21, y: -11, width: 42, height: 22, rx: 3, fill: '#1f7fd0' }));
+      zoom.append(s('clipPath', { id: zid }, s('circle', { cx: 82, cy: 84, r: 68, 'data-d3': 1 })), s('circle', { cx: 82, cy: 84, r: 72, fill: '#fff', filter: 'url(#jm-sh-lg)', 'data-d3': 1 }), s('g', { 'clip-path': `url(#${zid})` }, s('rect', { x: 10, y: 10, width: 150, height: 150, fill: M.d3.face('#c9eafc') }), zp, dev, devT));
       const info = h('div', { class: 'col', style: { gap: '8px' } });
       const sl = M.slider({ label: '올려본각', min: 1, max: 75, value: th, fmt: (v) => v + '°', onInput: (v) => { th = v; draw(); } });
       const NAMES = { tree: '은행나무', bld: '학교 건물', flag: '태극기 게양대' };
       function gen() {
         m = { d: M.rand(12, 26), H: M.rand(90, 190) / 10, eye: 1.6, kind: M.pick(['tree', 'bld', 'flag']) };
-        th = 20; sl.set(20); aimed = false; shown = false; draw();
+        th = 20; sl.set(20); aimed = false; shown = false; won = false; drawBg(); draw();
       }
-      function draw() {
-        M.clear(svg);
-        svg.append(s('rect', { x: 0, y: 0, width: W, height: GY, fill: M.d3.face('#dcebfa'), opacity: 1 }));
-        /* 땅: 원근감 있는 잔디 띠 */
-        svg.append(s('rect', { x: 0, y: GY, width: W, height: H - GY, fill: M.d3.face('#c3dcb0'), opacity: 1 }));
-        svg.append(s('path', { d: `M0,${GY} L0,${GY - 10} H${W} V${GY} Z`, fill: '#d9ebc9', opacity: 1 }));
-        svg.append(s('line', { x1: 0, y1: GY - 10, x2: W, y2: GY - 10, stroke: '#b5cf9e', 'stroke-width': 1 }));
+      function drawBg() {
+        const svg = M.clear(bg);
+        svg.append(ART.scene(m.kind === 'tree' ? 'field' : 'school', { w: W, h: H, ground: GY - 12, seed: 7, trees: 3, clouds: 3 }), s('path', { d: `M0,${GY - 5} H${W} V${GY + 7} H0 Z`, fill: ART.mat.stone('#d6dee5') }), s('path', { d: `M0,${GY - 5} H${W}`, stroke: '#fff', 'stroke-width': 1.6 }));
         const tx = OXp + m.d * S, topY = GY - m.H * S, eyeY = GY - m.eye * S;
         if (m.kind === 'tree') {
           const cb = GY - m.H * S * 0.38, ry = (cb - topY) / 2, rx = Math.max(46, Math.min(70, ry * 0.8));
-          svg.append(M.d3.shadow(tx + 24, GY - 2, rx + 14, 7, .3));
+          svg.append(ART.shadow(tx + 10, GY + 1, rx + 6));
           svg.append(s('rect', { x: tx - 9, y: GY - m.H * S * 0.45, width: 18, height: m.H * S * 0.45, fill: M.d3.cyl('#8a5a3b'), opacity: 1 }));
           svg.append(s('path', { d: `M${tx - 9},${GY} q-6,4 -12,4 h42 q-6,0 -12,-4 Z`, fill: '#7a4e32', opacity: 1 }));
           /* 둥근 잎 덩어리: 뒤 → 앞 순서로 겹쳐 그려 부피감 */
-          svg.append(s('ellipse', { cx: tx + rx * .35, cy: topY + ry * 1.15, rx: rx * .7, ry: ry * .62, fill: M.d3.ball('#b8861f'), opacity: 1 }));
-          svg.append(s('ellipse', { cx: tx, cy: topY + ry, rx, ry, fill: M.d3.ball('#e0b23a') }));
-          svg.append(s('ellipse', { cx: tx - rx * .38, cy: topY + ry * 1.25, rx: rx * .55, ry: ry * .5, fill: M.d3.ball('#e8bf4a'), opacity: 1 }));
-          svg.append(s('ellipse', { cx: tx + rx * .2, cy: topY + ry * .55, rx: rx * .45, ry: ry * .4, fill: M.d3.ball('#f0cc5c'), opacity: 1 }));
+          const cr = s('g', { class: 'ja-sway' }); svg.append(cr);
+          [[.42, 1.3, .62, .56, '#b8861f'], [-.42, 1.35, .6, .54, '#cf9d2a'], [0, 1, .92, 1, '#d9a92f'], [-.42, .95, .5, .42, '#ecc452'], [.36, .82, .52, .44, '#e2b440'], [0, .42, .5, .42, '#f3cf5f'], [.1, 1.35, .5, .4, '#e8bf4a']].forEach(([a, b, c, d, col]) => cr.append(s('ellipse', { cx: tx + rx * a, cy: topY + ry * b, rx: rx * c, ry: ry * d, fill: M.d3.ball(col) })));
+          for (let q = 0; q < 16; q++) cr.append(s('path', { d: 'M0,0 l-5,-7 q5,-5 10,0 z', fill: q % 2 ? '#ffe08a' : '#c08a1e', opacity: .7, transform: `translate(${tx + Math.sin(q * 2.4) * rx * .72},${topY + ry * (1 + Math.cos(q * 1.7) * .72)}) rotate(${q * 47})` }));
         } else if (m.kind === 'bld') {
           const BH = m.H * S, DP = 30;
-          svg.append(s('path', { d: `M${tx + 110},${GY} l${DP + 40},0 l-14,10 h-${DP + 26} Z`, fill: '#0d1e35', opacity: .18 }));
-          svg.append(M.d3.box(tx, topY, 110, BH, DP, '#9cb8d1'));
+          svg.append(ART.shadow(tx + 76, GY + 2, 86), M.d3.box(tx, topY, 110, BH, DP, '#f0dcc4'), s('rect', { x: tx, y: topY, width: 110, height: 7, fill: '#d98a6c' }));
           /* 창문: 안쪽으로 들어간 깊이 (위·왼쪽 그늘) */
           for (let y = topY + 14; y < GY - 20; y += 30) for (let x = tx + 14; x < tx + 100; x += 30) {
-            svg.append(s('rect', { x, y, width: 16, height: 16, fill: '#65839c', opacity: 1 }));
-            svg.append(s('rect', { x: x + 2.5, y: y + 3, width: 13.5, height: 13, fill: '#e9f1f8', opacity: 1 }));
+            svg.append(s('rect', { x: x - 1, y: y - 1, width: 20, height: 19, rx: 1.5, fill: '#fff' }));
+            svg.append(s('rect', { x: x + 1, y: y + 1, width: 16, height: 15, fill: ART.mat.glass('#7cc3ea') }), s('path', { d: `M${x + 1},${y + 2} h16`, stroke: '#3d6d8c', 'stroke-width': 2, opacity: .45 }));
             svg.append(s('line', { x1: x, y1: y + 16.5, x2: x + 16, y2: y + 16.5, stroke: '#e5f2fb', 'stroke-width': 1.5 }));
           }
           /* 옆면 창문 (기울어진 면) */
@@ -408,22 +387,21 @@
         } else {
           svg.append(M.d3.shadow(tx + 10, GY + 2, 16, 4, .3), s('rect', { x: tx - 3.5, y: topY, width: 7, height: m.H * S, fill: M.d3.cyl('#a9b4be') }), M.d3.box(tx - 13, GY - 10, 26, 10, 8, '#8e9dab'), M.taegukgi(tx + 4, topY + 6, 69, { sw: .8 }), s('circle', { cx: tx, cy: topY - 4, r: 6, fill: M.d3.ball('#d9a62e') }));
         }
-        svg.append(s('circle', { cx: tx, cy: topY, r: 6, fill: INK }));
-        svg.append(M.d3.shadow(OXp + 8, GY + 1, 18, 4, .28));
-        svg.append(s('circle', { cx: OXp, cy: eyeY - 2, r: 10, fill: '#f6d2b5', stroke: INK, 'stroke-width': 2 }));
-        svg.append(s('path', { d: `M${OXp},${eyeY + 8} V${GY - 12} M${OXp},${GY - 12} L${OXp - 8},${GY} M${OXp},${GY - 12} L${OXp + 8},${GY} M${OXp},${eyeY + 16} L${OXp + 12},${eyeY + 6}`, stroke: INK, 'stroke-width': 4, 'stroke-linecap': 'round', fill: 'none' }));
+        bg.append(s('circle', { cx: tx, cy: topY, r: 6, fill: INK }), lb((OXp + tx) / 2, GY + 28, `걸어서 잰 거리 ${m.d} m`, { sz: 20 }), s('path', { d: `M${OXp},${GY + 2} v12 M${tx},${GY + 2} v12 M${OXp},${GY + 8} H${tx}`, stroke: INK, 'stroke-width': 2.4 }), lb(4, GY - 46, '눈높이 1.6 m', { sz: 16, c: '#43586b', a: 'start' }), lb(m.kind === 'bld' ? tx + 60 : tx, Math.max(20, topY - 18), NAMES[m.kind], { sz: 18, c: '#43586b' }));
+      }
+      function draw() {
+        const svg = M.clear(dyn), tx = OXp + m.d * S, topY = GY - m.H * S, eyeY = GY - m.eye * S;
         const reach = eyeY - m.d * S * tan(th);
         const hitH = m.d * tan(th) + m.eye;
         aimed = Math.abs(hitH - m.H) < 0.35;
         svg.append(s('line', { x1: OXp, y1: eyeY, x2: tx, y2: reach, stroke: aimed ? C3 : '#e07a2e', 'stroke-width': 3, 'stroke-dasharray': aimed ? '0' : '8 6' }));
         svg.append(s('line', { x1: OXp, y1: eyeY, x2: tx, y2: eyeY, stroke: C2, 'stroke-width': 2, 'stroke-dasharray': '5 5' }));
         svg.append(s('path', { d: M.arcPath(OXp, eyeY, 60, 0, th), fill: 'none', stroke: INK, 'stroke-width': 2 }));
-        T(svg, OXp + 68, eyeY - 8, th + '°', { a: 'start', sz: 18 });
-        T(svg, (OXp + tx) / 2, GY + 26, `걸어서 잰 거리 ${m.d} m`, { sz: 18 });
-        svg.append(s('line', { x1: OXp, y1: GY + 8, x2: tx, y2: GY + 8, stroke: INK, 'stroke-width': 1.5 }));
-        T(svg, OXp - 18, (eyeY + GY) / 2 + 6, '눈높이 1.6 m', { a: 'end', sz: 14, c: SUB, w: 600 });
-        T(svg, tx, Math.max(24, topY - 14), NAMES[m.kind], { sz: 16, c: SUB });
-        if (shown) T(svg, tx + (m.kind === 'bld' ? 152 : 76), topY + 26, `실제 ${M.num(m.H, 1)} m`, { a: 'start', c: C1 });
+        svg.append(lb(OXp + 68, eyeY - 8, th + '°', { a: 'start', sz: 20 }));
+        if (shown) svg.append(lb(tx + (m.kind === 'bld' ? 152 : 82), topY + 30, `실제 ${M.num(m.H, 1)} m`, { a: 'start', c: C1, sz: 21 }));
+        dev.setAttribute('transform', `translate(94,112) rotate(${-th})`); devT.setAttribute('transform', `translate(94,112)`); devT.textContent = th + '°';
+        hero.face(aimed ? 'happy' : 'think'); zi.face(aimed ? 'happy' : 'think');
+        if (aimed && !won) { won = true; M.cheer('조준 성공!'); ART.win(dyn.parentNode, tx, topY); }
         const t4 = +tan(th).toFixed(4);
         const est = m.d * t4 + m.eye;
         M.clear(info).append(
@@ -452,40 +430,25 @@
       const svg = M.svg(W, H);
       const read = h('div', { class: 'u5-read' });
       const status = h('div');
-      const foot = s('circle', { r: 16, class: 'handle', stroke: INK, fill: '#fff' });
+      const foot = s('circle', { r: 16, class: 'handle', stroke: INK, fill: '#fff' }), bg = s('g'), dyn = s('g'), who = ART.PEOPLE.minjun({ h: 96, pose: 'point', look: .7 }), friend = ART.PEOPLE.seoa({ h: 86, shadow: false }); svg.append(bg, dyn, foot); let won = false;
+      { /* 배경, 벽돌 벽, 창문은 한 번만 그린다 */
+        const wy = GY - WIN * S, wid = 'u5w' + Math.random().toString(36).slice(2, 7), w1 = s('g', { transform: 'translate(120,470)' }), w2 = s('g', { transform: `translate(${WX + 59},${wy + 30})` }); w1.append(who); w2.append(friend);
+        bg.append(ART.scene('school', { w: W, h: H, ground: GY - 14, seed: 8, trees: 3, clouds: 3 }), s('rect', { x: 0, y: GY - 6, width: W, height: H - GY + 6, fill: ART.mat.stone('#c9d3db') }), s('path', { d: `M0,${GY - 6} H${W}`, stroke: '#fff', 'stroke-width': 2 }),
+          s('rect', { x: WX - 26, y: 0, width: 26, height: GY, fill: 'url(#u5d-wallsh)' }), s('rect', { x: WX, y: 0, width: W - WX, height: GY, fill: ART.mat.brick('#d98a6c') }), s('rect', { x: WX, y: 0, width: 7, height: GY, fill: '#fff', opacity: .28 }), s('rect', { x: WX, y: GY - 16, width: W - WX, height: 16, fill: M.d3.face('#b8c5cf') }),
+          s('rect', { x: WX + 13, y: wy - 82, width: 94, height: 84, rx: 3, fill: M.d3.face('#ffffff'), filter: 'url(#jm-sh)' }), s('rect', { x: WX + 21, y: wy - 74, width: 78, height: 74, fill: '#4f6f88' }), s('clipPath', { id: wid }, s('rect', { x: WX + 21, y: wy - 74, width: 78, height: 74 })), s('g', { 'clip-path': `url(#${wid})` }, w2), s('path', { d: `M${WX + 21},${wy - 74} h78 v7 h-78 z`, fill: '#0b1a30', opacity: .35 }), s('path', { d: `M${WX + 24},${wy - 70} h30 l-26,44 h-4 z`, fill: '#fff', opacity: .22 }), M.d3.box(WX + 4, wy, 108, 8, 10, '#e9eff4'),
+          s('line', { x1: WX - 40, y1: wy, x2: WX + 120, y2: wy, stroke: C1, 'stroke-width': 2.4, 'stroke-dasharray': '7 5' }), lb(WX - 46, wy + 6, `창문틀 ${WIN} m`, { a: 'end', c: C1, sz: 18 }), w1);
+      }
+      let stopL = null; const lean = (d) => { if (stopL) stopL(); const o = th; slT.set(d); stopL = ART.tween(520, (t) => { th = t >= 1 ? d : o + (d - o) * t; draw(t < 1); }, 'heavy', () => { stopL = null; }); };
       const slT = M.slider({ label: '각 θ', min: 40, max: 88, value: th, fmt: (v) => v + '°', onInput: (v) => { th = v; draw(); } });
       const tried = {};
       const triedBox = h('div');
       M.d3.ensure();
       if (!document.getElementById('u5d-wallsh')) M.d3.ensure().insertAdjacentHTML('beforeend', '<linearGradient id="u5d-wallsh" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#0d1e35" stop-opacity="0"/><stop offset="1" stop-color="#0d1e35" stop-opacity=".16"/></linearGradient>');
-      function draw() {
-        M.clear(svg);
-        svg.append(s('rect', { x: 0, y: 0, width: W, height: GY, fill: M.d3.face('#ebf5fd'), opacity: 1 }));
-        /* 벽: 벽돌 줄눈 + 모서리 두께 */
-        svg.append(s('rect', { x: WX, y: 0, width: W - WX, height: GY, fill: M.d3.face('#b1d1ed', 'h'), opacity: 1 }));
-        for (let y = GY, row = 0; y > 0; y -= 26, row++) {
-          svg.append(s('line', { x1: WX, y1: y - 26, x2: W, y2: y - 26, stroke: '#84acc7', 'stroke-width': 1.2 }));
-          svg.append(s('line', { x1: WX, y1: y - 25, x2: W, y2: y - 25, stroke: '#c1e0f5', 'stroke-width': 1 }));
-          for (let x = WX + (row % 2 ? 26 : 0); x < W; x += 52) svg.append(s('line', { x1: x, y1: y - 26, x2: x, y2: y, stroke: '#84acc7', 'stroke-width': 1 }));
-        }
-        svg.append(s('rect', { x: WX - 8, y: 0, width: 8, height: GY, fill: M.d3.face('#89b1cb', 'h'), opacity: 1 }));
-        svg.append(s('rect', { x: WX - 26, y: 0, width: 18, height: GY, fill: 'url(#u5d-wallsh)', opacity: 1 }));
-        /* 바닥: 윗면 + 앞면 */
-        svg.append(s('rect', { x: 0, y: GY, width: W, height: H - GY, fill: M.d3.face('#a88a5a'), opacity: 1 }));
-        svg.append(s('line', { x1: 0, y1: GY + 1, x2: W, y2: GY + 1, stroke: '#c9ad7d', 'stroke-width': 2 }));
+      function draw(moving) {
+        const svg = M.clear(dyn);
         /* 안전 범위 부채꼴(70~80°) */
         const fx = WX - L * cos(th) * S;
         svg.append(s('path', { d: `M${fx},${GY} L${fx + 90 * cos(70)},${GY - 90 * sin(70)} A90,90 0 0 0 ${fx + 90 * cos(80)},${GY - 90 * sin(80)} Z`, fill: 'rgba(17,137,92,.18)' }));
-        /* 창문 */
-        const wy = GY - WIN * S;
-        svg.append(s('rect', { x: WX + 14, y: wy - 70, width: 90, height: 70, fill: '#3e5263', opacity: 1 }));
-        svg.append(s('path', { d: `M${WX + 14},${wy - 70} h90 l-8,8 h-74 v62 l-8,0 Z`, fill: '#25364c', opacity: 1 }));
-        svg.append(s('rect', { x: WX + 22, y: wy - 62, width: 74, height: 62, fill: M.d3.face('#d7e8f7'), opacity: 1 }));
-        svg.append(s('line', { x1: WX + 59, y1: wy - 62, x2: WX + 59, y2: wy, stroke: '#6b8092', 'stroke-width': 3 }));
-        svg.append(s('path', { d: `M${WX + 26},${wy - 58} l22,0 l-18,30 Z`, fill: '#fff', opacity: .45 }));
-        svg.append(M.d3.box(WX + 6, wy, 104, 7, 10, '#83aac4'));
-        svg.append(s('line', { x1: WX - 40, y1: wy, x2: WX + 110, y2: wy, stroke: C1, 'stroke-width': 2, 'stroke-dasharray': '6 5' }));
-        T(svg, WX - 46, wy + 6, `창문틀 ${WIN} m`, { a: 'end', c: C1, sz: 16 });
         /* 사다리 */
         const tx = WX, ty = GY - L * sin(th) * S;
         const n = Math.round(L * 2), ux = (tx - fx) / n, uy = (ty - GY) / n;
@@ -511,13 +474,13 @@
         svg.append(s('line', { x1: WX - 4, y1: GY, x2: WX - 4, y2: ty, stroke: C1, 'stroke-width': 6, opacity: .85 }));
         svg.append(s('line', { x1: fx, y1: GY + 18, x2: WX, y2: GY + 18, stroke: C2, 'stroke-width': 5 }));
         svg.append(s('path', { d: M.arcPath(fx, GY, 54, 0, th), fill: 'none', stroke: INK, 'stroke-width': 2 }));
-        T(svg, fx - 12, GY - 14, th + '°', { a: 'end', sz: 20 });
-        T(svg, (fx + WX) / 2, GY + 36, f2(L * cos(th)) + ' m', { c: '#fff', sz: 17 });
-        svg.append(s('rect', { x: WX + 6, y: (GY + ty) / 2 - 20, width: 96, height: 30, rx: 8, fill: '#fff', opacity: .9 })); T(svg, WX + 54, (GY + ty) / 2 + 2, f2(L * sin(th)) + ' m', { c: C1, sz: 19 });
-        T(svg, (fx + tx) / 2 - 18, (GY + ty) / 2 - 4, `사다리 ${L} m`, { a: 'end', c: '#8a5a3b', sz: 18 });
+        svg.append(lb(fx - 20, GY - 14, Math.round(th) + '°', { a: 'end', sz: 22 }), lb((fx + WX) / 2, GY + 37, f2(L * cos(th)) + ' m', { c: C2, sz: 19 }), lb((fx + tx) / 2 - 20, (GY + ty) / 2 - 4, `사다리 ${L} m`, { a: 'end', c: '#7a4a28', sz: 20 }),
+          s('rect', { x: WX + 8, y: (GY + ty) / 2 + 12, width: 98, height: 34, rx: 9, fill: '#fff', filter: 'url(#jm-sh)' }), s('text', { x: WX + 57, y: (GY + ty) / 2 + 36, 'text-anchor': 'middle', 'font-size': 20, 'font-weight': 800, fill: C1, text: f2(L * sin(th)) + ' m' }));
         foot.setAttribute('cx', fx); foot.setAttribute('cy', GY);
-        svg.append(foot);
-        const hgt = L * sin(th), reach = hgt >= WIN - 1e-9;
+        if (moving === true) return;
+        const hgt = L * sin(th), reach = hgt >= WIN - 1e-9, good = reach && th >= 70 && th <= 80;
+        who.pose(good ? 'cheer' : 'point').face(good ? 'happy' : th < 70 ? 'think' : 'wow'); friend.pose(good ? 'wave' : 'stand').face(good ? 'happy' : 'smile');
+        if (good && !won) { ART.win(svg.parentNode, WX + 4, ty); ART.burst(svg.parentNode, WX + 40, GY - WIN * S - 60, { kind: 'star', n: 12, spread: 90 }); } won = good;
         const safe = th >= 70 && th <= 80 ? 'ok' : th < 70 ? 'no' : 'mid';
         M.clear(read).append(
           h('div', { class: 'rr' }, h('span', { html: `닿는 높이 = ${L} × <span style="color:${C1}">sin ${th}°</span>` }), h('b', null, f2(hgt) + ' m')),
@@ -546,9 +509,10 @@
         h('div', { class: 'col' },
           h('div', { class: 'muted' }, '사다리 발(흰 동그라미)을 끌거나 슬라이더를 움직여요'),
           M.seg([4, 5, 6, 7].map((v) => ({ label: `사다리 ${v} m`, value: v })), L, (v) => { L = v; draw(); }),
-          slT.el, h('div', { class: 'ctrls' }, M.btn('75°로 세우기', () => { th = 75; slT.set(75); draw(); }, 'primary')),
+          slT.el, h('div', { class: 'ctrls' }, M.btn('75°로 세우기', () => lean(75), 'primary')),
           read, status, triedBox)));
       draw(); drawTried();
+      return () => { if (stopL) stopL(); };
     },
   });
 
@@ -564,19 +528,23 @@
       const out = h('div', { class: 'col', style: { gap: '8px' } });
       const hinge = s('circle', { r: 16, class: 'handle', stroke: INK, fill: '#fff' });
       const marks = new Map();
-      const S = 44, ax = 320, ay = 350;
-      function draw() {
-        M.clear(svg);
-        svg.append(s('rect', { x: 0, y: ay, width: 640, height: 50, fill: M.d3.face('#c9e1f2'), opacity: 1 }));
-        svg.append(s('line', { x1: 0, y1: ay + 1, x2: 640, y2: ay + 1, stroke: '#e3f2fe', 'stroke-width': 2 }));
+      const S = 44, ax = 320, ay = 350, bg = s('g'), dyn = s('g'), who = ART.PEOPLE.doyun({ h: 88, pose: 'hold', look: .5 }), wG = s('g', { transform: 'translate(48,440)' }); let won = false, vC = C, stopC = null;
+      svg.setAttribute('viewBox', '0 0 640 452'); wG.append(who); svg.append(bg, dyn, wG);
+      bg.append(s('rect', { width: 640, height: 452, fill: ART.mat.grass('#bfe3a6') }), s('rect', { width: 640, height: 452, fill: 'url(#ja-vig)' }), s('rect', { x: 0, y: ay + 22, width: 640, height: 80, fill: ART.mat.stone('#d9d3c4') }), s('path', { d: `M0,${ay + 22} H640`, stroke: '#fff', 'stroke-width': 2, opacity: .7 }));
+      [[120, 60, 1], [560, 70, .9], [585, 120, .7], [60, 200, .7]].forEach(([x, y, k]) => bg.append(ART.bush(x, y, k)));
+      /* 울타리를 벌리는 움직임: 숫자는 바로 바뀌고 그림만 따라온다 */
+      const open = (d) => { if (stopC) stopC(); const o = vC; C = d; slC.set(d); stopC = ART.tween(650, (t) => { vC = o + (d - o) * t; draw(t < 1); }, 'heavy', () => { stopC = null; }); };
+      function draw(moving) {
+        const svg = M.clear(dyn), Cn = C; if (moving !== true) { if (stopC) { stopC(); stopC = null; } vC = C; } { const C = vC;
         const B = [ax + b * S, ay], P = [ax + a * S * cos(C), ay - a * S * sin(C)];
         /* 흙 두께: 아래로 밀린 짙은 흙 → 위에 초록 밭 */
         const tri = `M${ax},${ay} L${B[0]},${B[1]} L${P[0]},${P[1]} Z`;
         svg.append(s('path', { d: tri, fill: '#8a6440', transform: 'translate(0,12)', opacity: 1 }));
         svg.append(s('path', { d: tri, fill: '#a57a4e', transform: 'translate(0,6)', opacity: 1 }));
-        svg.append(s('path', { d: tri, fill: M.d3.face('#bfe0c8'), opacity: 1 }));
-        /* 밭고랑 줄무늬 */
-        for (let q = 1; q < 6; q++) { const yq = ay - (ay - P[1]) * q / 6; const t = q / 6; const xl = ax + (P[0] - ax) * t, xr = B[0] + (P[0] - B[0]) * t; svg.append(s('line', { x1: xl, y1: yq, x2: xr, y2: yq, stroke: '#9ccaa9', 'stroke-width': 2, 'stroke-dasharray': '2 6', 'stroke-linecap': 'round' })); }
+        svg.append(s('path', { d: tri, fill: ART.mat.soil('#a9794d') }), s('path', { d: tri, fill: 'none', stroke: '#6d4a2b', 'stroke-width': 2, opacity: .6 }));
+        /* 새싹: 밭 안에 들어가는 만큼 심는다. 90°가 되면 꽃이 핀다 */
+        { const inT = (x, y) => { const e = (x1, y1, x2, y2) => ((x2 - x1) * (y - y1) - (y2 - y1) * (x - x1)) / Math.hypot(x2 - x1, y2 - y1); return e(ax, ay, B[0], B[1]) < -26 && e(B[0], B[1], P[0], P[1]) < -13 && e(P[0], P[1], ax, ay) < -20; };
+          for (let gy = ay - 30, r2 = 0; gy > ay - 270; gy -= 32, r2++) for (let gx = 60 + (r2 % 2) * 17; gx < 640; gx += 34) if (inT(gx, gy)) svg.append(s('ellipse', { cx: gx + 2, cy: gy + 1, rx: 9, ry: 3.4, fill: '#4b2f18', opacity: .4 }), s('path', { d: `M${gx},${gy} q-1,-7 0,-10 q-9,1 -11,-7 q9,-2 11,6 q2,-9 11,-7 q-1,8 -11,8`, fill: M.d3.face('#58b04c'), stroke: '#3b8436', 'stroke-width': 1 }), C === 90 ? s('circle', { cx: gx, cy: gy - 15, r: 5, fill: M.d3.ball((r2 + Math.round(gx / 34)) % 2 ? '#ff8fa8' : '#ffd24a'), 'data-d3': 1 }) : s('g')); }
         svg.append(s('line', { x1: P[0], y1: P[1], x2: B[0], y2: B[1], stroke: '#a88a5a', 'stroke-width': 3, 'stroke-dasharray': '4 5' }));
         const fence = (x1, y1, x2, y2, col) => {
           const dk = M.mixColor(col, '#000000', .3), lt = M.mixColor(col, '#ffffff', .45);
@@ -599,18 +567,15 @@
         if (C !== 90) {
           svg.append(s('line', { x1: P[0], y1: P[1], x2: P[0], y2: ay, stroke: C1, 'stroke-width': 3, 'stroke-dasharray': '7 5' }));
           svg.append(s('line', { x1: Math.min(ax, P[0]), y1: ay, x2: ax, y2: ay, stroke: '#a1c2d9', 'stroke-width': 2, 'stroke-dasharray': '5 5' }));
-          T(svg, P[0] + (C > 90 ? -10 : 10), (ay + P[1]) / 2, 'h', { c: C1, a: C > 90 ? 'end' : 'start' });
+          svg.append(lb(P[0] + (C > 90 ? -10 : 10), (ay + P[1]) / 2, 'h', { c: C1, sz: 22, a: C > 90 ? 'end' : 'start' }));
         }
         fence(ax, ay, B[0], B[1], C2);
         fence(ax, ay, P[0], P[1], C3);
         svg.append(s('path', { d: M.arcPath(ax, ay, 38, 0, C), fill: 'none', stroke: INK, 'stroke-width': 2 }));
         svg.append(s('circle', { cx: ax, cy: ay, r: 9, fill: INK }));
-        T(svg, ax + 8, ay + 30, '경첩 C', { a: 'start', sz: 17 });
-        T(svg, ax + 46 * cos(C / 2) + 4, ay - 46 * sin(C / 2) - 4, C + '°', { a: 'start', sz: 18 });
-        T(svg, (ax + B[0]) / 2, ay - 26, `b = ${b} m`, { c: C2 });
-        T(svg, (ax + P[0]) / 2 + (C > 90 ? 14 : -14), (ay + P[1]) / 2 - 6, `a = ${a} m`, { c: C3, a: C > 90 ? 'start' : 'end' });
-        hinge.setAttribute('cx', P[0]); hinge.setAttribute('cy', P[1]);
-        svg.append(hinge);
+        svg.append(lb(ax - 6, ay + 40, '경첩 C', { sz: 19 }), lb(ax + 46 * cos(C / 2) + 4, ay - 46 * sin(C / 2) - 4, Cn + '°', { a: 'start', sz: 21 }), lb((ax + B[0]) / 2 + 24, ay + 40, `b = ${b} m`, { c: C2, sz: 21 }), lb((ax + P[0]) / 2 + (C > 90 ? 18 : -20), (ay + P[1]) / 2 - (C > 90 ? 40 : 8), `a = ${a} m`, { c: C3, sz: 21, a: C > 150 ? 'middle' : C > 90 ? 'middle' : 'end' }));
+        hinge.setAttribute('cx', P[0]); hinge.setAttribute('cy', P[1]); if (hinge.parentNode !== svg.parentNode) svg.parentNode.append(hinge); }
+        if (C === 90 && moving !== true && !won) { ART.burst(svg.parentNode, ax + b * 14, ay - a * 16, { kind: 'leaf', n: 14, spread: 120 }); ART.burst(svg.parentNode, 48, 350, { kind: 'star', n: 9, spread: 60 }); } if (moving !== true) { won = C === 90; who.pose(won ? 'cheer' : 'hold').face(won ? 'happy' : 'smile'); }
         const ref = C > 90 ? 180 - C : C, area = 0.5 * a * b * sin(C);
         marks.set(C, area);
         M.clear(out).append(
@@ -622,8 +587,8 @@
         M.clear(graph);
         const X = (d) => 36 + d / 180 * 305, max = 0.5 * 6 * 7, Y = (v) => 190 - v / max * 165;
         graph.append(s('line', { x1: 36, y1: 190, x2: 345, y2: 190, stroke: '#6c859a', 'stroke-width': 1.5 }), s('line', { x1: 36, y1: 18, x2: 36, y2: 190, stroke: '#6c859a', 'stroke-width': 1.5 }));
-        [0, 30, 60, 90, 120, 150, 180].forEach((d) => graph.append(s('text', { x: X(d), y: 208, 'text-anchor': 'middle', 'font-size': 12, fill: SUB, text: d + '°' })));
-        graph.append(s('text', { x: 44, y: 18, 'font-size': 13, 'font-weight': 700, fill: SUB, text: '벌린 각에 따른 넓이' }));
+        [0, 30, 60, 90, 120, 150, 180].forEach((d) => graph.append(s('text', { x: X(d), y: 210, 'text-anchor': 'middle', 'font-size': 15, 'font-weight': 700, fill: SUB, text: d + '°' })));
+        graph.append(s('text', { x: 44, y: 16, 'font-size': 16, 'font-weight': 700, fill: SUB, text: '벌린 각에 따른 넓이' }));
         if (marks.size >= 4) {
           let d = '';
           for (let k = 0; k <= 180; k += 3) d += (k ? 'L' : 'M') + X(k) + ',' + Y(0.5 * a * b * sin(k));
@@ -645,9 +610,10 @@
           slC.el,
           M.slider({ label: '울타리 a', min: 2, max: 6, value: a, fmt: (v) => v + ' m', onInput: (v) => { a = v; marks.clear(); draw(); } }).el,
           M.slider({ label: '울타리 b', min: 3, max: 7, value: b, fmt: (v) => v + ' m', onInput: (v) => { b = v; marks.clear(); draw(); } }).el,
-          h('div', { class: 'ctrls' }, ...[30, 90, 150].map((d) => M.btn(d + '°로 벌리기', () => { C = d; slC.set(d); draw(); }, 'sm'))),
+          h('div', { class: 'ctrls' }, ...[30, 90, 150].map((d) => M.btn(d + '°로 벌리기', () => open(d), 'sm'))),
           out, graph)));
       draw();
+      return () => { if (stopC) stopC(); };
     },
   });
 

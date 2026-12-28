@@ -1,10 +1,13 @@
 /* 2학년 Ⅳ. 연립일차방정식 : 두 조건을 한꺼번에 만족하는 값을 찾는 활동 */
 (function () {
   const { h, s, fr } = M;
-  const U = 'g2u4';
+  const U = 'g2u4', A3 = M.art, soon = (ms, el, fn) => setTimeout(() => { if (el.isConnected) fn(); }, A3.quiet() ? 0 : ms);
+  /* 한 번만 만들어 두고 다시 붙이는 배경 */
+  const roomBg = (w, hh, y, o = {}) => A3.scene('room', { w, h: hh, ground: y, window: false, wall: '#dcedf8', floor: '#d9b387', ...o });
+  const hop = (box, sel, o = {}) => [...box.querySelectorAll(sel)].forEach((e, i) => A3.drop(e, { h: o.h || 30, ms: o.ms || 400, delay: i * (o.gap || 28) }));
   const INK = '#112135', SUB = '#587186', BLUE = '#2f6fd0', ORG = '#d9741f', GRN = '#11895c', RED = '#c2402e';
   const mn = M.minus, won = (v) => mn(v.toLocaleString('en-US')) + '원';
-  const T = (g, x, y, t, o = {}) => { const e = s('text', { x, y, 'text-anchor': o.a || 'middle', 'font-size': o.sz || 20, 'font-weight': o.w || 800, fill: o.c || INK, text: t, 'pointer-events': 'none' }); g.append(e); return e; };
+  const T = (g, x, y, t, o = {}) => { const e = s('text', { x, y, 'text-anchor': o.a || 'middle', 'font-size': o.sz || 20, 'font-weight': o.w || 800, fill: o.c || INK, text: t, 'pointer-events': 'none' }); if (o.halo) { e.setAttribute('stroke', '#fff'); e.setAttribute('stroke-width', 6); e.setAttribute('stroke-linejoin', 'round'); e.setAttribute('paint-order', 'stroke'); } g.append(e); return e; };
   /* 연립방정식 묶음 표기 */
   const sys = (a, b) => '<span class="g4-sys"><span>' + a + '</span><span>' + b + '</span></span>';
   const lin = (a, b, c) => M.poly([[a, 'x'], [b, 'y']]) + ' = ' + mn(c);
@@ -46,11 +49,11 @@
     milk(x, y, k = 1) { const g = s('g', { transform: 'translate(' + x + ',' + y + ') scale(' + k + ')' }); g.append(M.d3.shadow(3, 1, 17, 4, .3), M.d3.box(-12, -34, 22, 34, 7, '#dfeefb'), s('path', { d: 'M-12,-34 L-7,-46 H12 L10,-34 Z', fill: M.d3.face('#3f87d6') }), s('path', { d: 'M10,-34 L12,-46 L17,-38.2 Z', fill: '#2b5f9c' }), s('rect', { x: -7, y: -50, width: 19, height: 5, rx: 1.5, fill: '#6fa9e6' }), s('rect', { x: -12, y: -22, width: 22, height: 11, fill: M.d3.face('#3f87d6') })); return g; },
     note(x, y, k = 1) { const g = s('g', { transform: 'translate(' + x + ',' + y + ') scale(' + k + ')' }); g.append(M.d3.shadow(3, 1, 20, 4, .3), M.d3.box(-15, -42, 28, 42, 6, '#2f8a72'), s('rect', { x: -15, y: -42, width: 5, height: 42, fill: '#1d5e4d' }), s('rect', { x: -6, y: -34, width: 14, height: 9, rx: 1.5, fill: '#f3f9fe' })); return g; },
     pencil(x, y, k = 1) { const g = s('g', { transform: 'translate(' + x + ',' + y + ') scale(' + k + ')' }); g.append(M.d3.shadow(2, 1, 9, 3, .3), s('rect', { x: -5, y: -40, width: 10, height: 34, fill: M.d3.cyl('#f0b429') }), s('path', { d: 'M-5,-40 L0,-54 L5,-40 Z', fill: M.d3.cyl('#edcfa0') }), s('path', { d: 'M-1.9,-48.8 L0,-54 L1.9,-48.8 Z', fill: '#2b2b2b' }), s('rect', { x: -5, y: -7, width: 10, height: 7, rx: 2, fill: M.d3.cyl('#e06a62') })); return g; },
-    bench(x, y, k, n) { const w = n * 18 + 8, g = s('g', { transform: 'translate(' + x + ',' + y + ') scale(' + k + ')' }); g.append(M.d3.shadow(3, 1, w / 2 + 6, 4, .3)); for (let i = 0; i < n; i++) { const cx = -w / 2 + 13 + i * 18; g.append(s('rect', { x: cx - 7, y: -36, width: 14, height: 22, rx: 6, fill: M.d3.cyl(n === 2 ? '#4d8fd8' : '#e08a3c') }), s('circle', { cx, cy: -42, r: 6.6, fill: M.d3.ball('#f2c79b') })); } g.append(s('rect', { x: -w / 2 + 4, y: -8, width: 5, height: 8, fill: '#5b3719' }), s('rect', { x: w / 2 - 9, y: -8, width: 5, height: 8, fill: '#5b3719' }), M.d3.box(-w / 2, -15, w, 8, 6, '#a56b37')); return g; },
+    bench(x, y, k, n) { const w = n * 18 + 8, g = s('g', { transform: 'translate(' + x + ',' + y + ') scale(' + k + ')' }); g.append(M.d3.shadow(3, 1, w / 2 + 6, 4, .3)); for (let i = 0; i < n; i++) { const cx = -w / 2 + 13 + i * 18; g.append(s('rect', { x: cx - 8, y: -42, width: 16, height: 28, rx: 5, fill: M.d3.face(n === 2 ? '#4d8fd8' : '#e08a3c') }), s('path', { d: 'M' + (cx - 5) + ',-39 h10', stroke: '#fff', 'stroke-width': 2, opacity: .55, 'stroke-linecap': 'round' }), s('rect', { x: cx - 7, y: -20, width: 17, height: 7, rx: 3.5, fill: M.d3.face(n === 2 ? '#8dbdf0' : '#f5bd85') })); } g.append(s('rect', { x: -w / 2 + 4, y: -8, width: 5, height: 8, fill: '#5b3719' }), s('rect', { x: w / 2 - 9, y: -8, width: 5, height: 8, fill: '#5b3719' }), M.d3.box(-w / 2, -15, w, 8, 6, '#a56b37')); return g; },
     can(x, y, k = 1) { const g = s('g', { transform: 'translate(' + x + ',' + y + ') scale(' + k + ')' }); g.append(M.d3.shadow(2, 0, 16, 5, .3), s('path', { d: 'M-13,-44 V-3 A13,4.4 0 0 0 13,-3 V-44 Z', fill: M.d3.cyl('#d8452f') }), s('path', { d: 'M-13,-32 A13,4.4 0 0 0 13,-32 V-18 A13,4.4 0 0 1 -13,-18 Z', fill: M.d3.cyl('#ffd98a') }), s('ellipse', { cx: 0, cy: -44, rx: 13, ry: 4.4, fill: '#e9edf0', stroke: '#8b949b', 'stroke-width': 1 }), s('ellipse', { cx: 1, cy: -44, rx: 5, ry: 1.7, fill: '#aab3ba' })); return g; },
     donut(x, y, k = 1) { const g = s('g', { transform: 'translate(' + x + ',' + y + ') scale(' + k + ')' }); g.append(M.d3.shadow(2, 0, 21, 5, .3), s('ellipse', { cx: 0, cy: -13, rx: 20, ry: 13, fill: M.d3.ball('#d99a55') }), s('path', { d: 'M-19,-16 A19,11 0 0 1 19,-16 Q17,-9 12,-11 Q8,-6 3,-9 Q-2,-4 -7,-9 Q-13,-6 -15,-11 Q-18,-10 -19,-16 Z', fill: M.d3.face('#ec86a8') }), s('ellipse', { cx: 0, cy: -17, rx: 6.5, ry: 3.4, fill: '#8a5426' }), s('ellipse', { cx: 0, cy: -16, rx: 5.2, ry: 2.2, fill: '#d2ecfe' })); [[-11, -19, 30], [10, -20, -30], [-4, -23.5, 0], [13, -14.5, 60], [-14, -14.5, -50]].forEach(([a, b, r2], i) => g.append(s('rect', { x: a - 2, y: b - .9, width: 4.4, height: 1.8, rx: .9, fill: ['#fff', '#ffe08a', '#9fe0d2'][i % 3], transform: 'rotate(' + r2 + ' ' + a + ' ' + b + ')' }))); return g; },
   };
-  const placeRow = (g, n, x0, w, y, fn, base = 46) => { const p = Math.min(base, w / Math.max(1, n)); const k = Math.min(1, .62 + p / base * .38); for (let i = 0; i < n; i++) g.append(fn(x0 + p * (i + .5), y, k)); };
+  const placeRow = (g, n, x0, w, y, fn, base = 46) => { const p = Math.min(base, w / Math.max(1, n)); const k = Math.min(1, .62 + p / base * .38); for (let i = 0; i < n; i++) { const o = fn(x0 + p * (i + .5), y, k); o.setAttribute('class', 'it'); g.append(o); } };
 
   /* ================= 1. 두 조건에 모두 맞는 칸 ================= */
   const SNACK = [
@@ -76,13 +79,13 @@
       const seg = M.seg(SNACK.map((c, i) => ({ label: c.tab, value: i })), 0, (v) => { k = v; reset(); });
       const b1 = M.btn('첫째 조건에 맞는 칸 모두 켜기', () => { all1 = !all1; draw(); }, 'sm'), b2 = M.btn('둘째 조건에 맞는 칸 모두 켜기', () => { all2 = !all2; draw(); }, 'sm');
       const reset = () => { cur = null; seen = new Map(); all1 = all2 = false; solved = false; draw(); };
-      const pick = (x, y) => { cur = [x, y]; seen.set(x + ',' + y, 1); const c = SNACK[k], ok = c.c1.f(x, y) === c.c1.t && c.c2.f(x, y) === c.c2.t; if (ok && !solved) { solved = true; M.cheer('두 조건에 모두 맞아요!'); } draw(); };
+      const pick = (x, y) => { cur = [x, y]; seen.set(x + ',' + y, 1); const c = SNACK[k], ok = c.c1.f(x, y) === c.c1.t && c.c2.f(x, y) === c.c2.t; if (ok && !solved) { solved = true; M.cheer('두 조건에 모두 맞아요!'); } draw(); hop(shelf, '.it'); if (ok) A3.win(svg, X0 + (x - .5) * C, Y0 - (y - .5) * C, { r: 90 }); };
       side.append(h('div', { class: 'svgbox' }, shelf), read, find, h('div', { class: 'ctrls', style: { margin: 0 } }, b1, b2, M.btn('다시 하기', reset, 'sm ghost')));
       el.append(seg, h('div', { style: { height: '10px' } }), story, h('div', { class: 'row' }, h('div', { class: 'g4-cx svgbox', style: { flex: '0 1 540px' } }, svg), side));
       const N = 9, C = 50, X0 = 70, Y0 = 462;
       function draw() {
         const c = SNACK[k]; story.innerHTML = c.story + ' <span class="muted">격자의 칸을 눌러 예상을 확인해 보세요.</span>';
-        M.clear(svg); svg.append(s('rect', { width: 560, height: 520, fill: M.d3.face('#d1ecfe') }), s('rect', { x: X0 - 8, y: Y0 - N * C - 6, width: N * C + 14, height: N * C + 16, rx: 14, fill: M.d3.face('#8a5a30'), filter: 'url(#jm-sh-lg)' }));
+        M.clear(svg); svg.append(s('rect', { width: 560, height: 520, fill: M.d3.face('#dcf0fd') }), s('rect', { x: X0 - 12, y: Y0 - N * C - 10, width: N * C + 22, height: N * C + 24, rx: 16, fill: A3.mat.wood('#b98250'), filter: 'url(#jm-sh-lg)' }), s('rect', { x: X0 - 12, y: Y0 - N * C - 10, width: N * C + 22, height: N * C + 24, rx: 16, fill: 'url(#ja-vig)' }), s('rect', { x: X0 - 4, y: Y0 - N * C - 2, width: N * C + 6, height: N * C + 8, rx: 10, fill: '#5d3c1f', opacity: .55 }));
         for (let x = 1; x <= N; x++) for (let y = 1; y <= N; y++) {
           const o1 = c.c1.f(x, y) === c.c1.t, o2 = c.c2.f(x, y) === c.c2.t, sn = seen.has(x + ',' + y);
           const l1 = o1 && (sn || all1), l2 = o2 && (sn || all2), both = o1 && o2 && (sn || (all1 && all2)), on = cur && cur[0] === x && cur[1] === y;
@@ -91,16 +94,16 @@
           const g = s('g', { class: 'g4-tile', onclick: () => pick(x, y) }, s('title', { text: '(' + x + ', ' + y + ')' }));
           g.append(s('rect', { x: px, y: py + 5, width: C - 5, height: C - 8, rx: 9, fill: M.mixColor(col, '#122a49', .5) }), s('rect', { class: 'tp', x: px, y: py - up, width: C - 5, height: C - 8 + (up ? 2 : 0), rx: 9, fill: M.d3.face(col), stroke: on ? '#112135' : 'none', 'stroke-width': 3 }), s('rect', { x: px + 4, y: py - up + 3, width: C - 13, height: 9, rx: 5, fill: '#fff', opacity: .3, 'pointer-events': 'none' }));
           const tx = px + (C - 5) / 2, ty = py - up + 28;
-          if (both) g.append(s('path', { d: starPath(tx, ty - 6, 14, 6), fill: '#f8fbfd', stroke: '#8a5a12', 'stroke-width': 1.6, 'pointer-events': 'none' }));
+          if (both) g.append(s('path', { d: starPath(tx, ty - 6, 14, 6), fill: '#f8fbfd', stroke: '#d99a1c', 'stroke-width': 1.4, 'pointer-events': 'none' }));
           else if (l1 || l2) T(g, tx, ty + 1, l1 ? '①' : '②', { sz: 24, c: '#fff' });
           else if (sn) T(g, tx, ty, '×', { sz: 22, c: '#506475' });
           svg.append(g);
         }
-        for (let i = 1; i <= N; i++) { T(svg, X0 + (i - .5) * C, Y0 + 28, i, { sz: 19 }); T(svg, X0 - 20, Y0 - (i - .5) * C + 7, i, { sz: 19 }); }
+        for (let i = 1; i <= N; i++) { T(svg, X0 + (i - .5) * C, Y0 + 28, i, { sz: 19 }); T(svg, X0 - 24, Y0 - (i - .5) * C + 7, i, { sz: 19 }); }
         T(svg, X0 + N * C, Y0 + 50, 'x: ' + c.xn + '의 수 →', { a: 'end', sz: 18, c: '#6b3d1e' }); const yl = T(svg, 0, 0, 'y: ' + c.yn + '의 수 →', { a: 'end', sz: 18, c: '#6b3d1e' }); yl.setAttribute('transform', 'translate(24,' + (Y0 - N * C) + ') rotate(-90)');
         /* 선반 */
-        M.clear(shelf); shelf.append(s('rect', { width: 420, height: 176, fill: M.d3.face('#c6e6fc') }));
-        [82, 162].forEach((y) => shelf.append(s('rect', { x: 0, y, width: 420, height: 11, fill: M.d3.face('#a5713f') }), s('rect', { x: 0, y: y + 11, width: 420, height: 5, fill: '#122a49', opacity: .16 })));
+        M.clear(shelf); shelf.append(s('rect', { width: 420, height: 176, fill: A3.mat.wood('#eedcbd') }), s('rect', { width: 420, height: 176, fill: 'url(#ja-vig)' }), s('rect', { width: 420, height: 14, fill: '#4a2f17', opacity: .14 }));
+        [82, 162].forEach((y) => shelf.append(s('rect', { x: 0, y, width: 420, height: 11, fill: A3.mat.wood('#b57f4a') }), s('rect', { x: 0, y, width: 420, height: 2, fill: '#fff', opacity: .5 }), s('rect', { x: 0, y: y + 11, width: 420, height: 6, fill: '#122a49', opacity: .16 })));
         const [cx, cy] = cur || [0, 0];
         placeRow(shelf, cx, 118, 292, 82, c.xo, c.base || 42); placeRow(shelf, cy, 118, 292, 162, c.yo, c.base || 42);
         [[c.xn, cx, c.xu, 40], [c.yn, cy, c.yu, 120]].forEach(([n, v, u, y]) => { T(shelf, 10, y, n, { a: 'start', sz: 17 }); T(shelf, 10, y + 26, cur ? v + u : '?', { a: 'start', sz: 22, c: '#8a4b1f' }); });
@@ -131,7 +134,7 @@
     concept: '<ul><li>두 방정식을 변끼리 더하거나 빼서 한 미지수를 없애 푸는 방법을 <b>가감법</b>이라고 해요. 미지수 하나를 없애는 것을 그 미지수를 <b>소거</b>한다고 해요.</li><li>없앨 미지수의 계수의 절댓값이 다르면, 양변에 적당한 수를 곱해 계수의 절댓값을 같게 맞춰요. 똑같은 영수증을 여러 장 모으는 것과 같아요.</li><li>계수의 부호가 같으면 변끼리 <b>빼고</b>, 부호가 다르면 변끼리 <b>더해요</b>.</li></ul><p class="eq">' + sys('2x + 3y = 6000', '3x + y = 5500') + ' → 아래 식에 3을 곱해 9x + 3y = 16500, 변끼리 빼면 7x = 10500, x = 1500</p>',
     notes: { ask: ['왜 도넛의 수를 같게 맞추면 도넛의 값을 몰라도 될까요?', '음료수를 같게 맞춰도 될까요? 어느 쪽이 더 편할까요?', '영수증을 3장 모으면 금액은 어떻게 되나요?'], err: ['곱할 때 우변의 금액에는 곱하지 않음', '계수를 같게 맞추지 않고 바로 빼서 두 미지수가 모두 남음'], min: 15 },
     mount(el) {
-      let k = 0, m = [1, 1], sub = false, ans = 0, raf = 0, tmr = 0, prog = 1, choices = [];
+      const back = roomBg(840, 500, 512); let k = 0, m = [1, 1], sub = false, ans = 0, raf = 0, tmr = 0, prog = 1, choices = [];
       const svg = M.svg(840, 500), eqs = h('div', { class: 'g4-eqs' }), find = h('div', { class: 'g4-find' }), side = h('div', { class: 'g4-sd' });
       const mul = [0, 1].map((i) => M.stepperNum({ label: (i ? '② ' : '① ') + '영수증을 몇 벌?', min: 1, max: 4, value: 1, onChange: (v) => { m[i] = v; sub = false; ans = 0; draw(); } }));
       const go = M.btn('변끼리 빼기', () => { sub = true; ans = 0; choices = []; prog = 0; const t0 = performance.now(); cancelAnimationFrame(raf); const step = (t) => { prog = Math.min(1, Math.max(0, (t - t0) / 700)); draw(); if (prog < 1) raf = requestAnimationFrame(step); }; raf = requestAnimationFrame(step); clearTimeout(tmr); tmr = setTimeout(() => { if (sub && prog < 1) { cancelAnimationFrame(raf); prog = 1; draw(); } }, 1000); }, 'primary');
@@ -141,18 +144,18 @@
       const cnt = (i) => { const q = i ? BILL[k].b : BILL[k].a; return [q[0] * m[i], q[1] * m[i], (q[0] * BILL[k].x + q[1] * BILL[k].y) * m[i]]; };
       const eq = (a) => M.poly([[a[0], 'x'], [a[1], 'y']]) + ' = ' + a[2];
       function tray(y, lab, a, gx, gy, op) {
-        const g = s('g'); g.append(M.d3.shadow(320, y + 134, 300, 8, .25), M.d3.box(16, y + 112, 602, 18, 14, '#b27a44'), s('rect', { x: 306, y: y + 34, width: 3, height: 76, fill: '#c9a878' }));
+        const g = s('g'); g.append(M.d3.shadow(320, y + 134, 300, 8, .3), M.d3.box(16, y + 112, 602, 18, 14, '#c08a52'), s('rect', { x: 16, y: y + 112, width: 602, height: 18, fill: A3.mat.wood('#b9834c'), opacity: .8 }), s('rect', { x: 306, y: y + 34, width: 3, height: 76, fill: '#c9a878' }));
         T(g, 32, y + 24, lab, { a: 'start', sz: 22, c: '#6b3d1e' }); T(g, 84, y + 24, '음료수 ' + a[0] + '캔', { a: 'start', sz: 18 }); T(g, 330, y + 24, '도넛 ' + a[1] + '개', { a: 'start', sz: 18 });
         const put = (n, gone, x0, fn) => { const p = Math.min(54, 262 / Math.max(1, n)), sc = Math.min(1.4, .74 + p / 54 * .66); for (let i = 0; i < n; i++) { const o = fn(x0 + p * (i + .5), y + 110, sc), out = i >= n - gone; if (out && op > 0) { const w = s('g', { opacity: (1 - .84 * op).toFixed(2), transform: 'translate(0,' + (-10 * op).toFixed(1) + ')' }); w.append(o); g.append(w); } else g.append(o); } };
         put(a[0], gx, 30, OBJ.can); put(a[1], gy, 322, OBJ.donut); svg.append(g);
         /* 영수증 */
         const r = s('g', { filter: 'url(#jm-sh-lg)', transform: 'rotate(' + (lab === '①' ? 1.5 : -1.5) + ' 730 ' + (y + 70) + ')' });
         let z = 'M650,' + (y + 14) + ' H812 V' + (y + 122); for (let i = 0; i < 9; i++) z += ' l-9,' + (i % 2 ? -7 : 7) + ' l-9,' + (i % 2 ? 7 : -7); z += ' Z';
-        r.append(s('path', { d: z, fill: M.d3.face('#fcfdfe') })); T(r, 731, y + 44, '영수증 ' + lab, { sz: 18, c: SUB }); r.append(s('line', { x1: 664, y1: y + 56, x2: 798, y2: y + 56, stroke: '#92b0cb', 'stroke-width': 1.5, 'stroke-dasharray': '4 4' })); T(r, 731, y + 90, won(a[2]), { sz: 24 }); svg.append(r);
+        r.append(s('path', { d: z, fill: A3.mat.paper('#fdfdfb') })); T(r, 731, y + 44, '영수증 ' + lab, { sz: 18, c: SUB }); r.append(s('line', { x1: 664, y1: y + 56, x2: 798, y2: y + 56, stroke: '#92b0cb', 'stroke-width': 1.5, 'stroke-dasharray': '4 4' })); T(r, 731, y + 90, won(a[2]), { sz: 24 }); svg.append(r);
       }
       function draw() {
         const c = BILL[k], A = cnt(0), B = cnt(1), cx = Math.min(A[0], B[0]), cy = Math.min(A[1], B[1]), op = sub ? prog : 0;
-        M.clear(svg); svg.append(s('rect', { width: 840, height: 500, fill: M.d3.face('#d8effe') }));
+        M.clear(svg); svg.append(back);
         tray(2, '①', A, sub ? cx : 0, sub ? cy : 0, op); tray(156, '②', B, sub ? cx : 0, sub ? cy : 0, op);
         svg.append(s('line', { x1: 20, y1: 308, x2: 820, y2: 308, stroke: INK, 'stroke-width': 3 }));
         const sameX = A[0] === B[0], sameY = A[1] === B[1], one = sameX !== sameY;
@@ -179,7 +182,7 @@
         if (prog < 1) { find.innerHTML = '똑같이 산 것끼리 지우는 중이에요.'; return; }
         if (!one) { find.innerHTML = sameX && sameY ? '두 영수증이 똑같아졌어요. 벌 수를 바꿔 보세요.' : '음료수와 도넛이 모두 남아서 한 개의 값을 알 수 없어요. <b>한 가지의 수를 똑같이</b> 맞춰 보세요.'; return; }
         if (!choices.length) { const mk = (v) => M.shuffle([v, v + 200, v - 300]); choices = [mk(V), mk(W)]; }
-        const ask = (txt, arr, right, nx) => { const bx = h('div', { class: 'g4-ch' }); arr.forEach((v) => bx.append(M.btn(won(v), (e) => { if (v === right) { ans = nx; M.cheer('정답!'); draw(); } else { M.cheer('식을 다시 살펴봐요', 'bad'); e.currentTarget.disabled = true; } }, 'sm'))); find.append(h('div', { html: txt }), bx); };
+        const ask = (txt, arr, right, nx) => { const bx = h('div', { class: 'g4-ch' }); arr.forEach((v) => bx.append(M.btn(won(v), (e) => { if (v === right) { ans = nx; M.cheer('정답!'); draw(); if (nx === 1) A3.win(svg, 732, 412, { r: 90 }); else { A3.win(svg, 160, 90, { r: 90 }); A3.win(svg, 460, 90, { r: 90 }); } } else { M.cheer('식을 다시 살펴봐요', 'bad'); e.currentTarget.disabled = true; } }, 'sm'))); find.append(h('div', { html: txt }), bx); };
         if (ans === 0) ask('한 가지만 남았어요! ' + (vx ? '음료수 ' : '도넛 ') + n + (vx ? '캔이 ' : '개가 ') + won(Math.abs(D[2])) + '이면 <b>' + unit + '</b>은 얼마일까요?', choices[0], V, 1);
         else if (ans === 1) ask('<b>' + (vx ? 'x' : 'y') + ' = ' + V + '</b>. 이 값을 처음 영수증에 넣으면 <b>' + (vx ? '도넛 한 개</b>는' : '음료수 한 캔</b>은') + ' 얼마일까요?', choices[1], W, 2);
         else find.innerHTML = '<b>음료수 한 캔은 ' + won(c.x) + ', 도넛 한 개는 ' + won(c.y) + '</b><br>확인: ' + [c.a, c.b].map((q, i) => (i ? '② ' : '① ') + q[0] + ' × ' + c.x + ' + ' + q[1] + ' × ' + c.y + ' = ' + (q[0] * c.x + q[1] * c.y)).join('<br>');
@@ -201,32 +204,32 @@
     concept: '<ul><li>한 방정식을 y = (x에 대한 식) 또는 x = (y에 대한 식)으로 나타내어 다른 방정식에 대입하고, 한 미지수를 없애 푸는 방법을 <b>대입법</b>이라고 해요.</li><li>대입할 때는 식 전체를 <b>괄호로 묶어</b> 넣어요. 상자를 구슬과 추로 통째로 바꾸는 것과 같아요.</li></ul><p class="eq">' + sys('y = 2x + 50', 'x + 2y = 500') + ' → x + 2(2x + 50) = 500, 5x + 100 = 500, x = 80, y = 210</p>',
     notes: { ask: ['상자를 바꿔도 저울이 기울지 않는 까닭은 무엇인가요?', '상자가 2개일 때 추는 몇 개가 올라가야 하나요?', '왼쪽에 한 종류만 남으면 무엇이 좋아지나요?'], err: ['x + 2(2x + 50)을 x + 4x + 50으로 전개함', 'x의 값만 구하고 y의 값을 구하지 않음'], min: 12 },
     mount(el) {
-      let k = 0, st = [], mode = 'ok', step = 0, tilt = 0, raf = 0, tmr = 0, ch = [];
+      const back = roomBg(840, 470, 418); let k = 0, st = [], mode = 'ok', step = 0, tilt = 0, raf = 0, tmr = 0, ch = [];
       const svg = M.svg(840, 470), eqs = h('div', { class: 'g4-eqs' }), find = h('div', { class: 'g4-find' }), side = h('div', { class: 'g4-sd' }), modeBox = h('div');
       const c = () => SWAP[k], Y = () => c().mk * c().x + c().mb, R = () => c().nx * c().x + c().ny * Y();
       const bundle = () => '구슬 ' + c().mk + '개' + (c().mb ? '와 ' + c().mb + ' g 추' : '');
       const leftW = () => c().nx * c().x + st.reduce((a, v) => a + (v === 'box' ? Y() : v === 'ok' ? c().mk * c().x + c().mb : c().bad.k * c().x), 0);
       const reset = () => { st = Array(c().ny).fill('box'); step = 0; mode = 'ok'; ch = []; const opts = M.shuffle([{ label: bundle(), value: 'ok' }, { label: c().bad.t, value: 'bad' }]); mode = opts[0].value; M.clear(modeBox).append(h('div', { class: 'g4-count' }, '상자 대신 올릴 것'), M.seg(opts, mode, (v) => { mode = v; })); anim(); };
-      const toggle = (i) => { st[i] = st[i] === 'box' ? mode : 'box'; if (st[i] === 'bad') M.cheer('저울이 기울었어요', 'bad'); step = 0; anim(); };
-      function anim() { cancelAnimationFrame(raf); const go = () => { const tg = Math.max(-11, Math.min(11, (R() - leftW()) / 12)); tilt += (tg - tilt) * .16; if (Math.abs(tg - tilt) < .05 || document.hidden) tilt = tg; draw(); if (tilt !== tg) raf = requestAnimationFrame(go); }; go(); clearTimeout(tmr); tmr = setTimeout(() => { cancelAnimationFrame(raf); tilt = Math.max(-11, Math.min(11, (R() - leftW()) / 12)); draw(); }, 1100); }
+      const toggle = (i) => { st[i] = st[i] === 'box' ? mode : 'box'; if (st[i] === 'bad') M.cheer('저울이 기울었어요', 'bad'); step = 0; anim(); if (st[i] === 'ok') A3.burst(svg, 202, 340, { kind: 'star', n: 8, spread: 90, size: 8 }); };
+      function anim() { cancelAnimationFrame(raf); const go = () => { const tg = Math.max(-11, Math.min(11, (R() - leftW()) / 12)); tilt += (tg - tilt) * .16; if (Math.abs(tg - tilt) < .05 || document.hidden || A3.quiet()) tilt = tg; draw(); if (tilt !== tg) raf = requestAnimationFrame(go); }; go(); clearTimeout(tmr); tmr = setTimeout(() => { cancelAnimationFrame(raf); tilt = Math.max(-11, Math.min(11, (R() - leftW()) / 12)); draw(); }, 1100); }
       side.append(modeBox, eqs, find, h('div', { class: 'ctrls', style: { margin: 0 } }, M.btn('처음으로', reset, 'sm ghost')));
       el.append(M.seg(SWAP.map((q, i) => ({ label: q.tab, value: i })), 0, (v) => { k = v; reset(); }), h('div', { style: { height: '10px' } }), h('div', { class: 'row' }, h('div', { class: 'g4-cx svgbox' }, svg), side));
       const ball = (g, x, y) => g.append(M.d3.shadow(x, y, 16, 4, .28), s('circle', { cx: x, cy: y - 17, r: 17, fill: M.d3.ball('#e5533d'), 'data-d3': 1 }), s('ellipse', { cx: x - 5, cy: y - 24, rx: 5, ry: 3, fill: '#fff', opacity: .55 }));
       const wt = (g, x, y, v, sc = 1) => { const w = s('g', { transform: 'translate(' + x + ',' + y + ') scale(' + sc + ')' }); w.append(M.d3.shadow(0, 0, 22, 4, .28), s('path', { d: 'M-20,-30 V-4 A20,5 0 0 0 20,-4 V-30 Z', fill: M.d3.cyl('#8b98a5') }), s('ellipse', { cx: 0, cy: -30, rx: 20, ry: 5, fill: '#cfd8df' }), s('path', { d: 'M-4,-31 V-37 H4 V-31 Z', fill: '#75818d' }), s('ellipse', { cx: 0, cy: -38, rx: 8, ry: 4, fill: '#a9b5bf' })); T(w, 0, -9, v, { sz: sc > 1.5 ? 12.5 : 16, c: '#fff' }); g.append(w); };
       const bx = (g, x, y) => { g.append(M.d3.shadow(x + 4, y, 30, 5, .3), M.d3.box(x - 25, y - 46, 46, 46, 12, '#3f7fd0'), s('rect', { x: x - 6, y: y - 46, width: 8, height: 46, fill: '#ffd98a', opacity: .9 })); };
       function draw() {
-        const q = c(); M.clear(svg); svg.append(s('rect', { width: 840, height: 470, fill: M.d3.face('#eef3ee') }), s('rect', { y: 418, width: 840, height: 52, fill: M.d3.face('#b98a58') }));
+        const q = c(); M.clear(svg); svg.append(back);
         /* 알고 있는 사실 */
-        svg.append(s('rect', { x: 14, y: 12, width: 812, height: 84, rx: 16, fill: M.d3.face('#f3f9fe'), stroke: '#e3c27a', 'stroke-width': 2, filter: 'url(#jm-sh)' }));
+        svg.append(s('rect', { x: 14, y: 12, width: 812, height: 84, rx: 16, fill: A3.mat.paper('#fbfdff'), stroke: '#c9dcec', 'stroke-width': 1.5, filter: 'url(#jm-sh)' }));
         T(svg, 34, 62, '알고 있는 사실', { a: 'start', sz: 19, c: SUB }); bx(svg, 210, 84); T(svg, 262, 64, '=', { sz: 30 }); let fx = 300; for (let i = 0; i < q.mk; i++) { ball(svg, fx, 80); fx += 40; } if (q.mb) { T(svg, fx - 6, 66, '+', { sz: 26 }); wt(svg, fx + 32, 84, q.mb + ' g'); }
         T(svg, 806, 62, 'y = ' + (q.mk === 1 ? '' : q.mk) + 'x' + (q.mb ? ' + ' + q.mb : ''), { a: 'end', sz: 24, c: BLUE });
         /* 저울 */
         const PX = 420, PY = 176, L = 218, a = M.rad(tilt), lx = PX - L * Math.cos(a), ly = PY - L * Math.sin(a), rx = PX + L * Math.cos(a), ry = PY + L * Math.sin(a);
-        svg.append(M.d3.shadow(PX, 440, 100, 9, .3), s('path', { d: 'M' + (PX - 80) + ',438 Q' + PX + ',396 ' + (PX + 80) + ',438 Z', fill: M.d3.face('#c08a3e') }), s('rect', { x: PX - 8, y: PY, width: 16, height: 250, fill: M.d3.cyl('#d9a24a') }));
+        svg.append(M.d3.shadow(PX, 440, 100, 9, .3), s('path', { d: 'M' + (PX - 80) + ',438 Q' + PX + ',396 ' + (PX + 80) + ',438 Z', fill: A3.mat.wood('#a9713e') }), s('path', { d: 'M' + (PX - 80) + ',438 Q' + PX + ',396 ' + (PX + 80) + ',438 Z', fill: 'url(#ja-vig)' }), s('rect', { x: PX - 8, y: PY, width: 16, height: 246, fill: M.d3.cyl('#e0b65c') }));
         const pan = (x, y, w) => { const by = y + 196; svg.append(s('path', { d: 'M' + x + ',' + y + ' L' + (x - w) + ',' + by + ' M' + x + ',' + y + ' L' + (x + w) + ',' + by, stroke: '#8f7a55', 'stroke-width': 2.5, fill: 'none' })); return by; };
         const lb = pan(lx, ly, 186), rb = pan(rx, ry, 150);
-        svg.append(s('line', { x1: lx, y1: ly, x2: rx, y2: ry, stroke: '#7b531e', 'stroke-width': 15, 'stroke-linecap': 'round' }), s('line', { x1: lx, y1: ly - 2, x2: rx, y2: ry - 2, stroke: '#e8bd6a', 'stroke-width': 8, 'stroke-linecap': 'round' }), s('circle', { cx: PX, cy: PY, r: 15, fill: M.d3.ball('#e0a83f') }));
-        const plate = (x, y, w) => svg.append(s('path', { d: 'M' + (x - w) + ',' + y + ' Q' + x + ',' + (y + 46) + ' ' + (x + w) + ',' + y + ' Z', fill: M.d3.face('#cf9b45') }), s('ellipse', { cx: x, cy: y, rx: w, ry: 11, fill: M.d3.face('#f0cb82'), stroke: '#a9772c', 'stroke-width': 1.5 }));
+        svg.append(s('line', { x1: lx, y1: ly, x2: rx, y2: ry, stroke: '#a67a2e', 'stroke-width': 15, 'stroke-linecap': 'round', filter: 'url(#jm-sh)' }), s('line', { x1: lx, y1: ly - 2, x2: rx, y2: ry - 2, stroke: '#e8bd6a', 'stroke-width': 8, 'stroke-linecap': 'round' }), s('circle', { cx: PX, cy: PY, r: 15, fill: M.d3.ball('#e0a83f') }));
+        const plate = (x, y, w) => svg.append(s('path', { d: 'M' + (x - w) + ',' + y + ' Q' + x + ',' + (y + 46) + ' ' + (x + w) + ',' + y + ' Z', fill: M.d3.face('#cf9b45') }), s('ellipse', { cx: x, cy: y, rx: w, ry: 11, fill: M.d3.face('#f6dc9f'), stroke: '#b98f3e', 'stroke-width': 1 }));
         plate(lx, lb, 190); plate(rx, rb, 152);
         /* 왼쪽 물건 */
         const slots = []; for (let i = 0; i < q.nx; i++) slots.push({ w: 36, t: 'ball' });
@@ -234,7 +237,7 @@
         const tot = slots.reduce((z, o) => z + o.w, 0), sc = Math.min(1, 352 / tot); const lg = s('g', { transform: 'translate(' + lx + ',' + (lb + 4) + ') scale(' + sc + ')' }); let x = -tot / 2;
         slots.forEach((o) => { if (o.t === 'ball') ball(lg, x + 18, 0); else { const g = s('g', { style: 'cursor:pointer', onclick: () => toggle(o.i) }); if (o.t === 'box') { g.append(s('rect', { x, y: -72, width: 62, height: 78, fill: 'transparent' })); bx(g, x + 31, 0); T(g, x + 28, -58, '눌러요', { sz: 16, c: BLUE }); } else { const bad = o.v === 'bad'; g.append(s('rect', { x: x + 2, y: -58, width: o.w - 4, height: 62, rx: 12, fill: bad ? '#fbd9d0' : '#dbe9fb', stroke: bad ? RED : BLUE, 'stroke-width': 2, 'stroke-dasharray': '6 5' })); const nb = bad ? q.bad.k : q.mk; for (let j = 0; j < nb; j++) ball(g, x + 23 + j * 35, 0); if (!bad && q.mb) wt(g, x + 25 + nb * 35, 0, q.mb); } lg.append(g); } x += o.w; });
         svg.append(lg); wt(svg, rx, rb + 6, R() + ' g', 2.1);
-        T(svg, 420, 458, Math.abs(R() - leftW()) < 1 ? '수평이에요: 왼쪽과 오른쪽의 무게가 같아요' : '기울었어요: 왼쪽이 더 가벼워졌어요', { sz: 20, c: '#fff' });
+        T(svg, 420, 458, Math.abs(R() - leftW()) < 1 ? '수평이에요: 왼쪽과 오른쪽의 무게가 같아요' : '기울었어요: 왼쪽이 더 가벼워졌어요', { sz: 20, halo: 1 });
         /* 식 */
         const ok = st.filter((v) => v === 'ok').length, bad = st.includes('bad'), box = st.filter((v) => v === 'box').length, inner = (q.mk === 1 ? '' : q.mk) + 'x' + (q.mb ? ' + ' + q.mb : ''), all = ok === q.ny;
         const xs = (q.nx === 1 ? '' : q.nx) + 'x', sum = q.nx + q.ny * q.mk, cc = q.ny * q.mb;
@@ -244,7 +247,7 @@
         if (bad) { find.innerHTML = q.bad.why + ' 바뀐 자리를 다시 누르면 상자로 돌아가요.'; return; }
         if (!all) { find.innerHTML = '상자를 누르면 고른 것으로 바뀌어요. 저울이 <b>수평을 지키는</b> 쪽은 무엇일까요?' + (q.ny > 1 ? ' (바꾼 상자 ' + ok + ' / ' + q.ny + ')' : ''); return; }
         if (!ch.length) ch = [M.shuffle([q.x, q.x + 20, q.x - 30]), M.shuffle([Y(), Y() + q.x, Y() - 40])];
-        const ask = (t, arr, right, nx) => { const b = h('div', { class: 'g4-ch' }); arr.forEach((v) => b.append(M.btn(v + ' g', (e) => { if (v === right) { step = nx; M.cheer('정답!'); draw(); } else { e.currentTarget.disabled = true; M.cheer('식을 다시 살펴봐요', 'bad'); } }, 'sm'))); find.append(h('div', { html: t }), b); };
+        const ask = (t, arr, right, nx) => { const b = h('div', { class: 'g4-ch' }); arr.forEach((v) => b.append(M.btn(v + ' g', (e) => { if (v === right) { step = nx; M.cheer('정답!'); draw(); if (nx === 1) A3.win(svg, 202, 340, { r: 110 }); else { A3.win(svg, 210, 58, { r: 60 }); A3.win(svg, 638, 330, { r: 100 }); } } else { e.currentTarget.disabled = true; M.cheer('식을 다시 살펴봐요', 'bad'); } }, 'sm'))); find.append(h('div', { html: t }), b); };
         if (step === 0) ask('왼쪽에 <b>구슬 ' + sum + '개</b>' + (cc ? '와 추 ' + cc + ' g' : '') + '만 남았어요. 구슬 1개는 몇 g일까요?', ch[0], q.x, 1);
         else if (step === 1) ask('이제 y = ' + inner + '에 x = ' + q.x + '을 넣으면 상자 1개는 몇 g일까요?', ch[1], Y(), 2);
         else find.innerHTML = '<b>구슬은 ' + q.x + ' g, 상자는 ' + Y() + ' g</b><br>확인: ' + q.nx + ' × ' + q.x + ' + ' + q.ny + ' × ' + Y() + ' = ' + R();
@@ -335,9 +338,12 @@
     concept: '<ul><li>연립방정식을 활용하는 순서: <b>미지수 정하기 → 연립방정식 세우기 → 풀기 → 확인하기</b></li><li>조건 하나마다 방정식을 하나씩 세워요. 미지수가 2개이면 조건도 2개가 필요해요.</li><li>마리 수, 나이처럼 구한 값이 문제의 뜻에 맞는지 마지막에 꼭 확인해요.</li></ul>',
     notes: { ask: ['메모에서 식이 되는 문장은 몇 개인가요?', '답을 찾는 것과 식을 세우는 것 중 어느 쪽이 더 어려웠나요?', '모두 오리라고 생각하면 다리가 몇 개나 모자랄까요?'], err: ['두 종류에 곱하는 수를 서로 바꾸어 씀', '몇 년 뒤의 나이에서 한 사람의 나이만 늘림'], min: 15 },
     mount(el) {
+      const BG = {}, uncle = (hh) => A3.person({ h: hh, hair: 'short', hairC: '#3a2f2a', top: '#3f7fd0', bottom: '#46506b', skin: 1, glasses: true }), FAM = [uncle(210), A3.PEOPLE.jiu({ h: 168, look: -.6 }), uncle(112), A3.PEOPLE.jiu({ h: 86 }), uncle(112), A3.PEOPLE.jiu({ h: 86 })];
+      [[120, 306], [744, 306], [163, 288], [293, 288], [604, 288], [754, 288]].forEach(([a, b], i) => FAM[i].setAttribute('transform', 'translate(' + a + ',' + b + ')')); FAM[0].look(.6);
+      const mood = (g) => FAM.forEach((p) => p.pose(g ? 'cheer' : 'stand').face(g ? 'happy' : 'smile'));
       let key = 'farm', c, step = 0, x = 0, y = 0, ok = 0, tries = 0, order = [], bad = new Map(), done = false;
       const story = h('div', { class: 'g4-story' }), svg = M.svg(860, 330), side = h('div', { class: 'g4-sd' }), score = h('span', { class: 'g4-count' });
-      const fresh = () => { c = newCase(key); step = 0; done = false; bad = new Map(); order = M.shuffle([0, 1, 2, 3]); x = y = key === 'age' ? 10 : 1; panel(); draw(); };
+      const fresh = () => { mood(false); c = newCase(key); step = 0; done = false; bad = new Map(); order = M.shuffle([0, 1, 2, 3]); x = y = key === 'age' ? 10 : 1; panel(); draw(); };
       el.append(h('div', { class: 'ctrls', style: { marginTop: 0 } }, M.seg(Object.entries(CASES).map(([k, v]) => ({ label: v.tab, value: k })), key, (v) => { key = v; fresh(); }), M.btn('새 사건', fresh, 'primary'), score), story, h('div', { class: 'row' }, h('div', { class: 'g4-cx svgbox' }, svg), side));
       const conds = () => key === 'age' ? [['x + y = ' + c.n, x + y === c.n, '합 ' + (x + y) + '살'], ['x + ' + c.k + ' = ' + c.m + '(y + ' + c.k + ')', x + c.k === c.m * (y + c.k), (x + c.k) + '살, ' + (y + c.k) + '살']] : [[lin(1, 1, c.n), x + y === c.n, c.C.a(x + y)], [lin(c.C.p, c.C.q, c.tot), c.C.p * x + c.C.q * y === c.tot, c.C.b(c.C.p * x + c.C.q * y)]];
       const read = h('div', { class: 'g4-read' }), find = h('div', { class: 'g4-find' });
@@ -347,27 +353,27 @@
           side.append(h('div', { class: 'g4-count', html: '1단계. 알맞은 식은 무엇일까요? (' + c.C.x + ' x' + c.C.u + ', ' + c.C.y + ' y' + c.C.u + ')' }), h('div', { class: 'g4-opts', style: { margin: 0 } }, order.map((i) => h('button', { class: 'g4-opt' + (bad.has(i) ? ' no' : ''), html: c.opts[i][0], onclick: () => { if (c.opts[i][1]) { step = 1; M.cheer('식을 바르게 세웠어요!'); panel(); draw(); } else { bad.set(i, 1); M.cheer('다시 생각해 봐요', 'bad'); panel(); side.append(h('div', { class: 'g4-find', html: c.opts[i][2] })); } } }))));
           return;
         }
-        const mx = key === 'age' ? 45 : 11, sl = (n, v, set) => M.slider({ label: n, min: key === 'age' ? 1 : 0, max: mx, value: v, fmt: (q) => q + c.C.u, onInput: (q) => { set(q); draw(); upd(); } });
+        const mx = key === 'age' ? 45 : 11, sl = (n, v, set) => M.slider({ label: n, min: key === 'age' ? 1 : 0, max: mx, value: v, fmt: (q) => q + c.C.u, onInput: (q) => { set(q); mood(false); draw(); upd(); } });
         side.append(h('div', { class: 'g4-eqs', html: c.opts[0][0] }), h('div', { class: 'g4-count' }, '2단계. 식을 풀어 답을 정하고 막대로 맞춰 보세요'), sl(c.C.x + ' x', x, (q) => { x = q; }).el, sl(c.C.y + ' y', y, (q) => { y = q; }).el, read, find, h('div', { class: 'ctrls', style: { margin: 0 } }, M.btn('이 답으로 확인하기', check, 'primary'), M.btn('풀이 보기', () => { find.innerHTML = '<b>풀이</b> ' + c.ex; }, 'sm ghost')));
         tries = 0; find.innerHTML = '공책에 먼저 풀어 보고, 답을 정했으면 확인해 보세요.'; upd();
       }
       function upd() { M.clear(read); conds().forEach(([e, , t], i) => read.append(h('div', { class: 'g4-cond', style: { '--c': i ? ORG : BLUE } }, h('b', { class: 'e', html: e }), h('span'), h('i', null, '지금 ' + t)))); }
-      function check() { const r2 = conds(), good = r2.every((q) => q[1]); tries++; [...read.children].forEach((d, i) => { d.lastChild.className = r2[i][1] ? 'ok' : 'no'; }); if (good) { if (!done) { ok++; done = true; } M.cheer('사건 해결!'); find.innerHTML = '<b>' + c.C.x + ' ' + c.x + c.C.u + ', ' + c.C.y + ' ' + c.y + c.C.u + '</b><br>' + c.ex; score.innerHTML = '해결한 사건 ' + ok + '개'; } else { M.cheer('맞지 않는 조건이 있어요', 'bad'); find.innerHTML = r2[0][1] ? '첫째 조건은 맞았어요. 둘째 조건도 함께 맞아야 해요.' : r2[1][1] ? '둘째 조건은 맞았어요. 첫째 조건도 함께 맞아야 해요.' : '두 조건이 모두 맞지 않아요. 식을 차근차근 풀어 보세요.'; } }
+      function check() { const r2 = conds(), good = r2.every((q) => q[1]); tries++; [...read.children].forEach((d, i) => { d.lastChild.className = r2[i][1] ? 'ok' : 'no'; }); if (good) { if (!done) { ok++; done = true; } M.cheer('사건 해결!'); if (key === 'age') { mood(true); A3.win(svg, 430, 150, { r: 130 }); } else { hop(svg, '.it', { h: 36, ms: 520, gap: 45 }); A3.win(svg, 430, 150, { r: 150 }); } find.innerHTML = '<b>' + c.C.x + ' ' + c.x + c.C.u + ', ' + c.C.y + ' ' + c.y + c.C.u + '</b><br>' + c.ex; score.innerHTML = '해결한 사건 ' + ok + '개'; } else { M.cheer('맞지 않는 조건이 있어요', 'bad'); find.innerHTML = r2[0][1] ? '첫째 조건은 맞았어요. 둘째 조건도 함께 맞아야 해요.' : r2[1][1] ? '둘째 조건은 맞았어요. 첫째 조건도 함께 맞아야 해요.' : '두 조건이 모두 맞지 않아요. 식을 차근차근 풀어 보세요.'; } }
       function draw() {
         const C = c.C; M.clear(svg);
+        if (!BG[key]) BG[key] = key === 'age' ? roomBg(860, 330, 270) : key === 'ball' ? A3.scene('gym', { w: 860, h: 330, ground: 112, window: false }) : A3.scene(key === 'farm' ? 'field' : 'city', { w: 860, h: 330, ground: key === 'farm' ? 100 : 104, trees: key === 'farm' ? 4 : 0, clouds: 3, seed: 7 });
+        svg.append(BG[key]);
         if (key === 'age') {
-          svg.append(s('rect', { width: 860, height: 330, fill: M.d3.face('#dbeefc') }), s('rect', { y: 282, width: 860, height: 48, fill: M.d3.face('#b98a58') }));
-          if (step === 0) { T(svg, 430, 130, '삼촌은 x살, 조카는 y살', { sz: 30 }); T(svg, 430, 180, c.k + '년 뒤에는 두 사람 모두 ' + c.k + '살씩 많아져요', { sz: 24, c: SUB }); return; }
-          const K = 3.9, bar = (px, v, col, nm, lab) => { const H0 = v * K; svg.append(M.d3.shadow(px + 40, 284, 56, 6, .3), M.d3.box(px, 282 - H0, 70, H0, 16, col)); if (lab) { const hh = c.k * K; svg.append(M.d3.box(px, 282 - H0 - hh, 70, hh, 16, '#f0bd45')); } T(svg, px + 42, 282 - H0 - (lab ? c.k * K : 0) - 20, (v + (lab ? c.k : 0)) + '살', { sz: 21 }); T(svg, px + 40, 312, nm, { sz: 18, c: '#fff' }); };
-          bar(60, x, '#3f7fd0', '삼촌'); bar(190, y, '#d9702f', '조카'); bar(500, x, '#3f7fd0', '삼촌', 1); bar(650, y, '#d9702f', '조카', 1);
+          if (step === 0) { svg.append(FAM[0], FAM[1]); T(svg, 430, 130, '삼촌은 x살, 조카는 y살', { sz: 30 }); T(svg, 430, 180, c.k + '년 뒤에는 두 사람 모두 ' + c.k + '살씩 많아져요', { sz: 24, c: SUB }); return; }
+          const K = 3.9, bar = (px, v, col, nm, lab) => { const H0 = v * K; svg.append(M.d3.shadow(px + 40, 284, 56, 6, .3), M.d3.box(px, 282 - H0, 70, H0, 16, col)); if (lab) { const hh = c.k * K; svg.append(M.d3.box(px, 282 - H0 - hh, 70, hh, 16, '#f0bd45')); } T(svg, px + 42, 282 - H0 - (lab ? c.k * K : 0) - 20, (v + (lab ? c.k : 0)) + '살', { sz: 21 }); T(svg, px + 40, 314, nm, { sz: 18, halo: 1 }); };
+          bar(60, x, '#3f7fd0', '삼촌'); bar(190, y, '#d9702f', '조카'); bar(500, x, '#3f7fd0', '삼촌', 1); bar(650, y, '#d9702f', '조카', 1); svg.append(...FAM.slice(2));
           T(svg, 170, 34, '지금', { sz: 22, c: SUB }); T(svg, 790, 60, c.k + '년 뒤', { sz: 22, c: '#8a5a12' }); svg.append(s('path', { d: 'M340,170 H436 M420,156 L440,170 L420,184', stroke: '#a9772c', 'stroke-width': 6, fill: 'none', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' })); return;
         }
-        svg.append(s('rect', { width: 860, height: 330, fill: M.d3.face(C.sky) }), s('path', { d: 'M0,96 Q210,60 430,92 T860,80 V330 H0 Z', fill: M.d3.face(C.bg) }));
-        if (key === 'farm') { for (let i = 0; i < 15; i++) svg.append(s('rect', { x: 12 + i * 60, y: 58, width: 12, height: 56, rx: 3, fill: M.d3.cyl('#b98650') })); [70, 92].forEach((q) => svg.append(s('rect', { x: 0, y: q, width: 860, height: 9, fill: M.d3.face('#d3a066') }))); }
-        if (key === 'park') svg.append(s('rect', { x: 0, y: 8, width: 860, height: 22, fill: M.d3.face('#5f7f93') }), ...[60, 430, 800].map((q) => s('rect', { x: q - 7, y: 30, width: 14, height: 90, fill: M.d3.cyl('#8fa4b2') })));
-        if (key === 'ball') { svg.append(s('rect', { width: 860, height: 104, fill: M.d3.face('#e9d8b4') })); for (let i = 0; i < 12; i++) svg.append(s('line', { x1: i * 78, y1: 0, x2: i * 78, y2: 104, stroke: '#95bfdc', 'stroke-width': 2 })); svg.append(s('rect', { y: 98, width: 860, height: 10, fill: M.d3.face('#8a5a30') }), M.d3.box(716, 14, 96, 58, 8, '#f7f7f5'), s('rect', { x: 746, y: 34, width: 36, height: 26, fill: 'none', stroke: RED, 'stroke-width': 3 }), s('ellipse', { cx: 764, cy: 74, rx: 22, ry: 6, fill: 'none', stroke: '#e0622a', 'stroke-width': 5 }), s('path', { d: 'M743,76 L752,102 M785,76 L776,102 M757,80 L760,102 M771,80 L768,102 M749,90 H779', stroke: '#fff', 'stroke-width': 2, fill: 'none' })); }
-        if (step === 0) { const g = s('g', { filter: 'url(#jm-sh-lg)' }); g.append(s('rect', { x: 180, y: 118, width: 500, height: 150, rx: 18, fill: M.d3.face('#f8fbfd'), stroke: '#c9a878', 'stroke-width': 3 })); T(g, 430, 170, '메모', { sz: 20, c: SUB }); T(g, 430, 206, C.a(c.n), { sz: 27 }); T(g, 430, 244, C.b(c.tot), { sz: 27 }); svg.append(g); svg.append(C.dx(100, 250, 1.35), C.dy(766, 250, 1.35)); return; }
-        const put = (n, py, fn, nm) => { const w = 690, p = Math.min(88, w / Math.max(1, n)); for (let i = 0; i < n; i++) svg.append(fn(140 + p * (i + .5), py, Math.min(1.25, p / 66))); svg.append(s('rect', { x: 8, y: py - 56, width: 116, height: 54, rx: 12, fill: '#f8fbfd', opacity: .94, filter: 'url(#jm-sh)' })); T(svg, 66, py - 35, nm, { sz: nm.length > 4 ? 18 : 20 }); T(svg, 66, py - 11, n + C.u, { sz: 20, c: '#8a4b1f' }); };
+                if (key === 'farm') { for (let i = 0; i < 15; i++) svg.append(s('rect', { x: 12 + i * 60, y: 58, width: 12, height: 56, rx: 3, fill: M.d3.cyl('#c99a63') })); [70, 92].forEach((q) => svg.append(s('rect', { x: 0, y: q, width: 860, height: 9, fill: A3.mat.wood('#dcb07a') })), s('rect', { x: 0, y: 112, width: 860, height: 8, fill: '#16351a', opacity: .16 })); }
+        if (key === 'park') svg.append(s('rect', { x: 0, y: 8, width: 860, height: 22, fill: A3.mat.metal('#8fabbd') }), ...[60, 430, 800].map((q) => s('rect', { x: q - 7, y: 30, width: 14, height: 90, fill: M.d3.cyl('#8fa4b2') })));
+        if (key === 'ball') { svg.append(M.d3.box(716, 14, 96, 58, 8, '#f7f7f5'), s('rect', { x: 746, y: 34, width: 36, height: 26, fill: 'none', stroke: RED, 'stroke-width': 3 }), s('ellipse', { cx: 764, cy: 74, rx: 22, ry: 6, fill: 'none', stroke: '#e0622a', 'stroke-width': 5 }), s('path', { d: 'M743,76 L752,102 M785,76 L776,102 M757,80 L760,102 M771,80 L768,102 M749,90 H779', stroke: '#fff', 'stroke-width': 2, fill: 'none' })); }
+        if (step === 0) { const g = s('g', { filter: 'url(#jm-sh-lg)' }); g.append(s('rect', { x: 180, y: 118, width: 500, height: 150, rx: 18, fill: A3.mat.paper('#fefefc') }), s('rect', { x: 372, y: 108, width: 116, height: 24, rx: 3, fill: '#ffe08a', opacity: .85, transform: 'rotate(-2 430 120)' })); T(g, 430, 170, '메모', { sz: 20, c: SUB }); T(g, 430, 206, C.a(c.n), { sz: 27 }); T(g, 430, 244, C.b(c.tot), { sz: 27 }); svg.append(g); svg.append(C.dx(100, 250, 1.35), C.dy(766, 250, 1.35)); return; }
+        const put = (n, py, fn, nm) => { const w = 690, p = Math.min(88, w / Math.max(1, n)); for (let i = 0; i < n; i++) { const o = fn(140 + p * (i + .5), py, Math.min(1.25, p / 66)); o.setAttribute('class', 'it'); svg.append(o); } svg.append(s('rect', { x: 8, y: py - 56, width: 116, height: 54, rx: 12, fill: '#f8fbfd', opacity: .94, filter: 'url(#jm-sh)' })); T(svg, 66, py - 35, nm, { sz: nm.length > 4 ? 18 : 20 }); T(svg, 66, py - 11, n + C.u, { sz: 20, c: '#8a4b1f' }); };
         put(x, 200, C.dx, C.x); put(y, 304, C.dy, C.y);
       }
       fresh();
@@ -386,30 +392,29 @@
     concept: '<p class="eq">(시간) = ' + fr('(거리)', '(속력)') + '</p><ul><li>거리에 대한 식과 시간에 대한 식을 하나씩 세워 연립방정식을 만들어요.</li><li>속력이 시속이면 시간의 단위도 <b>시간</b>으로 맞춰요. 50분은 ' + fr(50, 60) + '시간, 곧 ' + fr(5, 6) + '시간이에요.</li><li>계수가 분수이면 분모의 최소공배수를 양변에 곱해 정수로 고쳐 풀어요.</li></ul>',
     notes: { ask: ['거리는 맞는데 시간이 너무 길면 어느 쪽 거리를 늘려야 할까요?', '왜 50분을 ' + fr(5, 6) + '시간으로 바꾸어야 할까요?'], err: ['시속과 분을 함께 써서 단위가 맞지 않음', '시간을 (거리) × (속력)으로 계산함'], min: 12 },
     mount(el) {
-      let k = 0, x = 1, y = 1, pos = null, raf = 0, solved = false;
+      let k = 0, x = 1, y = 1, pos = null, raf = 0, solved = false; const BG = {}, rider = A3.PEOPLE.minjun({ h: 82, pose: 'sit', look: .8, face: 'happy', shadow: false }), walker = A3.PEOPLE.minjun({ h: 84, look: .6 }); let pz = 'stand';
+      const setPose = (n, ph) => { if (n === pz && n !== 'walk' && n !== 'run') return; pz = n; walker.pose(n, ph || 0).face(n === 'cheer' ? 'happy' : 'smile').look(n === 'cheer' ? 0 : .6); };
       const story = h('div', { class: 'g4-story' }), svg = M.svg(860, 430), side = h('div', { class: 'g4-sd' }), sBox = h('div', { class: 'g4-read' }), read = h('div', { class: 'g4-read' }), find = h('div');
       const mins = (d, i) => d * 60 / TRIP[k].v[i];
       const reset = () => { cancelAnimationFrame(raf); pos = null; solved = false; const t = TRIP[k]; x = 1; y = 1; story.innerHTML = t.story; M.clear(sBox).append(...[0, 1].map((i) => M.slider({ label: t.act[i] + (i ? ' y' : ' x'), min: 0, max: t.D, step: .5, value: 1, fmt: (v) => M.num(v, 1) + ' km', onInput: (v) => { if (i) y = v; else x = v; cancelAnimationFrame(raf); pos = null; draw(); } }).el)); draw(); };
-      const run = () => { cancelAnimationFrame(raf); const tot = x + y; if (!tot) return; const t0 = performance.now(), all = mins(x, 0) + mins(y, 1), dur = 3200; const f = (t) => { const m = Math.min(1, Math.max(0, (t - t0) / dur)) * all, a = mins(x, 0); pos = m <= a ? m / 60 * TRIP[k].v[0] : x + (m - a) / 60 * TRIP[k].v[1]; draw(m); if (m < all) raf = requestAnimationFrame(f); }; raf = requestAnimationFrame(f); };
+      const run = (fast) => { cancelAnimationFrame(raf); const tot = x + y; if (!tot) return; const t0 = performance.now(), all = mins(x, 0) + mins(y, 1), dur = A3.quiet() ? 1 : fast === true ? 1500 : 3200; const f = (t) => { const m = Math.min(1, Math.max(0, (t - t0) / dur)) * all, a = mins(x, 0); pos = m <= a ? m / 60 * TRIP[k].v[0] : x + (m - a) / 60 * TRIP[k].v[1]; draw(m); if (m < all) { if (svg.isConnected) raf = requestAnimationFrame(f); } else if (Math.abs(tot - TRIP[k].D) < 1e-9) A3.win(svg, 690, 150, { r: 80 }); }; raf = requestAnimationFrame(f); };
       side.append(sBox, read, h('div', { class: 'ctrls', style: { margin: 0 } }, M.btn('▶ 출발해 보기', run, 'primary'), M.btn('처음으로', reset, 'ghost')), find);
       el.append(M.seg(TRIP.map((t, i) => ({ label: (i + 1) + '. ' + t.tab, value: i })), 0, (v) => { k = v; reset(); }), h('div', { style: { height: '10px' } }), story, h('div', { class: 'row' }, h('div', { class: 'g4-cx svgbox' }, svg), side));
-      function house(px, py, col, nm) { svg.append(M.d3.shadow(px + 4, py, 44, 6, .3), M.d3.box(px - 28, py - 42, 52, 42, 14, '#c9e9ff'), s('path', { d: 'M' + (px - 36) + ',' + (py - 42) + ' L' + (px - 2) + ',' + (py - 74) + ' L' + (px + 32) + ',' + (py - 42) + ' Z', fill: M.d3.face(col) }), s('path', { d: 'M' + (px + 32) + ',' + (py - 42) + ' L' + (px - 2) + ',' + (py - 74) + ' L' + (px + 12) + ',' + (py - 82) + ' L' + (px + 46) + ',' + (py - 50) + ' Z', fill: M.mixColor(col, '#000000', .3) }), s('rect', { x: px - 9, y: py - 24, width: 15, height: 24, fill: '#7a4a26' })); T(svg, px + 4, py - 92, nm, { sz: 19 }); }
-      function person(px, py, run2, t) { const g = s('g', { transform: 'translate(' + px + ',' + py + ')' }), w = Math.sin(t * 9) * 8; g.append(M.d3.shadow(0, 0, 16, 4, .3), s('path', { d: 'M0,-22 L' + w + ',0 M0,-22 L' + -w + ',0', stroke: '#2f4a75', 'stroke-width': 6, 'stroke-linecap': 'round' }), s('rect', { x: -8, y: -45, width: 16, height: 26, rx: 7, fill: M.d3.cyl(run2 ? '#d64f3a' : '#2f9a72') }), s('path', { d: 'M0,-38 L' + -w * 1.1 + ',-25', stroke: '#eab98d', 'stroke-width': 5, 'stroke-linecap': 'round' }), s('circle', { cx: 0, cy: -53, r: 9.5, fill: M.d3.ball('#f2c79b') }), s('path', { d: 'M-9.5,-54 A9.5,9.5 0 0 1 9.5,-54 Q2,-60 -9.5,-54 Z', fill: '#1e2f45' })); svg.append(g); }
+      /* 하늘, 언덕, 길, 두 건물: 코스마다 한 번만 그린다 */
+      function base(t) { const g = s('g'), X0 = 90, W = 600; g.append(A3.scene('field', { w: 860, h: 262, ground: 168, trees: 0, clouds: 3, seed: 5 })); [[232, .62], [438, .7], [566, .58]].forEach(([q, z], i) => g.append(A3.tree(q, 180, z, { kind: i === 1 ? 'pine' : '' }))); g.append(s('rect', { y: 262, width: 860, height: 168, fill: M.d3.face('#e4f3fd') }), s('rect', { x: X0 - 40, y: 200, width: 790, height: 30, rx: 15, fill: '#16351a', opacity: .28 }), s('rect', { x: X0 - 40, y: 194, width: 790, height: 30, rx: 15, fill: A3.mat.stone('#98a4ae') }), s('rect', { x: X0 - 40, y: 194, width: 790, height: 30, rx: 15, fill: 'url(#ja-vig)' })); [[X0 - 34, '#e2694e', t.from], [X0 + W + 46, '#3f8ad0', t.to]].forEach(([a, c, n]) => { g.append(A3.house(a, 193, .92, { roof: c })); T(g, a + 4, 104, n, { sz: 19, halo: 1 }); }); return g; }
+      function person(px, py, run2, t, goal) { setPose(t == null ? (goal ? 'cheer' : 'stand') : run2 ? 'run' : 'walk', t); walker.setAttribute('transform', 'translate(' + px + ',' + py + ')'); svg.append(walker); }
       function bus(px, py) { const g = s('g', { transform: 'translate(' + px + ',' + py + ')' }); g.append(M.d3.shadow(0, 0, 46, 5, .3), M.d3.box(-42, -42, 78, 34, 12, '#e0a52a')); [-34, -16, 2].forEach((q) => g.append(s('rect', { x: q, y: -36, width: 15, height: 13, rx: 2, fill: M.d3.face('#bfe0f2') }))); g.append(s('rect', { x: 21, y: -36, width: 12, height: 26, rx: 2, fill: M.d3.face('#d9eef8') })); wheel(g, -24, -8, 8); wheel(g, 20, -8, 8); svg.append(g); }
       function draw(m) {
         const t = TRIP[k], a = mins(x, 0), b = mins(y, 1), sum = x + y, tm = a + b, okD = Math.abs(sum - t.D) < 1e-9, okT = Math.abs(tm - t.T) < 1e-6;
-        M.clear(svg); svg.append(s('rect', { width: 860, height: 430, fill: M.d3.face('#dceefa') }), s('path', { d: 'M0,150 Q160,84 330,140 T640,126 T860,140 V260 H0 Z', fill: M.d3.face('#a9cf8b') }), s('rect', { y: 170, width: 860, height: 92, fill: M.d3.face('#86b765') }), s('rect', { y: 262, width: 860, height: 168, fill: M.d3.face('#e4f3fd') }));
+        M.clear(svg); if (!BG[k]) BG[k] = base(t); svg.append(BG[k]);
         const X0 = 90, W = 600, S = W / t.D, px = (d) => X0 + Math.min(d, t.D * 1.24) * S;
-        [230, 440, 560].forEach((q, i) => svg.append(M.d3.shadow(q, 176, 20, 4, .25), s('rect', { x: q - 4, y: 148, width: 8, height: 28, fill: M.d3.cyl('#8a5a30') }), s('circle', { cx: q, cy: 136 - i * 3, r: 22, fill: M.d3.ball('#4c9a55'), 'data-d3': 1 })));
-        svg.append(s('rect', { x: X0 - 40, y: 198, width: 790, height: 30, rx: 15, fill: '#33445b' }), s('rect', { x: X0 - 40, y: 194, width: 790, height: 30, rx: 15, fill: M.d3.face('#7a848e') }));
         if (x > 0) svg.append(s('rect', { x: X0, y: 200, width: px(x) - X0, height: 18, fill: M.d3.face(BLUE) })); if (y > 0 && px(sum) > px(x)) svg.append(s('rect', { x: px(x), y: 200, width: px(sum) - px(x), height: 18, fill: M.d3.face(ORG) }));
         for (let i = 0; i <= t.D; i++) svg.append(s('line', { x1: px(i), y1: 200, x2: px(i), y2: 218, stroke: '#fff', 'stroke-width': 2, opacity: .7 }));
-        house(X0 - 34, 190, '#c25540', t.from); house(X0 + W + 34, 190, '#3f73b8', t.to);
         svg.append(s('line', { x1: X0 + W, y1: 186, x2: X0 + W, y2: 236, stroke: RED, 'stroke-width': 4 }));
-        if (sum > 0) { if (!okD) T(svg, Math.max(160, Math.min(700, px(sum))), 254, sum < t.D ? '아직 ' + M.num(t.D - sum, 1) + ' km 남았어요' : M.num(sum - t.D, 1) + ' km 지나쳤어요', { sz: 18, c: '#7a1f10' }); else T(svg, X0 + W, 254, '딱 도착!', { sz: 18, c: '#0b5a3a' }); }
+        if (sum > 0) { if (!okD) T(svg, Math.max(160, Math.min(700, px(sum))), 254, sum < t.D ? '아직 ' + M.num(t.D - sum, 1) + ' km 남았어요' : M.num(sum - t.D, 1) + ' km 지나쳤어요', { sz: 18, c: '#a32a17', halo: 1 }); else T(svg, X0 + W, 254, '딱 도착!', { sz: 18, c: '#0b6b43', halo: 1 }); }
         const p = pos == null ? x : pos, onA = pos != null && pos < x - 1e-6 || (pos == null && y === 0), ppx = px(p);
-        if (onA) { if (t.n[0] === '버스') bus(ppx, 212); else { svg.append(bike(ppx, 212, .95)); const g = s('g', { transform: 'translate(' + (ppx - 4) + ',212)' }); g.append(s('path', { d: 'M-4,-42 L2,-26 L-1,-14', stroke: '#2f4a75', 'stroke-width': 6, fill: 'none', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }), s('rect', { x: -10, y: -65, width: 15, height: 25, rx: 7, fill: M.d3.cyl('#2f9a72') }), s('path', { d: 'M0,-58 L14,-46', stroke: '#eab98d', 'stroke-width': 5, 'stroke-linecap': 'round' }), s('circle', { cx: -1, cy: -73, r: 9.5, fill: M.d3.ball('#f2c79b') }), s('path', { d: 'M-11,-74 A10,10 0 0 1 9,-74 Z', fill: M.d3.face('#e5533d') })); svg.append(g); } }
-        else { if (x > 0 && t.n[0] !== '버스') svg.append(bike(px(x) - 4, 196, .62)); person(ppx + 8, 213, t.n[1] === '달리기', pos == null ? .1 : p * 3); }
+        if (onA) { if (t.n[0] === '버스') bus(ppx, 212); else { rider.setAttribute('transform', 'translate(' + (ppx - 9) + ',' + (195 + (pos == null ? 0 : Math.sin(pos * 14) * .8)) + ')'); svg.append(bike(ppx, 214, 1), rider); } }
+        else { if (x > 0 && t.n[0] !== '버스') svg.append(bike(px(x) - 4, 196, .62)); const end = pos != null && pos >= sum - 1e-6; person(ppx + 8, 213, t.n[1] === '달리기', pos == null || end ? null : p * 26, end && okD); }
         /* 시간 막대 */
         T(svg, 30, 296, '걸린 시간 ' + M.num(m == null ? tm : m, 1) + '분', { a: 'start', sz: 21 }); const BX = 30, KW = 520 / t.T, cl = (v) => Math.min(v * KW, 775);
         svg.append(s('rect', { x: BX, y: 316, width: 790, height: 56, rx: 12, fill: '#bfdcf0' }), s('rect', { x: BX, y: 316, width: 790, height: 9, rx: 5, fill: '#0d1e35', opacity: .12 }));
@@ -421,7 +426,7 @@
         M.clear(read).append(...[['거리의 합', M.num(sum, 1) + ' km', '목표 ' + t.D + ' km', okD, BLUE], ['시간의 합', M.num(tm, 1) + '분', '목표 ' + t.T + '분', okT, ORG]].map(([n, v, g, ok, col]) => h('div', { class: 'g4-cond', style: { '--c': col } }, h('b', { class: 'e' }, n + ' ' + v), h('span', { class: 'muted' }, g), h('i', { class: ok ? 'ok' : 'no' }, ok ? '맞아요' : '아니에요'))));
         const G = M.gcd(t.T, 60), L = lcm(lcm(t.v[0], t.v[1]), 60 / G), e2 = [L / t.v[0], L / t.v[1], L * t.T / 60];
         find.className = 'g4-find';
-        if (okD && okT) { if (!solved) { solved = true; M.cheer('거리와 시간이 모두 맞아요!'); } find.innerHTML = sys('x + y = ' + t.D, fr('x', t.v[0]) + ' + ' + fr('y', t.v[1]) + ' = ' + fr(t.T / G, 60 / G)) + '<br>아래 식의 양변에 ' + reul(L) + ' 곱하면 ' + lin(...e2) + '<br><b>' + solT(x, y) + '</b>, ' + t.act[0] + ' ' + x + ' km, ' + t.act[1] + ' ' + y + ' km'; }
+        if (okD && okT) { if (!solved) { solved = true; M.cheer('거리와 시간이 모두 맞아요!'); const sx = x, sy = y; soon(700, svg, () => { if (solved && pos == null && x === sx && y === sy) run(true); }); } find.innerHTML = sys('x + y = ' + t.D, fr('x', t.v[0]) + ' + ' + fr('y', t.v[1]) + ' = ' + fr(t.T / G, 60 / G)) + '<br>아래 식의 양변에 ' + reul(L) + ' 곱하면 ' + lin(...e2) + '<br><b>' + solT(x, y) + '</b>, ' + t.act[0] + ' ' + x + ' km, ' + t.act[1] + ' ' + y + ' km'; }
         else find.innerHTML = okD ? '거리는 맞아요. 시간이 <b>' + (tm > t.T ? '더 걸렸으니' : '덜 걸렸으니') + '</b> 어느 쪽 거리를 늘려야 할까요?' : okT ? '시간은 맞지만 거리가 맞지 않아요.' : '두 막대를 움직여 거리와 시간을 <b>모두</b> 맞춰 보세요. 먼저 거리의 합을 ' + t.D + ' km로 맞추면 편해요.';
       }
       reset();

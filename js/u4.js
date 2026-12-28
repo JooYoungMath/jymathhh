@@ -9,6 +9,9 @@
     const qq = Math.abs(q) < 1e-9 ? '' : q > 0 ? ` + ${M.num(q)}` : ` − ${M.num(-q)}`;
     return `${y} = ${aTxt(a)}${sq}${qq}`;
   };
+  const ART = M.art;
+  /* 흰 테두리를 두른 글자 */
+  const lb = (x, y, t, o = {}) => s('text', { x, y, 'text-anchor': o.a || 'middle', 'font-size': o.sz || 16, 'font-weight': 800, fill: o.c || '#112135', text: t, stroke: '#fff', 'stroke-width': o.sw || 5, 'stroke-linejoin': 'round', 'paint-order': 'stroke', 'pointer-events': 'none' });
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 
   M.addCss('u4', `
@@ -17,6 +20,8 @@
     .u4-cmp > div { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 10px 12px; text-align: center; }
     .u4-cmp b { display: block; font-size: 1.6rem; }
     .u4-cmp small { color: var(--sub); font-weight: 700; }
+    .u4-cone { transition: opacity .35s; } .u4-cone.off { opacity: .1; }
+    .u4-fair { max-width: 900px; margin: 0 auto 12px; }
     .u4-x { font-size: 2rem; font-weight: 800; color: ${C.main}; }
     .u4-note { font-size: 1.15rem; line-height: 1.55; }
     .u4-big { font-size: 1.35rem; font-weight: 800; }
@@ -34,7 +39,18 @@
     scene: { icon: '🎪', tag: '학교 축제 준비', html: '축제 준비 위원회가 부스 넓이, 현수막 길이, 떡볶이 판매 금액처럼 <b>"하나가 변하면 따라 변하는 것"</b>을 잔뜩 적어 왔어요.', q: '이 중에서 x가 2배가 될 때 y가 4배로 커지는 "제곱 관계"는 어떤 것일까?' },
     concept: `<p>y가 x에 대한 이차식 <b>y = ax<sup>2</sup> + bx + c</b> (a, b, c는 상수, <b>a ≠ 0</b>)로 나타내어지는 함수를 <b>이차함수</b>라고 해요.</p><ul><li>넓이처럼 <b>길이 × 길이</b>가 들어가는 관계는 이차함수가 되기 쉬워요.</li><li>식은 꼭 <b>정리한 뒤</b> 판단해요. 정리하면 x<sup>2</sup>이 사라지는 경우도 있어요.</li></ul><p>축제 부스의 넓이(한 변 x m인 정사각형 → y = x<sup>2</sup>)가 대표적인 이차함수예요.</p>`,
     mount(el) {
-      el.append(M.sortGame({
+      /* 축제 마당: 맞히면 친구들이 기뻐하고, 부스에 등이 하나씩 켜진다 */
+      const sc = M.svg(900, 170), who = [ART.PEOPLE.seoa({ h: 112, pose: 'think' }), ART.PEOPLE.doyun({ h: 116, pose: 'hold' }), ART.PEOPLE.haneul({ h: 112 })], bulbs = [];
+      sc.append(ART.scene('school', { w: 900, h: 170, ground: 124, seed: 5, trees: 4, clouds: 3 }));
+      [[120, '#ff8a7a'], [330, '#ffc94d'], [570, '#5bb0f0'], [780, '#6fcf97']].forEach(([x, c]) => { const g = s('g', { transform: `translate(${x},140)` }); g.append(ART.shadow(6, 4, 74), s('rect', { x: -60, y: -72, width: 5, height: 76, fill: M.d3.cyl('#b7c6d2') }), s('rect', { x: 55, y: -72, width: 5, height: 76, fill: M.d3.cyl('#b7c6d2') }), s('rect', { x: -56, y: -32, width: 112, height: 36, rx: 4, fill: ART.mat.wood('#d5a46b'), filter: 'url(#jm-sh)' }), s('rect', { x: -60, y: -37, width: 120, height: 8, rx: 3, fill: M.d3.face('#f0cf9e') }), s('path', { d: 'M-52,-98 H52 L72,-68 H-72 Z', fill: M.d3.face(c) }));
+        for (let i = 0; i < 6; i++) g.append(s('path', { d: `M${-72 + i * 24},-68 h24 v7 q-12,14 -24,0 z`, fill: M.d3.face(i % 2 ? '#ffffff' : c) })); sc.append(g); });
+      sc.append(s('path', { d: 'M0,14 Q75,44 150,18 T300,18 T450,18 T600,18 T750,18 T900,18', fill: 'none', stroke: '#51677b', 'stroke-width': 2 }));
+      for (let i = 0; i < 12; i++) { const b = s('circle', { cx: 38 + i * 75, cy: 14 + (i % 2 ? 9 : 17) + 6, r: 8, fill: M.d3.ball('#9fb2c2'), 'data-d3': 1 }); bulbs.push(b); sc.append(b); }
+      who.forEach((g, i) => { const w = s('g', { transform: `translate(${[225, 452, 676][i]},160)` }); w.append(g); sc.append(w); });
+      let okN = 0;
+      const seen = (e) => { if (!e.target.closest('.bin') && !e.target.closest('.gctrl')) return; const g = el.querySelector('.fb .g'), r = el.querySelector('.fb .r'), n = +(el.querySelector('.gstat b') || {}).textContent || 0; bulbs.forEach((b, i) => { b.setAttribute('fill', M.d3.ball(i < n ? '#ffd23e' : '#9fb2c2')); if (i === n - 1 && n > okN) ART.burst(sc, +b.getAttribute('cx'), +b.getAttribute('cy'), { kind: 'spark', n: 9, spread: 40 }); }); okN = n; who.forEach((p, i) => (g ? p.pose('cheer').face('happy') : p.pose(['think', 'hold', 'stand'][i]).face(r ? 'wow' : 'smile'))); };
+      el.addEventListener('click', seen);
+      el.append(h('div', { class: 'svgbox u4-fair' }, sc), M.sortGame({
         rounds: 12, prompt: '관계를 식으로 써 보고, 정리했을 때 y가 x에 대한 이차식인지 판단해요.',
         bins: [{ key: 'y', label: '이차함수', sub: 'y = ax² + bx + c, a ≠ 0', color: C.main }, { key: 'n', label: '아니에요', sub: '일차함수, 반비례 등', color: '#506272' }],
         items: [
@@ -54,6 +70,7 @@
           Q('입장료 3000원에 x명이 들어왔을 때 <b>입장 수입</b> y원', 'n', 'y = 3000x'),
         ],
       }));
+      return () => el.removeEventListener('click', seen);
     },
   });
 
@@ -69,66 +86,56 @@
     concept: `<ul><li>제동 거리처럼 <b>y = ax<sup>2</sup></b> (a ≠ 0)인 관계에서는 x가 2배, 3배가 되면 y는 <b>4배, 9배</b>가 돼요.</li><li>y = ax<sup>2</sup>의 그래프는 원점을 꼭짓점으로, y축을 축으로 하는 <b>포물선</b>이에요.</li><li>a &gt; 0이면 <b>아래로 볼록</b>, a &lt; 0이면 <b>위로 볼록</b>.</li><li><b>|a|가 클수록 폭이 좁아요.</b> 미끄러운 눈길(a가 큼)일수록 그래프가 가파르게 솟아요.</li><li>y = ax<sup>2</sup>과 y = −ax<sup>2</sup>의 그래프는 x축에 대칭이에요.</li></ul>`,
     mount(el) {
       let v = 40, road = ROADS[0], mirror = false;
-      const roadSvg = M.svg(900, 170);
+      const roadSvg = M.svg(900, 226), rBg = s('g'), rDyn = s('g'), rCar = s('g'), rLab = s('g'); roadSvg.append(rBg, rDyn, rCar, rLab);
+      let bgKey = '', carX = null, stopRun = null; const X0 = 90, PX = 2.55; /* 1 m = 2.55 px (300 m까지) */
       const graph = M.svg(520, 440);
       const cmp = h('div', { class: 'u4-cmp' });
       const eq = h('div', { class: 'eq' });
       const note = h('div', { class: 'u4-note' });
       const dist = (sp, r = road) => r.a * sp * sp;
+      const SURF = { dry: '#7d8894', wet: '#5f6f7e', snow: '#dfe8ef' };
+      const wheels = [38, 0].map((x) => { const g = s('g', { transform: `translate(${-22 - x * 1.5},0)` }), r = s('g'); g.append(s('circle', { r: 11.5, fill: '#1d2531', 'data-d3': 1 }), r); r.append(s('circle', { r: 6.6, fill: M.d3.ball('#c9d4de'), 'data-d3': 1 }), s('path', { d: 'M-6,0 H6 M0,-6 V6', stroke: '#6f8192', 'stroke-width': 1.8 })); g.spin = (d) => r.setAttribute('transform', `rotate(${d})`); return g; });
+      { /* 자동차: 앞 범퍼가 x = 0 */
+        const c = '#e4573d', b2 = M.mixColor(c, '#0b1a30', .32);
+        rCar.append(ART.shadow(-50, 13, 54), s('path', { d: 'M-74,-20 L-62,-41 q3,-5 9,-5 h22 q6,0 10,5 L-6,-20 Z', fill: b2, transform: 'translate(6,-4)' }), s('rect', { x: -98, y: -25, width: 100, height: 27, rx: 11, fill: b2, transform: 'translate(-2,-3)' }),
+          s('path', { d: 'M-80,-18 L-67,-40 q3,-5 9,-5 h22 q6,0 10,5 L-10,-18 Z', fill: M.d3.face(c) }), s('path', { d: 'M-72,-20 L-62,-37 q2,-3 6,-3 h11 v20 Z M-41,-20 v-20 h9 q4,0 7,4 L-14,-20 Z', fill: ART.mat.glass('#8ed0f4') }), s('path', { d: 'M-68,-22 L-59,-37 h5 L-62,-22 Z M-38,-22 L-30,-38 h3 L-33,-22 Z', fill: '#fff', opacity: .6 }),
+          s('path', { d: 'M-90,-20 H-14 q12,1 14,12 v9 q0,4 -4,4 H-94 q-5,0 -5,-5 v-9 q0,-11 9,-11 Z', fill: M.d3.face(c) }), s('path', { d: 'M-92,-15 q3,-3 8,-3 h64', stroke: '#fff', 'stroke-width': 2.2, 'stroke-opacity': .6, fill: 'none', 'stroke-linecap': 'round' }), s('path', { d: 'M-43,-19 V3', stroke: '#8e2f1c', 'stroke-width': 1.4, opacity: .6 }), s('rect', { x: -56, y: -13, width: 9, height: 2.6, rx: 1.3, fill: '#8e2f1c' }),
+          s('rect', { x: -99, y: -1, width: 99, height: 6, rx: 3, fill: '#7d2a1a' }), s('path', { d: 'M-7,-12 q6,1 6,8 h-7 z', fill: '#fff6c2' }), s('rect', { x: -99, y: -13, width: 5, height: 9, rx: 2, fill: '#ff3b30' }), ...wheels);
+      }
+      const placeCar = (x) => { carX = x; rCar.setAttribute('transform', `translate(${x.toFixed(1)},148)`); wheels.forEach((w) => w.spin(x * 4.6 % 360)); };
+      function drawRoadBg() {
+        if (bgKey === road.key) return; bgKey = road.key; const sn = bgKey === 'snow', surf = SURF[bgKey];
+        M.clear(rBg).append(ART.scene('field', { w: 900, h: 108, ground: 84, seed: 6, trees: 5, clouds: 3, grass: sn ? '#eef5fa' : bgKey === 'wet' ? '#6fb35f' : '#86c96f' }));
+        if (bgKey === 'wet') rBg.append(s('rect', { x: 0, y: 0, width: 900, height: 108, fill: '#4c6580', opacity: .28 }));
+        rBg.append(s('rect', { x: 0, y: 98, width: 900, height: 9, fill: ART.mat.stone('#cfd9e1') }), s('rect', { x: 0, y: 106, width: 900, height: 78, fill: M.d3.face(surf) }), s('rect', { x: 0, y: 106, width: 900, height: 6, fill: '#0b1a30', opacity: .16 }));
+        for (let k = 0; k < 70; k++) rBg.append(s('ellipse', { cx: (k * 137) % 900, cy: 112 + (k * 53) % 68, rx: sn ? 9 : 1.8, ry: sn ? 2.4 : 1, fill: sn ? '#ffffff' : k % 2 ? '#fff' : '#0b1a30', opacity: sn ? .8 : .16 }));
+        if (bgKey === 'wet') for (let k = 0; k < 8; k++) rBg.append(s('ellipse', { cx: 70 + k * 112, cy: 120 + (k % 3) * 24, rx: 44, ry: 4.6, fill: ART.mat.glass('#a9d3ee'), opacity: .75 }));
+        for (let x = -30; x < 900; x += 46) rBg.append(s('path', { d: `M${x},164 l28,0 l-5,5 l-28,0 Z`, fill: '#fff', opacity: sn ? .6 : .85 }));
+        rBg.append(s('rect', { x: 0, y: 184, width: 900, height: 9, fill: M.mixColor(surf, '#0b1a30', .4) }), s('rect', { x: 0, y: 184, width: 900, height: 2, fill: '#fff', opacity: .4 }), s('rect', { x: 0, y: 193, width: 900, height: 33, fill: '#fdfdfd' }));
+        for (let m = 0; m <= 300; m += 50) rBg.append(s('line', { x1: X0 + m * PX, y1: 184, x2: X0 + m * PX, y2: 199, stroke: C.ink, 'stroke-width': 2 }), s('text', { x: X0 + m * PX, y: 217, 'text-anchor': 'middle', 'font-size': 16, 'font-weight': 700, fill: C.ink, text: m + ' m' }));
+        /* 브레이크 지점: 정지선, 표지, 운전 강사님 */
+        const tch = ART.PEOPLE.teacher({ h: 84, pose: 'point', look: .7 }); tch.setAttribute('transform', 'translate(34,103)');
+        rBg.append(s('path', { d: `M${X0 + 5},107 h5 L${X0 - 1},184 h-5 Z`, fill: '#ffcf3f' }), ART.shadow(X0 + 7, 104, 10), s('rect', { x: X0 + 5, y: 40, width: 5, height: 64, rx: 2, fill: M.d3.cyl('#8496a6') }), tch,
+          s('path', { d: `M${X0 - 6},14 h84 l12,14 l-12,14 h-84 z`, fill: M.d3.face('#ef5b4c'), filter: 'url(#jm-sh)' }), s('text', { x: X0 + 37, y: 34, 'text-anchor': 'middle', 'font-size': 16, 'font-weight': 800, fill: '#fff', text: '브레이크!' }));
+      }
+      /* 달려오다가 브레이크를 밟는 장면 */
+      function run() {
+        if (stopRun || !v) return; const goal = X0 + Math.min(dist(v), 320) * PX, sk = rDyn.querySelector('.sk'); rLab.setAttribute('opacity', 0); sk.setAttribute('width', 0);
+        const end = () => { stopRun = null; placeCar(goal); rLab.setAttribute('opacity', 1); ART.burst(roadSvg, goal - 90, 158, { kind: road.key === 'snow' ? 'snow' : road.key === 'wet' ? 'drop' : 'dust', n: 9, spread: 46 }); };
+        const t2 = 420 + 1100 * v / 60; stopRun = ART.tween(620, (p) => placeCar(-10 + (X0 + 10) * p), (t) => t, () => { stopRun = ART.tween(t2, (p) => { placeCar(X0 + (goal - X0) * p); sk.setAttribute('width', Math.max(0, carX - X0 - 76)); }, (t) => 1 - (1 - t) ** 2, end); });
+      }
       function draw() {
         /* 도로 그림 */
-        M.clear(roadSvg);
-        const X0 = 70, PX = 2.6; // 1 m = 2.6 px (300 m까지)
-        const surf = road.key === 'snow' ? '#eef2f5' : road.key === 'wet' ? '#6f7a84' : '#848c93';
-        /* 하늘·잔디·도로 윗면·도로 옆면(두께) */
-        roadSvg.append(s('rect', { x: 0, y: 0, width: 900, height: 62, fill: M.d3.face('#eaf3f8'), opacity: 1 }));
-        roadSvg.append(s('rect', { x: 0, y: 40, width: 900, height: 22, fill: M.d3.face(road.key === 'snow' ? '#f7f9fb' : '#a7cc86'), opacity: 1 }));
-        roadSvg.append(s('rect', { x: 0, y: 58, width: 900, height: 4, fill: '#cad6de', opacity: 1 }));
-        roadSvg.append(s('rect', { x: 0, y: 62, width: 900, height: 78, fill: M.d3.face(surf), opacity: 1 }));
-        roadSvg.append(s('rect', { x: 0, y: 62, width: 900, height: 78, fill: 'url(#jm-gloss)', opacity: road.key === 'wet' ? .55 : road.key === 'snow' ? .7 : .25 }));
-        if (road.key === 'wet') for (let k = 0; k < 9; k++) roadSvg.append(s('ellipse', { cx: 60 + k * 100 + (k % 2) * 30, cy: 72 + (k % 3) * 22, rx: 34, ry: 3, fill: '#dfeaf2', opacity: .35 }));
-        if (road.key === 'snow') for (let k = 0; k < 40; k++) roadSvg.append(s('ellipse', { cx: (k * 97) % 900, cy: 66 + (k * 37) % 70, rx: 6, ry: 2, fill: '#ffffff', opacity: .8 }));
-        roadSvg.append(s('rect', { x: 0, y: 140, width: 900, height: 9, fill: M.mixColor(surf, '#000000', .4), opacity: 1 }));
-        roadSvg.append(s('rect', { x: 0, y: 140, width: 900, height: 2, fill: M.mixColor(surf, '#ffffff', .35), opacity: 1 }));
-        /* 원근감 있는 차선 (기울어진 평행사변형) */
-        for (let x = -30; x < 900; x += 42) roadSvg.append(s('path', { d: `M${x},98 l24,0 l-5,5 l-24,0 Z`, fill: '#ffffff', opacity: road.key === 'snow' ? .35 : .85 }));
-        for (let m = 0; m <= 300; m += 50) {
-          roadSvg.append(s('line', { x1: X0 + m * PX, y1: 140, x2: X0 + m * PX, y2: 152, stroke: C.ink, 'stroke-width': 2 }));
-          roadSvg.append(s('text', { x: X0 + m * PX, y: 168, 'text-anchor': 'middle', 'font-size': 14, fill: C.ink, text: m + ' m' }));
-        }
-        const d = dist(v);
-        /* 브레이크 지점: 도로에 비스듬히 칠한 정지선 + 건너편 연석에 선 표지 기둥 */
-        roadSvg.append(s('path', { d: `M${X0 + 5},62 L${X0 + 9},62 L${X0 - 1},140 L${X0 - 5},140 Z`, fill: C.gold, opacity: .9 }));
-        roadSvg.append(M.d3.shadow(X0 + 7, 62, 8, 2, .35), s('rect', { x: X0 + 4.5, y: 20, width: 5, height: 42, rx: 2, fill: M.d3.cyl(C.gold), opacity: 1 }), s('circle', { cx: X0 + 7, cy: 20, r: 5, fill: C.gold }));
-        roadSvg.append(s('text', { x: X0 + 7, y: 13, 'text-anchor': 'middle', 'font-size': 15, 'font-weight': 800, fill: C.gold, text: '브레이크!' }));
-        [[3, '3배 속력'], [2, '2배 속력']].forEach(([k, lb]) => {
-          const dk = dist(k * v); if (!v || dk > 310) return;
-          const fx = X0 + dk * PX;
-          roadSvg.append(s('line', { x1: fx, y1: 60, x2: fx, y2: 140, stroke: road.color, 'stroke-width': 2.5, 'stroke-dasharray': '6 5', opacity: .8 }));
-          roadSvg.append(s('text', { x: fx, y: k === 2 ? 132 : 132, 'text-anchor': 'middle', 'font-size': 13, 'font-weight': 800, fill: '#fff', text: lb }));
-          roadSvg.append(s('text', { x: fx, y: 54, 'text-anchor': 'middle', 'font-size': 14, 'font-weight': 800, fill: road.color, text: M.num(dk, 0) + ' m' }));
+        drawRoadBg(); if (stopRun) { stopRun(); stopRun = null; } rLab.setAttribute('opacity', 1); M.clear(rDyn); M.clear(rLab);
+        const d = dist(v), cx = X0 + Math.min(d, 320) * PX; const lx = clamp(cx - 14, 126, 780); let lastX = lx + (d > 320 ? 60 : -18);
+        [[2, '2배 속력'], [3, '3배 속력']].forEach(([k, t]) => {
+          const dk = dist(k * v); if (!v || dk > 310) return; const fx = X0 + dk * PX;
+          rDyn.append(s('line', { x1: fx, y1: 100, x2: fx, y2: 184, stroke: '#fff', 'stroke-width': 6, opacity: .7 }), s('line', { x1: fx, y1: 100, x2: fx, y2: 184, stroke: road.color, 'stroke-width': 3, 'stroke-dasharray': '7 5' }));
+          if (fx - lastX > 62) { rLab.append(lb(fx, 92, M.num(dk, 1) + ' m', { c: road.color, sz: 17 }), lb(fx, 181, t, { c: road.color, sz: 15 })); lastX = fx; }
         });
-        const cx = X0 + Math.min(d, 320) * PX;
-        roadSvg.append(s('rect', { x: X0, y: 76, width: Math.max(0, cx - X0), height: 8, fill: road.color, opacity: .55, rx: 4 }));
-        /* 바퀴 자국 */
-        const skL = Math.max(0, cx - 48 - X0);
-        if (skL > 0) roadSvg.append(s('rect', { x: X0, y: 107, width: skL, height: 4, rx: 2, fill: '#09192d', opacity: road.key === 'snow' ? .22 : .3 }), s('rect', { x: X0, y: 117, width: skL, height: 3, rx: 1.5, fill: '#09192d', opacity: road.key === 'snow' ? .15 : .2 }));
-        /* 자동차 (입체: 반대편 차체, 음영 차체, 유리 반사, 바퀴) */
-        const car = s('g', { transform: `translate(${cx - 64},72)` });
-        const tire = (x) => [s('circle', { cx: x, cy: 38, r: 8, fill: '#1c1c1c', 'data-flat': '1' }), s('circle', { cx: x, cy: 38, r: 4.6, fill: M.d3.ball('#c8c8c8'), 'data-flat': '1' }), s('circle', { cx: x, cy: 38, r: 1.6, fill: '#555', 'data-flat': '1' })];
-        car.append(M.d3.shadow(34, 46, 40, 5, .4),
-          s('path', { d: 'M15,11 L23,-1 H47 L57,11 Z', fill: '#a8442c', opacity: 1 }), s('rect', { x: 3, y: 11, width: 64, height: 21, rx: 8, fill: '#9b3522', opacity: 1 }),
-          s('path', { d: 'M12,14 L20,2 H44 L54,14 Z', fill: M.d3.face('#ea8f72') }),
-          s('path', { d: 'M17,13.5 L22.5,5 H31 V13.5 Z', fill: '#cfe7fa', opacity: 1 }), s('path', { d: 'M33,13.5 V5 H42.5 L49.5,13.5 Z', fill: '#cfe7fa', opacity: 1 }),
-          s('path', { d: 'M17,13.5 L22.5,5 H31 V9 Z M33,9 V5 H42.5 L45.5,9 Z', fill: '#ffffff', opacity: .7 }),
-          s('path', { d: 'M8,38 A8,8 0 0 1 24,38 Z M42,38 A8,8 0 0 1 58,38 Z', fill: '#5a1d12', opacity: 1 }),
-          s('rect', { x: 0, y: 14, width: 64, height: 22, rx: 8, fill: M.d3.face('#d8573c') }),
-          s('rect', { x: 6, y: 16, width: 50, height: 2.5, rx: 1.2, fill: '#ffffff', opacity: .55 }),
-          s('rect', { x: 2, y: 29, width: 60, height: 4, rx: 2, fill: '#8e2f1c', opacity: 1 }),
-          s('rect', { x: 59, y: 19, width: 5, height: 5, rx: 1.5, fill: '#fff4b8', opacity: 1 }), s('rect', { x: 0, y: 19, width: 3.5, height: 5, rx: 1, fill: '#b3221d', opacity: 1 }),
-          ...tire(16), ...tire(50));
-        roadSvg.append(car);
-        roadSvg.append(s('text', { x: Math.min(cx + 8, 820), y: 30, 'font-size': 20, 'font-weight': 800, fill: road.color, text: d > 320 ? '300 m 넘게 미끄러져요!' : `${M.num(d, 1)} m` }));
+        rDyn.append(s('rect', { class: 'sk', x: X0, y: 155, width: Math.max(0, cx - 76 - X0), height: 5, rx: 2.5, fill: '#0b1a30', opacity: road.key === 'snow' ? .3 : .45 }), s('path', { d: `M${X0},176 H${cx}`, stroke: road.color, 'stroke-width': 6, 'stroke-linecap': 'round' }));
+        rLab.append(lb(lx, 92, d > 320 ? '300 m 넘게 미끄러져요!' : `${M.num(d, 1)} m`, { sz: 23, c: road.color, sw: 6 }));
+        placeCar(cx);
 
         /* 그래프 */
         M.clear(graph);
@@ -147,7 +154,7 @@
         const sg = neg ? -1 : 1;
         if (2 * v <= 125) {
           graph.append(s('circle', { cx: pl.X(2 * v), cy: pl.Y(sg * dist(2 * v)), r: 7, fill: '#fff', stroke: road.color, 'stroke-width': 3 }));
-          graph.append(s('text', { x: pl.X(2 * v) + 10, y: pl.Y(sg * dist(2 * v)) + 5, 'font-size': 14, 'font-weight': 800, fill: road.color, text: '2배 속력' }));
+          graph.append(s('text', { x: pl.X(2 * v) + 10, y: pl.Y(sg * dist(2 * v)) + 5, 'font-size': 16, 'font-weight': 800, fill: road.color, text: '2배 속력', stroke: '#fff', 'stroke-width': 5, 'paint-order': 'stroke' }));
         }
         graph.append(s('circle', { cx: pl.X(v), cy: pl.Y(sg * dist(v)), r: 9, fill: road.color, stroke: '#fff', 'stroke-width': 3 }));
         graph.append(s('circle', { cx: pl.X(0), cy: pl.Y(0), r: 5, fill: C.ink }));
@@ -165,7 +172,7 @@
       }
       const sl = M.slider({ label: '속력 x (km/h)', min: 0, max: 60, step: 5, value: v, onInput: (x) => { v = x; draw(); } });
       el.append(
-        h('div', { class: 'ctrls' }, M.seg(ROADS.map((r) => ({ label: r.label, value: r.key })), road.key, (k) => { road = ROADS.find((r) => r.key === k); draw(); }), sl.el),
+        h('div', { class: 'ctrls' }, M.seg(ROADS.map((r) => ({ label: r.label, value: r.key })), road.key, (k) => { road = ROADS.find((r) => r.key === k); draw(); }), sl.el, M.btn('달려와서 멈추기 ▶', run, 'primary')),
         h('div', { class: 'u4-road' }, roadSvg),
         h('div', { class: 'row', style: { marginTop: '14px' } },
           h('div', { class: 'svgbox', style: { flex: '1 1 380px', maxWidth: '560px' } }, graph),
@@ -173,6 +180,7 @@
             h('div', { class: 'ctrls' }, M.btn('아래쪽으로 재기 (y = −ax²)', (e) => { mirror = !mirror; e.currentTarget.classList.toggle('on', mirror); draw(); })),
             M.info('표에서 규칙을 먼저 찾아보게 하세요. "2배 → 4배, 3배 → 9배"를 학생이 말하면 그게 바로 x²의 신호예요.'))));
       draw();
+      return () => { if (stopRun) stopRun(); };
     },
   });
 
@@ -182,7 +190,7 @@
     scene: { icon: '⛲', tag: '광장 음악 분수', html: '음악 분수의 노즐은 레일을 따라 <b>좌우로 움직이고</b>, 수압을 바꿔 <b>위아래로</b> 물줄기 높이를 바꿀 수 있어요. 노즐 모양이 같으면 물줄기 모양도 똑같아요.', q: '물줄기 꼭대기를 별 조명 위치로 옮기면, 물줄기의 식은 어떻게 바뀔까?' },
     concept: `<ul><li>y = ax<sup>2</sup> + q : y축 방향으로 q만큼 평행이동 → 꼭짓점 (0, q)</li><li>y = a(x − p)<sup>2</sup> : x축 방향으로 p만큼 평행이동 → 꼭짓점 (p, 0), 축 x = p</li><li>y = a(x − p)<sup>2</sup> + q : 꼭짓점 <b>(p, q)</b>, 축의 방정식 <b>x = p</b></li></ul><p>평행이동해도 <b>모양(a)은 그대로</b>예요. 같은 노즐이면 어디로 옮겨도 물줄기 모양이 같은 것과 같아요. 주의! (x − 3)<sup>2</sup>은 오른쪽으로 3, (x + 3)<sup>2</sup>은 왼쪽으로 3이에요.</p>`,
     mount(el) {
-      let a = -0.5, p = 0, q = 0, mode = 'both', T = null, hits = 0;
+      let a = -0.5, p = 0, q = 0, mode = 'both', T = null, hits = 0, vis = { a: -0.5, p: 0, q: 0 }, stopT = null;
       const W = 580, H = 520;
       const svg = M.svg(W, H);
       const base = s('g'), layer = s('g');
@@ -199,12 +207,18 @@
       function newTarget() {
         let np, nq;
         do { np = mode === 'q' ? 0 : M.rand(-4, 4); nq = mode === 'p' ? 0 : M.rand(-3, 5); } while (np === p && nq === q);
-        T = { p: np, q: nq }; draw();
+        T = { p: np, q: nq }; glide(); const st = layer.querySelector('.u4star'); if (st) ART.pop(st);
+      }
+      /* 물줄기가 새 자리로 미끄러진다 */
+      function glide() {
+        if (stopT) stopT(); stopT = null; if (mode === 'q') p = 0; if (mode === 'p') q = 0; const o = { ...vis };
+        if (o.a === a && o.p === p && o.q === q) { draw(); return; }
+        stopT = ART.tween(260, (t) => { vis = { a: o.a + (a - o.a) * t, p: o.p + (p - o.p) * t, q: o.q + (q - o.q) * t }; draw(); }, 'out', () => { stopT = null; });
       }
       function star(cx, cy, r) { let d = ''; for (let i = 0; i < 10; i++) { const rr = i % 2 ? r * .45 : r, t = -Math.PI / 2 + i * Math.PI / 5; d += (i ? 'L' : 'M') + (cx + rr * Math.cos(t)).toFixed(1) + ',' + (cy + rr * Math.sin(t)).toFixed(1); } return d + 'Z'; }
       function draw() {
-        if (mode === 'q') p = 0; if (mode === 'p') q = 0;
-        M.clear(layer);
+        const Sp = p, Sq = q, lit = T && p === T.p && q === T.q; M.clear(layer);
+        { const { a, p, q } = vis;
         /* 기준 물줄기 */
         layer.append(s('path', { d: pl.fpath((x) => a * x * x), fill: 'none', stroke: C.gray, 'stroke-width': 3, 'stroke-dasharray': '7 6' }));
         layer.append(s('text', { x: pl.X(0) - 10, y: pl.Y(0) - 10, 'text-anchor': 'end', 'font-size': 14, 'font-weight': 700, fill: '#6d8193', text: '기준 노즐' }));
@@ -214,16 +228,16 @@
           const dx = gap > 0 ? Math.sqrt(gap) : 1;
           const ux = pl.X(1) - pl.X(0);
           const rx = Math.min(Math.max(dx * ux + 34, 70), 300), cxp = pl.X(p), cyp = pl.Y(lvl);
-          layer.append(s('ellipse', { cx: cxp, cy: cyp + 12, rx: rx + 6, ry: 20, fill: '#627484', opacity: .9 }),
-            s('rect', { x: cxp - rx - 6, y: cyp, width: 2 * rx + 12, height: 12, fill: M.d3.face('#afc4d7'), opacity: .95 }),
-            s('ellipse', { cx: cxp, cy: cyp, rx: rx + 6, ry: 18, fill: M.d3.face('#cbdfed'), opacity: .95 }),
+          layer.append(s('ellipse', { cx: cxp + 5, cy: cyp + 15, rx: rx + 14, ry: 22, fill: 'url(#ja-gsh)', opacity: .8 }),
+            s('rect', { x: cxp - rx - 6, y: cyp, width: 2 * rx + 12, height: 12, fill: ART.mat.stone('#b3c4d2') }),
+            s('ellipse', { cx: cxp, cy: cyp + 12, rx: rx + 6, ry: 18, fill: ART.mat.stone('#b3c4d2') }), s('ellipse', { cx: cxp, cy: cyp, rx: rx + 6, ry: 18, fill: M.d3.face('#e3edf4') }),
             s('ellipse', { cx: cxp, cy: cyp + 1, rx: rx - 4, ry: 12, fill: 'url(#u4pool)', opacity: .95 }),
             s('ellipse', { cx: cxp - rx * .3, cy: cyp - 3, rx: rx * .35, ry: 3, fill: '#ffffff', opacity: .55 }));
           if (gap > 0) [-1, 1].forEach((sg) => { const sx = pl.X(p + sg * dx); layer.append(s('ellipse', { cx: sx, cy: cyp, rx: 16, ry: 4.5, fill: 'none', stroke: '#ffffff', 'stroke-width': 2, opacity: .85 }), s('ellipse', { cx: sx, cy: cyp, rx: 26, ry: 7, fill: 'none', stroke: '#ffffff', 'stroke-width': 1.2, opacity: .5 })); });
         }
-        if (T) layer.append(s('circle', { cx: pl.X(T.p), cy: pl.Y(T.q), r: 30, fill: 'url(#u4glow)', 'data-flat': '1', opacity: 1 }),
+        if (T) layer.append(s('circle', { cx: pl.X(T.p), cy: pl.Y(T.q), r: lit ? 58 : 30, fill: 'url(#u4glow)', 'data-d3': '1', class: lit ? 'ja-glow' : '' }),
           s('path', { d: star(pl.X(T.p) + 1.5, pl.Y(T.q) + 3, 17), fill: '#8a5a12', opacity: .35 }),
-          s('path', { d: star(pl.X(T.p), pl.Y(T.q), 17), fill: M.d3.face('#f7d667'), stroke: C.gold, 'stroke-width': 2 }));
+          s('path', { class: 'u4star', d: star(pl.X(T.p), pl.Y(T.q), lit ? 21 : 17), fill: M.d3.face(lit ? '#ffd52e' : '#f7d667'), stroke: C.gold, 'stroke-width': 2 }));
         layer.append(s('line', { x1: pl.X(p), y1: 0, x2: pl.X(p), y2: H, stroke: C.main, 'stroke-width': 2, 'stroke-dasharray': '5 5' }));
         if (p || q) layer.append(s('line', { x1: pl.X(0), y1: pl.Y(0), x2: pl.X(p), y2: pl.Y(q), stroke: C.gold, 'stroke-width': 3, 'marker-end': 'url(#u4arw)' }));
         /* 물줄기: 굵은 반투명 + 물방울 */
@@ -235,9 +249,9 @@
         layer.append(s('path', { d: pl.fpath(fn), fill: 'none', stroke: '#ffffff', 'stroke-width': 2, opacity: .85, transform: 'translate(-2,-3)', 'stroke-linecap': 'round' }));
         for (let k = -3; k <= 3; k++) { const xx = p + k * 0.9; const yy = fn(xx); if (yy > -6) layer.append(s('circle', { cx: pl.X(xx), cy: pl.Y(yy), r: 5, fill: '#9fd8f5', stroke: '#ffffff', 'stroke-width': 1.5 })); }
         for (let k = 0; k < 10; k++) { const xx = p + (k % 2 ? 1 : -1) * (1.2 + (k >> 1) * 0.7); const yy = fn(xx) + 0.35 + (k % 3) * 0.12; if (yy > -5.6) layer.append(s('circle', { cx: pl.X(xx) + (k % 2 ? 6 : -6), cy: pl.Y(yy), r: 2.5, fill: '#bfe6fa', opacity: .85 })); }
-        layer.append(s('text', { x: pl.X(p) + 8, y: 20, 'font-size': 16, 'font-weight': 800, fill: C.main, text: `축 x = ${M.num(p)}` }));
+        layer.append(s('text', { x: pl.X(p) + 8, y: 20, 'font-size': 16, 'font-weight': 800, fill: C.main, text: `축 x = ${M.num(Sp)}`, stroke: '#fff', 'stroke-width': 5, 'paint-order': 'stroke' }));
         handle.setAttribute('cx', pl.X(p)); handle.setAttribute('cy', pl.Y(q));
-        layer.append(s('text', { x: pl.X(p) + 18, y: pl.Y(q) - 14, 'font-size': 18, 'font-weight': 800, fill: C.alt, text: `꼭대기 (${M.num(p)}, ${M.num(q)})` }));
+        layer.append(s('text', { x: pl.X(p) + 18, y: pl.Y(q) - 14, 'font-size': 18, 'font-weight': 800, fill: C.alt, text: `꼭대기 (${M.num(Sp)}, ${M.num(Sq)})`, stroke: '#fff', 'stroke-width': 5, 'paint-order': 'stroke' })); }
         M.clear(info).append(
           h('div', { class: 'eq', style: { color: C.alt }, text: vform(a, p, q) }),
           h('div', { class: 'big', html: `기준 물줄기 y = ${aTxt(a)}x<sup>2</sup>을<br>x축 방향으로 <b style="color:${C.gold}">${M.num(p)}</b>, y축 방향으로 <b style="color:${C.gold}">${M.num(q)}</b>만큼 평행이동` }),
@@ -250,9 +264,9 @@
       M.drag(svg, handle, (pt) => {
         const np = clamp(Math.round(pl.ix(pt.x)), -5, 5), nq = clamp(Math.round(pl.iy(pt.y)), -5, 6);
         const before = T && p === T.p && q === T.q;
-        if (mode !== 'q') p = np; if (mode !== 'p') q = nq;
-        draw();
-        if (T && !before && p === T.p && q === T.q) { hits++; M.cheer('조명 성공!'); draw(); }
+        if (np === p && nq === q) return; if (mode !== 'q') p = np; if (mode !== 'p') q = nq;
+        glide();
+        if (T && !before && p === T.p && q === T.q) { hits++; M.cheer('조명 성공!'); ART.win(svg, pl.X(T.p), pl.Y(T.q)); ART.burst(svg, pl.X(T.p), pl.Y(T.q), { kind: 'drop', n: 14, spread: 90 }); draw(); }
       });
       el.append(
         h('div', { class: 'ctrls' },
@@ -261,9 +275,10 @@
         h('div', { class: 'row' },
           h('div', { class: 'svgbox', style: { flex: '1 1 400px', maxWidth: '620px' } }, svg),
           h('div', { class: 'col' },
-            M.seg([{ label: '가는 노즐 (a = −2)', value: -2 }, { label: '보통 (a = −1)', value: -1 }, { label: '넓은 노즐 (a = −½)', value: -0.5 }], a, (v) => { a = v; draw(); }),
+            M.seg([{ label: '가는 노즐 (a = −2)', value: -2 }, { label: '보통 (a = −1)', value: -1 }, { label: '넓은 노즐 (a = −½)', value: -0.5 }], a, (v) => { a = v; glide(); }),
             info, goal, M.btn('새 별 조명 ▶', newTarget, 'primary'))));
       newTarget();
+      return () => { if (stopT) stopT(); };
     },
   });
 
@@ -280,8 +295,16 @@
       const ix = (px) => pl.xmin + px / W * (pl.xmax - pl.xmin), iy = (py) => pl.ymin + (H - py) / H * (pl.ymax - pl.ymin);
       const HY = 3.05, SX = 0, SY = 2;
       let hoop = 6, p = 3, q = 4.5, score = 0, shots = 0, wins = [], anim = null;
-      const bg = s('g'), layer = s('g'), ballG = s('g');
-      svg.append(bg, layer, ballG);
+      const room = s('g'), bg = s('g'), netG = s('g'), whoG = s('g'), layer = s('g'), ballG = s('g');
+      svg.setAttribute('viewBox', `-34 0 ${W + 34} ${H}`);
+      room.append(ART.scene('gym', { x: -34, w: W + 34, h: H, ground: Y(0) - 4, window: false }), s('path', { d: `M-34,${Y(0) - 74} H${W}`, stroke: '#8fc1e6', 'stroke-width': 9, opacity: .5 }));
+      const who = ART.PEOPLE.minjun({ h: 142, pose: 'up', look: .8 }); whoG.append(who);
+      const whoAt = (up) => whoG.setAttribute('transform', `translate(${X(0) - 22},${Y(0) + 6 - up})`); whoAt(0);
+      const ball = s('g'), seams = s('g'), shadowE = M.d3.shadow(X(0), Y(0) + 6, 14, 4, .35);
+      seams.append(s('path', { d: 'M-12,0 H12 M0,-12 V12 M-8,-9 Q-2.5,0 -8,9 M8,-9 Q2.5,0 8,9', fill: 'none', stroke: '#5a2a0c', 'stroke-width': 1.4 }));
+      ball.append(s('circle', { r: 12, fill: M.d3.ball('#ee7d2f'), 'data-d3': 1 }), seams, s('ellipse', { cx: -4, cy: -5, rx: 4, ry: 2.5, fill: '#fff', opacity: .4 })); ballG.append(shadowE, ball);
+      const place = (bx, by) => { ball.setAttribute('transform', `translate(${X(bx).toFixed(1)},${Y(by).toFixed(1)})`); seams.setAttribute('transform', `rotate(${(bx * 140).toFixed(0)})`); shadowE.setAttribute('cx', X(bx).toFixed(1)); shadowE.setAttribute('opacity', Math.max(.12, .6 - Math.max(0, by) * .08).toFixed(2)); };
+      svg.append(room, bg, whoG, layer, ballG, netG);
       const handle = s('circle', { r: 14, class: 'handle', stroke: C.main });
       svg.append(handle);
       const info = h('div', { class: 'col', style: { gap: '8px' } });
@@ -290,33 +313,23 @@
       const f = (x) => aOf() * (x - p) ** 2 + q;
       function drawBg() {
         M.clear(bg);
-        /* 체육관 벽과 원근감 있는 마룻바닥 */
-        bg.append(s('rect', { x: 0, y: 0, width: W, height: Y(0), fill: M.d3.face('#e9f3fb'), opacity: 1 }));
-        bg.append(s('rect', { x: 0, y: Y(0) - 26, width: W, height: 26, fill: M.d3.face('#d2e7f6'), opacity: 1 }));
-        bg.append(s('rect', { x: 0, y: Y(0), width: W, height: H - Y(0), fill: M.d3.face('#e9c38f'), opacity: 1 }));
-        for (let k = -2; k < 16; k++) bg.append(s('line', { x1: k * 48, y1: Y(0), x2: k * 48 - 30, y2: H, stroke: '#b98a55', 'stroke-width': 1, opacity: .45 }));
-        bg.append(s('rect', { x: 0, y: Y(0), width: W, height: 2.5, fill: '#e7f5fe', opacity: 1 }));
+        M.clear(netG);
         for (let x = 0; x <= 9; x++) { bg.append(s('line', { x1: X(x), y1: 0, x2: X(x), y2: Y(0), class: 'gl' })); bg.append(s('text', { x: X(x), y: Y(0) + 18, class: 'tick', 'text-anchor': 'middle', text: x })); }
         for (let y = 1; y <= 6; y++) { bg.append(s('line', { x1: 0, y1: Y(y), x2: W, y2: Y(y), class: 'gl' })); bg.append(s('text', { x: X(0) - 6, y: Y(y) + 5, class: 'tick', 'text-anchor': 'end', text: y })); }
         bg.append(s('text', { x: W - 8, y: Y(0) - 8, class: 'axl', 'text-anchor': 'end', text: '거리 (m)' }), s('text', { x: X(0) + 8, y: 18, class: 'axl', text: '높이 (m)' }));
-        /* 사람 */
-        bg.append(M.d3.shadow(X(-0.25), Y(0) + 4, 24, 5, .3));
-        bg.append(s('circle', { cx: X(-0.25), cy: Y(1.75), r: 11, fill: '#384c67' }), s('line', { x1: X(-0.25), y1: Y(1.6), x2: X(-0.25), y2: Y(0.8), stroke: '#384c67', 'stroke-width': 7, 'stroke-linecap': 'round' }),
-          s('line', { x1: X(-0.25), y1: Y(1.45), x2: X(0), y2: Y(2), stroke: '#384c67', 'stroke-width': 5, 'stroke-linecap': 'round' }),
-          s('line', { x1: X(-0.25), y1: Y(0.8), x2: X(-0.45), y2: Y(0), stroke: '#384c67', 'stroke-width': 6, 'stroke-linecap': 'round' }), s('line', { x1: X(-0.25), y1: Y(0.8), x2: X(-0.05), y2: Y(0), stroke: '#384c67', 'stroke-width': 6, 'stroke-linecap': 'round' }));
         /* 골대: 받침대 상자, 원기둥 기둥, 두께 있는 백보드, 앞뒤가 보이는 림과 그물 */
         const PX0 = X(hoop + 0.55);
         bg.append(M.d3.shadow(PX0 + 6, Y(0) + 5, 34, 6, .32));
         bg.append(M.d3.box(PX0 - 16, Y(0) - 14, 32, 14, 9, '#5f6266'));
         bg.append(s('rect', { x: PX0 - 4.5, y: Y(3.9), width: 9, height: Y(0) - 14 - Y(3.9), fill: M.d3.cyl('#7d8186') }));
-        bg.append(M.d3.box(X(hoop + 0.4), Y(3.9), 10, Y(2.9) - Y(3.9), 7, '#ffffff'));
+        bg.append(M.d3.box(X(hoop + 0.4), Y(3.9), 10, Y(2.9) - Y(3.9), 9, '#f4f9fd'));
         bg.append(s('rect', { x: X(hoop + 0.4) + 2, y: Y(3.55), width: 6, height: Y(3.1) - Y(3.55), fill: 'none', stroke: '#e0592a', 'stroke-width': 1.5 }));
         const RX = (X(hoop + 0.23) - X(hoop - 0.23)) / 2, RCX = X(hoop), RCY = Y(HY);
         bg.append(s('rect', { x: RCX + RX - 2, y: RCY - 3, width: X(hoop + 0.4) - (RCX + RX) + 3, height: 6, fill: M.d3.face('#c44d22') }));
         bg.append(s('path', { d: `M${RCX - RX},${RCY} A${RX},5 0 0 1 ${RCX + RX},${RCY}`, fill: 'none', stroke: '#9a3a17', 'stroke-width': 4 }));
-        { let nd = ''; const nb = Y(HY - 0.45); for (let k = 0; k <= 6; k++) { const t = k / 6, x1 = RCX - RX + 2 * RX * t, x2 = RCX - RX * .6 + 1.2 * RX * t; nd += `M${x1},${RCY + 2} L${x2},${nb} `; } nd += `M${RCX - RX * .8},${RCY + 10} H${RCX + RX * .8} M${RCX - RX * .7},${RCY + 20} H${RCX + RX * .7}`; bg.append(s('path', { d: nd, fill: 'none', stroke: '#c0cbd4', 'stroke-width': 1.4 })); }
-        bg.append(s('path', { d: `M${RCX - RX},${RCY} A${RX},5 0 0 0 ${RCX + RX},${RCY}`, fill: 'none', stroke: '#e86a33', 'stroke-width': 5, 'stroke-linecap': 'round' }));
-        bg.append(s('text', { x: X(hoop + 0.55), y: Y(3.9) - 10, 'text-anchor': 'middle', 'font-size': 14, 'font-weight': 800, fill: '#e0592a', text: `골대 (${M.num(hoop)}, 3.05)` }));
+        { let nd = ''; const nb = Y(HY - 0.45); for (let k = 0; k <= 6; k++) { const t = k / 6, x1 = RCX - RX + 2 * RX * t, x2 = RCX - RX * .6 + 1.2 * RX * t; nd += `M${x1},${RCY + 2} L${x2},${nb} `; } nd += `M${RCX - RX * .8},${RCY + 10} H${RCX + RX * .8} M${RCX - RX * .7},${RCY + 20} H${RCX + RX * .7}`; netG.append(s('path', { d: nd, fill: 'none', stroke: '#8197a9', 'stroke-width': 1.7 })); }
+        netG.append(s('path', { d: `M${RCX - RX},${RCY} A${RX},5 0 0 0 ${RCX + RX},${RCY}`, fill: 'none', stroke: '#e86a33', 'stroke-width': 5, 'stroke-linecap': 'round' }));
+        bg.append(s('text', { x: X(hoop + 0.55), y: Y(3.9) - 10, 'text-anchor': 'middle', 'font-size': 17, 'font-weight': 800, fill: '#c8441a', text: `골대 (${M.num(hoop)}, 3.05)`, stroke: '#fff', 'stroke-width': 5, 'paint-order': 'stroke' }));
       }
       function draw() {
         M.clear(layer);
@@ -329,7 +342,7 @@
         layer.append(s('path', { d, fill: 'none', stroke: C.main, 'stroke-width': 3, 'stroke-dasharray': '9 7' }));
         layer.append(s('circle', { cx: X(SX), cy: Y(SY), r: 6, fill: C.ink }));
         handle.setAttribute('cx', X(p)); handle.setAttribute('cy', Y(q));
-        layer.append(s('text', { x: X(p) + 16, y: Y(q) - 12, 'font-size': 17, 'font-weight': 800, fill: C.main, text: `꼭짓점 (${M.num(p, 1)}, ${M.num(q, 1)})` }));
+        layer.append(s('text', { x: X(p) + 16, y: Y(q) - 12, 'font-size': 17, 'font-weight': 800, fill: C.main, text: `꼭짓점 (${M.num(p, 1)}, ${M.num(q, 1)})`, stroke: '#fff', 'stroke-width': 5, 'paint-order': 'stroke' }));
         M.clear(info).append(
           h('div', { class: 'eq', style: { color: C.main }, text: `y = ${M.num(a, 2)}(x − ${M.num(p, 1)})² + ${M.num(q, 1)}` }),
           h('div', { class: 'muted', html: `손 위치 (0, 2)를 지나도록 a = ${M.num(a, 2)}가 자동으로 정해져요.<br>골대 위치 x = ${M.num(hoop)}에서 공의 높이: <b>${M.num(f(hoop), 2)} m</b>` }),
@@ -345,46 +358,32 @@
       function shoot() {
         if (anim) return;
         shots++;
-        const r = judge();
-        const endX = r.ok ? hoop : 9.3;
-        let x = 0;
-        /* 음영 있는 농구공 + 솔기 회전 + 높이에 따라 작아지는 바닥 그림자 */
-        const shadowE = M.d3.shadow(X(0), Y(0) + 4, 14, 4, .35);
-        const ball = s('g');
-        const seams = s('g');
-        seams.append(s('path', { d: 'M-11,0 H11 M0,-11 V11 M-7.5,-8 Q-2.5,0 -7.5,8 M7.5,-8 Q2.5,0 7.5,8', fill: 'none', stroke: '#5a2a0c', 'stroke-width': 1.3 }));
-        ball.append(s('circle', { cx: 0, cy: 0, r: 11, fill: M.d3.ball('#e8772e'), stroke: '#8a3d12', 'stroke-width': 1.2 }), seams,
-          s('ellipse', { cx: -3.5, cy: -4.5, rx: 4, ry: 2.5, fill: '#ffffff', opacity: .35 }));
-        M.clear(ballG); ballG.append(shadowE, ball);
-        const place = (bx, by) => {
-          ball.setAttribute('transform', `translate(${X(bx).toFixed(1)},${Y(by).toFixed(1)})`);
-          seams.setAttribute('transform', `rotate(${(bx * 140).toFixed(0)})`);
-          const hgt = Math.max(0, by);
-          shadowE.setAttribute('cx', X(bx).toFixed(1)); shadowE.setAttribute('rx', (15 - Math.min(9, hgt * 1.6)).toFixed(1)); shadowE.setAttribute('opacity', Math.max(.1, .4 - hgt * .05).toFixed(2));
-        };
-        place(SX, SY);
+        const r = judge(), endX = r.ok ? hoop : 9.3; let x = 0; place(SX, SY); who.pose('up').face('smile');
+        ART.tween(420, (t) => whoAt(Math.sin(Math.PI * t) * 20), (t) => t);
+        /* 떨어진 공이 바닥에서 튄다 */
+        const fall = (bx, by) => { let vy = 0, px = bx, py = by, n = 0; anim = setInterval(() => { vy -= .012; py += vy; px += r.ok ? .006 : .015; if (py < .19) { py = .19; vy = -vy * .6; if (++n > 3) { clearInterval(anim); anim = null; } } place(Math.min(px, 9.1), py); }, 16); };
         const step = () => {
           x += 0.09;
           const y = f(x);
-          if (x >= endX || y < 0) {
-            if (r.ok) { place(hoop, HY - 0.3); score++; wins.push({ p, q }); M.cheer('골인!'); }
-            else M.cheer('아깝다!', 'bad');
-            clearInterval(anim); res.innerHTML = r.msg; anim = null; draw(); return;
-          }
-          place(x, y);
+          if (x < endX && y >= 0.19) { place(x, y); return; }
+          clearInterval(anim); anim = null;
+          if (r.ok) { score++; wins.push({ p, q }); M.cheer('골인!'); who.pose('cheer').face('happy'); ART.nudge(netG.firstChild); ART.burst(svg, X(hoop), Y(HY), { kind: 'confetti', n: 22, spread: 110 }); fall(hoop, HY); }
+          else { M.cheer('아깝다!', 'bad'); who.face('wow'); fall(Math.min(x, 9.1), Math.max(.19, y)); }
+          res.innerHTML = r.msg; draw();
         };
         anim = setInterval(step, 16);
       }
       M.drag(svg, handle, (pt) => {
         p = clamp(Math.round(ix(pt.x) * 10) / 10, 0.8, 8); q = clamp(Math.round(iy(pt.y) * 10) / 10, 2.3, 6);
-        M.clear(ballG); res.innerHTML = ''; draw();
+        rest(); res.innerHTML = ''; draw();
       });
-      function newHoop() { hoop = M.pick([4.5, 5, 5.5, 6, 6.5, 7, 7.5]); wins = []; M.clear(ballG); res.innerHTML = ''; drawBg(); draw(); }
+      function rest() { if (anim) { clearInterval(anim); anim = null; } place(SX, SY); who.pose('up').face('smile'); }
+      function newHoop() { hoop = M.pick([4.5, 5, 5.5, 6, 6.5, 7, 7.5]); wins = []; rest(); res.innerHTML = ''; drawBg(); draw(); }
       el.append(
         h('div', { class: 'row' },
           h('div', { class: 'svgbox', style: { flex: '1 1 440px', maxWidth: '700px' } }, svg),
           h('div', { class: 'col' }, info, res,
-            h('div', { class: 'ctrls' }, M.btn('슛! 🏀', shoot, 'primary lg'), M.btn('골대 옮기기', newHoop)),
+            h('div', { class: 'ctrls' }, M.btn('슛!', shoot, 'primary lg'), M.btn('골대 옮기기', newHoop)),
             M.info('빨간 점(꼭짓점)을 끌어 궤적을 정한 뒤 슛! 초록 점은 성공한 꼭짓점이에요. 여러 개 모이면 "들어가는 방법이 하나뿐일까?"를 이야기해 보세요.'))));
       newHoop();
       return () => { if (anim) clearInterval(anim); };
@@ -415,6 +414,13 @@
       let x = 0;
       el.classList.add('u4-fit');
       const shopSvg = M.svg(460, 360);
+      /* 매점 진열대: 아이스크림 하나가 하루 10개 */
+      const stall = M.svg(520, 236), cones = [], jiu = ART.PEOPLE.jiu({ h: 128, pose: 'hold' }), jG = s('g', { transform: 'translate(64,196)' }), priceT = s('text', { x: 64, y: 204, 'text-anchor': 'middle', 'font-size': 20, 'font-weight': 800, fill: '#a8321f' }); let best5 = false; jG.append(jiu);
+      stall.append(ART.scene('room', { w: 520, h: 236, ground: 190, window: false, wall: '#dff1fb' }), jG, s('rect', { x: 126, y: 50, width: 376, height: 146, rx: 12, fill: M.d3.face('#ffffff'), filter: 'url(#jm-sh-lg)' }), s('rect', { x: 136, y: 60, width: 356, height: 118, rx: 8, fill: M.d3.face('#cfeafa') }));
+      for (let i = 0; i < 9; i++) stall.append(s('path', { d: `M${118 + i * 44},26 h44 v22 q-22,16 -44,0 z`, fill: M.d3.face(i % 2 ? '#ffffff' : '#ff8a7a') })); stall.append(s('rect', { x: 118, y: 20, width: 396, height: 8, rx: 4, fill: M.d3.face('#e2694e') }));
+      [114, 170].forEach((y) => stall.append(s('rect', { x: 136, y, width: 356, height: 7, rx: 3, fill: M.d3.face('#a9cfe6') })));
+      for (let i = 0; i < 20; i++) { const g = s('g', { transform: `translate(${156 + (i % 10) * 35},${i < 10 ? 114 : 170})`, class: 'u4-cone' }), c = ['#ffb3c1', '#fff0cf', '#a9e3c5', '#c9a27e'][i % 4]; g.append(s('path', { d: 'M-8,-26 H8 L0,-1 Z', fill: M.d3.face('#dfa45c') }), s('path', { d: 'M-5,-24 L3,-8 M5,-24 L-3,-8', stroke: '#a86f30', 'stroke-width': 1, opacity: .6 }), s('circle', { cy: -32, r: 10.5, fill: M.d3.ball(c), 'data-d3': 1 })); cones.push(g); stall.append(g); }
+      stall.append(s('rect', { x: 14, y: 178, width: 100, height: 38, rx: 9, fill: M.d3.face('#fff3c9'), filter: 'url(#jm-sh)' }), priceT, s('text', { x: 314, y: 218, 'text-anchor': 'middle', 'font-size': 16, 'font-weight': 700, fill: '#3b2a18', stroke: '#fff', 'stroke-width': 4, 'paint-order': 'stroke', text: '아이스크림 그림 1개 = 하루 판매 10개' }));
       const rev = h('div', { class: 'u4-rev' });
       function drawShop() {
         const price = 1000 + 100 * x, cnt = 200 - 10 * x, y = (10 + x) * (20 - x);
@@ -422,14 +428,17 @@
           h('div', null, h('small', null, '가격'), h('b', null, price.toLocaleString() + '원')),
           h('div', null, h('small', null, '하루 판매량'), h('b', null, cnt + '개')),
           h('div', null, h('small', null, '하루 매출'), h('b', { style: { color: C.main } }, (price * cnt).toLocaleString() + '원')));
+        priceT.textContent = price.toLocaleString() + '원'; cones.forEach((g, i) => g.classList.toggle('off', i >= 20 - x));
+        jiu.face(x === 5 ? 'happy' : x > 13 ? 'sad' : 'smile').pose(x === 5 ? 'cheer' : 'hold'); if (x === 5 && !best5) ART.burst(stall, 64, 80, { kind: 'star', n: 12, spread: 80 }); best5 = x === 5;
         M.clear(shopSvg);
-        const pl = M.plane(shopSvg, { w: 460, h: 360, xmin: -1.5, xmax: 21, ymin: -25, ymax: 260, grid: 1000, label: 1000, xl: '올린 횟수 x', yl: '매출 y(천 원)' });
+        const pl = M.plane(shopSvg, { w: 460, h: 360, xmin: -1.8, xmax: 21, ymin: -40, ymax: 270, grid: 1000, label: 1000, xl: ' ', yl: '매출 y(천 원)' });
+        shopSvg.append(s('text', { x: 452, y: pl.Y(0) + 38, class: 'axl', 'text-anchor': 'end', text: '올린 횟수 x' }));
         for (let k = 0; k <= 20; k += 5) shopSvg.append(s('text', { x: pl.X(k), y: pl.Y(0) + 18, class: 'tick', 'text-anchor': 'middle', text: k }));
         for (let k = 50; k <= 250; k += 50) shopSvg.append(s('line', { x1: 0, y1: pl.Y(k), x2: 460, y2: pl.Y(k), class: 'gl' }), s('text', { x: pl.X(0) - 6, y: pl.Y(k) + 5, class: 'tick', 'text-anchor': 'end', text: k }));
         /* 매출 막대: 원기둥 음영으로 세운 기둥 */
         for (let k = 0; k <= 20; k++) { const yy = (10 + k) * (20 - k), on = k === x; shopSvg.append(s('rect', { x: pl.X(k) - (on ? 6 : 4.5), y: pl.Y(yy), width: on ? 12 : 9, height: Math.max(0, pl.Y(0) - pl.Y(yy)), rx: on ? 6 : 4.5, fill: M.d3.cyl(on ? '#e0866a' : '#c5dbeb'), opacity: on ? 1 : .8 })); }
         for (let k = 0; k <= 20; k++) { const yy = (10 + k) * (20 - k); shopSvg.append(s('circle', { cx: pl.X(k), cy: pl.Y(yy), r: k === x ? 9 : 4, fill: k === x ? C.main : C.gray, stroke: k === x ? '#fff' : 'none', 'stroke-width': 3 })); }
-        shopSvg.append(s('text', { x: pl.X(x) + (x > 14 ? -12 : 12), y: pl.Y(y) - 12, 'text-anchor': x > 14 ? 'end' : 'start', 'font-size': 17, 'font-weight': 800, fill: C.main, text: `${y}천 원` }));
+        shopSvg.append(s('text', { x: pl.X(x) + (x > 14 ? -12 : 12), y: pl.Y(y) - 20, 'text-anchor': x > 14 ? 'end' : 'start', 'font-size': 19, 'font-weight': 800, fill: C.main, text: `${y}천 원`, stroke: '#fff', 'stroke-width': 6, 'paint-order': 'stroke' }));
       }
       const sl = M.slider({ label: '100원씩 올린 횟수 x', min: 0, max: 20, value: 0, onInput: (v) => { x = v; drawShop(); } });
       const mk = (title, steps, fn, vx, vy, box) => ({
@@ -456,7 +465,7 @@
       ], { side: true });
       el.append(
         h('div', { class: 'panel' }, h('div', { class: 'ptitle' }, '① 먼저 가격을 바꿔 보며 매출이 가장 큰 곳을 찾아요'),
-          sl.el, h('div', { class: 'row', style: { marginTop: '10px', alignItems: 'center' } }, h('div', { class: 'svgbox', style: { flex: '1 1 340px', maxWidth: '500px' } }, shopSvg), h('div', { class: 'col' }, rev, M.info('가격 (10 + x)백 원, 판매량 (20 − x)십 개라고 두면 매출은 y = (10 + x)(20 − x)천 원이에요. 점들이 어떤 모양으로 놓이는지 보세요.'))))
+          sl.el, h('div', { class: 'row', style: { marginTop: '10px', alignItems: 'flex-start' } }, h('div', { class: 'svgbox', style: { flex: '1 1 340px', maxWidth: '500px' } }, shopSvg), h('div', { class: 'col' }, rev, h('div', { class: 'svgbox' }, stall), M.info('가격 (10 + x)백 원, 판매량 (20 − x)십 개라고 두면 매출은 y = (10 + x)(20 − x)천 원이에요. 점들이 어떤 모양으로 놓이는지 보세요.'))))
         , h('div', { class: 'ptitle', style: { margin: '18px 0 8px', fontSize: '1.2rem' } }, '② 식을 변신시켜 꼭짓점을 바로 찾아요'), st.el);
       drawShop();
       return st.cleanup;
@@ -470,33 +479,34 @@
     concept: `<p>세로를 x m라 하면 가로는 (40 − 2x) m, 넓이는 <b>y = x(40 − 2x) = −2x<sup>2</sup> + 40x</b>.</p><p>y = −2(x − 10)<sup>2</sup> + 200 이므로 a &lt; 0, 위로 볼록 → <b>x = 10일 때 최댓값 200</b>. 세로 10 m, 가로 20 m일 때 가장 넓어요.</p><p>생활 속 "가장 크게/가장 작게" 문제는 이차함수의 <b>꼭짓점</b>을 찾는 문제가 되는 경우가 많아요.</p>`,
     mount(el) {
       let x = 5, best = 0, revealed = false;
-      const yard = M.svg(460, 300);
+      const yard = M.svg(460, 300), yBg = s('g'), yDyn = s('g'), yGoat = s('g'), yLab = s('g'); yard.setAttribute('viewBox', '-26 -84 512 384'); yard.append(yBg, yDyn, yGoat, yLab);
+      const barn = s('g', { filter: 'url(#jm-sh-lg)' }); let was10 = false;
+      barn.append(s('path', { d: 'M14,-8 L46,-62 H414 L446,-8 Z', fill: M.d3.face('#c9533f') }), s('rect', { x: 14, y: -8, width: 432, height: 48, fill: ART.mat.wood('#b98052', 'v') }), s('rect', { x: 14, y: -8, width: 432, height: 8, fill: '#0b1a30', opacity: .22 }), s('rect', { x: 14, y: 36, width: 432, height: 4, fill: '#5b3a20', opacity: .7 }));
+      for (let k = 1; k < 12; k++) barn.append(s('path', { d: `M${46 + k * 30.7},-62 L${14 + k * 36},-8`, stroke: '#8f3424', 'stroke-width': 1.6, opacity: .5 }));
+      yBg.append(ART.scene('field', { x: -26, y: -84, w: 512, h: 384, ground: -18, seed: 9, trees: 0, clouds: 2, grass: '#93d07c' }), barn, s('text', { x: 230, y: 24, 'text-anchor': 'middle', 'font-size': 18, 'font-weight': 800, fill: '#fff', text: '헛간 벽', style: 'paint-order:stroke', stroke: '#5b3a20', 'stroke-width': 4 }));
+      /* 염소 */
+      const goats = [0, 1, 2].map((n) => { const g = s('g'), c = ['#ffffff', '#e8d3b5', '#c9b8a6'][n], l = (x) => s('path', { d: `M${x},-13 V-1`, stroke: M.mixColor(c, '#5b4636', .35), 'stroke-width': 4, 'stroke-linecap': 'round' }), i = s('g'); g.append(ART.shadow(0, 0, 15), i); i.append(l(-10), l(-4), l(6), l(11), s('path', { d: 'M-16,-22 q-6,-3 -6,-9', stroke: c, 'stroke-width': 4, fill: 'none', 'stroke-linecap': 'round' }), s('ellipse', { cx: 0, cy: -19, rx: 17, ry: 10, fill: M.d3.face(c) }), s('path', { d: 'M11,-22 L17,-34 L23,-30 L18,-16 Z', fill: c }), s('path', { d: 'M17,-39 q-8,-8 -12,-4 M20,-40 q-5,-9 -10,-8', stroke: '#8f7a63', 'stroke-width': 3, fill: 'none', 'stroke-linecap': 'round' }), s('path', { d: 'M14,-36 q-6,3 -9,1 q3,-6 9,-5 z', fill: M.mixColor(c, '#b06a4a', .3) }), s('path', { d: 'M14,-40 q8,-4 13,3 l5,8 q-2,5 -8,3 q-9,-3 -10,-14 z', fill: M.d3.face(c) }), s('path', { d: 'M24,-26 q1,6 -1,8 q-3,-3 -3,-8 z', fill: c }), s('circle', { cx: 21, cy: -36, r: 1.9, fill: '#22304a', 'data-d3': 1 })); g.jump = () => { if (!ART.quiet()) i.animate([{ transform: 'translateY(0)' }, { transform: 'translateY(-15px)', easing: 'ease-in' }, { transform: 'translateY(0)' }], { duration: 420, iterations: 3, delay: n * 90, easing: 'ease-out' }); }; yGoat.append(g); return g; });
       const graph = M.svg(460, 360);
       const read = h('div', { class: 'col', style: { gap: '8px' } });
       const tries = new Map();
       function draw() {
         const w = 40 - 2 * x, A = x * w;
         tries.set(x, A); best = Math.max(best, A);
-        M.clear(yard);
+        M.clear(yDyn); M.clear(yLab);
         const S = 10, OX = 230 - w * S / 2, OY = 40;
-        /* 풀밭 바닥, 입체 헛간 벽, 그림자 진 울타리와 세워진 말뚝 */
-        yard.append(s('rect', { x: 0, y: 40, width: 460, height: 260, fill: M.d3.face('#eef4e2'), opacity: 1 }));
-        yard.append(s('rect', { x: 10, y: 40, width: 432, height: 10, fill: '#1c2e46', opacity: .12 }));
-        yard.append(M.d3.box(10, 14, 432, 26, 8, '#a9774c'));
-        for (let k = 34; k < 442; k += 24) yard.append(s('line', { x1: k, y1: 14, x2: k, y2: 40, stroke: '#7a5232', 'stroke-width': 1.2, opacity: .45 }));
-        yard.append(s('text', { x: 230, y: 33, 'text-anchor': 'middle', 'font-size': 15, 'font-weight': 800, fill: '#fff', text: '헛간 벽', style: 'paint-order:stroke', stroke: '#6b4526', 'stroke-width': 3 }));
-        yard.append(s('rect', { x: OX, y: OY, width: w * S, height: x * S, fill: M.d3.face('#b9e0a0'), opacity: .9 }));
+        yDyn.append(s('rect', { x: OX, y: OY, width: w * S, height: x * S, fill: ART.mat.grass('#c4e8a8') }), s('rect', { x: OX, y: OY, width: w * S, height: Math.min(9, x * S), fill: '#0b1a30', opacity: .16 }));
+        goats.forEach((g, n) => { const show = w * S > (n ? 170 : 24) && x * S > 34; g.setAttribute('display', show ? '' : 'none'); g.setAttribute('transform', w * S < 170 ? `translate(228,${OY + x * S - 14}) scale(${Math.min(1, w * S / 60)})` : `translate(${[OX + 34, OX + w * S - 40, OX + w * S * .3][n]},${[OY + x * S * .8, OY + Math.max(38, x * S * .45), OY + x * S - 10][n]}) scale(${n === 1 ? -1 : 1},1)`); if (n === 2 && x * S < 110) g.setAttribute('display', 'none'); });
+        if (x === 10 && !was10) { goats.forEach((g) => g.jump()); ART.burst(yard, 230, OY + 50, { kind: 'star', n: 14, spread: 120 }); } was10 = x === 10;
+
         const fenceD = `M${OX},${OY} V${OY + x * S} H${OX + w * S} V${OY}`;
-        yard.append(s('path', { d: fenceD, fill: 'none', stroke: '#1c2e46', 'stroke-width': 6, opacity: .18, transform: 'translate(4,5)', 'stroke-linejoin': 'round' }));
-        yard.append(s('path', { d: fenceD, fill: 'none', stroke: '#8a5a32', 'stroke-width': 3, transform: 'translate(0,-9)', 'stroke-linejoin': 'round' }));
-        yard.append(s('path', { d: fenceD, fill: 'none', stroke: '#7a4f2a', 'stroke-width': 3.5, transform: 'translate(0,-2)', 'stroke-linejoin': 'round' }));
+        yDyn.append(s('path', { d: fenceD, fill: 'none', stroke: '#0f2340', 'stroke-width': 7, opacity: .22, transform: 'translate(5,5)', 'stroke-linejoin': 'round' }));
+        [[-10, '#c48f57'], [-3, '#a9743f']].forEach(([dy, c]) => yDyn.append(s('path', { d: fenceD, fill: 'none', stroke: '#6b4526', 'stroke-width': 5, transform: `translate(.6,${dy + 1})`, 'stroke-linejoin': 'round' }), s('path', { d: fenceD, fill: 'none', stroke: c, 'stroke-width': 3.6, transform: `translate(0,${dy})`, 'stroke-linejoin': 'round' })));
         { const pts = []; const per = (L) => Math.max(1, Math.round(L / 26));
           const segs = [[OX, OY, OX, OY + x * S], [OX, OY + x * S, OX + w * S, OY + x * S], [OX + w * S, OY + x * S, OX + w * S, OY]];
           segs.forEach(([x1, y1, x2, y2], si) => { const n = per(Math.hypot(x2 - x1, y2 - y1)); for (let k = si ? 1 : 0; k <= n; k++) pts.push([x1 + (x2 - x1) * k / n, y1 + (y2 - y1) * k / n]); });
-          pts.forEach(([px, py]) => yard.append(s('rect', { x: px - 3, y: py - 15, width: 6, height: 16, rx: 1.5, fill: M.d3.cyl('#9a6a3c'), opacity: 1 }), s('rect', { x: px - 3.5, y: py - 17, width: 7, height: 3, rx: 1.5, fill: '#c89a64', opacity: 1 }))); }
-        yard.append(s('text', { x: 230, y: OY + x * S + 26, 'text-anchor': 'middle', 'font-size': 18, 'font-weight': 800, fill: C.ink, text: `가로 ${M.num(w)} m` }));
-        yard.append(s('text', { x: OX - 8, y: OY + x * S / 2 + 6, 'text-anchor': 'end', 'font-size': 18, 'font-weight': 800, fill: C.ink, text: `${M.num(x)} m` }));
-        if (x * S > 40 && w * S > 90) yard.append(s('text', { x: 230, y: OY + x * S / 2 + 8, 'text-anchor': 'middle', 'font-size': 22, 'font-weight': 800, fill: '#0b7a50', text: `${M.num(A)} m²` }));
+          pts.forEach(([px, py]) => yDyn.append(s('rect', { x: px - 3, y: py - 15, width: 6, height: 16, rx: 1.5, fill: M.d3.cyl('#9a6a3c'), opacity: 1 }), s('rect', { x: px - 3.5, y: py - 17, width: 7, height: 3, rx: 1.5, fill: '#c89a64', opacity: 1 }))); }
+        yLab.append(lb(230, OY + x * S + 27, `가로 ${M.num(w)} m`, { sz: 20 }), lb(OX - 9, OY + Math.max(12, x * S / 2 + 7), `${M.num(x)} m`, { sz: 20, a: 'end' }));
+        if (x * S > 24 && w * S > 90) yLab.append(lb(230, OY + x * S / 2 + 9, `${M.num(A)} m²`, { sz: 25, c: '#0b7a50', sw: 6 }));
         M.clear(graph);
         const pl = M.plane(graph, { w: 460, h: 360, xmin: -2.6, xmax: 21, ymin: -15, ymax: 230, grid: 50, label: 50, xl: 'x', yl: 'y' });
         for (let k = 5; k <= 20; k += 5) graph.append(s('text', { x: pl.X(k), y: pl.Y(0) + 18, class: 'tick', 'text-anchor': 'middle', text: k }));

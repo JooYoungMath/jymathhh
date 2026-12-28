@@ -122,6 +122,8 @@
       document.body.classList.contains('in-unit') ? ['집중 화면', () => M.focusMode && M.focusMode(true), 'Z'] : null,
       ['활동 찾기', openSearch, '/'],
       ['-'],
+      M.pages.lab && (M.labs || []).length ? ['수학 실험실', () => { location.hash = '#/lab'; }, ''] : null,
+      M.pages.concept ? ['움직이는 개념 정리', () => { location.hash = '#/concept'; }, ''] : null,
       M.pages.words ? ['수학 용어 사전', () => { location.hash = '#/words'; }, ''] : null,
       M.pages.map ? ['학년 연결 지도', () => { location.hash = '#/map'; }, ''] : null,
       M.pages.story ? ['수학 이야기와 진로', () => { location.hash = '#/story'; }, ''] : null,

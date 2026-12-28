@@ -44,8 +44,9 @@
       const out = (i, p, d) => { const [a, b] = ends(i), A = G.sh.V[a], B = G.sh.V[b], l = Math.hypot(B[0] - A[0], B[1] - A[1]); let nx = (B[1] - A[1]) / l, ny = -(B[0] - A[0]) / l; if ((A[0] - G.sh.O[0]) * nx + (A[1] - G.sh.O[1]) * ny < 0) { nx = -nx; ny = -ny; } return [p[0] + nx * d, p[1] + ny * d]; };
       function build() {
         M.clear(svg); M.d3.ensure(); const V = G.sh.V, pts = V.map((p) => p.join(',')).join(' ');
-        svg.append(M.d3.shadow(W / 2, H - 22, 240, 12, .16),
-          s('polygon', { points: pts, fill: 'none', stroke: '#8f5a26', 'stroke-width': 36, 'stroke-linejoin': 'round', filter: 'url(#jm-sh-lg)' }), s('polygon', { points: pts, fill: 'none', stroke: '#d49a5a', 'stroke-width': 30, 'stroke-linejoin': 'round' }), s('polygon', { points: pts, fill: 'none', stroke: '#e9bd86', 'stroke-width': 24, 'stroke-linejoin': 'round' }),
+        const AM = M.art.mat;
+        svg.append(s('rect', { width: W, height: H, rx: 16, fill: AM.fabric('#dbe9f3') }), s('rect', { width: W, height: H, rx: 16, fill: '#fff', opacity: .45 }), s('rect', { width: W, height: H, rx: 16, fill: 'url(#ja-vig)' }),
+          s('polygon', { points: pts, fill: 'none', stroke: '#7b4a1d', 'stroke-width': 36, 'stroke-linejoin': 'round', filter: 'url(#jm-sh-lg)' }), s('polygon', { points: pts, fill: 'none', stroke: AM.wood('#d49a5a'), 'stroke-width': 31, 'stroke-linejoin': 'round' }), s('polygon', { points: pts, fill: 'none', stroke: '#f3d3a6', 'stroke-width': 2, 'stroke-linejoin': 'round', opacity: .8, transform: 'translate(-9,-11)' }),
           s('polygon', { points: pts, fill: '#f3faff', stroke: '#8f5a26', 'stroke-width': 1.5 }));
         L = { lamp: s('g'), seg: [], lab: [], clip: [], ring: [] }; svg.append(L.lamp);
         V.forEach((p, v) => { const a = s('line', { stroke: VC[v], 'stroke-width': 9, 'stroke-linecap': 'round' }), b = s('line', { stroke: VC[v], 'stroke-width': 9, 'stroke-linecap': 'round' }), ta = tx(0, 0, '', { fill: VC[v], class: 'x6-t x6-hl' }), tb = tx(0, 0, '', { fill: VC[v], class: 'x6-t x6-hl' }), rg = s('circle', { cx: p[0], cy: p[1], r: 23, fill: 'none', stroke: '#ffb400', 'stroke-width': 6, opacity: 0, 'data-d3': 1 }); L.seg.push([a, b]); L.lab.push([ta, tb]); L.ring.push(rg); svg.append(a, b, ta, tb); });
@@ -72,7 +73,7 @@
         M.clear(act).append(M.btn('등 끼우기', test, 'primary'));
       }
       function lamp(f) {
-        const [x, y] = G.sh.O, r = G.sh.r * f; M.clear(L.lamp).append(s('circle', { cx: x, cy: y, r, fill: 'url(#x6-lamp)', stroke: '#c98a00', 'stroke-width': 3, 'data-d3': 1 }), s('ellipse', { cx: x - r * .34, cy: y - r * .42, rx: r * .26, ry: r * .15, fill: '#fff', opacity: .75 }));
+        const [x, y] = G.sh.O, r = G.sh.r * f; M.clear(L.lamp).append(f === 1 ? s('circle', { cx: x, cy: y, r: r * 1.35, fill: 'url(#ja-sun)', 'data-d3': 1, class: 'ja-glow' }) : s('circle', { cx: x + 5, cy: y + 9, r: r * 1.04, fill: 'url(#ja-gsh)', opacity: .5, 'data-d3': 1 }),s('circle', { cx: x, cy: y, r, fill: 'url(#x6-lamp)', stroke: '#c98a00', 'stroke-width': 3, 'data-d3': 1 }), s('ellipse', { cx: x - r * .34, cy: y - r * .42, rx: r * .26, ry: r * .15, fill: '#fff', opacity: .75 }));
         if (f === 1) { G.L.forEach((_, i) => { const p = at(i, pos[i]); L.lamp.append(s('line', { x1: x, y1: y, x2: p[0], y2: p[1], stroke: '#8a6100', 'stroke-width': 2.5, 'stroke-dasharray': '7 6' })); }); L.lamp.append(s('circle', { cx: x, cy: y, r: 5, fill: INK, 'data-d3': 1 }), tx(x + 15, y + 17, 'O', { fill: INK, 'font-size': 20 })); }
       }
       function test() {
@@ -80,7 +81,7 @@
         if (!badV.length && (G.n === 3 || pos[0] === G.t[0])) {
           done = true; got.push(tries); if (!svg.querySelector('#x6-lamp')) svg.prepend(s('defs', null, s('radialGradient', { id: 'x6-lamp', cx: .38, cy: .32, r: .8 }, s('stop', { offset: 0, 'stop-color': '#fffbe0' }), s('stop', { offset: .55, 'stop-color': '#ffe071' }), s('stop', { offset: 1, 'stop-color': '#f4ab1d' }))));
           const t0 = performance.now(), go = () => { const f = Math.min(1, (performance.now() - t0) / 650); lamp(f < 1 ? .05 + .95 * (1 - Math.pow(1 - f, 3)) : 1); if (f < 1) raf = requestAnimationFrame(go); }; go();
-          M.cheer('딱 맞게 끼웠어요!'); msg.className = 'x6-say good'; msg.textContent = '등이 모든 막대에 꼭 닿았어요. ' + tries + '번 만에 끼웠어요.';
+          M.cheer('딱 맞게 끼웠어요!'); M.art.burst(svg, G.sh.O[0], G.sh.O[1], { kind: 'spark', n: 18, spread: 200 }); msg.className = 'x6-say good'; msg.textContent = '등이 모든 막대에 꼭 닿았어요. ' + tries + '번 만에 끼웠어요.';
           const eq = [...Array(G.n).keys()].map((v) => { const p = (v + G.n - 1) % G.n; return '<b style="color:' + VC[v] + '">' + NM[v] + PN()[v] + ' = ' + NM[v] + PN()[p] + ' = ' + G.t[v] + ' cm</b>'; }).join('<br>');
           const x = G.t[0], ex = G.n === 3 ? 'AD = x라 하면 (' + G.L[0] + ' − x) + (' + G.L[2] + ' − x) = ' + G.L[1] + '이므로 x = ' + x : '마주 보는 두 막대의 길이의 합: AB + CD = ' + (G.L[0] + G.L[2]) + ', AD + BC = ' + (G.L[3] + G.L[1]) + '. 두 합이 같아요.';
           M.clear(res).append(M.info(eq + '<br>' + ex));
@@ -118,6 +119,7 @@
       function base() {
         M.clear(svg); M.d3.ensure(); const m = MS[mi];
         svg.append(s('defs', null, s('radialGradient', { id: 'x6-plz', cx: .42, cy: .36, r: .75 }, s('stop', { offset: 0, 'stop-color': '#ffffff' }), s('stop', { offset: .7, 'stop-color': '#e3f1fb' }), s('stop', { offset: 1, 'stop-color': '#bcdcf1' })), s('radialGradient', { id: 'x6-wat', cx: .4, cy: .35, r: .8 }, s('stop', { offset: 0, 'stop-color': '#e9fbff' }), s('stop', { offset: 1, 'stop-color': '#59b9ea' }))),
+          s('rect', { width: W, height: H, rx: 16, fill: M.art.mat.grass('#b9e0a4') }), s('rect', { width: W, height: H, rx: 16, fill: 'url(#ja-vig)' }), M.art.bush(46, 60, 1), M.art.bush(556, 58, 1), M.art.bush(44, 540, .9), M.art.bush(558, 540, .95), s('circle', { cx: C, cy: CY, r: R + 22, fill: M.art.mat.stone('#d3dce4'), filter: 'url(#jm-sh-lg)', 'data-d3': 1 }), s('circle', { cx: C, cy: CY, r: R + 22, fill: 'none', stroke: '#fff', 'stroke-width': 2, opacity: .8, 'data-d3': 1 }),
           M.d3.shadow(C, CY + 12, R + 26, R + 22, .16), s('circle', { cx: C, cy: CY, r: R + 14, fill: '#8fc1de', 'data-d3': 1 }), s('circle', { cx: C, cy: CY, r: R + 11, fill: '#d5e9f6', 'data-d3': 1 }), s('circle', { cx: C, cy: CY, r: R, fill: 'url(#x6-plz)', stroke: INK, 'stroke-width': 3, 'data-d3': 1 }), lay.cone,
           s('path', { d: arc(0, m.k * 30), fill: 'none', stroke: '#ff8b2b', 'stroke-width': 11, 'stroke-linecap': 'round', opacity: .95 }), s('circle', { cx: C, cy: CY, r: 15, fill: 'url(#x6-wat)', stroke: '#2b87bb', 'stroke-width': 2, 'data-d3': 1 }));
         for (let i = 0; i < 12; i++) { const [x, y] = pt(i * 30), e = i === 0 || i === m.k; svg.append(s('circle', { cx: x, cy: y, r: 5, fill: INK, 'data-d3': 1 }), s('path', { d: 'M' + x + ',' + y + 'v-30l19,7l-19,8', fill: e ? '#ff8b2b' : '#5aa9e6', stroke: INK, 'stroke-width': 2, 'stroke-linejoin': 'round' })); }
@@ -145,7 +147,7 @@
         function fin() {
           const want = m.k * 30, got = 2 * v;
           if (got === want) {
-            ok = true; central(); log.set(m.k, v); M.cheer('딱 맞게 담았어요!'); msg.className = 'x6-say good'; msg.textContent = m.k + '칸을 ' + v + '° 렌즈로 딱 담았어요. ' + shots + '번 찍었어요.';
+            ok = true; central(); log.set(m.k, v); M.cheer('딱 맞게 담았어요!'); { const q = pt(m.k * 15, R - 20); M.art.burst(svg, q[0], q[1], { kind: 'confetti', n: 24, spread: 130 }); const c0 = pt(cam * 15); M.art.burst(svg, c0[0], c0[1], { kind: 'spark', n: 8, spread: 40 }); } msg.className = 'x6-say good'; msg.textContent = m.k + '칸을 ' + v + '° 렌즈로 딱 담았어요. ' + shots + '번 찍었어요.';
             M.clear(res).append(M.info(m.dual ? '두 카메라와 A, B를 이으면 원에 내접하는 사각형이에요. 마주 보는 두 각의 크기의 합은 <b style="white-space:nowrap">75° + 105° = 180°</b>예요.' : mi === 1 ? '카메라를 옮겨도 렌즈의 각은 <b>45°</b> 그대로예요. 한 호에 대한 원주각의 크기는 모두 같아요.' : '중심에서 본 각은 ' + want + '°, 카메라에서 본 각은 그 절반인 <b>' + v + '°</b>예요.' + (m.k === 6 ? ' 반원에 대한 원주각의 크기는 언제나 90°예요.' : '')));
             M.clear(act).append(mi < MS.length - 1 ? M.btn('다음 장면', () => { mi++; start(); }, 'primary') : h('b', { class: 'x6-end' }, '중계를 모두 마쳤어요. 찍은 횟수 ' + sum + '번')); table();
           } else {

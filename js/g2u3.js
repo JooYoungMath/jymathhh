@@ -1,7 +1,7 @@
 /* 2학년 Ⅲ. 일차부등식 : 규칙과 조건을 부등식으로 옮기고, 해를 찾아 쓰는 활동 */
 (function () {
   const { h, s, fr } = M;
-  const U = 'g2u3';
+  const U = 'g2u3', A3 = M.art, soon = (ms, el, fn) => setTimeout(() => { if (el.isConnected) fn(); }, A3.quiet() ? 0 : ms);
   const RED = '#d23f3a', BLUE = '#2a62d4', GRN = '#11895c', INK = '#112135', SUB = '#587186', GOLD = '#d9a441';
   const T = (g, x, y, t, o = {}) => { const e = s('text', { x, y, 'text-anchor': o.a || 'middle', 'font-size': o.sz || 20, 'font-weight': o.w || 800, fill: o.c || INK, text: t }); if (o.halo) { e.setAttribute('stroke', o.halo); e.setAttribute('stroke-width', 5); e.setAttribute('paint-order', 'stroke'); e.setAttribute('stroke-linejoin', 'round'); } g.append(e); return e; };
   const SYM = ['<', '≤', '>', '≥'];
@@ -59,32 +59,31 @@
   const lamp = (g, x, y, on, label, tx) => {
     const c = on == null ? '#9bb0c3' : on ? '#2fb673' : '#e0503f';
     if (on != null) g.append(s('circle', { cx: x, cy: y, r: 25, fill: c, opacity: .22, 'data-flat': 1, 'data-d3': 1 }));
-    g.append(s('circle', { cx: x, cy: y + 2, r: 19, fill: '#3b5062', 'data-d3': 1 }), s('circle', { cx: x, cy: y, r: 16, fill: M.d3.ball(c), 'data-d3': 1 }), s('ellipse', { cx: x - 5, cy: y - 7, rx: 5, ry: 3, fill: '#fff', opacity: .7 }));
+    g.append(s('circle', { cx: x, cy: y + 2, r: 19, fill: A3.mat.metal('#6f8496'), 'data-d3': 1 }), s('circle', { cx: x, cy: y, r: 16, fill: M.d3.ball(c), 'data-d3': 1 }), s('ellipse', { cx: x - 5, cy: y - 7, rx: 5, ry: 3, fill: '#fff', opacity: .7 }));
     if (label) T(g, x + 28, y - 3, label, { a: 'start', sz: 16, c: SUB }); if (tx) T(g, x + 28, y + 17, tx, { a: 'start', sz: 18, c: on == null ? SUB : on ? '#0b7a50' : '#b8321f' });
   };
-  const floor = (svg, w, hh, y, c1 = '#f1f9fe', c2 = '#e2cfa9') => svg.append(s('rect', { x: 0, y: 0, width: w, height: y, fill: M.d3.face(c1) }), s('rect', { x: 0, y, width: w, height: hh - y, fill: M.d3.face(c2) }), s('line', { x1: 0, x2: w, y1: y, y2: y, stroke: '#c4ab7b', 'stroke-width': 2 }));
-  function person(g, x, y, H0, col) {
-    const k = H0 / 100, hr = 11 * k;
-    g.append(M.d3.shadow(x, y + 2, 24 * k, 5 * k, .32));
-    const p = s('g', { filter: 'url(#jm-sh)' });
-    p.append(s('rect', { x: x - 10 * k, y: y - 42 * k, width: 8.5 * k, height: 42 * k, rx: 4 * k, fill: M.d3.cyl('#4b5d86') }), s('rect', { x: x + 1.5 * k, y: y - 42 * k, width: 8.5 * k, height: 42 * k, rx: 4 * k, fill: M.d3.cyl('#4b5d86') }),
-      s('rect', { x: x - 20 * k, y: y - 74 * k, width: 8 * k, height: 34 * k, rx: 4 * k, fill: M.d3.cyl('#eec39b') }), s('rect', { x: x + 12 * k, y: y - 74 * k, width: 8 * k, height: 34 * k, rx: 4 * k, fill: M.d3.cyl('#eec39b') }),
-      s('rect', { x: x - 14 * k, y: y - 77 * k, width: 28 * k, height: 40 * k, rx: 9 * k, fill: M.d3.cyl(col) }),
-      s('circle', { cx: x, cy: y - 89 * k, r: hr, fill: M.d3.ball('#f3cda6'), 'data-d3': 1 }),
-      s('path', { d: 'M' + (x - hr) + ',' + (y - 89 * k) + ' a' + hr + ',' + hr + ' 0 0 1 ' + 2 * hr + ',0 q' + (-hr) + ',' + (-hr * .75) + ' ' + (-2 * hr) + ',0 Z', fill: '#1e3758' }));
-    g.append(p);
+  /* 배경: 한 번 만든 것을 돌려주므로 다시 그릴 때는 그대로 다시 붙인다 */
+  const floor = (svg, w, hh, y, kind = 'room', o = {}) => { const c = A3.scene(kind, { w, h: hh, ground: y, window: false, wall: '#dfeef8', floor: '#d9b387', seed: 6, ...o }); svg.append(c); return c; };
+  /* 인물: 발끝이 (x, y), 머리 꼭대기까지가 정확히 H0. TOP은 h = 200으로 그렸을 때 잰 머리 꼭대기 높이 */
+  const TOP = { jiu: 204.09, minjun: 203.08, seoa: 204.08, doyun: 206.53, haneul: 206.09, teacher: 205.08 }, CAST = {};
+  function person(g, x, y, H0, name, mood) {
+    const p = CAST[name] = CAST[name] || A3.PEOPLE[name]({ h: 200 }), m = mood || 'smile';
+    if (p.mood !== m) { p.mood = m; p.pose(m === 'joy' ? 'cheer' : 'stand').face(m === 'joy' ? 'happy' : m); }
+    p.setAttribute('transform', 'translate(' + x + ',' + y + ') scale(' + H0 / TOP[name] + ')'); g.append(p);
   }
 
   /* ================= 1. 표지판을 부등식으로 ================= */
+  let joy = false; /* 번역에 성공한 뒤의 장면 */
+  const PLACE = [['field', { trees: 2, clouds: 2 }], ['school', { trees: 3 }], ['city', {}], ['room', {}], ['room', { wall: '#e9e2d4' }], ['room', { wall: '#d3e6f3', floor: '#b9cbd8' }], ['city', {}], ['room', { wall: '#d2dde8' }]];
   const RULES = [
-    { place: '롤러코스터 입구', lines: ['키 130 cm 이상', '탈 수 있어요'], lab: '키', unit: ' cm', L: [['x', (x) => x]], sym: '≥', R: [['130', () => 130]], min: 110, max: 160, step: 1, x0: 118, draw(g, x) { const y = 330, k = 1.45; g.append(s('rect', { x: 640, y: 330 - 165 * k, width: 26, height: 165 * k, fill: M.d3.cyl('#e8c886') })); for (let c = 0; c <= 160; c += 10) g.append(s('line', { x1: 640, x2: c % 50 ? 650 : 658, y1: y - c * k, y2: y - c * k, stroke: '#6b4a22', 'stroke-width': 2 })); g.append(s('line', { x1: 470, x2: 666, y1: y - 130 * k, y2: y - 130 * k, stroke: RED, 'stroke-width': 3, 'stroke-dasharray': '8 6' })); T(g, 676, y - 130 * k + 6, '130', { a: 'start', sz: 18, c: RED }); person(g, 560, y, x * k, '#3d8ad6'); }, mean: '130 cm도 탈 수 있어요. “이상”은 그 수를 포함해요.' },
-    { place: '유아 미끄럼틀', lines: ['키 120 cm 미만', '탈 수 있어요'], lab: '키', unit: ' cm', L: [['x', (x) => x]], sym: '<', R: [['120', () => 120]], min: 90, max: 140, step: 1, x0: 132, draw(g, x) { const y = 330, k = 1.45; g.append(s('path', { d: 'M620,176 C650,180 652,300 740,322 V334 C640,322 634,214 614,204 Z', fill: M.d3.face('#f08a5d'), filter: 'url(#jm-sh)' }), s('rect', { x: 606, y: 176, width: 14, height: 156, fill: M.d3.cyl('#8d9bb0') })); g.append(s('line', { x1: 450, x2: 606, y1: y - 120 * k, y2: y - 120 * k, stroke: RED, 'stroke-width': 3, 'stroke-dasharray': '8 6' })); T(g, 446, y - 120 * k + 6, '120', { a: 'end', sz: 18, c: RED }); person(g, 530, y, x * k, '#e0739a'); }, mean: '딱 120 cm인 사람은 탈 수 없어요. “미만”은 그 수를 포함하지 않아요.' },
-    { place: '지하차도 앞', lines: ['높이 3.5 m를 넘는 차는', '지나갈 수 없어요'], q: '지나갈 수 있는 차의 높이를 식으로', lab: '차의 높이', unit: ' m', L: [['x', (x) => x]], sym: '≤', R: [['3.5', () => 3.5]], min: 2, max: 5, step: 0.1, x0: 4.2, draw(g, x) { const y = 330, k = 50; g.append(s('rect', { x: 400, y: y - 3.5 * k - 34, width: 350, height: 34, fill: M.d3.face('#909eaa'), filter: 'url(#jm-sh)' }), s('rect', { x: 716, y: y - 3.5 * k, width: 34, height: 3.5 * k, fill: M.d3.cyl('#909eaa') })); for (let i = 0; i < 9; i++) g.append(s('path', { d: 'M' + (404 + i * 40) + ',' + (y - 3.5 * k) + ' l14,-14 h14 l-14,14 Z', fill: i % 2 ? '#f5c542' : '#25354b' })); T(g, 712, y - 3.5 * k - 44, '3.5 m', { sz: 19, c: RED }); const tp = y - x * k; g.append(M.d3.shadow(560, y + 2, 118, 7, .35)); const c = M.d3.box(500, tp + 14, 150, x * k - 34, 16, '#4f8fd9'); g.append(c, M.d3.box(446, Math.max(tp + 30, y - 110), 48, Math.min(x * k - 50, 90), 12, '#e8b04a')); [470, 540, 620].forEach((cx) => g.append(s('circle', { cx, cy: y - 14, r: 15, fill: M.d3.ball('#28384f'), 'data-d3': 1 }), s('circle', { cx, cy: y - 14, r: 6, fill: M.d3.ball('#bbc5cf'), 'data-d3': 1 }))); }, mean: '“넘으면 안 된다”는 3.5 m까지는 된다는 뜻이라서 x ≤ 3.5예요.' },
-    { place: '화물 엘리베이터', lines: ['전체 무게 500 kg 이하', '직원 60 kg + 상자 x개', '(상자 한 개 40 kg)'], lab: '상자', unit: '개', L: [['40x', (x) => 40 * x], ['60 + 40x', (x) => 60 + 40 * x], ['60x + 40', (x) => 60 * x + 40]], sym: '≤', R: [['500', () => 500], ['60', () => 60]], min: 0, max: 14, step: 1, x0: 13, draw(g, x) { const y = 330; g.append(s('rect', { x: 410, y: 118, width: 330, height: 212, fill: M.d3.face('#cfd6de'), stroke: '#8792a0', 'stroke-width': 6 }), s('rect', { x: 422, y: 130, width: 306, height: 194, fill: M.d3.face('#eef1f4') })); person(g, 462, y - 6, 128, '#d9803a'); for (let i = 0; i < x; i++) g.append(M.d3.box(506 + (i % 5) * 41, y - 40 - Math.floor(i / 5) * 40, 34, 32, 7, '#cf9a5b')); T(g, 575, 152, '전체 ' + (60 + 40 * x) + ' kg', { sz: 19, c: 60 + 40 * x > 500 ? '#b8321f' : '#0b7a50' }); }, mean: '상자가 11개이면 60 + 440 = 500으로 딱 500 kg이에요. “이하”라서 괜찮아요.' },
-    { place: '동네 서점', lines: ['책값 50000원 이상이면', '배달이 무료예요', '(한 권 10000원)'], q: '무료로 배달받는 책 x권을 식으로', lab: '책', unit: '권', L: [['x', (x) => x], ['10000x', (x) => 10000 * x], ['10000 + x', (x) => 10000 + x]], sym: '≥', R: [['50000', () => 50000], ['10000', () => 10000]], min: 1, max: 9, step: 1, x0: 3, draw(g, x) { const y = 330, C = ['#d9674f', '#4f8fd9', '#4fae84', '#e3ac45', '#8b6fd0']; g.append(M.d3.box(440, 306, 280, 22, 16, '#a9713e')); for (let i = 0; i < x; i++) g.append(M.d3.box(500 + (i % 2) * 8, 284 - i * 21, 140, 17, 14, C[i % 5])); T(g, 462, 180, won(10000 * x), { sz: 20, c: x >= 5 ? '#0b7a50' : SUB, a: 'middle' }); }, mean: '다섯 권이면 딱 50000원이라 무료예요. “이상”은 같을 때도 참이에요.' },
+    { place: '롤러코스터 입구', lines: ['키 130 cm 이상', '탈 수 있어요'], lab: '키', unit: ' cm', L: [['x', (x) => x]], sym: '≥', R: [['130', () => 130]], min: 110, max: 160, step: 1, x0: 118, draw(g, x) { const y = 330, k = 1.45; g.append(s('rect', { x: 640, y: 330 - 165 * k, width: 26, height: 165 * k, fill: A3.mat.wood('#ecd0a0', 'v'), filter: 'url(#jm-sh)' })); for (let c = 0; c <= 160; c += 10) g.append(s('line', { x1: 640, x2: c % 50 ? 650 : 658, y1: y - c * k, y2: y - c * k, stroke: '#6b4a22', 'stroke-width': 2 })); g.append(s('line', { x1: 470, x2: 666, y1: y - 130 * k, y2: y - 130 * k, stroke: RED, 'stroke-width': 3, 'stroke-dasharray': '8 6' })); T(g, 676, y - 130 * k + 6, '130', { a: 'start', sz: 18, c: RED, halo: '#fff' }); person(g, 560, y, x * k, 'minjun', joy ? 'joy' : x >= 130 ? 'smile' : 'sad'); }, mean: '130 cm도 탈 수 있어요. “이상”은 그 수를 포함해요.' },
+    { place: '유아 미끄럼틀', lines: ['키 120 cm 미만', '탈 수 있어요'], lab: '키', unit: ' cm', L: [['x', (x) => x]], sym: '<', R: [['120', () => 120]], min: 90, max: 140, step: 1, x0: 132, draw(g, x) { const y = 330, k = 1.45; g.append(s('path', { d: 'M620,176 C650,180 652,300 740,322 V334 C640,322 634,214 614,204 Z', fill: M.d3.face('#f08a5d'), filter: 'url(#jm-sh)' }), s('rect', { x: 606, y: 176, width: 14, height: 156, fill: M.d3.cyl('#8d9bb0') })); g.append(s('line', { x1: 450, x2: 606, y1: y - 120 * k, y2: y - 120 * k, stroke: RED, 'stroke-width': 3, 'stroke-dasharray': '8 6' })); T(g, 446, y - 120 * k + 6, '120', { a: 'end', sz: 18, c: RED, halo: '#fff' }); person(g, 530, y, x * k, 'jiu', joy ? 'joy' : x < 120 ? 'smile' : 'sad'); }, mean: '딱 120 cm인 사람은 탈 수 없어요. “미만”은 그 수를 포함하지 않아요.' },
+    { place: '지하차도 앞', lines: ['높이 3.5 m를 넘는 차는', '지나갈 수 없어요'], q: '지나갈 수 있는 차의 높이를 식으로', lab: '차의 높이', unit: ' m', L: [['x', (x) => x]], sym: '≤', R: [['3.5', () => 3.5]], min: 2, max: 5, step: 0.1, x0: 4.2, draw(g, x) { const y = 330, k = 50; g.append(s('rect', { x: 400, y: y - 3.5 * k - 34, width: 350, height: 34, fill: A3.mat.stone('#aab6c0'), filter: 'url(#jm-sh)' }), s('rect', { x: 716, y: y - 3.5 * k, width: 34, height: 3.5 * k, fill: A3.mat.stone('#9daab5') })); for (let i = 0; i < 9; i++) g.append(s('path', { d: 'M' + (404 + i * 40) + ',' + (y - 3.5 * k) + ' l14,-14 h14 l-14,14 Z', fill: i % 2 ? '#f5c542' : '#25354b' })); T(g, 712, y - 3.5 * k - 44, '3.5 m', { sz: 19, c: RED, halo: '#fff' }); const tp = y - x * k; g.append(M.d3.shadow(560, y + 2, 118, 7, .35)); const c = M.d3.box(500, tp + 14, 150, x * k - 34, 16, '#4f8fd9'); g.append(c, M.d3.box(446, Math.max(tp + 30, y - 110), 48, Math.min(x * k - 50, 90), 12, '#e8b04a')); [470, 540, 620].forEach((cx) => g.append(s('circle', { cx, cy: y - 14, r: 15, fill: M.d3.ball('#28384f'), 'data-d3': 1 }), s('circle', { cx, cy: y - 14, r: 6, fill: M.d3.ball('#bbc5cf'), 'data-d3': 1 }))); }, mean: '“넘으면 안 된다”는 3.5 m까지는 된다는 뜻이라서 x ≤ 3.5예요.' },
+    { place: '화물 엘리베이터', lines: ['전체 무게 500 kg 이하', '직원 60 kg + 상자 x개', '(상자 한 개 40 kg)'], lab: '상자', unit: '개', L: [['40x', (x) => 40 * x], ['60 + 40x', (x) => 60 + 40 * x], ['60x + 40', (x) => 60 * x + 40]], sym: '≤', R: [['500', () => 500], ['60', () => 60]], min: 0, max: 14, step: 1, x0: 13, draw(g, x) { const y = 330; g.append(s('rect', { x: 410, y: 118, width: 330, height: 212, fill: A3.mat.metal('#b4c1cd', 'h'), filter: 'url(#jm-sh)' }), s('rect', { x: 422, y: 130, width: 306, height: 194, fill: M.d3.face('#eef1f4') })); person(g, 462, y - 6, 128, 'doyun', joy ? 'joy' : 60 + 40 * x > 500 ? 'wow' : 'smile'); for (let i = 0; i < x; i++) g.append(M.d3.box(506 + (i % 5) * 41, y - 40 - Math.floor(i / 5) * 40, 34, 32, 7, '#cf9a5b')); T(g, 575, 152, '전체 ' + (60 + 40 * x) + ' kg', { sz: 19, c: 60 + 40 * x > 500 ? '#b8321f' : '#0b7a50' }); }, mean: '상자가 11개이면 60 + 440 = 500으로 딱 500 kg이에요. “이하”라서 괜찮아요.' },
+    { place: '동네 서점', lines: ['책값 50000원 이상이면', '배달이 무료예요', '(한 권 10000원)'], q: '무료로 배달받는 책 x권을 식으로', lab: '책', unit: '권', L: [['x', (x) => x], ['10000x', (x) => 10000 * x], ['10000 + x', (x) => 10000 + x]], sym: '≥', R: [['50000', () => 50000], ['10000', () => 10000]], min: 1, max: 9, step: 1, x0: 3, draw(g, x) { const y = 330, C = ['#d9674f', '#4f8fd9', '#4fae84', '#e3ac45', '#8b6fd0']; g.append(M.d3.shadow(588, 332, 160, 9, .32), M.d3.box(440, 306, 280, 22, 16, '#b98049')); person(g, 716, 324, 150, 'teacher', joy ? 'joy' : x >= 5 ? 'happy' : 'smile'); for (let i = 0; i < x; i++) g.append(M.d3.box(500 + (i % 2) * 8, 284 - i * 21, 140, 17, 14, C[i % 5])); T(g, 462, 180, won(10000 * x), { sz: 20, c: x >= 5 ? '#0b7a50' : SUB, a: 'middle' }); }, mean: '다섯 권이면 딱 50000원이라 무료예요. “이상”은 같을 때도 참이에요.' },
     { place: '냉동 창고', lines: ['−18 ℃ 이하로', '보관해 주세요'], lab: '온도', unit: ' ℃', L: [['x', (x) => x]], sym: '≤', R: [['−18', () => -18], ['18', () => 18]], min: -30, max: 0, step: 1, x0: -10, draw(g, x) { const y0 = 130, k = 5.6, Y = (t) => y0 - t * k; g.append(M.d3.box(420, 130, 150, 198, 26, '#b9cfe2')); g.append(s('rect', { x: 434, y: 146, width: 122, height: 84, rx: 8, fill: M.d3.face('#dcebf7'), stroke: '#8aa6bf', 'stroke-width': 2 }), s('rect', { x: 434, y: 240, width: 122, height: 74, rx: 8, fill: M.d3.face('#dcebf7'), stroke: '#8aa6bf', 'stroke-width': 2 }), s('rect', { x: 542, y: 176, width: 7, height: 36, rx: 3, fill: M.d3.cyl('#7d8b99') })); g.append(s('rect', { x: 656, y: 116, width: 22, height: 186, rx: 11, fill: '#fff', stroke: '#7a91a5', 'stroke-width': 2, filter: 'url(#jm-sh)' }), s('rect', { x: 661, y: Y(x), width: 12, height: 312 - Y(x), fill: M.d3.cyl('#d9483f') }), s('circle', { cx: 667, cy: 314, r: 18, fill: M.d3.ball('#d9483f'), 'data-d3': 1 })); [0, -10, -18, -30].forEach((t) => { g.append(s('line', { x1: 680, x2: 692, y1: Y(t), y2: Y(t), stroke: t === -18 ? RED : INK, 'stroke-width': 2 })); T(g, 697, Y(t) + 6, mn(t), { a: 'start', sz: 17, c: t === -18 ? RED : INK }); }); }, mean: '−20은 −18보다 작아요. 더 차가울수록 수는 작아져요.' },
-    { place: '학교 앞 도로', lines: ['시속 30 km를 넘으면', '단속 카메라가 찍어요'], q: '카메라에 찍히는 속력을 식으로', lab: '속력', unit: ' km/h', L: [['x', (x) => x]], sym: '>', R: [['30', () => 30]], min: 0, max: 60, step: 1, x0: 24, draw(g, x) { const cx = 580, cy = 262, r = 116; g.append(s('path', { d: M.arcPath(cx, cy, r, 0, 180) + ' Z', fill: M.d3.face('#3b3f4c'), filter: 'url(#jm-sh-lg)' }), s('path', { d: M.arcPath(cx, cy, r - 8, 0, 90), fill: 'none', stroke: '#e0503f', 'stroke-width': 10 }), s('path', { d: M.arcPath(cx, cy, r - 8, 90, 180), fill: 'none', stroke: '#3fb67c', 'stroke-width': 10 })); for (let v = 0; v <= 60; v += 10) { const a = M.rad(180 - v * 3); T(g, cx + (r - 34) * Math.cos(a), cy - (r - 34) * Math.sin(a) + 2, v, { sz: 17, c: '#fff' }); } const a = M.rad(180 - x * 3); g.append(s('line', { x1: cx, y1: cy, x2: cx + (r - 50) * Math.cos(a), y2: cy - (r - 50) * Math.sin(a), stroke: '#ffd36b', 'stroke-width': 6, 'stroke-linecap': 'round' }), s('circle', { cx, cy, r: 13, fill: M.d3.ball('#d9a441'), 'data-d3': 1 })); T(g, cx, cy + 42, x + ' km/h', { sz: 24 }); }, mean: '시속 30 km로 달리면 찍히지 않아요. “넘으면(초과)”은 30을 포함하지 않아요.' },
-    { place: '비밀 금고', lines: ['어떤 수 x에 6을 더하면', 'x의 3배보다 작아요'], q: '금고가 열리는 수 x의 조건을 식으로', lab: 'x', unit: '', L: [['x + 6', (x) => x + 6], ['6x', (x) => 6 * x]], sym: '<', R: [['3x', (x) => 3 * x], ['x + 3', (x) => x + 3]], min: 0, max: 8, step: 1, x0: 1, draw(g, x) { g.append(M.d3.box(430, 128, 250, 194, 30, '#6f7787'), s('rect', { x: 446, y: 144, width: 218, height: 162, rx: 12, fill: M.d3.face('#8b94a6'), stroke: '#4c5361', 'stroke-width': 3 })); [['x + 6', x + 6, 172], ['3x', 3 * x, 226]].forEach(([a, b, yy]) => { g.append(s('rect', { x: 460, y: yy - 14, width: 132, height: 42, rx: 8, fill: '#14231c', stroke: '#2f3a35', 'stroke-width': 2 })); T(g, 526, yy + 14, a + ' = ' + b, { sz: 21, c: '#7df0b4' }); }); const op = x + 6 < 3 * x; g.append(s('circle', { cx: 628, cy: 216, r: 26, fill: M.d3.ball(op ? '#39b87a' : '#b7bcc7'), 'data-d3': 1 }), s('path', { d: 'M628,190 V242 M602,216 H654', stroke: '#3d4350', 'stroke-width': 5, 'stroke-linecap': 'round', transform: 'rotate(' + (op ? 45 : 0) + ' 628 216)' })); T(g, 556, 288, op ? '열림' : '잠김', { sz: 21, c: '#fff' }); }, mean: 'x = 3이면 두 값이 9로 같아요. “작다”는 같을 때를 포함하지 않아요.' },
+    { place: '학교 앞 도로', lines: ['시속 30 km를 넘으면', '단속 카메라가 찍어요'], q: '카메라에 찍히는 속력을 식으로', lab: '속력', unit: ' km/h', L: [['x', (x) => x]], sym: '>', R: [['30', () => 30]], min: 0, max: 60, step: 1, x0: 24, draw(g, x) { const cx = 580, cy = 262, r = 116; g.append(s('path', { d: M.arcPath(cx, cy, r, 0, 180) + ' Z', fill: M.d3.face('#3b3f4c'), filter: 'url(#jm-sh-lg)' }), s('path', { d: M.arcPath(cx, cy, r - 8, 0, 90), fill: 'none', stroke: '#e0503f', 'stroke-width': 10 }), s('path', { d: M.arcPath(cx, cy, r - 8, 90, 180), fill: 'none', stroke: '#3fb67c', 'stroke-width': 10 })); for (let v = 0; v <= 60; v += 10) { const a = M.rad(180 - v * 3); T(g, cx + (r - 34) * Math.cos(a), cy - (r - 34) * Math.sin(a) + 2, v, { sz: 17, c: '#fff' }); } const a = M.rad(180 - x * 3); g.append(s('line', { x1: cx, y1: cy, x2: cx + (r - 50) * Math.cos(a), y2: cy - (r - 50) * Math.sin(a), stroke: '#ffd36b', 'stroke-width': 6, 'stroke-linecap': 'round' }), s('circle', { cx, cy, r: 13, fill: M.d3.ball('#d9a441'), 'data-d3': 1 })); T(g, cx, cy + 42, x + ' km/h', { sz: 24, halo: '#fff' }); }, mean: '시속 30 km로 달리면 찍히지 않아요. “넘으면(초과)”은 30을 포함하지 않아요.' },
+    { place: '비밀 금고', lines: ['어떤 수 x에 6을 더하면', 'x의 3배보다 작아요'], q: '금고가 열리는 수 x의 조건을 식으로', lab: 'x', unit: '', L: [['x + 6', (x) => x + 6], ['6x', (x) => 6 * x]], sym: '<', R: [['3x', (x) => 3 * x], ['x + 3', (x) => x + 3]], min: 0, max: 8, step: 1, x0: 1, draw(g, x) { g.append(M.d3.box(430, 128, 250, 194, 30, '#6f7787'), s('rect', { x: 446, y: 144, width: 218, height: 162, rx: 12, fill: M.d3.face('#8b94a6'), stroke: '#6a7486', 'stroke-width': 1.6 })); [['x + 6', x + 6, 172], ['3x', 3 * x, 226]].forEach(([a, b, yy]) => { g.append(s('rect', { x: 460, y: yy - 14, width: 132, height: 42, rx: 8, fill: '#14231c', stroke: '#2f3a35', 'stroke-width': 2 })); T(g, 526, yy + 14, a + ' = ' + b, { sz: 21, c: '#7df0b4' }); }); const op = x + 6 < 3 * x; g.append(s('circle', { cx: 628, cy: 216, r: 26, fill: M.d3.ball(op ? '#39b87a' : '#b7bcc7'), 'data-d3': 1 }), s('path', { d: 'M628,190 V242 M602,216 H654', stroke: '#3d4350', 'stroke-width': 5, 'stroke-linecap': 'round', transform: 'rotate(' + (op ? 45 : 0) + ' 628 216)' })); T(g, 556, 288, op ? '열림' : '잠김', { sz: 21, c: '#fff' }); }, mean: 'x = 3이면 두 값이 9로 같아요. “작다”는 같을 때를 포함하지 않아요.' },
   ];
   M.reg('g2u3a1', {
     unit: U, sec: 0, order: 1, page: 64, kind: 'game', title: '표지판 번역기: 규칙을 부등식으로',
@@ -92,14 +91,14 @@
     concept: '<ul><li>부등호 &lt;, &gt;, ≤, ≥를 사용하여 수 또는 식의 대소 관계를 나타낸 식을 <b>부등식</b>이라고 해요.</li><li>x는 a <b>이상</b>(작지 않다) → x ≥ a, x는 a <b>이하</b>(크지 않다) → x ≤ a</li><li>x는 a <b>초과</b>(크다) → x &gt; a, x는 a <b>미만</b>(작다) → x &lt; a</li><li>경계의 수를 넣어 보면 등호가 있어야 하는지 바로 알 수 있어요.</li></ul>',
     notes: { ask: ['딱 130 cm인 학생은 탈 수 있나요? 표지판의 어느 말에서 알 수 있나요?', '“3.5 m를 넘을 수 없다”와 “3.5 m 미만”은 같은 뜻인가요?'], err: ['“넘지 않는다”를 x &lt; a로 써서 경계를 빠뜨림', '−20 ℃가 −18 ℃보다 크다고 생각함'], min: 12 },
     mount(el) {
-      let i = 0, x = RULES[0].x0; const done = new Set(); let pick = {};
+      let i = 0, x = RULES[0].x0; const done = new Set(), BG = {}; let pick = {}; joy = false;
       const svg = M.svg(760, 380), expr = h('div', { class: 'g3-expr' }), tiles = h('div', { class: 'g3-read' }), fb = h('div', { class: 'g3-fb' }), dots = h('div', { class: 'g3-dots' }), slBox = h('div');
       const R = () => RULES[i], val = () => +(+x).toFixed(1);
       const truth = (v) => { const r = R(), L = r.L.length > 1 ? r.L[1] : r.L[0]; const l0 = r.place === '비밀 금고' ? r.L[0] : L; return cmp(l0[1](v), r.sym, r.R[0][1](v)); };
       const right = () => { const r = R(); return { l: r.place === '비밀 금고' ? 0 : r.L.length > 1 ? 1 : 0, o: r.sym, r: 0 }; };
       const mine = (v) => (pick.l == null || pick.o == null || pick.r == null ? null : cmp(R().L[pick.l][1](v), pick.o, R().R[pick.r][1](v)));
       const say = (t, c) => { fb.className = 'g3-fb ' + (c || ''); fb.innerHTML = t; };
-      function load(k) { i = k; const r = R(); x = r.x0; pick = {}; if (r.L.length === 1) pick.l = 0; if (r.R.length === 1) pick.r = 0; M.clear(slBox).append((sl = M.slider({ label: r.lab + ' x', min: r.min, max: r.max, step: r.step, value: x, fmt: (v) => mn(M.num(v, 1)) + r.unit, onInput: (v) => { x = v; draw(); } })).el); say('표지판을 읽고 부등식을 완성해요. 그다음 x를 움직여 두 불이 늘 같이 켜지는지 시험해 봐요.'); build(); draw(); }
+      function load(k) { i = k; joy = false; const r = R(); x = r.x0; pick = {}; if (r.L.length === 1) pick.l = 0; if (r.R.length === 1) pick.r = 0; M.clear(slBox).append((sl = M.slider({ label: r.lab === 'x' ? 'x' : r.lab + ' x', min: r.min, max: r.max, step: r.step, value: x, fmt: (v) => mn(M.num(v, 1)) + r.unit, onInput: (v) => { x = v; joy = false; draw(); } })).el); say('표지판을 읽고 부등식을 완성해요. 그다음 x를 움직여 두 불이 늘 같이 켜지는지 시험해 봐요.'); build(); draw(); }
       let sl;
       function build() {
         const r = R();
@@ -112,7 +111,7 @@
       function check() {
         const r = R(), w = right();
         if (mine(0) == null) { say('빈칸을 모두 채워 주세요.', 'r'); return; }
-        if (pick.l === w.l && pick.o === w.o && pick.r === w.r) { done.add(i); build(); say('<b>번역 성공!</b> ' + r.mean, 'g'); M.cheer(done.size === RULES.length ? '표지판 8개를 모두 번역했어요!' : '정답!'); return; }
+        if (pick.l === w.l && pick.o === w.o && pick.r === w.r) { done.add(i); let v = val(); for (let n = 0; !truth(v) && n < 400; n++) { v = +(v + (cmp(r.min, '<', v) && truth(r.min) ? -r.step : r.step)).toFixed(1); if (v < r.min || v > r.max) { v = truth(r.min) ? r.min : r.max; break; } } joy = true; const from = val(), pop = () => { A3.win(svg, 580, 210, { r: 130 }); }; if (v !== from) A3.tween(520, (p) => { if (!joy) return; x = p >= 1 ? v : +(from + (v - from) * p).toFixed(r.step < 1 ? 1 : 0); sl.set(x); draw(); }, 'inout', () => { if (joy && svg.isConnected) pop(); }); else { draw(); pop(); } build(); say('<b>번역 성공!</b> ' + r.mean, 'g'); M.cheer(done.size === RULES.length ? '표지판 8개를 모두 번역했어요!' : '정답!'); return; }
         let bad = null; for (let v = r.min; v <= r.max + 1e-9; v += r.step) { const u = +v.toFixed(1); if (mine(u) !== truth(u) && (bad == null || Math.abs(cmpD(u)) < Math.abs(cmpD(bad)))) bad = u; }
         M.cheer('다시 살펴봐요', 'bad');
         if (bad == null) { say('식의 뜻을 표지판과 다시 비교해 봐요.', 'r'); return; }
@@ -120,11 +119,11 @@
       }
       const cmpD = (v) => { const r = R(), w = right(); return r.L[w.l][1](v) - r.R[w.r][1](v); };
       function draw() {
-        const r = R(), v = val(); M.clear(svg); floor(svg, 760, 380, 330);
+        const r = R(), v = val(); M.clear(svg); if (!BG[i]) BG[i] = floor(svg, 760, 380, 330, PLACE[i][0], PLACE[i][1]); svg.append(BG[i], s('rect', { x: 392, y: 8, width: 360, height: 62, rx: 16, fill: '#fff', opacity: .9, filter: 'url(#jm-sh)' }));
         /* 표지판 */
-        svg.append(M.d3.shadow(200, 336, 70, 8, .35), s('rect', { x: 189, y: 190, width: 20, height: 146, fill: M.d3.cyl('#8b9099') }));
+        svg.append(M.d3.shadow(200, 336, 70, 8, .35), s('rect', { x: 189, y: 190, width: 20, height: 146, fill: A3.mat.metal('#a7b4bf', 'h') }));
         svg.append(M.d3.box(34, 62, 326, 150, 12, '#1f6f55'), s('rect', { x: 43, y: 71, width: 308, height: 132, rx: 10, fill: 'none', stroke: '#fff', 'stroke-width': 3 }));
-        T(svg, 197, 42, r.place, { sz: 22 });
+        T(svg, 197, 42, r.place, { sz: 22, halo: '#fff' });
         const n = r.lines.length; r.lines.forEach((t, k) => T(svg, 197, 137 + (k - (n - 1) / 2) * 34 + 7, t, { sz: n > 2 && k === 2 ? 19 : 24, c: '#fff' }));
         r.draw(svg, v);
         lamp(svg, 420, 40, truth(v), '표지판 규칙', truth(v) ? '해당돼요' : '해당 안 돼요');
@@ -156,11 +155,12 @@
       const Q = () => MACH[k], ok = (n) => cmp(Q().f(n), op, Q().g(n)); const balls = {}, timers = [];
       const later = (f, ms) => timers.push(setTimeout(f, ms));
       /* 바탕 */
-      floor(svg, 860, 410, 300);
+      floor(svg, 860, 410, 300); const kid = [A3.PEOPLE.jiu({ h: 184, look: .7 }), A3.PEOPLE.doyun({ h: 184, look: -.7 })]; kid.forEach((p, j) => { p.setAttribute('transform', 'translate(' + (j ? 776 : 92) + ',314)'); svg.append(p); });
+      const mood = (m) => kid.forEach((p) => p.pose(m === 'joy' ? 'cheer' : m === 'no' ? 'think' : 'stand').face(m === 'joy' || m === 'yes' ? 'happy' : m === 'no' ? 'calm' : 'smile'));
       const gM = s('g'), gS = s('g'), gB = s('g'); svg.append(M.d3.shadow(430, 300, 270, 9, .35), gM);
-      gM.append(s('path', { d: 'M372,22 H488 L456,74 H404 Z', fill: M.d3.cyl('#9aa3b2'), stroke: '#626a78', 'stroke-width': 2 }), s('ellipse', { cx: 430, cy: 22, rx: 58, ry: 12, fill: '#4c525e' }), s('ellipse', { cx: 430, cy: 22, rx: 58, ry: 12, fill: 'none', stroke: '#c9d0da', 'stroke-width': 4 }), M.d3.box(180, 74, 490, 218, 26, '#c65a45'), s('rect', { x: 196, y: 90, width: 458, height: 186, rx: 14, fill: M.d3.face('#e17a63'), stroke: '#8f3627', 'stroke-width': 2 }));
+      gM.append(s('path', { d: 'M372,22 H488 L456,74 H404 Z', fill: A3.mat.metal('#a9b7c4', 'h') }), s('ellipse', { cx: 430, cy: 22, rx: 58, ry: 12, fill: '#3c4654' }), s('ellipse', { cx: 430, cy: 22, rx: 58, ry: 12, fill: 'none', stroke: '#c9d0da', 'stroke-width': 4 }), M.d3.box(180, 74, 490, 218, 26, '#c65a45'), s('rect', { x: 196, y: 90, width: 458, height: 186, rx: 14, fill: M.d3.face('#e17a63'), stroke: '#fff', 'stroke-opacity': .35, 'stroke-width': 2 }), ...[[190, 84], [660, 84], [190, 282], [660, 282]].map(([a, b]) => s('circle', { cx: a, cy: b, r: 4, fill: M.d3.ball('#d7dee5'), 'data-d3': 1 })));
       svg.append(gS); 
-      svg.append(s('rect', { x: 30, y: Y0 + 24, width: 800, height: 10, rx: 5, fill: M.d3.face('#c89b5c') }));
+      svg.append(s('rect', { x: 30, y: Y0 + 24, width: 800, height: 12, rx: 6, fill: A3.mat.wood('#d3a566'), filter: 'url(#jm-sh)' }));
       NUM.forEach((n) => { svg.append(s('line', { x1: X(n), x2: X(n), y1: Y0 + 20, y2: Y0 + 40, stroke: INK, 'stroke-width': 3 })); });
       svg.append(gB);
       NUM.forEach((n) => { const c = s('circle', { cx: 0, cy: 0, r: 25, fill: M.d3.ball('#d9b36a'), 'data-d3': 1 }), g = s('g', { style: { transform: 'translate(' + X(n) + 'px,' + (Y0 - 4) + 'px)', transition: 'transform .45s cubic-bezier(.45,.05,.4,1), opacity .2s', cursor: 'pointer' }, onclick: () => (gm ? mark(n) : drop(n)) }, s('ellipse', { cx: 3, cy: 25, rx: 20, ry: 4, fill: '#0d1e35', opacity: .2 }), c, s('ellipse', { cx: -8, cy: -11, rx: 7, ry: 4, fill: '#fff', opacity: .55 })); const t = T(g, 0, 8, mn(n), { sz: 23 }); const fl = T(g, 0, -34, '', { sz: 17, c: '#7a4ff0', halo: '#fff' }); gB.append(g); balls[n] = { g, c, t, fl }; });
@@ -190,12 +190,13 @@
         if (busy) return; busy = true; const b = balls[n]; gB.append(b.g);
         requestAnimationFrame(() => { b.g.style.transform = 'translate(430px,-2px)'; });
         later(() => { b.g.style.transform = 'translate(430px,60px)'; b.g.style.opacity = 0; }, 470);
-        later(() => { cur = n; seen.add(n); upd(); b.g.style.transform = 'translate(' + X(n) + 'px,' + (Y0 - 50) + 'px)'; }, 800);
+        later(() => { cur = n; seen.add(n); upd(); if (seen.size === NUM.length) party(); else { mood(ok(n) ? 'yes' : 'no'); A3.burst(svg, ok(n) ? 318 : 468, 250, { kind: 'spark', c: ok(n) ? '#8ff0bd' : '#ffb3a6', n: 8, spread: 54 }); } b.g.style.transform = 'translate(' + X(n) + 'px,' + (Y0 - 50) + 'px)'; }, 800);
         later(() => { b.g.style.opacity = 1; b.g.style.transform = 'translate(' + X(n) + 'px,' + (Y0 - 4) + 'px)'; busy = false; }, 1150);
       }
+      function party() { mood('joy'); A3.win(svg, 430, 170, { r: 150 }); NUM.filter(ok).forEach((n, j) => soon(j * 70, svg, () => A3.burst(svg, X(n), Y0 - 10, { kind: 'star', n: 5, spread: 46, size: 7 }))); }
       function mark(n) { if (seen.has(n)) return; guess.has(n) ? guess.delete(n) : guess.add(n); paint(); }
-      function all() { if (busy) return; const rest = NUM.filter((n) => !seen.has(n)); if (!rest.length) return; const g0 = gm, hit = rest.filter((n) => guess.has(n) === ok(n)).length; rest.forEach((n) => seen.add(n)); cur = rest[rest.length - 1]; gm = false; upd(); gb.classList.remove('on'); if (g0) { M.cheer(hit === rest.length ? '예상이 모두 맞았어요!' : '예상 ' + rest.length + '개 중 ' + hit + '개가 맞았어요', hit === rest.length ? 'good' : 'info'); } }
-      function reset() { seen.clear(); guess.clear(); gm = false; cur = null; gb.classList.remove('on'); upd(); }
+      function all() { if (busy) return; const rest = NUM.filter((n) => !seen.has(n)); if (!rest.length) return; const g0 = gm, hit = rest.filter((n) => guess.has(n) === ok(n)).length; rest.forEach((n) => seen.add(n)); cur = rest[rest.length - 1]; gm = false; upd(); party(); gb.classList.remove('on'); if (g0) { M.cheer(hit === rest.length ? '예상이 모두 맞았어요!' : '예상 ' + rest.length + '개 중 ' + hit + '개가 맞았어요', hit === rest.length ? 'good' : 'info'); } }
+      function reset() { seen.clear(); guess.clear(); gm = false; cur = null; gb.classList.remove('on'); mood(); upd(); }
       const gb = M.btn('나머지 예상하기', () => { if (seen.size === NUM.length) return; gm = !gm; if (!gm) guess.clear(); gb.classList.toggle('on', gm); paint(); sum(); });
       const drawOp = () => M.clear(opBox).append(M.h('div', { class: 'g3-tiles' }, h('small', null, '부등호 바꿔 보기'), SYM.map((o) => h('button', { class: 'g3-t' + (o === op ? ' on' : ''), html: H(o), onclick: () => { op = o; drawOp(); upd(); } }))));
       el.append(h('div', { class: 'ctrls', style: { marginTop: 0 } }, M.seg(MACH.map((q, j) => ({ label: q.l + ' ' + H(q.op) + ' ' + q.r, value: j })), 0, (v) => { if (busy) { timers.forEach(clearTimeout); busy = false; NUM.forEach((n) => { balls[n].g.style.opacity = 1; balls[n].g.style.transform = 'translate(' + X(n) + 'px,' + (Y0 - 4) + 'px)'; }); } k = v; op = MACH[v].op; drawOp(); reset(); })),
@@ -219,20 +220,20 @@
       function scale(box) {
         let a = 4, b = 6, ang = 0, raf = 0; const start = () => [a, b]; let hist = [];
         const svg = M.svg(760, 400), ex = h('div', { class: 'g3-expr' }), hs = h('div', { class: 'g3-hist' });
-        floor(svg, 760, 400, 356);
+        floor(svg, 760, 400, 350);
         const PX = 380, PY = 92, ARM = 220;
-        svg.append(M.d3.shadow(PX, 358, 130, 9, .4), s('path', { d: 'M290,356 Q380,316 470,356 Z', fill: M.d3.cyl('#a9713e') }), s('rect', { x: PX - 11, y: PY, width: 22, height: 246, fill: M.d3.cyl('#d8ad58') }));
+        svg.append(M.d3.shadow(PX, 358, 130, 9, .4), s('path', { d: 'M290,356 Q380,316 470,356 Z', fill: A3.mat.wood('#a9713e') }), s('path', { d: 'M290,356 Q380,316 470,356 Z', fill: 'url(#ja-vig)' }), s('rect', { x: PX - 11, y: PY, width: 22, height: 246, fill: M.d3.cyl('#e0b65c') }), s('ellipse', { cx: PX, cy: 338, rx: 24, ry: 6, fill: M.d3.cyl('#e0b65c') }));
         const beam = s('g'), pL = s('g'), pR = s('g'), bL = s('g'), bR = s('g');
-        beam.append(s('rect', { x: -ARM - 6, y: -9, width: 2 * ARM + 12, height: 18, rx: 9, fill: M.d3.face('#e2b862'), stroke: '#8a6426', 'stroke-width': 1.5, filter: 'url(#jm-sh)' }), s('path', { d: 'M-6,0 L0,62 L6,0 Z', fill: M.d3.face('#c0453a') }));
-        const pan = (g, inner) => { g.append(s('path', { d: 'M0,0 L-88,150 M0,0 L88,150', stroke: '#8d7a55', 'stroke-width': 3, fill: 'none' }), inner, s('path', { d: 'M-104,150 H104 Q92,182 0,184 Q-92,182 -104,150 Z', fill: M.d3.cyl('#d8ad58'), stroke: '#8a6426', 'stroke-width': 1.5, filter: 'url(#jm-sh)' }), s('ellipse', { cx: 0, cy: 150, rx: 104, ry: 9, fill: '#f4dca2', stroke: '#8a6426', 'stroke-width': 1.5 })); };
+        beam.append(s('rect', { x: -ARM - 6, y: -9, width: 2 * ARM + 12, height: 18, rx: 9, fill: A3.mat.metal('#e2b862'), filter: 'url(#jm-sh)' }), s('path', { d: 'M-6,0 L0,62 L6,0 Z', fill: M.d3.face('#c0453a') }));
+        const pan = (g, inner) => { g.append(s('path', { d: 'M0,0 L-88,150 M0,0 L88,150', stroke: '#8d7a55', 'stroke-width': 3, fill: 'none' }), inner, s('path', { d: 'M-104,150 H104 Q92,182 0,184 Q-92,182 -104,150 Z', fill: M.d3.cyl('#e0b65c'), filter: 'url(#jm-sh)' }), s('ellipse', { cx: 0, cy: 150, rx: 104, ry: 9, fill: '#f8e6b8', stroke: '#b98f3e', 'stroke-width': 1 })); };
         pan(pL, bL); pan(pR, bR); /* 추는 접시 뒤쪽 윗면 위에 */
         pL.append(bL); pR.append(bR);
         const nL = T(pL, 0, 173, '', { sz: 19, c: '#0f2a4e' }), nR = T(pR, 0, 173, '', { sz: 19, c: '#0f2a4e' });
         svg.append(pL, pR, beam); beam.append(s('circle', { cx: 0, cy: 0, r: 15, fill: M.d3.ball('#c98f35'), 'data-d3': 1 }));
         const put = () => { beam.setAttribute('transform', 'translate(' + PX + ',' + PY + ') rotate(' + ang + ')'); const r = M.rad(ang), dx = ARM * Math.cos(r), dy = ARM * Math.sin(r); pL.setAttribute('transform', 'translate(' + (PX - dx) + ',' + (PY - dy) + ')'); pR.setAttribute('transform', 'translate(' + (PX + dx) + ',' + (PY + dy) + ')'); };
         const tgt = () => Math.max(-13, Math.min(13, (b - a) * 4));
-        let vel = 0; const loop = () => { vel += (tgt() - ang) * .05; vel *= .86; ang += vel; put(); if (Math.abs(vel) > .01 || Math.abs(tgt() - ang) > .02) raf = requestAnimationFrame(loop); else { ang = tgt(); put(); raf = 0; } };
-        const blocks = (g, n, c) => { M.clear(g); for (let i = 0; i < n; i++) g.append(M.d3.box(-73 + (i % 4) * 35, 118 - Math.floor(i / 4) * 31, 30, 29, 7, c)); };
+        let vel = 0; const loop = () => { if (raf === -1 || !svg.isConnected && vel) return; if (A3.quiet()) { ang = tgt(); vel = 0; put(); raf = 0; return; } vel += (tgt() - ang) * .05; vel *= .86; ang += vel; put(); if (Math.abs(vel) > .01 || Math.abs(tgt() - ang) > .02) raf = requestAnimationFrame(loop); else { ang = tgt(); put(); raf = 0; } };
+        const blocks = (g, n, c) => { const was = g.children.length; M.clear(g); for (let i = 0; i < n; i++) { const e = M.d3.box(-73 + (i % 4) * 35, 118 - Math.floor(i / 4) * 31, 30, 29, 7, c); g.append(e); if (was && i >= was) A3.drop(e, { h: 54, ms: 440, delay: (i - was) * 45 }); } };
         const sym = () => (a < b ? '<' : a > b ? '>' : '=');
         function draw() {
           blocks(bL, a, '#d9674f'); blocks(bR, b, '#4f8fd9'); nL.textContent = a; nR.textContent = b;
@@ -255,8 +256,8 @@
         const svg = M.svg(760, 380), ex = h('div', { class: 'g3-expr' }), ask = h('div'), hs = h('div', { class: 'g3-hist' });
         const bg = s('g'), fg = s('g'), hd = s('g'); svg.append(bg, fg, hd);
         bg.append(s('rect', { x: 0, y: 0, width: 760, height: 380, fill: M.d3.face('#f3f9fe') }));
-        bg.append(s('rect', { x: OX - 7, y: 40, width: 14, height: 316, rx: 7, fill: M.d3.cyl('#a9d3ea'), opacity: .55 }), s('rect', { x: OX - 4, y: 46, width: 3, height: 304, fill: '#fff', opacity: .8 }));
-        [Y1, Y2].forEach((y, j) => { bg.append(s('rect', { x: 18, y: y - 6, width: 724, height: 12, rx: 6, fill: M.d3.face(j ? '#b9cbe6' : '#e6cf9f'), filter: 'url(#jm-sh)' })); for (let v = -8; v <= 8; v++) { bg.append(s('line', { x1: X(v), x2: X(v), y1: y - 8, y2: y + 8, stroke: INK, 'stroke-width': v ? 1.6 : 3 })); T(bg, X(v), y + 31, mn(v), { sz: 17, c: v ? SUB : INK }); } });
+        bg.append(s('path', { d: `M${OX + 7},46 l9,-6 V350 l-9,6 Z`, fill: '#7fa9c2', opacity: .5 }), s('rect', { x: OX - 7, y: 40, width: 14, height: 316, rx: 3, fill: A3.mat.glass('#a9d3ea'), stroke: '#8fbdd6', 'stroke-width': 1.4 }), s('rect', { x: OX - 4, y: 46, width: 3, height: 304, fill: '#fff', opacity: .8 }));
+        [Y1, Y2].forEach((y, j) => { bg.append(s('rect', { x: 18, y: y - 6, width: 724, height: 12, rx: 6, fill: A3.mat.wood(j ? '#bccfe4' : '#e6cf9f'), filter: 'url(#jm-sh)' })); for (let v = -8; v <= 8; v++) { bg.append(s('line', { x1: X(v), x2: X(v), y1: y - 8, y2: y + 8, stroke: INK, 'stroke-width': v ? 1.6 : 3 })); T(bg, X(v), y + 31, mn(v), { sz: 17, c: v ? SUB : INK }); } });
         T(bg, OX, 28, '거울 (0)', { sz: 17, c: '#2d6d8e' }); T(bg, 20, 60, '처음 두 수', { a: 'start', sz: 18, c: SUB }); T(bg, 20, 238, '곱한 뒤', { a: 'start', sz: 18, c: SUB });
         const ha = s('g', { class: 'handle' }), hb = s('g', { class: 'handle' });
         [[ha, '#d9674f', 'a'], [hb, '#4f8fd9', 'b']].forEach(([g, col, t]) => { g.append(s('circle', { cx: 0, cy: 0, r: 19, fill: M.d3.ball(col), 'data-d3': 1, stroke: '#fff', 'stroke-width': 2 })); T(g, 0, 7, t, { sz: 20, c: '#fff' }); hd.append(g); });
@@ -277,7 +278,7 @@
           M.clear(hs); log.slice(-5).forEach((x) => hs.append(h('div', { class: x.k > 0 ? 'same' : x.k < 0 ? 'flip' : '' }, h('span', null, x.t + (x.k > 0 ? ' 방향 그대로' : x.k < 0 ? ' 방향 반대' : ' 같아짐')), h('b', null, x.e))));
           if (!log.length && goal == null) hs.append(M.info('위의 두 공 a, b는 끌어서 옮길 수 있어요. 곱하거나 나눌 수를 고르고 결과를 먼저 예상해 봐요.'));
         }
-        function run(v) { const g = goal, to = g[1], from = 1, t0 = performance.now(); goal = null; cancelAnimationFrame(raf); const real = Math.sign(to); const step = (t) => { const u = Math.min(1, (t - t0) / 1300), e = u < .5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2; c = from + (to - from) * e; draw(); if (u < 1) raf = requestAnimationFrame(step); else { c = to; sl.set(to); log.push({ t: g[0], k: real, e: mn(M.num(c * a, 1)) + ' ' + sy(c * a, c * b) + ' ' + mn(M.num(c * b, 1)) }); draw(); M.cheer(v === real ? '예상이 맞았어요!' : '예상과 달라요', v === real ? 'good' : 'bad'); } }; raf = requestAnimationFrame(step); }
+        function run(v) { const g = goal, to = g[1], from = 1, t0 = performance.now(); goal = null; cancelAnimationFrame(raf); const real = Math.sign(to); const step = (t) => { const u = Math.min(1, (t - t0) / 1300), e = u < .5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2; c = from + (to - from) * e; draw(); if (u < 1) raf = requestAnimationFrame(step); else { c = to; sl.set(to); log.push({ t: g[0], k: real, e: mn(M.num(c * a, 1)) + ' ' + sy(c * a, c * b) + ' ' + mn(M.num(c * b, 1)) }); draw(); [c * a, c * b].forEach((q) => A3.burst(svg, X(q), Y2, { kind: v === real ? 'star' : 'spark', n: 6, spread: 54, size: 8 })); M.cheer(v === real ? '예상이 맞았어요!' : '예상과 달라요', v === real ? 'good' : 'bad'); } }; raf = requestAnimationFrame(step); }
         const sl = M.slider({ label: '곱하는 수', min: -2, max: 2, step: .1, value: 1, fmt: (v) => mn(M.num(v, 1)), onInput: (v) => { cancelAnimationFrame(raf); goal = null; c = v; draw(); } });
         box.append(M.row(h('div', { class: 'col', style: { flex: '1.5', minWidth: '300px' } }, h('div', { class: 'svgbox' }, svg), sl.el), M.col(ex, h('div', { class: 'g3-tiles' }, h('small', null, '양변에 똑같이'), BT.map((q) => h('button', { class: 'g3-t', onclick: () => { cancelAnimationFrame(raf); c = 1; sl.set(1); goal = q; draw(); } }, q[0]))), ask, hs)));
         draw(); return () => cancelAnimationFrame(raf);
@@ -296,7 +297,7 @@
   /* ---------- 해를 그린 수직선: 금속 자 + 색 막대 ---------- */
   function rayLine(g, o) { /* o: x0(0의 위치), S(간격), y, lo, hi, v, op, col */
     const X = (v) => o.x0 + v * o.S, L = X(o.lo) - 14, R = X(o.hi) + 14, y = o.y;
-    g.append(s('rect', { x: L, y: y - 7, width: R - L, height: 14, rx: 7, fill: M.d3.face('#e2c88f'), filter: 'url(#jm-sh)' }));
+    g.append(s('rect', { x: L, y: y - 7, width: R - L, height: 14, rx: 7, fill: A3.mat.wood('#e6cd98'), filter: 'url(#jm-sh)' }));
     if (o.v != null && o.op) {
       const right = o.op === '>' || o.op === '≥', xe = right ? R + 6 : L - 6, xv = X(o.v), col = o.col || '#d9674f';
       g.append(s('path', { d: 'M' + xv + ',' + (y - 6) + ' V' + (y - 44) + ' H' + xe + ' V' + (y - 6) + ' Z', fill: col, opacity: .2 }), s('path', { d: 'M' + xv + ',' + (y - 6) + ' V' + (y - 44) + ' H' + (xe + (right ? -10 : 10)), fill: 'none', stroke: col, 'stroke-width': 5, 'stroke-linejoin': 'round' }), s('path', { d: 'M' + (xe + (right ? 8 : -8)) + ',' + (y - 44) + ' l' + (right ? -20 : 20) + ',-10 v20 Z', fill: col, filter: 'url(#jm-sh)' }));
@@ -305,7 +306,7 @@
     if (o.v != null && o.op) dot(g, X(o.v), y, /[≤≥]/.test(o.op), o.col || '#d9674f', 12);
     return X;
   }
-  function dot(g, x, y, fill, col, r) { g.append(M.d3.shadow(x + 2, y + 10, r, 3.5, .3)); if (fill) g.append(s('circle', { cx: x, cy: y, r, fill: M.d3.ball(col), 'data-d3': 1, stroke: '#7d2a1c', 'stroke-width': 1.5 })); else g.append(s('circle', { cx: x, cy: y, r: r - 1, fill: '#fdfdfd', 'data-d3': 1, stroke: col, 'stroke-width': 5 })); }
+  function dot(g, x, y, fill, col, r) { g.append(M.d3.shadow(x + 2, y + 10, r, 3.5, .3)); if (fill) g.append(s('circle', { cx: x, cy: y, r, fill: M.d3.ball(col), 'data-d3': 1, stroke: '#fff', 'stroke-width': 1.5 })); else g.append(s('circle', { cx: x, cy: y, r: r - 1, fill: '#fdfdfd', 'data-d3': 1, stroke: col, 'stroke-width': 5 })); }
 
   /* ================= 4. 수직선에 해 나타내기 ================= */
   const LINE = [
@@ -331,9 +332,14 @@
       M.drag(svg, hd, (p) => { const n = Math.max(-6, Math.min(6, Math.round((p.x - X0) / S))); if (n !== v) { v = n; draw(); } });
       const say = (t, c) => { fb.className = 'g3-fb ' + (c || ''); fb.innerHTML = t; };
       function load(k) { i = k; v = 0; right = true; fill = false; tested = new Map(); say('점을 끌어 경계에 놓고, 점의 종류와 방향을 정해요. 눈금 위의 상자를 누르면 그 수가 해인지 시험해 볼 수 있어요.'); draw(); }
+      /* 정답이면 경계에서 해가 있는 쪽으로 별이 달린다 */
+      function sweep() {
+        const x0 = X0 + v * S, x1 = X0 + (right ? 1 : -1) * 6.3 * S; A3.win(svg, x0, Y, { r: 60 }); if (A3.quiet()) return; const st = s('circle', { cx: x0, cy: Y - 44, r: 10, fill: M.d3.ball('#ffd43b'), 'data-d3': 1, 'pointer-events': 'none' }); svg.append(st); let q0 = 0;
+        A3.tween(850, (p) => { const xx = x0 + (x1 - x0) * p; st.setAttribute('cx', xx); if (p - q0 > .2) { q0 = p; A3.burst(svg, xx, Y - 44, { kind: 'spark', c: '#ffd970', n: 5, spread: 40, ms: 600 }); } }, 'inout', () => { st.remove(); if (svg.isConnected) A3.burst(svg, x1, Y - 44, { kind: 'star', n: 7, spread: 70, size: 8 }); });
+      }
       function test(n) { tested.has(n) ? tested.delete(n) : tested.set(n, LINE[i].f(n)); draw(); }
       function check() {
-        const L = LINE[i]; if (v === L.v && OP() === L.op) { done.add(i); say('<b>맞아요.</b> ' + L.w, 'g'); M.cheer(done.size === LINE.length ? '8개를 모두 나타냈어요!' : '정답!'); draw(); return; }
+        const L = LINE[i]; if (v === L.v && OP() === L.op) { done.add(i); say('<b>맞아요.</b> ' + L.w, 'g'); M.cheer(done.size === LINE.length ? '8개를 모두 나타냈어요!' : '정답!'); draw(); sweep(); return; }
         const inS = (n) => cmp(n, OP(), v); let bad = null; for (let n = -6; n <= 6; n++) if (inS(n) !== L.f(n) && (bad == null || Math.abs(n - L.v) < Math.abs(bad - L.v))) bad = n;
         M.cheer('다시 살펴봐요', 'bad'); tested.set(bad, L.f(bad)); draw(); say('x = ' + mn(bad) + '일 때를 볼까요? 조건에는 <b>' + (L.f(bad) ? '맞는데 그림에서 빠졌어요' : '맞지 않는데 그림에 들어 있어요') + '</b>.', 'r');
       }
@@ -413,14 +419,14 @@
     concept: '<ol><li><b>미지수 정하기</b>: 구하려는 사람 수를 x라 해요.</li><li><b>부등식 세우기</b>: (x명의 개인 요금) &gt; (단체권 요금)</li><li><b>부등식 풀기</b>: 일차부등식을 풀어요.</li><li><b>확인하기</b>: x는 자연수이므로 해 중에서 문제의 뜻에 맞는 수를 골라요.</li></ol><p>“유리하다”는 돈이 <b>더 적게</b> 든다는 뜻이라 같은 금액일 때는 들어가지 않아요. 그래서 등호가 없는 부등호를 써요.</p>',
     notes: { ask: ['두 막대의 높이가 같아지는 순간은 유리한 때인가요?', 'x &gt; 16인데 왜 답은 17명부터인가요?'], err: ['경계인 16명을 답으로 씀', '단체권 요금을 x명분으로 계산함 (20명분을 사야 함)'], min: 15 },
     mount(el) {
-      let mode = 'g', off = 20, fee = 3000, x = 5, flag = null; let seen = new Set(), showSol = false;
+      let mode = 'g', off = 20, fee = 3000, x = 5, flag = null; let seen = new Set(), showSol = false, back = null, won1 = false; const who = A3.PEOPLE.seoa({ h: 148 }); who.setAttribute('transform', 'translate(424,364)');
       const svg = M.svg(760, 420), strip = h('div', { class: 'g3-strip' }), msg = h('div', { class: 'g3-fb' }), sol = h('div', { class: 'panel g3-solve' }), opt = h('div'), slb = h('div'), key = h('div', { class: 'g3-key' });
       const C = () => mode === 'g' ? { n1: '한 사람씩 사기', n2: '20명분 단체권', a: (v) => 6000 * v, b: () => 6000 * 20 * (100 - off) / 100, max: 19, top: 120000, u: '명', w: '사람 수' } : { n1: '비회원 (장당 100원)', n2: '회원 (가입비 + 장당 40원)', a: (v) => 100 * v, b: (v) => fee + 40 * v, max: 90, top: 10000, u: '장', w: '인쇄할 장수' };
       const st = (v) => { const c = C(), d = c.a(v) - c.b(v); return d < 0 ? 'a' : d > 0 ? 'b' : 'e'; };
       const edge = () => (mode === 'g' ? 20 * (100 - off) / 100 : fee / 60);
       let sl;
       function setup() {
-        x = mode === 'g' ? 5 : 10; flag = null; seen = new Set([x]); showSol = false; const c = C();
+        x = mode === 'g' ? 5 : 10; flag = null; won1 = false; seen = new Set([x]); showSol = false; const c = C();
         M.clear(opt).append(mode === 'g' ? M.seg([10, 20, 30].map((v) => ({ label: v + '% 할인', value: v })), off, (v) => { off = v; setup(); }) : M.seg([1800, 3000, 4200].map((v) => ({ label: '가입비 ' + won(v), value: v })), fee, (v) => { fee = v; setup(); }));
         sl = M.slider({ label: c.w + ' x', min: 1, max: c.max, step: 1, value: x, fmt: (v) => v + c.u, onInput: (v) => { x = v; seen.add(v); draw(); } }); M.clear(slb).append(sl.el);
         M.clear(key).append(h('span', null, h('i', { style: { background: '#5b8def' } }), '한 사람씩 사는 게 쌈'), h('span', null, h('i', { style: { background: '#8d7cc9' } }), '같음'), h('span', null, h('i', { style: { background: '#ef9a4b' } }), (mode === 'g' ? '단체권이' : '회원이') + ' 쌈'));
@@ -431,16 +437,17 @@
         svg.append(M.d3.shadow(cx + 14, Y + 4, w * .68, 9, .38)); if (win) svg.append(s('rect', { x: x0 - 16, y: Y - hh - 56, width: w + 58, height: hh + 60, rx: 18, fill: '#ffe9a8', opacity: .6, filter: 'url(#jm-blur)' }));
         svg.append(M.d3.box(x0, Y - hh, w, hh, 30, col)); const seg0 = mode === 'g' ? 6000 : 1000; for (let v = seg0; v < val - 1; v += seg0) { const yy = Y - v / c.top * 270; svg.append(s('path', { d: 'M' + x0 + ',' + yy + ' h' + w + ' l30,-18', fill: 'none', stroke: '#fff', 'stroke-width': 1.2, opacity: .45 })); }
         svg.append(s('rect', { x: x0 + 6, y: Y - hh, width: 10, height: hh, fill: '#fff', opacity: .22 }));
-        T(svg, cx + 12, Y - hh - 27, won(val), { sz: 25, halo: '#f8fbfd', c: win ? '#0b7a50' : INK }); T(svg, cx + 8, 389, name, { sz: 18 });
+        T(svg, cx + 12, Y - hh - 27, won(val), { sz: 25, halo: '#f8fbfd', c: win ? '#0b7a50' : INK }); T(svg, cx + 8, 389, name, { sz: 18, halo: '#fff' });
       }
       function draw() {
-        const c = C(), a = c.a(x), b = c.b(x), t = st(x); M.clear(svg); floor(svg, 760, 420, 340);
-        const top = c.top; for (let v = 0; v <= top; v += top / 4) { const yy = 356 - v / top * 270; svg.append(s('line', { x1: 92, x2: 740, y1: yy, y2: yy, stroke: '#99c1dc', 'stroke-width': 1, 'stroke-dasharray': '5 6' })); T(svg, 86, yy + 6, won(v), { a: 'end', sz: 16, c: SUB }); }
+        const c = C(), a = c.a(x), b = c.b(x), t = st(x); M.clear(svg); if (back) svg.append(back); else back = floor(svg, 760, 420, 340);
+        const top = c.top; for (let v = 0; v <= top; v += top / 4) { const yy = 356 - v / top * 270; svg.append(s('line', { x1: 92, x2: 740, y1: yy, y2: yy, stroke: '#7ba9c7', 'stroke-width': 1, 'stroke-dasharray': '5 6' })); T(svg, 86, yy + 6, won(v), { a: 'end', sz: 16, c: SUB }); }
         const yb = 356 - b / top * 270; bar(250, a, c, c.n1, '#5b8def', t === 'a'); bar(560, b, c, c.n2, '#ef9a4b', t === 'b');
-        svg.append(s('line', { x1: 100, x2: 740, y1: yb, y2: yb, stroke: RED, 'stroke-width': 3, 'stroke-dasharray': '10 7' }));
+        svg.append(s('line', { x1: 100, x2: 740, y1: yb, y2: yb, stroke: RED, 'stroke-width': 3, 'stroke-dasharray': '10 7' }), who); who.look(t === 'a' ? -.8 : t === 'b' ? .8 : 0).pose(t === 'a' ? 'pointL' : t === 'b' ? 'point' : 'think').face(t === 'e' ? 'wow' : 'smile');
         M.clear(strip); for (let v = 1; v <= c.max; v++) strip.append(h('i', { title: v + c.u, class: (seen.has(v) ? st(v) : '') + (v === x ? ' cur' : '') + (v === flag ? ' flag' : ''), onclick: () => { x = v; sl.set(v); seen.add(v); draw(); } }));
         const df = Math.abs(a - b), nm = mode === 'g' ? '단체권' : '회원 가입';
         let tx = t === 'a' ? '<b>' + x + c.u + '</b>: 아직은 ' + (mode === 'g' ? '한 사람씩 사는 것' : '비회원') + '이 ' + won(df) + ' 더 싸요.' : t === 'e' ? '<b>' + x + c.u + '</b>: 두 금액이 똑같아요. 아직 더 싼 것은 아니에요.' : '<b>' + x + c.u + '</b>: ' + nm + '이 ' + won(df) + ' 더 싸요.';
+        if (flag != null && seen.has(edge()) && seen.has(edge() + 1)) { const hit = flag === edge() + 1; if (hit) who.pose('cheer').face('happy'); if (hit && !won1) { won1 = true; A3.win(svg, 424, 240, { r: 120 }); A3.burst(svg, 572, 356 - b / top * 270, { kind: 'star', n: 8, spread: 90, size: 9 }); } }
         if (flag != null && seen.has(edge()) && seen.has(edge() + 1)) tx += '<br>' + (flag === edge() + 1 ? '<b>예상한 ' + flag + c.u + '부터가 맞았어요!</b>' : '예상은 ' + flag + c.u + ', 실제로 역전되는 것은 <b>' + (edge() + 1) + c.u + '</b>부터예요.');
         msg.className = 'g3-fb ' + (t === 'b' ? 'g' : ''); msg.innerHTML = tx;
         M.clear(sol); sol.append(h('div', { class: 'ptitle' }, '부등식으로 확인하기'));
