@@ -1268,7 +1268,7 @@ body.play-mode { background: #0a4a8a; overflow: hidden; touch-action: manipulati
       const w = st.win; M.clear(over);
       try { M.rec && M.rec.add({ type: '눈싸움', title: PL.title + (st.mode === 'mul' ? ' (곱셈)' : ''), summary: (w < 0 ? '무승부' : TEAM[w].name + ' 승리') + ` · 남은 체력 파랑 ${Math.ceil(st.hp[0])} : ${Math.ceil(st.hp[1])} 주황 · 사람 ${st.chars.filter((c) => c && c.kind === 'human').length}명` }); } catch (e) {}
       const top3 = (T, k) => game.teamChars(T).filter((c) => c[k] > 0).sort((a, b) => b[k] - a[k]).slice(0, 3);
-      const row = (c, k) => h('p', null, chip(c.f, c.p, c.q), h('span', null, (c.kind === 'bot' ? '로봇' : c.name || '이름 없음') + ' · ' + c[k].toFixed(1)));
+      const row = (c, k) => h('p', null, chip(c.f, c.p, c.q), h('span', null, (c.kind === 'bot' ? '로봇' : c.name || '이름 없음') + ' · ' + (+c[k].toFixed(1))));
       const col = (T) => h('div', null, h('b', { style: { color: TEAM[T].c } }, TEAM[T].name), h('small', null, '명중왕(준 피해)'), ...top3(T, 'dmg').map((c) => row(c, 'dmg')), h('small', null, base === 'int' ? '방어왕(더해서 막은 양)' : '방어왕(빼서 없앤 양)'), ...top3(T, 'blk').map((c) => row(c, 'blk')), h('small', null, '합체왕(더해서 키운 양)'), ...top3(T, 'mrg').map((c) => row(c, 'mrg')));
       over.append(h('div', { class: 'snow-card' },
         h('h3', { style: { color: w < 0 ? '#16243a' : TEAM[w].c } }, w < 0 ? '무승부!' : TEAM[w].name + ' 승리!'),
@@ -1308,7 +1308,7 @@ body.play-mode { background: #0a4a8a; overflow: hidden; touch-action: manipulati
     /* 입장 화면 */
     const codeIn = h('input', { inputmode: 'numeric', maxlength: 4, placeholder: '0000', value: code, 'aria-label': '방 코드' });
     let nm0 = ''; try { nm0 = localStorage.getItem(LSN) || ''; } catch (e) {}
-    const nameIn = h('input', { maxlength: 8, placeholder: '예) 3번 민지', value: nm0, 'aria-label': '이름' });
+    const nameIn = h('input', { maxlength: 8, placeholder: '예) 3번 눈사람', value: nm0, 'aria-label': '이름이나 별명' });
     let pref = -1, pickIdx = -1, freeInfo = null, wantJoin = false;
     const tb = [[-1, '자동', '#16243a'], [0, '파랑', TEAM[0].c], [1, '주황', TEAM[1].c]].map(([v, t, c]) => h('button', { class: v === -1 ? 'on' : '', style: { '--tc': c }, onclick: (e) => { pref = v; pickIdx = -1; tb.forEach((b) => b.classList.remove('on')); e.currentTarget.classList.add('on'); renderNums(); } }, t));
     const numBox = h('div', { class: 'sp-nums' });
