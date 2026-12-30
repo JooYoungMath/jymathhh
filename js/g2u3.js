@@ -60,7 +60,7 @@
     const c = on == null ? '#9bb0c3' : on ? '#2fb673' : '#e0503f';
     if (on != null) g.append(s('circle', { cx: x, cy: y, r: 25, fill: c, opacity: .22, 'data-flat': 1, 'data-d3': 1 }));
     g.append(s('circle', { cx: x, cy: y + 2, r: 19, fill: A3.mat.metal('#6f8496'), 'data-d3': 1 }), s('circle', { cx: x, cy: y, r: 16, fill: M.d3.ball(c), 'data-d3': 1 }), s('ellipse', { cx: x - 5, cy: y - 7, rx: 5, ry: 3, fill: '#fff', opacity: .7 }));
-    if (label) T(g, x + 28, y - 3, label, { a: 'start', sz: 16, c: SUB }); if (tx) T(g, x + 28, y + 17, tx, { a: 'start', sz: 18, c: on == null ? SUB : on ? '#0b7a50' : '#b8321f' });
+    if (label) T(g, x + 28, y - 3, label, { a: 'start', sz: 19, c: SUB }); if (tx) T(g, x + 28, y + 17, tx, { a: 'start', sz: 18, c: on == null ? SUB : on ? '#0b7a50' : '#b8321f' });
   };
   /* 배경: 한 번 만든 것을 돌려주므로 다시 그릴 때는 그대로 다시 붙인다 */
   const floor = (svg, w, hh, y, kind = 'room', o = {}) => { const c = A3.scene(kind, { w, h: hh, ground: y, window: false, wall: '#dfeef8', floor: '#d9b387', seed: 6, ...o }); svg.append(c); return c; };
@@ -167,7 +167,7 @@
       function screen() {
         M.clear(gS); const q = Q(), n = cur;
         gS.append(s('rect', { x: 214, y: 104, width: 422, height: 44, rx: 10, fill: '#f3fafe', stroke: '#8f3627', 'stroke-width': 2 })); T(gS, 425, 135, q.l + '  ' + op + '  ' + q.r, { sz: 28 });
-        const box = (x0, lab, v) => { gS.append(s('rect', { x: x0, y: 160, width: 128, height: 66, rx: 10, fill: '#12241b', stroke: '#5b2318', 'stroke-width': 2 }), s('rect', { x: x0 + 4, y: 163, width: 120, height: 20, rx: 8, fill: 'url(#jm-gloss)', opacity: .35 })); T(gS, x0 + 64, 181, lab, { sz: 16, c: '#9fd9bd' }); T(gS, x0 + 64, 215, v, { sz: 29, c: '#7df0b4' }); };
+        const box = (x0, lab, v) => { gS.append(s('rect', { x: x0, y: 160, width: 128, height: 66, rx: 10, fill: '#12241b', stroke: '#5b2318', 'stroke-width': 2 }), s('rect', { x: x0 + 4, y: 163, width: 120, height: 20, rx: 8, fill: 'url(#jm-gloss)', opacity: .35 })); T(gS, x0 + 64, 181, lab, { sz: 20, c: '#9fd9bd' }); T(gS, x0 + 64, 215, v, { sz: 29, c: '#7df0b4' }); };
         box(214, '좌변의 값', n == null ? '?' : mn(q.f(n))); box(508, '우변의 값', n == null ? '?' : mn(q.g(n)));
         const d = n == null ? 0 : q.f(n) - q.g(n); T(gS, 425, 208, n == null ? '?' : d > 0 ? '>' : d < 0 ? '<' : '=', { sz: 42, c: '#fff' });
         const on = n == null ? null : ok(n); [['참', '#2fb673', on === true], ['거짓', '#f0503f', on === false]].forEach(([t, c, a], j) => { const cx = 318 + j * 150; if (a) gS.append(s('circle', { cx, cy: 250, r: 24, fill: '#fff', opacity: .55, 'data-d3': 1 })); gS.append(s('circle', { cx, cy: 250, r: 16, fill: M.d3.ball(a ? c : '#8d5b50'), 'data-d3': 1 })); T(gS, cx + 26, 257, t, { a: 'start', sz: 21, c: '#fff' }); });

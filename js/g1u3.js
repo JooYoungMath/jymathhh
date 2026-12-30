@@ -512,7 +512,7 @@
       const G = s('g'), rows = []; for (let i = 0; i < it.x; i += 5) rows.push(['x', Math.min(5, it.x - i)]); for (let i = 0; i < it.n; i += 8) rows.push(['1', Math.min(8, it.n - i)]);
       let yy = y - 2; rows.forEach(([t, n]) => { const st = t === 'x' ? 48 : 30, ht = t === 'x' ? 52 : 30; for (let i = 0; i < n; i++) { const X = cx - n * st / 2 + st / 2 + i * st;
         if (t === 'x') G.append(s('ellipse', { cx: X + 4, cy: yy + 1, rx: 22, ry: 4, fill: '#0d1e35', opacity: .22 }), s('path', { d: 'M' + (X - 13) + ',' + (yy - 50) + ' Q' + X + ',' + (yy - 45) + ' ' + (X + 13) + ',' + (yy - 50) + ' L' + (X + 9) + ',' + (yy - 38) + ' H' + (X - 9) + ' Z', fill: M.d3.face('#9d74de') }), s('path', { d: 'M' + (X - 11) + ',' + (yy - 40) + ' C' + (X - 32) + ',' + (yy - 22) + ' ' + (X - 24) + ',' + yy + ' ' + (X - 14) + ',' + yy + ' H' + (X + 14) + ' C' + (X + 24) + ',' + yy + ' ' + (X + 32) + ',' + (yy - 22) + ' ' + (X + 11) + ',' + (yy - 40) + ' Z', fill: M.d3.ball('#8a5bd0') }), s('path', { d: 'M' + (X - 6) + ',' + (yy - 37) + ' q-5,7 -8,14 M' + (X + 6) + ',' + (yy - 37) + ' q3,6 5,10', fill: 'none', stroke: '#5a34a0', 'stroke-width': 1.6, opacity: .5, 'stroke-linecap': 'round' }), rod(X - 9, yy - 39, X + 9, yy - 39, 3.4, '#e8b23c'), tx(X, yy - 11, 'x', { sz: 23, c: '#fff' }));
-        else G.append(s('circle', { cx: X, cy: yy - 14, r: 14, fill: M.d3.ball('#f09a45'), 'data-d3': 1 }), tx(X, yy - 8, '1', { sz: 17 })); } yy -= ht; });
+        else G.append(s('circle', { cx: X, cy: yy - 14, r: 14, fill: M.d3.ball('#f09a45'), 'data-d3': 1 }), tx(X, yy - 8, '1', { sz: 20 })); } yy -= ht; });
       return G;
     };
     let L, Rr;

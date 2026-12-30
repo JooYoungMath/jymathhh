@@ -107,7 +107,7 @@
           h('div', { class: 'col' }, slA.el, slL.el,
             h('div', { class: 'ctrls' },
               M.btn('기준에 맞는 각 (4.7°)', () => { A = 4.7; slA.set(A); draw(); }, 'sm'),
-              M.btn('📏 이 경사로 기록', () => { if (log.length >= 7) log.shift(); log.push({ A, L, h: L * sin(A), w: L * cos(A), s: sin(A), c: cos(A), t: tan(A) }); drawLog(); }, 'primary'),
+              M.btn('이 경사로 기록', () => { if (log.length >= 7) log.shift(); log.push({ A, L, h: L * sin(A), w: L * cos(A), s: sin(A), c: cos(A), t: tan(A) }); drawLog(); }, 'primary'),
               M.btn('기록 지우기', () => { log.length = 0; drawLog(); }, 'sm'))),
           h('div', { class: 'col' }, read)),
         h('div', { style: { marginTop: '12px' } }, logBox), find);
@@ -587,8 +587,8 @@
         M.clear(graph);
         const X = (d) => 36 + d / 180 * 305, max = 0.5 * 6 * 7, Y = (v) => 190 - v / max * 165;
         graph.append(s('line', { x1: 36, y1: 190, x2: 345, y2: 190, stroke: '#6c859a', 'stroke-width': 1.5 }), s('line', { x1: 36, y1: 18, x2: 36, y2: 190, stroke: '#6c859a', 'stroke-width': 1.5 }));
-        [0, 30, 60, 90, 120, 150, 180].forEach((d) => graph.append(s('text', { x: X(d), y: 210, 'text-anchor': 'middle', 'font-size': 15, 'font-weight': 700, fill: SUB, text: d + '°' })));
-        graph.append(s('text', { x: 44, y: 16, 'font-size': 16, 'font-weight': 700, fill: SUB, text: '벌린 각에 따른 넓이' }));
+        [0, 30, 60, 90, 120, 150, 180].forEach((d) => graph.append(s('text', { x: X(d), y: 210, 'text-anchor': 'middle', 'font-size': 18, 'font-weight': 700, fill: SUB, text: d + '°' })));
+        graph.append(s('text', { x: 44, y: 16, 'font-size': 19, 'font-weight': 700, fill: SUB, text: '벌린 각에 따른 넓이' }));
         if (marks.size >= 4) {
           let d = '';
           for (let k = 0; k <= 180; k += 3) d += (k ? 'L' : 'M') + X(k) + ',' + Y(0.5 * a * b * sin(k));

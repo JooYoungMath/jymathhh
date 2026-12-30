@@ -76,8 +76,7 @@
       const clip = s('clipPath', { id: clipId }); defs.append(clip);
       const clipPath = s('path'); clip.append(clipPath);
       M.d3.ensure();
-      const cloth = rgrad(svg, [[0, '#e7f4fd'], [0.65, '#cde4f4'], [1, '#aacae6']], { cx: 0.45, cy: 0.42, r: 0.75 });
-      svg.append(s('rect', { x: 0, y: 0, width: 540, height: 540, fill: ART.mat.fabric('#cfe2f1') }), s('rect', { x: 0, y: 0, width: 540, height: 540, fill: cloth.url, opacity: .62 }), s('rect', { x: 0, y: 0, width: 540, height: 540, fill: 'url(#ja-vig)' }));
+      svg.append(ART.desk('restore', { w: 540, h: 540, wood: '#c99a62', mat: '#f8ecd2', pad: 20, k: 1.02, op: .8 }));
       const glaze = rgrad(svg, [[0, '#fdfdfd'], [0.62, '#e5f4ff'], [0.9, '#cbe7fa'], [1, '#a5ceea']], { gradientUnits: 'userSpaceOnUse' });
       const whole = s('g', { opacity: 0, style: { transition: 'opacity .8s' } }), plate = s('g'); svg.append(whole, plate);
       const layer = s('g'); svg.append(layer);
@@ -478,8 +477,8 @@
       const COLS = [C.red, C.green, C.purple], NM = ['P', 'Q', 'S'];
       const svg = M.svg(540, 530); svg.setAttribute('viewBox', '-62 -92 664 692');
       M.d3.ensure();
-      const hall = rgrad(svg, [[0, '#d9edfa'], [1, '#a9cce5']], { cx: 0.5, cy: 0.5, r: 0.72 });
-      svg.append(s('rect', { x: -62, y: -92, width: 664, height: 692, fill: ART.mat.fabric('#c4d9e9') }), s('rect', { x: -62, y: -92, width: 664, height: 692, fill: hall.url, opacity: .5 }), s('rect', { x: -62, y: -92, width: 664, height: 692, fill: 'url(#ja-vig)' }));
+      const hall = rgrad(svg, [[0, '#fbeed8'], [1, '#dcbf94']], { cx: 0.5, cy: 0.5, r: 0.72 });
+      svg.append(s('rect', { x: -62, y: -92, width: 664, height: 692, fill: ART.mat.fabric('#e3c79c') }), s('rect', { x: -62, y: -92, width: 664, height: 692, fill: hall.url, opacity: .5 }), s('rect', { x: -62, y: -92, width: 664, height: 692, fill: 'url(#ja-vig)' }));
       /* 계단식 객석: 바깥 줄일수록 높고 어두운 단 + 붉은 좌석 */
       svg.append(softSh(svg, O[0] + 5, O[1] + 10, R + 50, R + 46, 0.25));
       const tiers = [['#b58a5c', 46], ['#c99f72', 36], ['#dab487', 26], ['#e8cba1', 16]];
@@ -572,8 +571,8 @@
       const st = { b: 40, t: 0.3 };
       const svg = M.svg(540, 560); svg.setAttribute('viewBox', '-72 -84 684 650');
       M.d3.ensure();
-      const arena = rgrad(svg, [[0, '#eef3f6'], [1, '#cbd8e0']], { cx: 0.5, cy: 0.42, r: 0.75 });
-      svg.append(s('rect', { x: -72, y: -84, width: 684, height: 650, fill: ART.mat.stone('#d3dfe8') }), s('rect', { x: -72, y: -84, width: 684, height: 650, fill: arena.url, opacity: .6 }), s('rect', { x: -72, y: -84, width: 684, height: 650, fill: 'url(#ja-vig)' }));
+      const arena = rgrad(svg, [[0, '#fdf6e6'], [1, '#e2cda6']], { cx: 0.5, cy: 0.42, r: 0.75 });
+      svg.append(s('rect', { x: -72, y: -84, width: 684, height: 650, fill: ART.mat.stone('#ead9ba') }), s('rect', { x: -72, y: -84, width: 684, height: 650, fill: arena.url, opacity: .6 }), s('rect', { x: -72, y: -84, width: 684, height: 650, fill: 'url(#ja-vig)' }));
       /* 링크 그림자 → 펜스(옆면·윗면·광고띠) → 안쪽 벽 → 빙판 */
       svg.append(softSh(svg, O[0] + 6, O[1] + 16, R + 18, R + 12, 0.3));
       svg.append(s('circle', { cx: O[0], cy: O[1] + 9, r: R + 12, fill: '#3b5f70', opacity: 1 }));

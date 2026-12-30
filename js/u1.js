@@ -534,7 +534,7 @@
       let K = 2, m = 1;
       const W = 960, H = 390, UN = 100, X0 = 40, Y0 = 366;
       const svgA = M.svg(W, H);
-      svgA.append(A0.scene('room', { w: W, h: H, ground: 344, window: false, wall: '#e6f1f9' }), A0.shadow(X0 + 52, Y0 + 3, 62), s('g'));
+      svgA.append(A0.scene('room', { w: W, h: H, ground: 344, window: false, wall: '#f5ead5', deco: 'lamp' }), A0.shadow(X0 + 52, Y0 + 3, 62), s('g'));
       const gP = svgA.lastChild, gA = s('g'); svgA.append(gA);
       const seoa = stand(svgA, 'seoa', 884, 376, 176, { look: -.8, pose: 'hold' });
       let p0 = null, p1 = null, stopK = null, kDone = 0;
@@ -565,7 +565,7 @@
       }
       /* B. 두 번 나눠 확대 */
       let a = 2, b = 3;
-      const svgB = M.svg(W, 400); svgB.append(A0.scene('room', { w: W, h: 400, ground: 360, window: false, wall: '#e6f1f9' }));
+      const svgB = M.svg(W, 400); svgB.append(A0.scene('room', { w: W, h: 400, ground: 360, window: false, wall: '#f5ead5' }));
       const gB = s('g'); svgB.append(gB); const dy = stand(svgB, 'doyun', 884, 388, 176, { look: -.8 });
       const rdC = h('div', { class: 'u1-read' }), rdD = h('div', { class: 'u1-read' });
       function drawB() {

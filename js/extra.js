@@ -394,7 +394,7 @@
       const O = [250, 280]; let R = 120, P = [540, 200];
       const svg = M.svg(680, 560), bg = s('g'), pond = s('g'), lay = s('g'), tower = s('g'), A0 = M.art, spots = new Set(); svg.append(bg, pond, lay, tower);
       { /* 위에서 내려다본 광장과 분수대 */
-        bg.append(s('rect', { width: 680, height: 560, rx: 14, fill: A0.mat.stone('#dde6ec') }), s('rect', { width: 680, height: 560, rx: 14, fill: '#fff', opacity: .4 }), s('rect', { width: 680, height: 560, rx: 14, fill: 'url(#ja-vig)' }));
+        bg.append(s('rect', { width: 680, height: 560, rx: 14, fill: A0.mat.stone('#ecdcbf') }), s('rect', { width: 680, height: 560, rx: 14, fill: '#fff8e8', opacity: .4 }), A0.bush(46, 60, .9), A0.bush(84, 48, .7), A0.bush(50, 534, 1), A0.bush(636, 540, .95), A0.bush(604, 548, .7), s('rect', { width: 680, height: 560, rx: 14, fill: 'url(#ja-vig)' }));
         const c = (r, a) => s('circle', { r, 'data-d3': 1, ...a });
         pond.append(c(113, { fill: A0.mat.stone('#a9b8c4'), filter: 'url(#jm-sh-lg)' }), c(100, { fill: M.d3.face('#7cc7ec') }), c(100, { fill: 'none', stroke: '#2f6f8c', 'stroke-width': 2.4 }), c(74, { fill: 'none', stroke: '#fff', 'stroke-width': 1.6, opacity: .6, class: 'ja-wave' }), c(46, { fill: 'none', stroke: '#fff', 'stroke-width': 1.6, opacity: .6, class: 'ja-wave' }), s('path', { d: 'M-94,-30 A99,99 0 0 1 -20,-96', stroke: '#0b2440', 'stroke-width': 7, opacity: .16, fill: 'none' }));
         /* 조명탑 */

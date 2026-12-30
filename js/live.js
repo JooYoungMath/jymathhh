@@ -299,7 +299,7 @@
             if (mine === k) cls += ' mine';
             if (rev) cls += rev.a === k ? ' right' : mine === k ? ' wrong' : ' dim';
             g.append(h('button', { class: cls, disabled: !!rev || (q.lock && mine != null && mine !== k), onclick: () => { if (rev || (q.lock && mine != null)) return; mine = k; api.send({ t: 'a', id: q.id, v: k }); api.vib(20); draw(); } },
-              h('b', null, lab), txt ? h('span', { html: txt }) : null));
+              q.kind !== 'ox' && M.qShape ? M.qShape(k) : h('b', null, lab), txt ? h('span', { html: txt }) : null));
           }
           box.append(g);
         }

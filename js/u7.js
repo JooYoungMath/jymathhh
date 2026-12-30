@@ -106,7 +106,7 @@
         for (let k = 9; k >= 0; k--) svg.append(s('circle', { cx: CX, cy: CY, r: (k + 1) * RW, fill: ringFill[k], stroke: k >= 6 && k <= 7 ? '#fff' : '#112135', 'stroke-width': 1, 'data-flat': '1' }));
         /* 빛이 왼쪽 위에서 비치는 면 음영 */
         svg.append(s('circle', { cx: CX, cy: CY, r: R, fill: 'url(#u7-tgshade)', 'pointer-events': 'none', 'data-flat': '1' }));
-        svg.append(s('text', { x: CX, y: CY + 5, 'text-anchor': 'middle', 'font-size': 13, 'font-weight': 800, fill: '#112135', text: '10' }));
+        svg.append(s('text', { x: CX, y: CY + 5, 'text-anchor': 'middle', 'font-size': 18, 'font-weight': 800, fill: '#112135', text: '10' }));
         const g = s('g'); svg.append(g);
         const sc = h('div', { class: 'sc' });
         sc.style.color = p === 'A' ? CA : CB;
@@ -116,7 +116,15 @@
       };
       const drawArrows = (p) => {
         const { svg, g, sc } = tgEls[p];
-        M.clear(g);
+        M.clear(g); const lg = s('g', { 'pointer-events': 'none' });
+        /* 번호: 가운데에 몰린 화살은 번호를 둘레로 빼고 가는 선으로 잇는다. 화살이 놓인 방향 순서로 자리를 나눠 선이 엇갈리지 않는다 */
+        const nums = () => {
+          M.clear(lg); const near = [], RR = 84;
+          const put = (x, y, i) => lg.append(s('text', { x, y: y + 7, 'text-anchor': 'middle', 'font-size': 21, 'font-weight': 800, fill: '#112135', stroke: '#fff', 'stroke-width': 4.5, 'stroke-linejoin': 'round', 'paint-order': 'stroke', text: i + 1 }));
+          arrows[p].forEach((q, i) => { const d = Math.hypot(q[0] - CX, q[1] - CY); if (d > 62) put(q[0] - 19, q[1], i); else near.push([Math.atan2(q[1] - CY, q[0] - CX), i]); });
+          near.sort((a, b) => a[0] - b[0]); let n = near.length, off = 0; if (n) { let sx = 0, sy = 0; near.forEach(([a], k) => { const e = a - k * 2 * Math.PI / n; sx += Math.cos(e); sy += Math.sin(e); }); off = Math.atan2(sy, sx); }
+          near.forEach(([, i], k) => { const a = off + k * 2 * Math.PI / n, q = arrows[p][i], x = CX + RR * Math.cos(a), y = CY + RR * Math.sin(a), L = Math.hypot(x - q[0], y - q[1]) || 1, ux = (x - q[0]) / L, uy = (y - q[1]) / L; [['#fff', 4], ['#112135', 1.8]].forEach(([c, w]) => lg.append(s('line', { x1: q[0] + ux * 9, y1: q[1] + uy * 9, x2: x - ux * 13, y2: y - uy * 13, stroke: c, 'stroke-width': w }))); put(x, y, i); });
+        };
         arrows[p].forEach((pt, i) => {
           const c = s('g', { transform: `translate(${pt[0]},${pt[1]})` });
           const col = p === 'A' ? CA : CB, dk = M.mixColor(col, '#000000', .35);
@@ -126,11 +134,10 @@
             s('line', { x1: 0, y1: 0, x2: 22, y2: -14, stroke: '#5a3c22', 'stroke-width': 3.4, 'stroke-linecap': 'round' }),
             s('line', { x1: 0.6, y1: -1, x2: 21, y2: -14.4, stroke: '#c79a64', 'stroke-width': 1.2, 'stroke-linecap': 'round' }),
             s('polygon', { points: '15,-9.5 21,-21 25,-17', fill: col, stroke: dk, 'stroke-width': 1 }),
-            s('polygon', { points: '16.5,-8.5 28,-11 26,-5.5', fill: M.mixColor(col, '#ffffff', .3), stroke: dk, 'stroke-width': 1 }),
-            s('text', { x: -14, y: 6, 'text-anchor': 'middle', 'font-size': 17, 'font-weight': 800, fill: '#112135', stroke: '#fff', 'stroke-width': 3, 'paint-order': 'stroke', text: i + 1 }));
+            s('polygon', { points: '16.5,-8.5 28,-11 26,-5.5', fill: M.mixColor(col, '#ffffff', .3), stroke: dk, 'stroke-width': 1 }));
           g.append(c);
-          M.drag(svg, c, (q) => { arrows[p][i] = [Math.max(6, Math.min(314, q.x)), Math.max(6, Math.min(314, q.y))]; c.setAttribute('transform', `translate(${arrows[p][i][0]},${arrows[p][i][1]})`); update(false); }, () => update(true));
-        });
+          M.drag(svg, c, (q) => { arrows[p][i] = [Math.max(6, Math.min(314, q.x)), Math.max(6, Math.min(314, q.y))]; c.setAttribute('transform', `translate(${arrows[p][i][0]},${arrows[p][i][1]})`); nums(); update(false); }, () => update(true));
+        }); g.append(lg); nums();
         sumUp(p);
       };
       const sumUp = (p) => { const ss = scores(p); tgEls[p].sc.innerHTML = `<span style="color:#112135">점수 ${ss.join(', ')}</span><b>합 ${ss.reduce((a, b) => a + b, 0)}</b>`; };
@@ -465,7 +472,7 @@
       }
       const pick = (k) => { key = k; idx = 0; placed = []; hint = null; draw(); };
       el.append(
-        h('div', { class: 'ctrls' }, h('b', null, '장부 고르기'), M.seg(Object.entries(SETS).map(([k, v]) => ({ label: v.icon + ' ' + v.name, value: k })), key, pick),
+        h('div', { class: 'ctrls' }, h('b', null, '장부 고르기'), M.seg(Object.entries(SETS).map(([k, v]) => ({ label: v.name, value: k })), key, pick),
           M.btn('나머지 한 번에 찍기', () => { const D = ds(); while (idx < D.d.length) { placed.push(idx); idx++; } hint = null; draw(); finish(); }, 'ghost sm'),
           M.btn('다시 찍기', () => pick(key), 'ghost sm')),
         tbl,

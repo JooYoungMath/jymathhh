@@ -242,11 +242,47 @@
     accSection(stage);
   }
 
+  /* ---------- 로그인하기 전: 도장판 미리 보기 ----------
+     모두 꾸며 낸 예시다. 실제 기록처럼 보이지 않게 카드마다 '예시'를 붙이고, 사람 이름은 넣지 않는다. */
+  function welcome(stage) {
+    M.addCss('lm-wel', WCSS);
+    const us = M.gradeUnits(M.grade).slice(0, 4), quiet = M.art && M.art.quiet(); let k = 0;
+    const seal = (t) => h('i', { class: 'lw-seal', style: quiet ? null : { animationDelay: (0.15 + k++ * .035).toFixed(2) + 's' } }, t || '✓');
+    const card = (cls, title, ...kids) => h('section', { class: 'lw-card ' + cls }, h('b', { class: 'lw-ex' }, '예시'), h('h3', null, title), ...kids);
+    const rows = us.map((u, i) => { const t = Math.min(10, unitActs(u.id).length || 8), n = [t, Math.round(t * .6), 2, 0][i] || 0; return h('div', { class: 'lw-unit' }, h('div', { class: 'lw-un' }, h('b', null, u.no + '. ' + u.title), n === t ? h('em', null, '모두 클리어') : null), h('div', { class: 'lw-row' }, Array.from({ length: t }, (_, j) => (j < n ? seal() : h('i', { class: 'lw-dot' }, j + 1))))); });
+    const hit = [2, 3, 5, 9, 10, 12, 16, 17, 18, 19, 23, 24, 26], cal = h('div', { class: 'lw-cal' }, '일월화수목금토'.split('').map((d) => h('span', { class: 'hd' }, d)), Array.from({ length: 28 }, (_, i) => h('span', null, hit.includes(i + 1) ? seal(i + 1) : i + 1)));
+    const quiz = [[us[0], 9], [us[1], 7]].filter(([u]) => u).map(([u, n]) => h('div', { class: 'lw-q' }, h('span', null, u.title + ' 퀴즈'), h('div', { class: 'lw-bar' }, Array.from({ length: 10 }, (_, i) => h('i', { class: i < n ? 'on' : '' }))), h('b', null, '최고 ' + n + ' / 10')));
+    stage.append(h('div', { class: 'lw' + (quiet ? ' still' : '') },
+      h('div', { class: 'lw-top' },
+        h('div', { class: 'lw-say' }, h('h2', null, '활동을 하면 도장이 이렇게 모여요'), h('p', null, '아래는 예시예요. 로그인하면 여기에 내 기록이 나와요.')),
+        h('div', { class: 'lw-go' }, M.btn('로그인', () => openAuth('login'), 'primary'), M.btn('처음이에요', () => openAuth('signup', 'student')))),
+      h('div', { class: 'lw-grid', role: 'img', 'aria-label': '예시 그림. 단원별 클리어 도장판, 공부한 날에 도장이 찍힌 달력, 퀴즈 최고 점수가 이렇게 모여요.' }, h('div', { class: 'lw-in', 'aria-hidden': 'true' },
+        card('a', '단원별 도장판', rows), h('div', { class: 'lw-side' }, card('b', '공부한 날', cal), card('c', '퀴즈 점수', quiz)))),
+      h('p', { class: 'lw-tch' }, h('span', null, '선생님은 선생님 계정으로 로그인하면 휴대폰 활동을 열고 수업 순서를 짤 수 있어요.'), M.btn('선생님 로그인', () => openAuth('login', 'teacher'), 'sm'))));
+  }
+  const WCSS = `
+.lw { color: #112135; } .lw h2, .lw h3 { font-family: var(--title); font-weight: 400; margin: 0; word-break: keep-all; }
+.lw-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px 24px; margin-bottom: 20px; } .lw-say { flex: 1 1 340px; min-width: 0; } .lw-say h2 { font-size: 1.7rem; line-height: 1.3; } .lw-say p { margin: 6px 0 0; font-size: 1.12rem; color: #4c4433; word-break: keep-all; }
+.lw-go { display: flex; flex-wrap: wrap; gap: 12px; } .lw-go .btn { min-height: 54px; min-width: 132px; justify-content: center; font-size: 1.15rem; }
+.lw-in { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 20px; align-items: start; } .lw-side { display: grid; gap: 20px; min-width: 0; }
+.lw-card { position: relative; padding: 18px 20px 20px; border-radius: 18px; background: #fffaf0; border: 2.5px dashed #dcbf8a; min-width: 0; } .lw-card h3 { font-size: 1.3rem; margin-bottom: 14px; color: #5a3410; }
+.lw-ex { position: absolute; right: 14px; top: 14px; padding: 3px 13px; border-radius: 7px; background: #f0dcb4; color: #6b4513; font-size: 1rem; transform: rotate(3deg); }
+.lw-unit + .lw-unit { margin-top: 15px; padding-top: 14px; border-top: 1.5px solid #f0e2c4; } .lw-un { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; margin-bottom: 9px; font-size: 1.1rem; } .lw-un em { font-style: normal; font-family: var(--title); color: #c22a3b; border: 2.5px solid #c22a3b; border-radius: 8px; padding: 1px 10px; font-size: 1rem; transform: rotate(-3deg); background: #fff; }
+.lw-row { display: flex; flex-wrap: wrap; gap: 9px; } .lw i { font-style: normal; } .lw-dot, .lw-seal { width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; font-size: 1.05rem; box-sizing: border-box; } .lw-dot { border: 2px dashed #d3b98a; color: #8a7350; background: #fffdf8; }
+.lw-seal { color: #c22a3b; background: #fff3f0; border: 3px solid #c22a3b; box-shadow: inset 0 0 0 2.5px #fff3f0, inset 0 0 0 4px #e58a90; transform: rotate(-9deg); animation: lwIn .4s cubic-bezier(.2,1.5,.4,1) both; } .lw-seal:nth-child(3n) { transform: rotate(7deg); } .lw-seal:nth-child(4n) { transform: rotate(-3deg); }
+@keyframes lwIn { from { opacity: 0; scale: 1.9; } } .lw.still .lw-seal, body.lite .lw-seal { animation: none; } @media (prefers-reduced-motion: reduce) { .lw-seal { animation: none; } }
+.lw-cal { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 5px; text-align: center; } .lw-cal > span { display: grid; place-items: center; height: 40px; border-radius: 9px; background: #fff; color: #6d6047; font-size: 1rem; } .lw-cal > .hd { height: 26px; background: none; font-weight: 800; color: #5a3410; } .lw-cal .lw-seal { width: 36px; height: 36px; font-size: 1rem; }
+.lw-q + .lw-q { margin-top: 14px; } .lw-q { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 7px 12px; align-items: baseline; font-size: 1.05rem; } .lw-q span { font-weight: 700; } .lw-q b { color: #9a4a00; } .lw-bar { grid-column: 1 / -1; grid-row: 2; display: grid; grid-template-columns: repeat(10, 1fr); gap: 4px; } .lw-bar i { height: 16px; border-radius: 5px; background: #f0e2c4; } .lw-bar .on { background: linear-gradient(180deg, #ffc65c, #ef9a2a); }
+.lw-tch { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; margin: 20px 0 0; padding: 12px 16px; border-radius: 14px; background: #f7f1e4; color: #4c4433; } .lw-tch span { flex: 1 1 280px; min-width: 0; word-break: keep-all; }
+@media (max-width: 860px) { .lw-in { grid-template-columns: minmax(0, 1fr); } .lw-card { padding: 14px 14px 16px; } .lw-say h2 { font-size: 1.4rem; } .lw-go { width: 100%; } .lw-go .btn { flex: 1; min-width: 0; } .lw-dot, .lw-seal { width: 38px; height: 38px; } .lw-row { gap: 7px; } }
+`;
+
   /* ---------- 내 학습 페이지 ---------- */
   M.pages = M.pages || {};
   let meGrade = 0;
   M.pages.me = { get title() { return L.user && L.user.role === 'teacher' ? '선생님 페이지' : '내 학습'; }, get badge() { return L.user && L.user.role === 'teacher' ? '선생님' : '학생'; }, mount(stage) {
-    if (!L.user) { stage.append(h('div', { class: 'lm-empty' }, h('p', null, !L.ready ? '불러오는 중이에요.' : L.on ? '로그인하면 여기에서 내 학습 기록을 볼 수 있어요.' : '지금은 로그인 기능을 쓸 수 없어요.'), L.on ? M.btn('로그인', () => openAuth('login'), 'primary') : null)); return; }
+    if (!L.user && L.ready && L.on) return welcome(stage);
+    if (!L.user) { stage.append(h('div', { class: 'lm-empty' }, h('p', null, !L.ready ? '불러오는 중이에요.' : '지금은 로그인 기능을 쓸 수 없어요.'))); return; }
     if (L.user.role === 'teacher') return teacherPage(stage);
     commitTime();
     const u = L.user, ids = Object.keys(L.prog).filter((k) => M.acts[k]), sum = (k) => ids.reduce((a, i) => a + (L.prog[i][k] || 0), 0), days = (L.prog._days && L.prog._days.days) || [];

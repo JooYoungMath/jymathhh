@@ -271,8 +271,7 @@
       let i = 0, root, sel, lines, guess = null; const hist = {};
       const W = 980, H = 492, svg = M.svg(W, H, 'm1-pan'), lay = s('g');
       const worker = AR.PEOPLE.doyun({ h: 104, look: -.6, pose: 'pointL' });
-      svg.append(s('rect', { x: 0, y: 0, width: W, height: H, fill: AR.mat.brick('#dfe6ea') }), s('rect', { x: 0, y: 0, width: W, height: H, fill: '#f2f7fa', opacity: .72 }), VIG(W, H));
-      for (let k = 0; k < 5; k++) svg.append(s('rect', { x: 0, y: 64 + k * 74, width: W, height: 4, fill: AR.mat.metal('#c5d2da'), opacity: .7 }));
+      svg.append(s('rect', { x: 0, y: 0, width: W, height: H, fill: AR.mat.brick('#e3bf94') }), s('rect', { x: 0, y: 0, width: W, height: H, fill: '#fff6e4', opacity: .74 }), AR.wallDeco(0, 0, W, 380, 'factory'), s('rect', { x: 0, y: 372, width: W, height: 120, fill: AR.mat.wood('#d3a672') }), s('rect', { x: 0, y: 372, width: W, height: 120, fill: '#fff3da', opacity: .3 }), VIG(W, H));
       svg.append(D3.shadow(914, 138, 56, 6, .25), D3.box(866, 130, 100, 12, 10, '#f0b429'), s('path', { d: 'M876,142 v262 M956,142 v262', stroke: '#8fa1b0', 'stroke-width': 6, opacity: .35 }), put(worker, 918, 130));
       svg.append(lay);
       const top = h('div'), pan = h('div', { class: 'ctrls' }), msg = h('div', { class: 'infobox m1-msg' }), out = h('div', { class: 'col' }), gs = h('div', { class: 'seg' });
@@ -294,22 +293,27 @@
           else if (old) { msg.innerHTML = '아까와 같은 방법으로 쪼갰어요. 처음에 다른 곱을 골라 봐요.'; M.cheer('같은 방법이에요', 'info'); }
           else { msg.innerHTML = `쪼갠 순서는 달라도 마지막 블록은 똑같아요. (<b>${N} = ${facHTML(N)}</b>)${guess ? (guess === 'same' ? ' 예상이 맞았어요.' : ' 예상과는 달랐네요.') : ''}`; M.cheer('순서가 달라도 결과는 하나!'); }
         }
-        if (!sel) { worker.pose('cheer').face('happy'); } draw(); if (!sel) winAt(svg, 490, 430, 200); [root].forEach(function f(t) { t.n = 0; (t.k || []).forEach(f); });
+        if (!sel) { const odd = guess === 'diff' && (hist[NS[i]] || []).length > 1; worker.pose(odd ? 'up' : 'cheer').face(odd ? 'wow' : 'happy'); } draw(); if (!sel) winAt(svg, 490, 430, 200); [root].forEach(function f(t) { t.n = 0; (t.k || []).forEach(f); });
       }
+      const belt = () => { const b = s('g', { 'pointer-events': 'none' }); b.append(D3.shadow(490, 366, 330, 9, .22), ...[250, 730].map((x) => s('rect', { x: x - 11, y: 316, width: 22, height: 50, fill: D3.cyl('#b98a5a') })), s('rect', { x: 180, y: 272, width: 620, height: 46, rx: 23, fill: D3.face('#8b6a4a') }), s('rect', { x: 180, y: 264, width: 620, height: 12, rx: 6, fill: '#c89a68' }), ...[214, 306, 398, 490, 582, 674, 766].map((x) => s('circle', { cx: x, cy: 296, r: 14, fill: D3.ball('#e8c48e'), 'data-d3': 1 }))); return b; };
       function draw() {
         M.clear(lay);
         const lv = leaves(root), n = lv.length, sw = Math.min(180, 920 / n), x0 = 490 - n * sw / 2; let c = 0;
         (function place(t, d) { t.d = d; if (t.k) { t.k.forEach((q) => place(q, d + 1)); t.x = (t.k[0].x + t.k[1].x) / 2; } else t.x = x0 + (c++ + .5) * sw; })(root, 0);
         const yy = (d) => 20 + d * 74, bw = (v) => (v > 99 ? 76 : v > 9 ? 62 : 48);
-        (function link(t) { if (!t.k) return; t.k.forEach((q) => { const y1 = yy(t.d) + 44, y2 = yy(q.d) - 4, m = (y1 + y2) / 2, d = `M${t.x},${y1} V${m} H${q.x} V${y2}`; lay.append(s('path', { d, fill: 'none', stroke: '#6f7f86', 'stroke-width': 9, 'stroke-linejoin': 'round' }), s('path', { d, fill: 'none', stroke: '#c3d0d4', 'stroke-width': 3.5, 'stroke-linejoin': 'round', transform: 'translate(-1,-1)' })); link(q); }); })(root);
+        /* 가지가 적을 때는 크게 보여 준다 */
+        const solo = !root.k, deep = (function dp(t) { return t.k ? 1 + Math.max(...t.k.map(dp)) : 0; })(root), kz = Math.max(1, Math.min(1.75, 366 / (deep * 74 + 62), 740 / (n * sw))), host = s('g', { transform: solo ? 'translate(490,128) scale(3) translate(-490,-20)' : `translate(490,${20 + (kz - 1) * 18}) scale(${kz.toFixed(3)}) translate(-490,-20)` });
+        (function link(t) { if (!t.k) return; t.k.forEach((q) => { const y1 = yy(t.d) + 44, y2 = yy(q.d) - 4, m = (y1 + y2) / 2, d = `M${t.x},${y1} V${m} H${q.x} V${y2}`; host.append(s('path', { d, fill: 'none', stroke: '#6f7f86', 'stroke-width': 9, 'stroke-linejoin': 'round' }), s('path', { d, fill: 'none', stroke: '#c3d0d4', 'stroke-width': 3.5, 'stroke-linejoin': 'round', transform: 'translate(-1,-1)' })); link(q); }); })(root);
+        /* 아직 쪼개지 않은 블록은 벨트 한가운데에 크게 놓는다 */
+        if (solo) lay.append(belt());
         (function node(t) {
           const pr = isP(t.v), w = bw(t.v), y = yy(t.d), g = s('g', { class: (t.n ? 'm1-pop ' : '') + (t.k ? '' : 'm1-tap') });
           if (t === sel) g.append(s('rect', { x: t.x - w / 2 - 8, y: y - 15, width: w + 26, height: 67, rx: 12, fill: '#fff3c4', stroke: '#e09a1a', 'stroke-width': 4 }));
           g.append(D3.box(t.x - w / 2, y, w, 44, 11, t.k ? '#a9b5bf' : pr ? pc(t.v) : '#a9743d'), s('rect', { x: t.x - w / 2 + 4, y: y + 4, width: w - 8, height: 12, rx: 4, fill: '#fff', opacity: .25 }));
           T(g, t.x, y + 32, t.v, { sz: 27, c: t.k ? '#f8fbfd' : '#fff', w: 900 });
           if (!t.k) M.keyClick(g).addEventListener('click', () => { if (pr) { msg.innerHTML = `${t.v}${J(t.v, '은', '는')} 소수라서 더 쪼갤 수 없어요.`; return; } sel = t; msg.innerHTML = `${t.v} 블록을 골랐어요. 쪼개는 방법을 골라요.`; draw(); });
-          lay.append(g); (t.k || []).forEach(node);
-        })(root);
+          host.append(g); (t.k || []).forEach(node);
+        })(root); lay.append(host);
         /* 소수 블록 상자 */
         lay.append(D3.shadow(490, 484, 452, 7, .3), s('path', { d: 'M30,404 L46,392 H950 L934,404 Z', fill: '#e8c48e' }), s('rect', { x: 30, y: 404, width: 904, height: 76, rx: 6, fill: AR.mat.wood('#b98246') }), s('path', { d: 'M934,404 L950,392 V468 L934,480 Z', fill: '#7a5020' }), s('rect', { x: 40, y: 412, width: 884, height: 60, rx: 6, fill: '#5f3d18' }));
         const ps = lv.filter((t) => isP(t.v)).map((t) => t.v).sort((a, b) => a - b);

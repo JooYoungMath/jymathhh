@@ -14,6 +14,14 @@
   M.docPic = (n, cls) => pic('assets/doc/d' + n + '.webp', 350, 460, cls || '');
   M.docOf = (uid) => { const n = WHO[uid]; return n ? h('div', { class: 'doc-fig', 'aria-hidden': 'true' }, M.docPic(n), h('span', { class: 'doc-nm' }, DOC[n])) : null; };
 
+  /* ---------- 단원 표지 ---------- 첫 화면에서 단원에 들어갈 때, 단원마다 한 번. 누르면 바로 넘어간다 */
+  const covered = new Set();
+  M.cover = (u, ar) => {
+    if (!M.coverReady || covered.has(u.id) || quiet() || document.hidden) return; M.coverReady = false; covered.add(u.id); const n = WHO[u.id];
+    const el = h('div', { class: 'cover', 'aria-hidden': 'true', style: { '--ac': ar.color, '--acd': ar.deep } }, M.unitPic(u.id), h('div', { class: 'cv-b' }, h('span', { class: 'cv-n' }, u.no), h('div', null, h('b', null, u.title), h('span', null, u.hook)), n ? M.docPic(n, 'cv-d') : null));
+    el.querySelector('.upic').loading = 'eager'; let gone = false; const off = () => { if (gone) return; gone = true; el.classList.add('out'); setTimeout(() => el.remove(), 380); }; el.onclick = off; document.addEventListener('keydown', off, { once: true }); addEventListener('hashchange', off, { once: true }); document.body.append(el); setTimeout(off, 1150);
+  };
+
   /* ---------- 보스 ----------
      sync({ n: 문제 수, hit: 직접 맞힌 수, shown: 정답을 본 문제 수, done: 모두 끝났나 }) */
   M.boss = (uid, onRetry) => {

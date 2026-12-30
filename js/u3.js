@@ -210,7 +210,7 @@
         [[-76, 44], [-76, 110], [76, 110]].forEach(([x, y]) => g.append(s('circle', { cx: cx + x, cy: y, r: 3.4, fill: M.d3.ball('#9fb2c2'), 'data-d3': 1 }), s('path', { d: `M${cx + x - 2},${y - 1.4} l4,2.8`, stroke: '#51677b', 'stroke-width': 1.2 })));
         const led = s('circle', { cx: cx + 64, cy: 54, r: 7.5, fill: M.d3.ball('#2fbf71'), stroke: '#51677b', 'stroke-width': 1.5, 'data-flat': '1' });
         g.append(led);
-        g.append(s('text', { x: cx, y: 64, 'text-anchor': 'middle', 'font-size': 17, 'font-weight': 800, fill: '#587186', text: '조절기 ' + name }));
+        g.append(s('text', { x: cx, y: 64, 'text-anchor': 'middle', 'font-size': 20, 'font-weight': 800, fill: '#587186', text: '조절기 ' + name }));
         const f = s('text', { x: cx, y: 88, 'text-anchor': 'middle', 'font-size': 20, 'font-weight': 800, fill: '#112135' });
         const v = s('text', { x: cx, y: 115, 'text-anchor': 'middle', 'font-size': 22, 'font-weight': 800, fill: '#2f6fed' });
         g.append(f, v); svg.append(g);
@@ -293,7 +293,7 @@
       const W = 680, H = 410, SC = 25, CX = 296, CY = 196;
       const svg = M.svg(W, H);
       /* 사진관 벽 (한 번만) */
-      svg.append(A0.scene('room', { w: W, h: H, ground: 372, window: false, wall: '#e3eff8' }), s('path', { d: 'M272,0 L120,372 H472 L320,0 Z', fill: '#fff6cf', opacity: .3 }));
+      svg.append(A0.scene('room', { w: W, h: H, ground: 372, window: false, wall: '#f5e8d0', deco: 'lamp' }), s('path', { d: 'M272,0 L120,372 H472 L320,0 Z', fill: '#fff6cf', opacity: .3 }));
       const kid = stand(svg, 'haneul', 612, 398, 164, { look: -.8 });
       const dyn = s('g'); svg.append(dyn);
       const read = h('div', { class: 'u3-read' });

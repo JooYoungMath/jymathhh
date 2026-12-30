@@ -44,6 +44,8 @@
     .g8-pt { border-collapse: separate; border-spacing: 4px; margin: 0 auto; }
     .g8-pt th { font-size: 1.05rem; padding: 2px 4px; min-width: 34px; }
     .g8-pt td { width: 48px; height: 42px; text-align: center; border-radius: 9px; background: linear-gradient(180deg, #fff, #d8edfb); box-shadow: 0 2px 0 #b0cee9; font-weight: 800; font-size: 1.05rem; cursor: pointer; padding: 0; transition: transform .15s, background .25s; }
+    .g8-heat { font-variant-numeric: tabular-nums; } .g8-pt.g8-heat td { width: 54px; height: 48px; font-size: 1.5rem; font-weight: 900; } .g8-pt.g8-heat th { font-size: 1.3rem; }
+    .g8-bars { background: #fffaf0; border: 1px solid #ecd9b4; border-radius: 14px; padding: 10px 12px 8px; margin-bottom: 12px; } .g8-bars .hd { display: block; text-align: center; font-size: 1.1rem; margin-bottom: 6px; } .g8-bars .bs { display: flex; justify-content: center; align-items: flex-end; gap: 5px; } .g8-bars .bs > div { flex: 1 1 0; max-width: 42px; display: grid; gap: 2px; justify-items: stretch; text-align: center; } .g8-bars .bs i { display: block; height: 13px; border-radius: 3px; } .g8-bars em { font-style: normal; font-weight: 800; font-size: 1.02rem; color: #6b5330; } .g8-bars .bs b { font-size: 1.3rem; font-weight: 900; line-height: 1.3; } .g8-bars .top b { background: #ffdf8a; border-radius: 8px; }
     .g8-pt td:hover { transform: translateY(-2px); }
     .g8-pt td.x { background: repeating-linear-gradient(45deg, #cce1f0, #cce1f0 5px, #dff0fb 5px, #dff0fb 10px); box-shadow: none; cursor: default; }
     .g8-pt td.on { background: linear-gradient(180deg, #ffe29b, #eeb242); box-shadow: 0 2px 0 #338fd9; }
@@ -88,7 +90,7 @@
     .g8-mis.ok i { background: #11895c; color: #fff; }
     @media (max-width: 640px) {
       .g8-main, .g8-side { flex-basis: 100%; min-width: 0; }
-      .g8-pt { border-spacing: 2px; } .g8-pt td { width: 38px; height: 36px; font-size: .95rem; } .g8-pt th { min-width: 24px; font-size: .92rem; padding: 0 2px; }
+      .g8-pt.g8-heat td { width: 40px; height: 40px; font-size: 1.25rem; } .g8-pt.g8-heat th { font-size: 1.05rem; } .g8-pt { border-spacing: 2px; } .g8-pt td { width: 38px; height: 36px; font-size: .95rem; } .g8-pt th { min-width: 24px; font-size: .92rem; padding: 0 2px; }
       .g8-scene { min-height: 140px; gap: 26px; } .g8-eq { font-size: 1.1rem; }
     }
   `);
@@ -407,16 +409,20 @@
         M.clear(gbox);
         if (!own) gbox.append(h('span', null, '누가 유리할까요?'), h('div', { class: 'g8-chips' }, [['a', '파랑 팀'], ['b', '주황 팀'], ['e', '공평하다']].map(([k, t]) => h('button', { class: 'g8-chip' + (guess === k ? ' on' : ''), onclick: () => { if (table) return; guess = k; draw(); } }, t)))); gbox.style.display = own ? 'none' : '';
         lanes(); M.clear(tw); M.clear(why);
-        const t = h('table', { class: 'g8-pt' });
+        /* 같은 값이 나오는 칸이 많을수록 진하게. 예상을 고른 뒤 확인할 때만 나타난다 */
+        const cnt = {}; for (let x = 1; x <= 6; x++) for (let y = 1; y <= 6; y++) cnt[r.c(x, y)] = (cnt[r.c(x, y)] || 0) + 1; const mx = Math.max(...Object.values(cnt));
+        const heat = (v, a) => { const q = (cnt[v] - 1) / Math.max(1, mx - 1); return { background: a ? M.mixColor('#e6efff', '#1f4fb4', q) : M.mixColor('#ffeedd', '#b84a0c', q), color: q > .62 ? '#ffffff' : '#112135', boxShadow: '0 2px 0 ' + (a ? '#7f9fd8' : '#d99a68') }; };
+        const t = h('table', { class: 'g8-pt g8-heat' });
         t.append(h('tr', null, h('th', null, r.cn), [1, 2, 3, 4, 5, 6].map((y) => h('th', null, y))));
-        for (let x = 1; x <= 6; x++) t.append(h('tr', null, h('th', null, x), [1, 2, 3, 4, 5, 6].map((y) => h('td', { class: (table ? (r.f(x, y) ? 'a' : 'b') : '') + (last && last[0] === x && last[1] === y ? ' hit' : ''), style: { cursor: 'default' } }, r.c(x, y)))));
-        tw.append(t);
+        for (let x = 1; x <= 6; x++) t.append(h('tr', null, h('th', null, x), [1, 2, 3, 4, 5, 6].map((y) => h('td', { class: (table ? (r.f(x, y) ? 'a' : 'b') : '') + (last && last[0] === x && last[1] === y ? ' hit' : ''), style: { cursor: 'default', ...(table ? heat(r.c(x, y), r.f(x, y)) : {}) } }, r.c(x, y)))));
+        tw.append(t); const vals = Object.keys(cnt).map(Number).sort((a, b) => a - b), won = {}; for (let x = 1; x <= 6; x++) for (let y = 1; y <= 6; y++) if (r.f(x, y)) won[r.c(x, y)] = true;
+        if (table && r.cn === '합') why.append(h('div', { class: 'g8-bars', role: 'img', 'aria-label': vals.map((v) => '합 ' + v + ': ' + cnt[v] + '칸').join(', ') }, h('b', { class: 'hd' }, '합마다 몇 칸일까요?'), h('div', { class: 'bs' }, vals.map((v) => h('div', { class: cnt[v] === mx ? 'top' : '' }, h('em', null, cnt[v]), Array.from({ length: cnt[v] }, () => h('i', { style: heat(v, won[v]) })), h('b', null, v))))));
         if (table) why.append(h('div', { class: 'g8-eq' }, h('div', { html: '파랑 팀 ' + fe(n, 36) + '<br>주황 팀 ' + fe(36 - n, 36) }), own ? h('div', { style: { fontSize: '1.05rem' } }, n === 18 ? '두 팀이 이길 확률이 같아요. 공평한 게임이에요!' : (n > 18 ? '파랑' : '주황') + ' 팀이 ' + Math.abs(2 * n - 36) + '칸 더 많아요. 조금 더 바꿔 볼까요?') : h('div', { style: { fontSize: '1.05rem' } }, (guess === (n > 18 ? 'a' : n < 18 ? 'b' : 'e') ? '예상이 맞았어요! ' : '') + r.why)));
       }
       const tabs = M.seg(RULES.map((r, i) => ({ label: r.t, value: i })).concat({ label: '공평한 규칙 만들기', value: 9 }), 0, (v) => { own = v === 9; if (!own) ri = v; else mine = new Set([2, 3, 4, 5, 6, 7]); reset(); });
       el.append(h('div', { class: 'g8-top' }, tabs), M.row(
         h('div', { class: 'col', style: { flexBasis: '400px', minWidth: 0 } }, rule, gbox, h('div', { class: 'g8-scene' }, d1.el, d2.el, res), h('div', { class: 'ctrls', style: { margin: 0 } }, M.btn('한 번 던지기', () => toss(1)), M.btn('100번 던지기', () => toss(100), 'primary'), M.btn('기록 지우기', () => { if (busy) return; wa = wb = 0; last = null; draw(); }, 'ghost')), h('div', { style: { display: 'grid', gridTemplateColumns: '132px 1fr', gap: '12px', alignItems: 'center' } }, duo, h('div', { style: { display: 'grid', gap: '10px' } }, la, lb))),
-        h('div', { class: 'col', style: { flexBasis: '380px', minWidth: 0 } }, h('div', { style: { textAlign: 'center', fontWeight: 800 } }, '두 주사위의 눈이 만드는 36가지'), tw, h('div', { class: 'ctrls', style: { margin: 0, justifyContent: 'center' } }, M.btn('표에 색칠해서 확인하기', () => { if (!guess && !own) { M.cheer('먼저 예상을 골라요', 'info'); M.shake(gbox); return; } table = true; draw(); }, 'primary')), why)));
+        h('div', { class: 'col', style: { flexBasis: '380px', minWidth: 0 } }, h('div', { style: { textAlign: 'center', fontWeight: 800 } }, '두 주사위의 눈이 만드는 36가지'), tw, h('div', { class: 'ctrls', style: { margin: 0, justifyContent: 'center' } }, M.btn('표에 색칠해서 확인하기', () => { if (!guess && !own) { M.cheer('먼저 예상을 골라요', 'info'); M.shake(gbox); return; } table = true; draw(); if (!own) { const n = cntA(), ok = guess === (n > 18 ? 'a' : n < 18 ? 'b' : 'e'); [tA, tB].forEach((p) => p.pose(ok ? 'cheer' : 'stand').face(ok ? 'happy' : 'wow')); } }, 'primary')), why)));
       reset();
       return () => A.stop();
     },
