@@ -785,7 +785,7 @@
       let R0, d, c, hh, step, last = -1;
       const svg = M.svg(640, 560), bg = s('g'), plate = s('g'), g = s('g'), glass = s('g', { 'pointer-events': 'none' }), A0 = M.art; svg.append(bg, plate, g, glass);
       /* 박물관 진열장: 천 바닥, 조명, 유리 */
-      bg.append(s('rect', { width: 640, height: 560, rx: 16, fill: A0.mat.wood('#a9764a') }), s('rect', { x: 16, y: 16, width: 608, height: 528, rx: 10, fill: A0.mat.fabric('#cbdced') }), s('rect', { x: 16, y: 16, width: 608, height: 528, rx: 10, fill: '#fff', opacity: .35 }), s('ellipse', { cx: 300, cy: 170, rx: 330, ry: 250, fill: 'url(#ja-sun)', opacity: .7 }), s('path', { d: 'M16,544 V26 q0,-10 10,-10 H624', fill: 'none', stroke: '#0b1a30', 'stroke-width': 7, opacity: .2 }));
+      bg.append(s('rect', { width: 640, height: 560, rx: 16, fill: A0.mat.wood('#a9764a') }), s('rect', { x: 16, y: 16, width: 608, height: 528, rx: 10, fill: A0.mat.fabric('#f1e2c4') }), s('rect', { x: 16, y: 16, width: 608, height: 528, rx: 10, fill: '#fff', opacity: .35 }), s('ellipse', { cx: 300, cy: 170, rx: 330, ry: 250, fill: 'url(#ja-sun)', opacity: .7 }), s('g', { opacity: .55 }, A0.tool('shards', 72, 490, 12, 1.1), A0.tool('lens', 556, 488, 24, 1.1), A0.tool('tag', 86, 78, -18, .8)), s('path', { d: 'M16,544 V26 q0,-10 10,-10 H624', fill: 'none', stroke: '#0b1a30', 'stroke-width': 7, opacity: .2 }));
       glass.append(s('path', { d: 'M40,30 H150 L52,250 H40 Z', fill: '#fff', opacity: .2 }), s('path', { d: 'M176,30 H200 L70,330 H48 Z', fill: '#fff', opacity: .13 }), s('rect', { x: 16, y: 16, width: 608, height: 528, rx: 10, fill: 'none', stroke: '#fff', 'stroke-width': 2.5, opacity: .75 }));
       let solved = false;
       /* 접시 무늬: 유약, 금빛 띠, 파란 무늬 (clip이 있으면 조각만) */

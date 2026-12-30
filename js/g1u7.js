@@ -77,8 +77,8 @@
     M.d3.ensure();
     const svg = M.svg(W, H, 'm7-3d'), st = { yaw: o.yaw == null ? 24 : o.yaw, pitch: o.pitch == null ? 22 : o.pitch, sc: o.sc || 50, cx: o.cx || W / 2, cy: o.cy || H * .7 };
     svg.setAttribute('role', 'img'); svg.setAttribute('aria-label', o.label || '손으로 끌어서 돌려 볼 수 있는 입체도형');
-    const id = 'm7bg' + (++uid), df = s('defs'); df.innerHTML = '<radialGradient id="' + id + '" cx=".45" cy=".38" r=".85"><stop offset="0" stop-color="#ffffff"/><stop offset=".55" stop-color="#e6f4fe"/><stop offset="1" stop-color="#b9dbf3"/></radialGradient>';
-    const back0 = o.plain ? null : s('rect', { x: 0, y: 0, width: W, height: H, fill: 'url(#' + id + ')' }); if (back0) svg.append(back0, df);
+    const id = 'm7bg' + (++uid), df = s('defs'); df.innerHTML = '<radialGradient id="' + id + '" cx=".45" cy=".38" r=".85"><stop offset="0" stop-color="#fffdf6"/><stop offset=".55" stop-color="#fbeed3"/><stop offset="1" stop-color="#e6c798"/></radialGradient>';
+    const back0 = o.plain ? null : s('rect', { x: 0, y: 0, width: W, height: H, fill: 'url(#' + id + ')' }); if (back0) { svg.append(back0, df); const pr0 = s('g', { opacity: .5, 'pointer-events': 'none' }), kz = Math.min(1, H / 420); [['ruler', 74, 34, -14], ['pencil', W - 70, 36, 24], ['scissors', W - 62, H - 34, -18]].forEach(([n, x, y, r]) => pr0.append(M.art.tool(n, x, y, r, kz))); svg.append(pr0); }
     const gS = s('g', { 'data-flat': 1 }), gP = s('g', { 'data-flat': 1 }), gT = s('g'), gW = s('g', { 'pointer-events': 'none' }); svg.append(gS, gW, gP, gT); let gl = null;
     const pS = [], pP = [], pT = []; let iS = 0, iP = 0, iT = 0, scene = () => [];
     let cy, sy, cp, sp;

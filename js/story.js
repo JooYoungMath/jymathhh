@@ -81,12 +81,17 @@
   /* ================= 이야기 ================= */
   M.storyOf = (id) => { const s = ST[id]; return s ? { unit: id, title: s[0], text: s[1], src: s[2].map(([name, url]) => ({ name, url })), job: { name: s[4], text: s[5], ask: s[6], src: { name: '커리어넷 직업백과', url: JOB + s[3] } } } : null; };
   const link = (o) => h('a', { href: o.url, target: '_blank', rel: 'noopener noreferrer' }, o.name);
+  /* 삽화: assets/story/<단원>.webp (600×420). 아직 없거나 불러오지 못하면 자리를 없앤다 */
+  const pic = (id) => { const f = h('div', { class: 'st2-pic' }), i = h('img', { alt: '', width: 600, height: 420, loading: 'lazy', decoding: 'async', onerror: () => f.remove() }); i.setAttribute('src', 'assets/story/' + id + '.webp?v=1'); f.append(i); return f; };
+  /* 단원 화면에서 넘어왔으면 그 단원 id를 한 번만 꺼내 쓴다 */
+  const from = (k) => { let v = null; try { v = sessionStorage.getItem(k); sessionStorage.removeItem(k); } catch (e) {} return v && M.unitOf(v) ? v : null; };
   M.storyCard = (id, o = {}) => {
     css(); const s = M.storyOf(id), u = M.unitOf(id); if (!s || !u) return null;
     return h('article', { class: 'st2-card', style: { '--ac': col(u) }, 'aria-label': gName(u) + ' ' + nameOf(u) + ' 이야기' },
       o.head === false ? null : h('a', { class: 'st2-un', href: '#/' + id }, gName(u) + ' ' + nameOf(u)),
-      h('h3', null, s.title), h('p', { class: 'st2-tx' }, s.text),
-      h('p', { class: 'st2-src' }, '참고: ', s.src.map((x, i) => [i ? ', ' : null, link(x)])),
+      h('div', { class: 'st2-top' },
+        h('div', { class: 'st2-say' }, h('h3', null, s.title), h('p', { class: 'st2-tx' }, s.text), h('p', { class: 'st2-src' }, '참고: ', s.src.map((x, i) => [i ? ', ' : null, link(x)]))),
+        pic(id)),
       h('div', { class: 'st2-job' }, h('h4', null, h('span', null, '진로'), s.job.name), h('p', null, s.job.text), h('p', { class: 'st2-ask' }, h('b', null, 'Q. '), s.job.ask), h('p', { class: 'st2-src' }, '하는 일 참고: ', link(s.job.src))));
   };
   const seg = (list, val, set, label) => { const el = h('div', { class: 'st2-seg', role: 'group', 'aria-label': label }); const bs = list.map(([v, t]) => h('button', { type: 'button', class: v === val ? 'on' : '', 'aria-pressed': v === val ? 'true' : 'false', onclick: () => { bs.forEach((b, i) => { const on = list[i][0] === v; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); }); set(v); } }, t)); el.append(...bs); return el; };
@@ -94,19 +99,71 @@
   M.pages.story = { title: '수학 이야기와 진로', desc: '단원마다 1분 이야기 하나와 그 수학을 쓰는 직업 하나를 모았어요.', mount(stage) {
     css(); const box = h('div', { class: 'st2-grid' });
     const draw = (g) => { M.clear(box).append(...M.gradeUnits(g).map((u) => M.storyCard(u.id))); };
-    stage.append(seg(M.grades.map((g) => [g.g, g.short]), M.grade, draw, '학년 고르기'), box); draw(M.grade);
+    const want = from('jm-story-unit'), g0 = want ? M.unitOf(want).grade : M.grade;
+    stage.append(seg(M.grades.map((g) => [g.g, g.short]), g0, draw, '학년 고르기'), box); draw(g0);
+    if (want) setTimeout(() => { const c = box.children[M.gradeUnits(g0).findIndex((u) => u.id === want)]; if (c && c.isConnected) c.scrollIntoView({ block: 'center' }); }, 80);
   } };
 
   /* ================= 학년 연결 지도 ================= */
   const reach = (id, from, to) => { const s = new Set(), q = [id]; while (q.length) { const x = q.pop(); LINKS.forEach((l) => { if (l[from] === x && !s.has(l[to])) { s.add(l[to]); q.push(l[to]); } }); } return s; };
   M.mapLinks = LINKS;
-  M.pages.map = { title: '학년 연결 지도', desc: '단원을 누르면 먼저 알아야 할 것과 다음에 이어지는 것이 보여요.', mount(stage) {
-    css(); let sel = null, area = '', raf = 0;
-    const units = sorted(), node = {}, small = matchMedia('(max-width: 860px)');
-    const svg = M.s('svg', { class: 'st2-lines', 'aria-hidden': 'true' });
-    const cols = h('div', { class: 'st2-cols' }, M.grades.map((g) => h('section', { class: 'st2-col', 'aria-label': g.name }, h('h3', null, g.name), M.gradeUnits(g.g).map((u) => (node[u.id] = h('button', { type: 'button', class: 'st2-node', style: { '--ac': col(u) }, 'aria-pressed': 'false', onclick: () => pick(sel === u.id ? null : u.id) }, h('b', null, u.no), h('span', null, u.title)))))));
-    const map = h('div', { class: 'st2-map' }, svg, cols), info = h('section', { class: 'st2-info', 'aria-live': 'polite' });
-    stage.append(seg([['', '모두']].concat(M.areas.map((a) => [a.key, a.name])), '', (v) => { area = v; pick(null); }, '영역 고르기'), h('div', { class: 'st2-wrap' }, map, info));
+  /* 섬 자리(가로 960, 세로 790). 다리가 서로 덜 엇갈리게 계산해서 정했다. 1학년은 왼쪽, 3학년은 오른쪽 */
+  const W0 = 960, H0 = 790, POS = {
+    g1u8: [84, 140], g1u1: [240, 184], g1u2: [84, 308], g1u3: [240, 352], g1u5: [84, 476], g1u4: [240, 520], g1u6: [84, 644], g1u7: [240, 688],
+    g2u8: [402, 140], g2u1: [558, 184], g2u3: [402, 308], g2u2: [558, 352], g2u4: [402, 476], g2u5: [558, 520], g2u6: [402, 644], g2u7: [558, 688],
+    u7: [720, 140], u1: [720, 308], u3: [876, 352], u2: [720, 476], u4: [876, 520], u6: [720, 644], u5: [876, 688] };
+  const areaOf = (id) => M.unitOf(id).area;
+  /* 단원끼리의 다리(소단원이 달라도 단원이 같으면 하나). big: 같은 영역에서 바로 이어지는 큰 줄기(돌아가는 길이 있으면 뺀다) */
+  const bridges = () => {
+    const E = []; LINKS.forEach((l) => { if (!E.some((e) => e.a === l[0] && e.b === l[2])) E.push({ a: l[0], b: l[2], in: areaOf(l[0]) === areaOf(l[2]) }); });
+    const far = (e) => { const seen = new Set(), q = E.filter((x) => x.in && x.a === e.a && x !== e).map((x) => x.b); while (q.length) { const v = q.pop(); if (v === e.b) return true; if (!seen.has(v)) { seen.add(v); E.forEach((x) => x.in && x.a === v && q.push(x.b)); } } return false; };
+    E.forEach((e) => { e.big = e.in && !far(e); e.pts = curve(e.a, e.b); }); return E;
+  };
+  /* 다른 섬을 비켜 가는 가장 덜 굽은 길 */
+  const inBox = (p, c) => Math.abs(p[0] - c[0]) < 60 && p[1] > c[1] - 46 && p[1] < c[1] + 74;
+  const onIsle = (p, c, m) => Math.hypot((p[0] - c[0]) / (50 + m), (p[1] - c[1]) / (32 + m)) < 1 || (Math.abs(p[0] - c[0]) < 54 + m && p[1] > c[1] + 20 && p[1] < c[1] + 62 + m);
+  const curve = (a, b) => {
+    const p = POS[a], q = POS[b], L = Math.hypot(q[0] - p[0], q[1] - p[1]), nx = -(q[1] - p[1]) / L, ny = (q[0] - p[0]) / L; let best = null, bc = 1e9;
+    [0, 24, -24, 48, -48, 76, -76, 110, -110, 150, -150].forEach((k) => {
+      const cx = (p[0] + q[0]) / 2 + nx * k * 2, cy = (p[1] + q[1]) / 2 + ny * k * 2, r = []; let c = Math.abs(k) * .06;
+      for (let i = 0; i <= 60; i++) { const t = i / 60, u = 1 - t, z = [u * u * p[0] + 2 * u * t * cx + t * t * q[0], u * u * p[1] + 2 * u * t * cy + t * t * q[1]]; if (z[1] < 62 || z[1] > H0 - 8 || z[0] < 8 || z[0] > W0 - 8) c += 4; for (const o in POS) if (o !== a && o !== b && inBox(z, POS[o])) c += 2; r.push(z); }
+      if (c < bc) { bc = c; best = r; }
+    });
+    const cut = best.filter((z) => !onIsle(z, p, 2) && !onIsle(z, q, 17)); return cut.length > 5 ? cut : best.slice(24, 37);
+  };
+  const dOf = (pts) => 'M' + pts.map((p) => p[0].toFixed(1) + ',' + p[1].toFixed(1)).join('L');
+  const isle = (n) => { /* 섬 하나: 얕은 물, 모래, 풀, 나무 */
+    const k = n % 3, sand = ['M14 50C10 32 34 19 66 18C102 16 128 28 129 47C130 66 104 77 70 77C38 78 17 68 14 50Z', 'M11 47C13 29 42 20 74 19C106 18 131 33 128 51C125 69 96 78 64 76C32 75 9 65 11 47Z', 'M15 44C20 26 50 17 80 20C112 23 132 36 127 54C122 71 90 79 58 76C28 73 11 60 15 44Z'][k];
+    const grass = ['M27 45C26 32 46 24 69 24C95 23 115 32 115 44C115 57 95 63 70 63C46 64 28 58 27 45Z', 'M24 43C27 31 49 25 74 25C98 25 117 35 114 47C111 59 90 64 65 62C41 61 22 55 24 43Z', 'M28 41C33 29 55 23 80 26C103 28 118 38 113 49C108 60 84 65 60 62C38 59 24 52 28 41Z'][k];
+    return '<svg class="st2-isle" viewBox="0 0 142 92" aria-hidden="true" focusable="false"><ellipse cx="74" cy="56" rx="68" ry="33" fill="#3f9d97" opacity=".22"/><path d="' + sand + '" fill="none" stroke="#f3fffc" stroke-width="9" opacity=".75"/><path d="' + sand + '" fill="#c99a5b" transform="translate(1.5 5)"/><path d="' + sand + '" fill="url(#st2-sand)"/><path d="' + grass + '" fill="#5d8f3c" transform="translate(1 3)"/><path d="' + grass + '" fill="url(#st2-grass)"/>' +
+      (k === 1 ? '<path d="M22 44C24 36 24 31 21 25" fill="none" stroke="#8a5b2e" stroke-width="3.6" stroke-linecap="round"/><path d="M21 26C13 19 7 21 3 27C10 25 15 26 21 26C16 15 21 10 28 9C24 14 23 20 21 26C27 18 34 19 38 25C32 23 27 24 21 26Z" fill="#4f8a35"/>' : '<circle cx="20" cy="41" r="7.5" fill="#4f8a35"/><circle cx="28" cy="37" r="8.5" fill="#6aa744"/><circle cx="25" cy="34" r="3.4" fill="#93c866"/>') +
+      '<circle cx="' + (112 - k * 3) + '" cy="62" r="3.4" fill="#d8c3a0"/><circle cx="' + (106 - k * 3) + '" cy="66" r="2.4" fill="#b99b72"/></svg>';
+  };
+  const sea = () => { /* 한 번만 그리는 바다 */
+    let w = ''; for (let i = 0; i < 46; i++) { const x = (i * 211) % 930 + 8, y = (i * 137) % 750 + 22; w += '<path d="M' + x + ' ' + y + 'q7 -6 14 0t14 0" />'; }
+    return '<defs><linearGradient id="st2-sand" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff2cf"/><stop offset=".6" stop-color="#f3d9a2"/><stop offset="1" stop-color="#e2bd7c"/></linearGradient><linearGradient id="st2-grass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#c2e08b"/><stop offset=".6" stop-color="#94c45f"/><stop offset="1" stop-color="#74a94a"/></linearGradient></defs>' +
+      [162, 480, 798].map((x) => '<rect x="' + (x - 152) + '" y="26" width="304" height="756" rx="120" fill="#e9fbf4" opacity=".42"/><rect x="' + (x - 136) + '" y="44" width="272" height="722" rx="104" fill="#f7fff6" opacity=".34"/>').join('') +
+      '<g fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" opacity=".62">' + w + '</g>';
+  };
+  const boat = '<svg class="st2-boat" viewBox="0 0 64 56" aria-hidden="true" focusable="false"><ellipse cx="33" cy="50" rx="27" ry="5" fill="#3f9d97" opacity=".3"/><path d="M31 6V38" stroke="#7a4f2a" stroke-width="2.6" stroke-linecap="round"/><path d="M29 8L10 35H29Z" fill="#fffaf0"/><path d="M34 12L52 35H34Z" fill="#ffd27a"/><path d="M7 38H57L49 49H15Z" fill="#c4793a"/><path d="M7 38H57L55.500 40.500H9Z" fill="#e9a665"/></svg>';
+  /* 다리 모양: pre 나무다리(먼저 배울 것), nxt 징검다리(이어지는 것) */
+  const span = (g, pts, k) => {
+    const d = dOf(pts), P = (c) => M.s('path', { d, class: c });
+    if (k !== 'pre' && k !== 'nxt') { g.append(P('st2-b0 ' + k), P('st2-b1 ' + k)); return; }
+    const n = pts.length - 1, e = pts[n], s = pts[Math.max(0, n - 5)], an = Math.atan2(e[1] - s[1], e[0] - s[0]) * 180 / Math.PI;
+    g.append(P('st2-bs'), P('st2-ba ' + k), P('st2-bb ' + k), M.s('path', { d: 'M9 0L-9 -11L-5 0L-9 11Z', class: 'st2-bh ' + k, transform: 'translate(' + e[0].toFixed(1) + ' ' + e[1].toFixed(1) + ') rotate(' + an.toFixed(1) + ')' }));
+  };
+  const keyPic = (k) => { const v = M.s('svg', { viewBox: '0 0 84 26', width: 84, height: 26, 'aria-hidden': 'true' }), p = []; for (let i = 0; i <= 12; i++) p.push([8 + i * 5.4, 13]); span(v, p, k); return v; };
+  M.pages.map = { title: '학년 연결 지도', desc: '섬을 누르면 먼저 알아야 할 것과 다음에 이어지는 것이 다리로 보여요.', mount(stage) {
+    css(); let sel = null, area = '';
+    const units = sorted(), node = {}, B = bridges();
+    const back = M.s('svg', { class: 'st2-lines', viewBox: '0 0 ' + W0 + ' ' + H0, 'aria-hidden': 'true' }), road = M.s('g'); back.innerHTML = sea(); back.append(road);
+    const mk = (u, i) => (node[u.id] = h('button', { type: 'button', class: 'st2-node', style: { '--ac': col(u), left: POS[u.id][0] / W0 * 100 + '%', top: POS[u.id][1] / H0 * 100 + '%' }, 'aria-pressed': 'false', onclick: () => pick(sel === u.id ? null : u.id) },
+      h('span', { class: 'st2-land', 'aria-hidden': 'true', html: isle(i) + '<img alt="" width="600" height="420" loading="lazy" decoding="async">' }), h('b', { class: 'st2-flag' }, u.no), h('span', { class: 'st2-name' }, u.title)));
+    const cols = M.grades.map((g, k) => h('section', { class: 'st2-col', 'aria-label': g.name }, h('h3', { style: { left: (162 + 318 * k) / W0 * 100 + '%' } }, g.name), M.gradeUnits(g.g).map((u, i) => mk(u, i + k))));
+    units.forEach((u) => { const im = node[u.id].querySelector('img'); im.onerror = () => im.remove(); im.setAttribute('src', 'assets/unit/' + u.id + '.webp'); });
+    const map = h('div', { class: 'st2-map' + (M.art && M.art.quiet() ? ' still' : '') }, back, h('span', { 'aria-hidden': 'true', html: boat }), cols), view = h('div', { class: 'st2-sea' }, map), info = h('section', { class: 'st2-info', 'aria-live': 'polite' });
+    stage.append(seg([['', '모두']].concat(M.areas.map((a) => [a.key, a.name])), '', (v) => { area = v; pick(null); }, '영역 고르기'), h('p', { class: 'st2-swipe' }, '지도를 옆으로 밀면 다른 학년의 섬이 보여요.'), h('div', { class: 'st2-wrap' }, view, info));
     const item = (l, dir) => {
       const o = dir === 'pre' ? [l[0], l[1]] : [l[2], l[3]], me = dir === 'pre' ? l[3] : l[1], u = M.unitOf(o[0]), cur = M.unitOf(sel);
       const act = Object.values(M.acts).filter((a) => a.unit === o[0] && a.sec === o[1] && a.kind !== 'live' && a.kind !== 'team').sort((a, b) => (a.order || 0) - (b.order || 0))[0];
@@ -114,34 +171,38 @@
     };
     function pick(id) {
       sel = id; const pre = id ? reach(id, 2, 0) : new Set(), nxt = id ? reach(id, 0, 2) : new Set();
-      units.forEach((u) => { const b = node[u.id], rel = id === u.id ? 'me' : pre.has(u.id) ? 'pre' : nxt.has(u.id) ? 'nxt' : ''; b.className = 'st2-node' + (rel ? ' ' + rel : id || (area && u.area !== area) ? ' dim' : ''); b.setAttribute('aria-pressed', id === u.id ? 'true' : 'false'); b.setAttribute('aria-label', gName(u) + ' ' + nameOf(u) + (rel === 'pre' ? ', 먼저 배우는 단원' : rel === 'nxt' ? ', 이어지는 단원' : '')); });
+      units.forEach((u) => { const b = node[u.id], rel = id === u.id ? 'me' : pre.has(u.id) ? 'pre' : nxt.has(u.id) ? 'nxt' : '', near = rel && rel !== 'me' && B.some((e) => (e.a === id && e.b === u.id) || (e.b === id && e.a === u.id)); b.className = 'st2-node' + (rel ? ' ' + rel + (near ? ' near' : '') : id || (area && u.area !== area) ? ' dim' : ''); b.setAttribute('aria-pressed', id === u.id ? 'true' : 'false'); b.setAttribute('aria-label', gName(u) + ' ' + nameOf(u) + (rel === 'pre' ? ', 먼저 배우는 단원' : rel === 'nxt' ? ', 이어지는 단원' : '')); });
       M.clear(info); info.className = 'st2-info' + (id ? ' on' : '');
       if (id) {
         const u = M.unitOf(id), a = LINKS.filter((l) => l[2] === id), b = LINKS.filter((l) => l[0] === id);
-        info.append(h('h3', null, h('a', { href: '#/' + id }, gName(u) + ' ' + nameOf(u))),
-          h('h4', { class: 'pre' }, '먼저 알아야 할 것'), a.length ? h('ul', null, a.map((l) => item(l, 'pre'))) : h('p', { class: 'st2-none' }, '초등학교에서 배운 내용으로 시작할 수 있어요.'),
-          h('h4', { class: 'nxt' }, '다음에 이어지는 것'), b.length ? h('ul', null, b.map((l) => item(l, 'nxt'))) : h('p', { class: 'st2-none' }, '고등학교 수학으로 이어져요.'));
-      } else info.append(h('p', { class: 'st2-none' }, '단원을 하나 골라 보세요. 이어진 단원이 함께 켜져요.'), h('ul', { class: 'st2-key' }, h('li', { class: 'pre' }, '먼저 배우는 단원'), h('li', { class: 'nxt' }, '이어지는 단원')));
-      place(); lines();
+        info.append(h('div', { class: 'st2-ih' }, h('h3', null, h('a', { href: '#/' + id }, gName(u) + ' ' + nameOf(u))), h('button', { type: 'button', class: 'st2-x', 'aria-label': '설명 닫기', onclick: () => { pick(null); node[id].focus({ preventScroll: true }); } }, '✕')),
+          h('a', { class: 'btn primary st2-go', href: '#/' + id }, '이 단원으로 가기'),
+          h('h4', { class: 'pre' }, keyPic('pre'), '먼저 알아야 할 것'), a.length ? h('ul', null, a.map((l) => item(l, 'pre'))) : h('p', { class: 'st2-none' }, '초등학교에서 배운 내용으로 시작할 수 있어요.'),
+          h('h4', { class: 'nxt' }, keyPic('nxt'), '다음에 이어지는 것'), b.length ? h('ul', null, b.map((l) => item(l, 'nxt'))) : h('p', { class: 'st2-none' }, '고등학교 수학으로 이어져요.'));
+        info.scrollTop = 0;
+      } else info.append(h('p', { class: 'st2-none' }, '섬 하나가 단원 하나예요. 섬을 눌러 보세요. 이어진 단원으로 다리가 놓여요.'), h('ul', { class: 'st2-key' }, h('li', { class: 'pre' }, keyPic('pre'), '먼저 배우는 단원'), h('li', { class: 'nxt' }, keyPic('nxt'), '이어지는 단원')), h('ul', { class: 'st2-ar' }, M.areas.map((a) => h('li', { style: { '--ac': a.color } }, a.name))));
+      lines(pre, nxt); if (id) look(id);
     }
-    const place = () => { if (small.matches && sel) { if (node[sel].nextSibling !== info) node[sel].after(info); } else if (info.parentNode !== map.parentNode) map.after(info); };
-    function lines() {
-      M.clear(svg); if (small.matches || !map.isConnected) return;
-      const R = map.getBoundingClientRect(); svg.setAttribute('viewBox', '0 0 ' + R.width + ' ' + R.height); svg.setAttribute('width', R.width); svg.setAttribute('height', R.height);
-      const pre = sel ? reach(sel, 2, 0).add(sel) : null, nxt = sel ? reach(sel, 0, 2).add(sel) : null;
-      const out = {}, inn = {}; LINKS.forEach((l) => { (out[l[0]] = out[l[0]] || []).push(l); (inn[l[2]] = inn[l[2]] || []).push(l); });
-      const at = (list, l) => (list.indexOf(l) + 1) / (list.length + 1);
-      const ps = LINKS.map((l) => {
-        const a = node[l[0]].getBoundingClientRect(), b = node[l[2]].getBoundingClientRect(), same = M.unitOf(l[0]).grade === M.unitOf(l[2]).grade;
-        const x1 = a.right - R.left, y1 = a.top - R.top + a.height * at(out[l[0]], l), x2 = (same ? b.right : b.left) - R.left, y2 = b.top - R.top + b.height * at(inn[l[2]], l), k = same ? 34 : (x2 - x1) * .5;
-        const c = !sel ? (!area || M.unitOf(l[0]).area === area || M.unitOf(l[2]).area === area ? 'on' : '') : pre.has(l[0]) && pre.has(l[2]) ? 'pre' : nxt.has(l[0]) && nxt.has(l[2]) ? 'nxt' : '';
-        return [c, M.s('path', { d: 'M' + x1 + ',' + y1 + ' C' + (x1 + k) + ',' + y1 + ' ' + (same ? x2 + k : x2 - k) + ',' + y2 + ' ' + x2 + ',' + y2, class: 'st2-l ' + c, style: '--ac:' + col(M.unitOf(l[0])) }), M.s('circle', { cx: x2, cy: y2, r: c === 'pre' || c === 'nxt' ? 5 : 3.5, class: 'st2-d ' + c, style: '--ac:' + col(M.unitOf(l[0])) })];
+    /* 좁은 화면에서는 설명이 아래에 떠 있으므로, 고른 섬이 그 위에 보이게 살짝 옮긴다 */
+    function look(id) {
+      if (!map.isConnected || getComputedStyle(info).position !== 'fixed') return;
+      const how = M.art && M.art.quiet() ? 'auto' : 'smooth', r = node[id].getBoundingClientRect(), low = info.getBoundingClientRect().top - 12;
+      view.scrollTo({ left: POS[id][0] / W0 * map.clientWidth - view.clientWidth / 2, behavior: how });
+      if (r.bottom > low || r.top < 90) scrollBy({ top: r.top + r.height / 2 - (90 + low) / 2, behavior: how });
+    }
+    function lines(pre, nxt) {
+      M.clear(road); const top = [];
+      B.forEach((e) => {
+        if (!sel) { if (area ? areaOf(e.a) === area || areaOf(e.b) === area : e.big) span(road, e.pts, area && !e.in ? 'thin' : 'base'); return; }
+        if (e.b === sel) top.push([e, 'pre']); else if (e.a === sel) top.push([e, 'nxt']);
+        else if (pre.has(e.a) && pre.has(e.b)) span(road, e.pts, 'fpre'); else if (nxt.has(e.a) && nxt.has(e.b)) span(road, e.pts, 'fnxt');
       });
-      ps.sort((p, q) => (p[0] ? 1 : 0) - (q[0] ? 1 : 0)).forEach((p) => svg.append(p[1], p[2]));
+      if (top.length) { const g = M.s('g', { class: 'st2-new' }); top.forEach(([e, k]) => span(g, e.pts, k)); road.append(g); }
     }
-    const re = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(() => { place(); lines(); }); };
-    const ro = new ResizeObserver(re); ro.observe(map); pick(null);
-    return () => { ro.disconnect(); cancelAnimationFrame(raf); };
+    const fit = () => map.style.setProperty('--k', (map.clientWidth / W0).toFixed(3)), ro = new ResizeObserver(fit); ro.observe(map); fit();
+    const want = from('jm-map-unit'); pick(want);
+    const x0 = (want ? POS[want][0] : 162 + 318 * Math.max(0, M.grades.findIndex((g) => g.g === M.grade))) / W0; view.scrollLeft = map.clientWidth * x0 - view.clientWidth / 2;
+    return () => ro.disconnect();
   } };
 
   const CSS = `
@@ -158,21 +219,34 @@
 .st2-job { margin-top: auto; background: #e9f5fd; border-radius: 14px; padding: 13px 16px; } .st2-src + .st2-job { margin-top: auto; } .st2-card > .st2-src { margin-bottom: 14px; }
 .st2-job h4 { margin: 0 0 6px; font-size: 1.16rem; display: flex; align-items: center; gap: 8px; } .st2-job h4 span { background: #0b74d1; color: #fff; font-size: .85rem; border-radius: 999px; padding: 3px 11px; }
 .st2-job p { margin: 0 0 7px; line-height: 1.65; font-size: 1.04rem; word-break: keep-all; } .st2-job .st2-ask { font-weight: 700; color: #0a4f94; } .st2-job .st2-src { font-size: .86rem; margin: 0; }
-.st2-wrap { display: grid; grid-template-columns: minmax(0, 1fr) 350px; gap: 20px; align-items: start; }
-.st2-map { position: relative; } .st2-lines { position: absolute; inset: 0; pointer-events: none; overflow: visible; }
-.st2-cols { position: relative; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(50px, 7vw, 110px); }
-.st2-col { display: flex; flex-direction: column; gap: 14px; min-width: 0; } .st2-col h3 { margin: 0; text-align: center; font-family: var(--title); font-weight: 400; font-size: 1.3rem; color: #0a4f94; }
-.st2-node { font: inherit; display: flex; align-items: center; gap: 9px; text-align: left; min-height: 62px; padding: 8px 12px; background: #fff; color: #10243a; border: 2px solid var(--ac); border-left-width: 8px; border-radius: 13px; cursor: pointer; box-shadow: 0 3px 8px rgba(10,70,130,.12); transition: opacity .2s; }
-.st2-node b { color: var(--ac); min-width: 1.5em; font-size: 1.05rem; } .st2-node span { font-weight: 700; font-size: 1.02rem; line-height: 1.3; word-break: keep-all; }
-.st2-node.dim { opacity: .4; } .st2-node.me { background: #0b4f94; border-color: #0b4f94; color: #fff; } .st2-node.me b { color: #fff36b; } .st2-node.pre { background: #fff2d9; } .st2-node.nxt { background: #dcf6e6; }
-.st2-l { fill: none; stroke: var(--ac); stroke-width: 2; opacity: .1; } .st2-l.on { opacity: .5; } .st2-l.pre { stroke: #c96a00; stroke-width: 4; opacity: .95; } .st2-l.nxt { stroke: #11804f; stroke-width: 4; opacity: .95; }
-.st2-d { fill: var(--ac); opacity: .15; } .st2-d.on { opacity: .8; } .st2-d.pre { fill: #c96a00; opacity: 1; } .st2-d.nxt { fill: #11804f; opacity: 1; }
-.st2-info { background: #fff; color: #10243a; border: 1.5px solid #cfe5f5; border-radius: 16px; padding: 16px 18px; box-shadow: 0 6px 18px rgba(10,70,130,.1); min-width: 0; }
-.st2-info h3 { margin: 0 0 8px; font-size: 1.22rem; } .st2-info h3 a { color: #0a63b8; } .st2-info h4 { margin: 14px 0 8px; padding: 5px 12px; border-radius: 9px; font-size: 1.04rem; } .st2-info h4.pre { background: #fff2d9; color: #7a4200; } .st2-info h4.nxt { background: #dcf6e6; color: #0b5c38; }
-.st2-info ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; } .st2-info li { border-left: 5px solid var(--ac, #0b74d1); padding-left: 11px; word-break: keep-all; }
-.st2-to { font-weight: 800; color: #0a4f94; } .st2-sec { display: block; font-size: .95rem; color: #38536b; } .st2-info li p { margin: 3px 0; line-height: 1.55; } .st2-info li small { display: block; color: #4a6178; font-size: .88rem; } .st2-act { display: inline-block; margin-top: 4px; font-size: .95rem; font-weight: 700; color: #0a63b8; }
-.st2-none { margin: 0; color: #38536b; line-height: 1.6; } .st2-info .st2-key { margin-top: 12px; } .st2-info .st2-key li { border: 0; padding: 6px 12px; border-radius: 9px; font-weight: 700; } .st2-key .pre { background: #fff2d9; color: #7a4200; } .st2-key .nxt { background: #dcf6e6; color: #0b5c38; }
-@media (max-width: 1180px) { .st2-wrap { grid-template-columns: minmax(0, 1fr); } }
-@media (max-width: 860px) { .st2-cols { grid-template-columns: minmax(0, 1fr); gap: 22px; } .st2-lines { display: none; } .st2-col { gap: 9px; } .st2-node { min-height: 52px; } .st2-card { padding: 15px 16px; } }
+.st2-top { display: flex; flex-wrap: wrap-reverse; align-items: flex-end; gap: 14px 22px; margin-bottom: 14px; } .st2-say { flex: 3 1 290px; min-width: 0; }
+.st2-pic { flex: 2 1 250px; min-width: 0; border-radius: 16px; overflow: hidden; border: 5px solid #fffaf0; box-shadow: 0 5px 14px rgba(90,60,20,.22); background: #f6ecd8; } .st2-pic img { display: block; width: 100%; height: auto; aspect-ratio: 600 / 420; object-fit: cover; }
+.st2-wrap { display: grid; grid-template-columns: minmax(0, 1fr) 330px; gap: 18px; align-items: start; }
+.st2-sea { overflow-x: auto; overflow-y: hidden; border-radius: 26px; border: 5px solid #fff6e0; box-shadow: 0 8px 22px rgba(60,90,80,.2); background: linear-gradient(165deg, #d3f2ea, #b2e3da 55%, #97d3cb); scrollbar-width: thin; }
+.st2-map { --k: 1; position: relative; min-width: 860px; aspect-ratio: 960 / 790; } .st2-lines { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.st2-col h3 { position: absolute; top: calc(12px * var(--k)); transform: translateX(-50%); margin: 0; white-space: nowrap; font-family: var(--title); font-weight: 400; font-size: max(1.15rem, calc(21px * var(--k))); line-height: 1.2; color: #5a3410; background: linear-gradient(180deg, #f6d9a4, #e6b872); border: 2px solid #c08a48; border-radius: 10px; padding: 5px 20px; box-shadow: 0 4px 0 #a8743a; }
+.st2-node { font: inherit; position: absolute; z-index: 1; width: calc(150px * var(--k)); transform: translate(-50%, calc(-46px * var(--k))); display: flex; flex-direction: column; align-items: center; padding: 0; border: 0; background: none; color: #10243a; cursor: pointer; border-radius: 22px; }
+.st2-land { position: relative; display: block; width: calc(130px * var(--k)); height: calc(84px * var(--k)); transition: transform .25s; } .st2-isle { display: block; width: 100%; height: 100%; overflow: visible; }
+.st2-land img { position: absolute; left: 50%; top: calc(-10px * var(--k)); width: calc(70px * var(--k)); height: calc(70px * var(--k)); margin-left: calc(-35px * var(--k)); object-fit: cover; border-radius: 50%; border: 4px solid #fffaf0; box-shadow: 2px 5px 8px rgba(70,50,15,.35); background: #fff6e0; }
+.st2-flag { position: absolute; left: calc(110px * var(--k)); top: calc(-8px * var(--k)); min-width: 34px; padding: 2px 9px 2px 7px; text-align: center; background: var(--ac); color: #fff; font-size: 1.05rem; line-height: 1.35; border-radius: 2px 7px 7px 2px; box-shadow: 1px 2px 4px rgba(40,30,10,.3); } .st2-flag::before { content: ''; position: absolute; left: -4px; top: -4px; width: 4px; height: calc(56px * var(--k)); border-radius: 3px; background: linear-gradient(90deg, #b98a55, #7a5229); }
+.st2-name { position: relative; margin-top: calc(-11px * var(--k)); max-width: calc(148px * var(--k)); padding: 4px 9px 5px; background: #fff; border: 2px solid #ead9b8; border-radius: 11px; font-weight: 800; font-size: max(16px, calc(16.500px * var(--k))); line-height: 1.22; text-align: center; word-break: keep-all; text-wrap: balance; box-shadow: 0 3px 6px rgba(60,50,20,.2); }
+.st2-node:hover .st2-land { transform: translateY(-4px); } .st2-node.dim { opacity: .42; } .st2-node.me { z-index: 2; } .st2-node.me .st2-land { transform: translateY(-5px) scale(1.06); } .st2-node.me .st2-name { background: #ffe58a; border-color: #d88a00; box-shadow: 0 0 0 4px rgba(255,190,50,.5), 0 4px 8px rgba(60,50,20,.25); }
+.st2-node.pre .st2-name { background: #fff2dc; border-color: #e3bd86; } .st2-node.nxt .st2-name { background: #e4f8e4; border-color: #9fd0a6; } .st2-node.pre.near .st2-name { background: #ffe6bd; border-color: #b05a00; } .st2-node.nxt.near .st2-name { background: #cdf2d3; border-color: #11804f; }
+.st2-b0, .st2-b1, .st2-bs, .st2-ba, .st2-bb { fill: none; stroke-linecap: round; stroke-linejoin: round; } .st2-b0.base { stroke: #b48a52; stroke-width: 8; opacity: .42; } .st2-b1.base { stroke: #fff4d8; stroke-width: 5; opacity: .85; } .st2-b0.thin { stroke: none; } .st2-b1.thin { stroke: #a87a42; stroke-width: 3; stroke-dasharray: 2 8; opacity: .75; }
+.st2-b0.fpre, .st2-b0.fnxt { stroke: #fff; stroke-width: 6; opacity: .4; } .st2-b1.fpre { stroke: #b05a00; stroke-width: 3; stroke-dasharray: 9 7; opacity: .5; } .st2-b1.fnxt { stroke: #11804f; stroke-width: 3.500; stroke-dasharray: .1 9; opacity: .6; }
+.st2-bs { stroke: #1d5f5a; stroke-width: 16; opacity: .2; transform: translate(2px, 5px); } .st2-ba.pre { stroke: #7b4310; stroke-width: 17; stroke-linecap: butt; } .st2-bb.pre { stroke: #eeab5b; stroke-width: 13; stroke-linecap: butt; stroke-dasharray: 7 2.500; }
+.st2-ba.nxt { stroke: #0f6b41; stroke-width: 18; stroke-dasharray: .1 20; } .st2-bb.nxt { stroke: #a4e39b; stroke-width: 12; stroke-dasharray: .1 20; } .st2-bh { stroke: #fff; stroke-width: 2.500; stroke-linejoin: round; paint-order: stroke; } .st2-bh.pre { fill: #9a4a00; } .st2-bh.nxt { fill: #0b5c38; }
+.st2-new { animation: st2in .45s ease-out; } @keyframes st2in { from { opacity: 0; } } .st2-boat { position: absolute; left: 91.500%; top: 21%; width: calc(92px * var(--k)); transform: translate(-50%, -50%); animation: st2bob 5s ease-in-out infinite; } @keyframes st2bob { 50% { transform: translate(-50%, -58%) rotate(-3deg); } }
+.st2-map.still *, body.lite .st2-map * { animation: none !important; transition: none !important; } @media (prefers-reduced-motion: reduce) { .st2-map * { animation: none !important; transition: none !important; } }
+.st2-swipe { display: none; margin: 0 0 8px; color: #5b4a2c; font-weight: 700; }
+.st2-info { background: #fffdf7; color: #10243a; border: 2px solid #ecdcbb; border-radius: 18px; padding: 16px 18px; box-shadow: 0 6px 18px rgba(90,70,30,.14); min-width: 0; }
+.st2-ih { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; } .st2-info h3 { margin: 0 0 8px; font-size: 1.28rem; line-height: 1.35; word-break: keep-all; } .st2-info h3 a { color: #10243a; } .st2-x { flex: none; width: 44px; height: 44px; margin: -8px -8px 0 0; border: 0; border-radius: 50%; background: #f6ead0; color: #5a3410; font-size: 1.1rem; cursor: pointer; } .st2-x:focus-visible { outline: 3px solid #ff9d2e; }
+.st2-info h4 { display: flex; align-items: center; gap: 10px; margin: 16px 0 10px; padding: 6px 12px; border-radius: 10px; font-size: 1.06rem; } .st2-info h4.pre { background: #fff0d4; color: #7a4200; } .st2-info h4.nxt { background: #dcf6e0; color: #0b5c38; } .st2-info svg { flex: none; width: 66px; height: 22px; }
+.st2-info ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; } .st2-info li { border-left: 5px solid var(--ac, #c9a569); padding-left: 11px; word-break: keep-all; }
+.st2-to { font-weight: 800; color: #0a4f94; } .st2-sec { display: block; font-size: .98rem; color: #4a4638; } .st2-info li p { margin: 3px 0; line-height: 1.55; } .st2-info li small { display: block; color: #5d5746; font-size: .92rem; } .st2-act { display: inline-block; margin-top: 4px; font-size: .98rem; font-weight: 700; color: #0a63b8; }
+.st2-none { margin: 0; color: #3f4a52; line-height: 1.6; word-break: keep-all; } .st2-info .st2-key { margin-top: 12px; gap: 8px; } .st2-info .st2-key li { display: flex; align-items: center; gap: 10px; border: 0; padding: 8px 12px; border-radius: 10px; font-weight: 700; } .st2-key .pre { background: #fff0d4; color: #7a4200; } .st2-key .nxt { background: #dcf6e0; color: #0b5c38; }
+.st2-info .st2-ar { margin-top: 14px; gap: 7px; } .st2-info .st2-ar li { border: 0; padding: 0; display: flex; align-items: center; gap: 9px; } .st2-ar li::before { content: ''; width: 22px; height: 15px; border-radius: 2px 5px 5px 2px; background: var(--ac); border-left: 4px solid #8a5f35; }
+@media (max-width: 1180px) { .st2-wrap { grid-template-columns: minmax(0, 1fr); } .st2-wrap:has(.st2-info.on) { padding-bottom: 42vh; } .st2-info.on { position: fixed; left: 12px; right: 12px; bottom: 10px; z-index: 40; max-width: 760px; margin: 0 auto; max-height: 42vh; overflow: auto; overscroll-behavior: contain; box-shadow: 0 -4px 26px rgba(60,50,20,.36); } .st2-info.on .st2-ih { position: sticky; top: -16px; z-index: 1; margin: -16px -18px 8px; padding: 14px 18px 4px; background: #fffdf7; } }
+@media (max-width: 1000px) { .st2-swipe { display: block; } } @media (max-width: 860px) { .st2-card { padding: 15px 16px; } }
 `;
 })();

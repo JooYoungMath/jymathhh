@@ -6,6 +6,9 @@
    M.art.PEOPLE.jiu / minjun / seoa / doyun / haneul / teacher                    고정 등장인물 (활동끼리 같은 얼굴)
    M.art.scene(kind, {x, y, w, h, ground, seed})  거리감 있는 배경 <g>: field mount sea city school night room gym
    M.art.tree(x, y, k, {kind}) bush cloud house building lamp grass flower flag     (x, y)는 바닥 가운데
+   M.art.desk(kind, {w, h, mat, pad}) 위에서 본 작업대(craft restore tile water)  M.art.wallDeco  scene('room', {deco: 'studio' | 'frames' | 'shelf' | 'lamp'})  M.art.tool(이름, x, y, 각, 배율)
+   M.art.sheet(g, 점들, 색, {edge, sw})  색종이 조각 (그림자, 두께, 종이 결)   카드 뒷면 무늬는 class ja-back
+   표정: smile calm happy(기쁨) think(고민) wow(놀람) sad(아쉬움). M.cheer의 정답/오답에는 g.mood로 저절로 잠깐 반응한다
    M.art.shadow(x, y, rx)             두 겹 바닥 그림자
    M.art.tween(ms, fn, ease, done)    숫자 움직임. ease: out inout in bounce back heavy spring
    M.art.drop(el, {h, heavy})  M.art.pop(el)  M.art.nudge(el)   떨어져 눌림 / 톡 나타남 / 고개 젓기
@@ -109,8 +112,8 @@
     const haze = (yy, hgt, c = '#ffffff', op = .55) => g.append(s('rect', { x, y: yy - hgt, width: w, height: hgt * 1.2, fill: lin('ja-hz' + key(c), [[0, c, 0], [.75, c, 1], [1, c, .2]]), opacity: op }));
     const H = gy - y;
     if (kind === 'room' || kind === 'gym') {
-      const wall = o.wall || (kind === 'gym' ? '#dcebf5' : '#e6f1f8'); g.append(s('rect', { x, y, width: w, height: H + 2, fill: lin('ja-wall' + key(wall), [[0, W(wall, .5)], [.7, wall], [1, B(wall, .1)]]) }));
-      if (o.window !== false) { const ww = Math.min(150, w * .2), wx = x + w * .72, wy = y + H * .14, wh = Math.min(ww * .85, H * .5); g.append(s('rect', { x: wx - 6, y: wy - 6, width: ww + 12, height: wh + 12, rx: 4, fill: core.face('#ffffff'), filter: 'url(#jm-sh)' }), s('rect', { x: wx, y: wy, width: ww, height: wh, fill: lin('ja-win', [[0, '#8fd3fb'], [1, '#e3f5ff']]) })); const c1 = cloud(wx + ww * .45, wy + wh * .55, .5); g.append(c1, s('path', { d: `M${wx + ww / 2},${wy} v${wh} M${wx},${wy + wh / 2} h${ww}`, stroke: '#fff', 'stroke-width': 5 }), path(`M${wx - ww * .9},${y + hh} L${wx},${gy} H${wx + ww} L${wx + ww * .35},${y + hh} Z`, '#fff', { opacity: .22 })); }
+      const wall = o.wall || (kind === 'gym' ? '#dcebf5' : '#f5ead5'); g.append(s('rect', { x, y, width: w, height: H + 2, fill: lin('ja-wall' + key(wall), [[0, W(wall, .5)], [.7, wall], [1, B(wall, .1)]]) }));
+      if (o.deco) g.append(wallDeco(x, y, w, H, o.deco)); if (o.window !== false) { const ww = Math.min(150, w * .2), wx = x + w * .72, wy = y + H * .14, wh = Math.min(ww * .85, H * .5); g.append(s('rect', { x: wx - 6, y: wy - 6, width: ww + 12, height: wh + 12, rx: 4, fill: core.face('#ffffff'), filter: 'url(#jm-sh)' }), s('rect', { x: wx, y: wy, width: ww, height: wh, fill: lin('ja-win', [[0, '#8fd3fb'], [1, '#e3f5ff']]) })); const c1 = cloud(wx + ww * .45, wy + wh * .55, .5); g.append(c1, s('path', { d: `M${wx + ww / 2},${wy} v${wh} M${wx},${wy + wh / 2} h${ww}`, stroke: '#fff', 'stroke-width': 5 }), path(`M${wx - ww * .9},${y + hh} L${wx},${gy} H${wx + ww} L${wx + ww * .35},${y + hh} Z`, '#fff', { opacity: .22 })); }
       floor(mat.wood(o.floor || (kind === 'gym' ? '#d9a566' : '#cfa477')), depth); g.append(s('rect', { x, y: gy - 9, width: w, height: 9, fill: core.face('#ffffff') }), s('rect', { x, y: gy, width: w, height: 5, fill: '#0b2440', opacity: .14 }));
       return g;
     }
@@ -131,6 +134,50 @@
     return g;
   };
 
+  /* ---------- 작업대와 소품 ----------
+     desk(kind, {x, y, w, h, wood, mat, pad, at})  위에서 내려다본 작업대. 소품은 귀퉁이에만, 옅게. kind: craft restore tile water
+     wallDeco(x, y, w, h, kind)  벽 위쪽의 옅은 소품. kind: studio shop factory */
+  const TOOL = {
+    pencil: () => [path('M-52,-5 H34 L50,0 L34,5 H-52 Z', '#efb43c'), path('M-52,-1.6 H34 V1.6 H-52 Z', '#fbd981'), path('M34,-5 L50,0 L34,5 Z', '#f6dfb8'), path('M44,-1.9 L50,0 L44,1.9 Z', '#4a3a2c'), s('rect', { x: -60, y: -5, width: 9, height: 10, rx: 2, fill: '#e58d7e' })],
+    ruler: () => [s('rect', { x: -66, y: -10, width: 132, height: 20, rx: 3, fill: '#f3d68c', stroke: '#c79d48', 'stroke-width': 1.2 }), path(Array.from({ length: 16 }, (_, i) => `M${-60 + i * 8},-10 v${i % 5 ? 6 : 10}`).join(' '), 'none', { stroke: '#94702b', 'stroke-width': 1.3 })],
+    scraps: () => [['#f2a65a', -20, 6, 14], ['#8cc77f', 12, -6, -18], ['#f4cf5e', 26, 16, 34]].map(([c, x, y, r]) => s('rect', { x: x - 15, y: y - 11, width: 30, height: 22, fill: mat.paper(c), transform: `rotate(${r} ${x} ${y})` })),
+    scissors: () => [path('M-6,-3 L46,-13 L48,-9 L-4,4 Z M-6,3 L46,13 L48,9 L-4,-4 Z', '#b9b3a6'), ...[-13, 13].map((y) => s('ellipse', { cx: -20, cy: y, rx: 14, ry: 9, fill: 'none', stroke: '#e2794a', 'stroke-width': 6, transform: `rotate(${y > 0 ? -22 : 22} -20 ${y})` })), s('circle', { cx: 2, cy: 0, r: 3, fill: '#7b7466', 'data-d3': 1 })],
+    tape: () => [s('circle', { cx: 0, cy: 0, r: 22, fill: '#e9b25a', 'data-d3': 1 }), s('circle', { cx: 0, cy: 0, r: 22, fill: 'none', stroke: '#b98234', 'stroke-width': 1.5, 'data-d3': 1 }), s('circle', { cx: 0, cy: 0, r: 12, fill: '#d9c39a', 'data-d3': 1 }), s('circle', { cx: 0, cy: 0, r: 12, fill: 'none', stroke: '#a9834c', 'stroke-width': 3, 'data-d3': 1 })],
+    brush: () => [s('rect', { x: -56, y: -4, width: 66, height: 8, rx: 4, fill: '#b9743c' }), s('rect', { x: 8, y: -7, width: 14, height: 14, fill: '#d6b56a' }), path('M22,-8 H42 Q54,-2 40,8 H22 Z', '#7a5636')],
+    lens: () => [s('rect', { x: 16, y: -5, width: 44, height: 10, rx: 5, fill: '#9a6334' }), s('circle', { cx: 0, cy: 0, r: 20, fill: '#fff7e2', stroke: '#c0954b', 'stroke-width': 5, 'data-d3': 1 }), path('M-11,-5 Q-7,-13 2,-13', 'none', { stroke: '#fff', 'stroke-width': 3, 'stroke-linecap': 'round' })],
+    shards: () => ['M-26,-6 L-8,-14 L-4,4 L-20,10 Z', 'M4,-12 L22,-8 L14,8 Z', 'M-4,12 L10,14 L6,26 L-8,22 Z'].map((d) => path(d, '#f4e6cb', { stroke: '#b08b57', 'stroke-width': 2, 'stroke-linejoin': 'round' })),
+    tag: () => [path('M-34,-14 H22 L36,0 L22,14 H-34 Z', mat.paper('#fdf3d6'), { stroke: '#cfae72', 'stroke-width': 1.4 }), s('circle', { cx: 23, cy: 0, r: 3.4, fill: '#b98c50', 'data-d3': 1 }), path('M-26,-4 H8 M-26,5 H0', 'none', { stroke: '#b59a6c', 'stroke-width': 2.4, 'stroke-linecap': 'round' })],
+    trowel: () => [path('M-8,-17 L44,0 L-8,17 Z', '#c9c2b2'), path('M-8,-17 L44,0 L-8,0 Z', '#e6e0d2'), s('rect', { x: -24, y: -3, width: 18, height: 6, fill: '#8f8776' }), s('rect', { x: -60, y: -6.5, width: 38, height: 13, rx: 6.5, fill: '#c67a3c' })],
+    tiles: () => [['#f0b45c', 0, 8], ['#e98d62', -5, 1], ['#9ccb86', 3, -6]].map(([c, x, y]) => s('rect', { x: x - 20, y: y - 20, width: 40, height: 40, rx: 3, fill: core.face(c), stroke: B(c, .22), 'stroke-width': 1 })),
+    cup: () => [s('circle', { cx: 0, cy: 0, r: 22, fill: '#e98d62', 'data-d3': 1 }), s('circle', { cx: 0, cy: 0, r: 17, fill: '#8b5a34', 'data-d3': 1 }), s('ellipse', { cx: -5, cy: -5, rx: 7, ry: 4, fill: '#b98457' }), path('M20,-6 q16,0 14,11 q-3,8 -16,4', 'none', { stroke: '#e98d62', 'stroke-width': 6 })],
+  };
+  const KIT = { craft: ['pencil', 'scissors', 'ruler', 'scraps'], restore: ['brush', 'lens', 'tag', 'shards'], tile: ['trowel', 'tiles', 'pencil', 'cup'], water: ['tape', 'pencil', 'cup', 'ruler'] };
+  const tool = (n, x, y, r = 0, k = 1) => { const g = s('g', { transform: `translate(${x},${y}) rotate(${r}) scale(${k})` }), sh = s('g', { transform: `rotate(${-r}) translate(3,5) rotate(${r})`, opacity: .16 }); sh.append(s('ellipse', { cx: 0, cy: 4, rx: 48, ry: 14, fill: 'url(#ja-gsh)' })); g.append(sh, ...TOOL[n]()); return g; };
+  const desk = (kind = 'craft', o = {}) => {
+    const x = o.x || 0, y = o.y || 0, w = o.w || 640, hh = o.h || 440, g = s('g', { class: 'ja-desk', 'pointer-events': 'none' }), box = (f, a = {}) => s('rect', { x, y, width: w, height: hh, fill: f, ...a }); defs();
+    const id = 'jad' + Math.random().toString(36).slice(2, 8), cp = s('clipPath', { id }); cp.append(s('rect', { x, y, width: w, height: hh, rx: o.rx || 0 })); g.setAttribute('clip-path', `url(#${id})`);
+    g.append(cp, box(mat.wood(o.wood || '#dcb67e')), box('#fff6e2', { opacity: .34 }));
+    const p = o.pad ?? 22; if (o.mat !== false) g.append(s('rect', { x: x + p, y: y + p, width: w - p * 2, height: hh - p * 2, rx: 12, fill: mat.paper(o.mat || '#fbf3e0'), filter: 'url(#jm-sh)' }));
+    const m = Math.min(w, hh), k = o.k || Math.max(.62, Math.min(1.05, m / 480)), c = [[x + 62 * k, y + 34 * k, -24], [x + w - 58 * k, y + 38 * k, 28], [x + w - 66 * k, y + hh - 34 * k, -16], [x + 56 * k, y + hh - 42 * k, 18]], t = s('g', { opacity: o.op || .62 });
+    (o.kit || KIT[kind] || KIT.craft).forEach((n, i) => n && t.append(tool(n, ...c[i], k))); g.append(t, box('url(#ja-vig)', { opacity: .7 })); return g;
+  };
+  const wallDeco = (x, y, w, hh, kind = 'studio') => {
+    const g = s('g', { class: 'ja-deco', 'pointer-events': 'none', opacity: .5 }), k = Math.min(1.2, hh / 130), L = (a) => g.append(...a);
+    const lampAt = (px, len) => L([path(`M${px},${y} v${len}`, 'none', { stroke: '#a78a5e', 'stroke-width': 2.4 }), s('circle', { cx: px, cy: y + len + 16 * k, r: 42 * k, fill: 'url(#ja-sun)', 'data-d3': 1 }), path(`M${px - 20 * k},${y + len + 15 * k} q${20 * k},${-30 * k} ${40 * k},0 Z`, core.face('#e89a4a'))]);
+    const frame = (px, py, fw, fh, c) => L([s('rect', { x: px, y: py, width: fw, height: fh, rx: 2, fill: core.face('#c89558') }), s('rect', { x: px + 5, y: py + 5, width: fw - 10, height: fh - 10, fill: mat.paper('#fff8e8') }), path(`M${px + 6},${py + fh - 6} L${px + fw * .36},${py + fh * .42} L${px + fw * .58},${py + fh * .7} L${px + fw * .72},${py + fh * .52} L${px + fw - 6},${py + fh - 6} Z`, c)]);
+    const shelf = (px, py, sw) => { ['#e98d62', '#f0c25c', '#8cc77f', '#d9a26a', '#ec9f7e'].forEach((c, i) => { const bx = px + 10 + i * (sw - 20) / 5, bh = (24 + (i * 13) % 17) * k; L([s('rect', { x: bx, y: py - bh, width: (sw - 20) / 5 - 7, height: bh, rx: 3, fill: core.face(c) })]); }); L([s('rect', { x: px, y: py, width: sw, height: 7 * k, rx: 2, fill: core.face('#c08b4e') })]); };
+    if (kind === 'shop') { const n = Math.round(w / 44), st0 = w / n; for (let i = 0; i < n; i++) L([path(`M${x + i * st0},${y + 8} h${st0} l${-st0 / 2},${24 * k} Z`, ['#f0c25c', '#e98d62', '#8cc77f'][i % 3])]); L([path(`M${x},${y + 8} H${x + w}`, 'none', { stroke: '#a78a5e', 'stroke-width': 2.4 })]); return g; }
+    if (kind === 'factory') { const gear = (px, py, r, c) => { let d = ''; for (let i = 0; i < 40; i++) { const a = i / 40 * Math.PI * 2, q = r * (i % 4 < 2 ? 1 : .82); d += (i ? 'L' : 'M') + (px + Math.cos(a) * q).toFixed(1) + ',' + (py + Math.sin(a) * q).toFixed(1); } L([path(d + 'Z', core.face(c)), s('circle', { cx: px, cy: py, r: r * .42, fill: '#fbf0da', 'data-d3': 1 })]); }; gear(x + w * .07, y + hh * .5, 46 * k, '#d9b27a'); gear(x + w * .07 + 62 * k, y + hh * .5 + 44 * k, 30 * k, '#e3a765'); gear(x + w * .9, y + hh * .92, 40 * k, '#d9b27a'); [.27, .73].forEach((q) => lampAt(x + w * q, 26 * k)); return g; }
+    if (kind !== 'frames') [.1, .9].forEach((q) => lampAt(x + w * q, 20 * k)); if (kind === 'lamp') return g; if (kind !== 'shelf') frame(x + w * .2, y + hh * .16, 74 * k, 54 * k, '#a9cf97'); if (kind !== 'shelf') frame(x + w * .2 + 88 * k, y + hh * .26, 50 * k, 60 * k, '#f0c47c'); shelf(x + w * .62, y + hh * .62, Math.min(170, w * .22)); return g;
+  };
+  /* 색종이 조각: 옅은 그림자, 얇은 두께, 종이 결, 왼쪽 위 밝은 테두리. pts는 그대로, 윗면을 돌려준다 */
+  const sheet = (g, pts, c = '#ffe2a6', o = {}) => {
+    defs(); const P0 = (dx, dy) => pts.map((p) => (p[0] + dx).toFixed(1) + ',' + (p[1] + dy).toFixed(1)).join(' '), pg = (dx, dy, a) => s('polygon', { points: P0(dx, dy), 'stroke-linejoin': 'round', 'pointer-events': 'none', ...a }), t = o.t ?? 3.4, edge = o.edge || B(c, .55), sw = o.sw ?? 4;
+    const top = s('polygon', { points: P0(0, 0), 'stroke-linejoin': 'round', fill: mat.paper(c), stroke: sw ? edge : 'none', 'stroke-width': sw, ...(o.a || {}) });
+    g.append(pg(6, 10, { fill: '#5a3a12', opacity: .1 }), pg(3, 6, { fill: '#5a3a12', opacity: .15 }), pg(t * .5, t, { fill: B(c, .34), stroke: B(c, .34), 'stroke-width': sw }), top, pg(0, 0, { fill: 'url(#ja-vig)', opacity: .75 }));
+    return top;
+  };
+
   /* ---------- 인물 ----------
      키 200 기준으로 그리고 h/200 배로 줄인다. 머리가 조금 큰 3등신, 둥근 얼굴, 같은 눈. */
   const SK = ['#ffd9bd', '#f7c8a2', '#e9b086'];
@@ -142,8 +189,16 @@
     curly: ['M-38,-152 C-50,-160 -46,-182 -34,-185 C-34,-200 -14,-208 -4,-202 C8,-212 28,-204 30,-192 C46,-188 48,-164 38,-152 C36,-160 32,-164 28,-168 C20,-162 12,-170 6,-166 C-2,-162 -10,-170 -16,-165 C-22,-162 -30,-168 -32,-162 Z', ''],
     cap: ['M-38,-164 C-40,-200 -14,-207 2,-206 C26,-206 41,-196 38,-164 Q0,-174 -38,-164 Z M-6,-168 Q30,-176 58,-160 Q32,-158 -6,-162 Z', 'M-37,-166 C-40,-146 -36,-140 -33,-138 L-30,-160 Z M37,-166 C40,-146 36,-140 33,-138 L30,-160 Z'],
   };
-  const FACES = { smile: ['M-9,-131 Q0,-121 9,-131', 0], happy: ['M-10,-133 Q0,-117 10,-133 Z', 1], calm: ['M-6,-129 Q0,-126 6,-129', 0], wow: ['M0,-134 a5.5,6.5 0 1 0 .1,0 Z', 2], think: ['M-5,-128 Q2,-131 8,-127', 0], sad: ['M-8,-125 Q0,-133 8,-125', 0] };
-  const BROW = { smile: 0, happy: -2, calm: 0, wow: -5, think: 2, sad: 1 };
+  /* 표정: 눈썹, 눈, 입, 볼, 땀방울이 함께 바뀐다. smile 보통, happy 기쁨, calm 차분, think 고민, wow 놀람, sad 아쉬움
+     b: 눈썹 [왼쪽, 오른쪽], m: 입 [모양, 0 선 / 1 활짝 / 2 동그랗게], e: 눈 (arc 웃는 눈, big 커진 눈, [dx, dy] 시선), c: 볼 진하기, x: 덧그림 */
+  const FACES = {
+    smile: { b: ['M-18.5,-159 Q-13,-162 -7.5,-159', 'M7.5,-159 Q13,-162 18.5,-159'], m: ['M-9,-131 Q0,-121 9,-131', 0], e: [0, 0], c: .38 },
+    calm: { b: ['M-18.5,-159 Q-13,-161 -7.5,-159', 'M7.5,-159 Q13,-161 18.5,-159'], m: ['M-6,-129 Q0,-126 6,-129', 0], e: [0, 0], c: .34 },
+    happy: { b: ['M-19,-161 Q-13,-166 -7,-161', 'M7,-161 Q13,-166 19,-161'], m: ['M-12,-134 Q0,-130.5 12,-134 Q11,-116 0,-116 Q-11,-116 -12,-134 Z', 1], e: 'arc', c: .62 },
+    think: { b: ['M-19,-158 Q-13,-158.5 -6.5,-155', 'M7,-163 Q13,-168 19.5,-163.5'], m: ['M-7,-126 Q-3.5,-130.5 0,-127.5 T8,-129.5', 0], e: [2.2, -2], c: .3, x: 'sweat' },
+    wow: { b: ['M-20,-164 Q-13,-171 -6.5,-165.5', 'M6.5,-165.5 Q13,-171 20,-164'], m: ['M0,-134 a6.4,8.6 0 1 0 .1,0 Z', 2], e: 'big', c: .5, x: 'pop' },
+    sad: { b: ['M-20,-155.5 Q-14,-158 -7,-163', 'M7,-163 Q14,-158 20,-155.5'], m: ['M-9.5,-122 Q0,-132.5 9.5,-122', 0], e: [0, 1.8], c: .3, x: 'tear' },
+  };
   const ARMS = { /* [팔꿈치 x, y, 손 x, y] 왼쪽 / 오른쪽 */
     stand: [[-31, -84, -29, -62], [31, -84, 29, -62]], wave: [[-31, -84, -29, -62], [42, -112, 50, -150]], point: [[-31, -84, -29, -62], [46, -100, 76, -106]], pointL: [[-46, -100, -76, -106], [31, -84, 29, -62]], hold: [[-32, -84, -12, -76], [32, -84, 12, -76]], cheer: [[-44, -116, -46, -154], [44, -116, 46, -154]], think: [[-32, -84, -12, -80], [34, -90, 15, -118]], push: [[-14, -88, 34, -92], [38, -88, 60, -96]], sit: [[-28, -84, -6, -70], [30, -84, 26, -68]], up: [[-31, -84, -29, -62], [40, -122, 30, -160]] };
   const person = (o = {}) => {
@@ -162,13 +217,30 @@
     if (hs[1]) back.append(path(hs[1], c.hair === 'cap' ? def('ja-hair' + key(c.hairC), '<linearGradient id="ja-hair' + key(c.hairC) + '" x1=".2" y1="0" x2=".7" y2="1">' + stops([[0, W(c.hairC, .36)], [.35, W(c.hairC, .1)], [1, B(c.hairC, .3)]]) + '</linearGradient>') : hf));
     const ear = (x) => s('ellipse', { cx: x, cy: -146, rx: 6, ry: 8, fill: mix(sk, '#b5583a', .16) });
     const feat = s('g'), eyes = s('g', { class: 'ja-blink', style: { animationDelay: -Math.random() * 5 + 's' } }), brow = s('g'), mouth = s('g');
-    [-13, 13].forEach((x) => { eyes.append(s('ellipse', { cx: x, cy: -147, rx: 4.3, ry: 5.8, fill: '#22304a' }), s('circle', { cx: x - 1.4, cy: -149.4, r: 1.7, fill: '#fff', 'data-d3': 1 })); brow.append(st(`M${x - 5.5},-159 Q${x},-162 ${x + 5.5},-159`, B(c.hairC, .1), 2.4)); });
-    feat.append(s('ellipse', { cx: -20, cy: -136, rx: 6.6, ry: 4.2, fill: '#ff8f7f', opacity: .38 }), s('ellipse', { cx: 20, cy: -136, rx: 6.6, ry: 4.2, fill: '#ff8f7f', opacity: .38 }), s('path', { d: 'M-1.5,-140 q1.5,2 3,0', stroke: mix(sk, '#a34a2e', .5), 'stroke-width': 1.8, fill: 'none', 'stroke-linecap': 'round' }), eyes, brow, mouth);
+    const cheeks = [-20, 20].map((x) => s('ellipse', { cx: x, cy: -136, rx: 6.8, ry: 4.3, fill: '#ff8f7f', opacity: .38 })), fx = s('g');
+    feat.append(...cheeks, s('path', { d: 'M-1.5,-140 q1.5,2 3,0', stroke: mix(sk, '#a34a2e', .5), 'stroke-width': 1.8, fill: 'none', 'stroke-linecap': 'round' }), eyes, brow, mouth);
     if (c.glasses) feat.append(...[-13, 13].map((x) => s('circle', { cx: x, cy: -147, r: 10, fill: '#fff', 'fill-opacity': .2, stroke: '#2c3e57', 'stroke-width': 2.4, 'data-d3': 1 })), st('M-3,-148 Q0,-150 3,-148', '#2c3e57', 2.4));
     const eL = ear(-35), eR = ear(35), hairF = path(hs[0], hf), shine = path('M-24,-186 Q-10,-197 10,-196 Q-6,-191 -18,-180 Z', '#fff', { opacity: .26 });
-    headG.append(eL, eR, s('ellipse', { cx: 0, cy: -149, rx: 35, ry: 36, fill: skinF }), feat, path('M-34,-158 Q0,-150 34,-160 L30,-172 H-28 Z', '#6b3b20', { opacity: .1 }), hairF, shine);
+    headG.append(eL, eR, s('ellipse', { cx: 0, cy: -149, rx: 35, ry: 36, fill: skinF }), feat, path('M-34,-158 Q0,-150 34,-160 L30,-172 H-28 Z', '#6b3b20', { opacity: .1 }), hairF, shine, fx);
     const api = root; let cur = c.pose;
-    api.face = (n) => { const f = FACES[n] || FACES.smile; M.clear(mouth); mouth.append(f[1] ? path(f[0], f[1] === 1 ? '#a83a3a' : '#8f2f38') : st(f[0], '#8f4038', 2.8)); if (f[1] === 1) mouth.append(path('M-6,-124 Q0,-120 6,-124 Q0,-127.5 -6,-124 Z', '#ff9a94')); brow.setAttribute('transform', `translate(0,${BROW[n] || 0})`); return api; };
+    let base = c.face, seen = '', until = 0, tm = 0;
+    const paint = (n) => {
+      if (seen === n) return; seen = n; const f = FACES[n] || FACES.smile, dk = '#22304a'; [mouth, eyes, brow, fx].forEach((q) => M.clear(q));
+      f.b.forEach((d) => brow.append(st(d, B(c.hairC, .1), 3)));
+      [-13, 13].forEach((x) => {
+        if (f.e === 'arc') eyes.append(st(`M${x - 6},-144.5 Q${x},-153.5 ${x + 6},-144.5`, dk, 3.3));
+        else if (f.e === 'big') eyes.append(s('ellipse', { cx: x, cy: -147.5, rx: 7.8, ry: 8.8, fill: '#fff', stroke: dk, 'stroke-width': 2 }), s('circle', { cx: x, cy: -147.5, r: 3.7, fill: dk, 'data-d3': 1 }), s('circle', { cx: x - 1.3, cy: -149, r: 1.3, fill: '#fff', 'data-d3': 1 }));
+        else eyes.append(s('ellipse', { cx: x + f.e[0], cy: -147 + f.e[1], rx: 4.3, ry: 5.8, fill: dk }), s('circle', { cx: x - 1.4 + f.e[0] * 1.5, cy: -149.4 + f.e[1] * 1.2, r: 1.7, fill: '#fff', 'data-d3': 1 }));
+      });
+      const [d, k] = f.m; mouth.append(k ? path(d, k === 1 ? '#a83a3a' : '#8f2f38') : st(d, '#8f4038', 3)); if (k === 1) mouth.append(path('M-10.5,-133.3 Q0,-130 10.5,-133.3 L10,-130 Q0,-127 -10,-130 Z', '#fff'), path('M-7,-119.5 Q0,-126 7,-119.5 Q4,-116.4 0,-116.4 Q-4,-116.4 -7,-119.5 Z', '#ff9a94'));
+      cheeks.forEach((q) => q.setAttribute('opacity', f.c));
+      const dropAt = (x, y, z) => fx.append(path(`M${x},${y} q${z * .9},${z * 1.2} 0,${z * 2} q${-z * .9},${-z * .8} 0,${-z * 2} Z`, '#8fd3f7', { stroke: '#3f9fd0', 'stroke-width': 1.2 }));
+      if (f.x === 'sweat') dropAt(31, -164, 8.5); if (f.x === 'tear') dropAt(-26, -146, 7.5);
+      if (f.x === 'pop') fx.append(st('M38,-200 l8,-11 M47,-188 l13,-6 M-38,-200 l-8,-11 M-47,-188 l-13,-6', '#f08a24', 4));
+    };
+    api.face = (n) => { base = FACES[n] ? n : 'smile'; if (Date.now() < until && /smile|calm|think/.test(base)) return api; until = 0; clearTimeout(tm); paint(base); return api; };
+    /* 정답과 오답에 잠깐 반응하고 원래 표정으로 돌아온다 (M.cheer가 부른다) */
+    api.mood = (n, ms = 2200) => { if (c.h < 54 || (n === 'happy' && !/smile|calm|think/.test(base)) || (n === 'sad' && base === 'wow')) return api; until = Date.now() + ms; clearTimeout(tm); paint(n); tm = setTimeout(() => { until = 0; paint(base); }, ms); return api; };
     api.look = (v) => { v = Math.max(-1, Math.min(1, v)); feat.setAttribute('transform', `translate(${v * 10},0)`); eL.style.display = v < -.6 ? 'none' : ''; eR.style.display = v > .6 ? 'none' : ''; back.setAttribute('transform', c.hair === 'pony' && v > .3 ? 'scale(-1,1)' : ''); hairF.setAttribute('transform', c.hair === 'cap' && v < -.3 ? 'scale(-1,1)' : ''); return api; };
     api.pose = (name, ph = 0) => {
       cur = name; M.clear(legs); M.clear(armF); M.clear(armB); const walk = name === 'walk' || name === 'run', amp = name === 'run' ? 26 : 17, sw = walk ? Math.sin(ph) * amp : 0, bot = c.bottom, dk = B(bot, .2);
@@ -231,10 +303,11 @@
   /* 정답이면 지금 보이는 그림 위로 조각이 살짝 튄다 */
   const cheer0 = M.cheer; let last = 0;
   M.cheer = (msg, kind = 'good') => {
-    cheer0(msg, kind); if (kind !== 'good' || quiet() || Date.now() - last < 900) return; last = Date.now();
+    cheer0(msg, kind); if (kind === 'good' || kind === 'bad') document.querySelectorAll('.stage .ja-person').forEach((p) => p.mood && p.mood(kind === 'good' ? 'happy' : 'sad', kind === 'good' ? 2600 : 2200)); if (kind !== 'good' || quiet() || Date.now() - last < 900) return; last = Date.now();
     let best = null, area = 0; document.querySelectorAll('.stage svg').forEach((v) => { const b = v.getBoundingClientRect(), hh = Math.min(b.bottom, innerHeight) - Math.max(b.top, 60); if (hh > 80 && b.width * hh > area && b.width > 220) { area = b.width * hh; best = v; } }); if (!best || best.dataset.noburst) return;
     const vb = best.viewBox.baseVal; if (!vb || !vb.width) return; [.22, .78].forEach((k, i) => burst(best, vb.x + vb.width * k, vb.y + vb.height * .3, { n: 9, spread: vb.width * .11, size: vb.width / 130, dir: -Math.PI / 2 + (i ? -.35 : .35), fan: 1.7 }));
   };
+  const BACK = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="108" height="72" viewBox="0 0 108 72"><g fill="none" stroke="#fff1cf" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" opacity=".9"><path d="M6,20 l4,-3 5,10 6,-19 h11"/><path d="M43,13 q2,-4 6,-4 h15 M49,10 v16 M59,10 v12 q0,4 4,4"/><path d="M80,13 l11,13 M91,13 l-11,13 M94,9 q1,-4 4,-3 q4,2 -4,8 h6"/><path d="M26,55 h16 M34,48 v.2 M34,62 v.2" stroke-width="3.4"/><path d="M62,63 L78,45 M62,63 h21 M71,63 q0,-6 -3.4,-7.4"/><path d="M-7,48 h14 M0,41 v14 M101,48 h14 M108,41 v14"/></g></svg>');
   M.addCss('art', `
 @keyframes jaSway { 0%,100% { rotate: -1.6deg; } 50% { rotate: 1.8deg; } } @keyframes jaDrift { 0%,100% { translate: -9px 0; } 50% { translate: 11px 0; } } @keyframes jaTw { 0%,100% { opacity: .95; } 50% { opacity: .25; } } @keyframes jaWave { 0%,100% { translate: -7px 0; } 50% { translate: 7px 1px; } } @keyframes jaGlow { 0%,100% { opacity: .42; } 50% { opacity: .68; } } @keyframes jaBob { 0%,100% { translate: 0 -2.5px; } 50% { translate: 0 2.5px; } } @keyframes jaBlink { 0%,95.5%,100% { scale: 1 1; } 97.5% { scale: 1 .08; } } @keyframes jaFlag { 0%,100% { transform: skewY(-3deg) scaleX(1); } 50% { transform: skewY(4deg) scaleX(.95); } }
 .ja-sway { animation: jaSway 5.2s ease-in-out infinite; } .ja-drift { animation: jaDrift 18s ease-in-out infinite; } .ja-twinkle { animation: jaTw 3.6s ease-in-out infinite; } .ja-wave { animation: jaWave 4.4s ease-in-out infinite; } .ja-glow { animation: jaGlow 3s ease-in-out infinite; } .ja-bob { animation: jaBob 3.4s ease-in-out infinite; } .ja-flag { animation: jaFlag 2.6s ease-in-out infinite; } .ja-blink { animation: jaBlink 5.2s linear infinite; transform-box: fill-box; transform-origin: center; }
@@ -242,8 +315,10 @@
 .ja-dr { transition: translate .16s ease-out, filter .16s; } .ja-dr:hover { filter: brightness(1.05) drop-shadow(1px 3px 3px rgba(13,30,53,.28)); }
 .ja-lift { translate: 0 -5px; filter: drop-shadow(1px 3px 2px rgba(13,30,53,.18)) drop-shadow(4px 13px 8px rgba(13,30,53,.3)) brightness(1.04) !important; } .ja-kn, .ja-kg { translate: none !important; } .ja-kn { transform-box: fill-box; transform-origin: center; transition: scale .16s cubic-bezier(.3,1.6,.5,1), filter .16s; } .ja-kn.ja-lift { scale: 1.2; }
 @keyframes jaLand { 0% { translate: 0 -5px; } 45% { translate: 0 2px; } 72% { translate: 0 -1px; } 100% { translate: 0 0; } } .ja-land:not(.ja-kn):not(.ja-kg) { animation: jaLand .32s ease-out; }
+/* 엎어 둔 카드의 뒷면: √ π x² ÷ ∠ 무늬 */
+.mcard .ba.ba, .pcell.pcell, .g1-mc i.bk.bk, .ja-back { color: transparent; text-shadow: none; background: url("${BACK}") center / 108px 72px round, linear-gradient(150deg, #f3ab4c, #d9772b 72%, #c5631d); border: 5px solid #fff3d9; box-shadow: inset 0 0 0 2px rgba(150, 70, 14, .45), 0 4px 0 #b3622a, 0 10px 16px rgba(90, 52, 16, .26); }
 body.lite .stage [class*="ja-"], body.lite .ja-scene * { animation: none !important; } @media (prefers-reduced-motion: reduce) { [class*="ja-"] { animation: none !important; transition: none !important; } }
 `);
-  M.art = { quiet, def, lin, mat, person, wheelchair, PEOPLE, scene, tree, bush, cloud, house, building, lamp, grass, flower, flag, shadow, tween, E, drop, pop, nudge, burst, win, count, W, B, rng, hues: CONF };
+  M.art = { desk, tool, wallDeco, sheet, cardBack: BACK, quiet, def, lin, mat, person, wheelchair, PEOPLE, scene, tree, bush, cloud, house, building, lamp, grass, flower, flag, shadow, tween, E, drop, pop, nudge, burst, win, count, W, B, rng, hues: CONF };
   if (document.body) defs();
 })();

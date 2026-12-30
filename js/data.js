@@ -1,9 +1,9 @@
 /* 교과서 차례(미래엔 중학교 수학 1, 수학 2, 수학 3) 기준 단원 구성 */
 M.areas = [
-  { key: 'num', name: '수와 연산', en: 'NUMBER', color: '#0b74d1' },
-  { key: 'rel', name: '변화와 관계', en: 'CHANGE', color: '#0a7f8c' },
-  { key: 'geo', name: '도형과 측정', en: 'SHAPE', color: '#d24a2c' },
-  { key: 'dat', name: '자료와 가능성', en: 'DATA', color: '#3d7f1e' },
+  { key: 'num', name: '수와 연산', color: '#0b74d1', deep: '#0b4f94' },
+  { key: 'rel', name: '변화와 관계', color: '#0a7f8c', deep: '#075a63' },
+  { key: 'geo', name: '도형과 측정', color: '#d24a2c', deep: '#9c3219' },
+  { key: 'dat', name: '자료와 가능성', color: '#3d7f1e', deep: '#2b5c14' },
 ];
 M.units = [
   { id: 'u1', grade: 3, no: 'Ⅰ', area: 'num', title: '실수와 그 계산', hook: '주먹도끼에 숨어 있는 비밀은?', pages: '10~47쪽',

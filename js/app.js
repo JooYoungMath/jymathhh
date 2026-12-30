@@ -16,7 +16,7 @@
   document.getElementById('zoomIn').onclick = () => { zoom = Math.min(160, zoom + 10); applyZoom(); };
   document.getElementById('zoomOut').onclick = () => { zoom = Math.max(70, zoom - 10); applyZoom(); };
   const toggleFull = () => { if (!document.fullscreenElement) document.documentElement.requestFullscreen?.(); else document.exitFullscreen?.(); };
-  document.getElementById('fullBtn').onclick = toggleFull;
+  document.getElementById('fullBtn').onclick = toggleFull; document.getElementById('fullBtn').prepend(M.icon('full'));
 
   /* ---------- 오늘 수업 (플레이리스트) ---------- */
   let pl = LS.get('jm-playlist', []).filter((id) => M.acts[id]);
@@ -83,7 +83,9 @@
     const size = () => { dpr = Math.min(1.25, devicePixelRatio || 1); W = cv.width = innerWidth * dpr; H = cv.height = innerHeight * dpr; };
     size(); addEventListener('resize', size);
     const cloud = new Image(); cloud.src = 'assets/bg/cloud.webp';
-    const cl = [[.1, .13, .62], [.5, .24, .4], [.8, .5, .7], [.3, .5, .34], [.66, .72, .5]].map(([x, y, s]) => ({ x, y, s, v: .00006 + s * .00007 }));
+    /* [처음 자리, 높이, 크기, 겹(0 먼 구름, 1 가운데, 2 가까운 구름)]: 멀수록 작고 느리고 흐리다 */
+    const cl = [[.12, .2, .2, 0], [.44, .12, .16, 0], [.74, .3, .22, 0], [.3, .42, .46, 1], [.86, .56, .5, 1], [.06, .78, 1.15, 2], [.62, .9, .95, 2]].map(([x, y, s, z]) => ({ x, y, s, z, v: [.00004, .0001, .00021][z], al: [.5, .8, .95][z], on: 1 }));
+    let words = [], wordT = 0; const findWords = () => { words = [...document.querySelectorAll('.hero h1, .sec-title, .tp-head')].map((e) => e.getBoundingClientRect()).filter((r) => r.bottom > 0 && r.top < innerHeight).map((r) => [r.left * dpr - 20, r.top * dpr - 10, r.right * dpr + 20, r.bottom * dpr + 10]); };
     const pl2 = { t: -.15 };
     const trail = [];
     function plane() {
@@ -102,7 +104,8 @@
       raf = requestAnimationFrame(loop);
       if (busy || ts - last < 33) return; /* 30fps로 충분 */
       last = ts; ctx.clearRect(0, 0, W, H);
-      cl.forEach((c, i) => { c.x += c.v; const w = 330 * c.s * dpr, x = c.x * (W + w) - w; if (c.x > 1) c.x = 0; if (!home && i > 2) return; if (!cloud.complete || !cloud.naturalWidth) return; ctx.globalAlpha = home ? .82 : .6; ctx.drawImage(cloud, x, c.y * H, w, w * .477); });
+      if (ts - wordT > 220) { wordT = ts; findWords(); }
+      cl.forEach((c) => { c.x += c.v; const w = 330 * c.s * dpr, x = c.x * (W + w) - w, y = c.y * H - scrollY * [.02, .06, .14][c.z] * dpr % (H * 1.4), hh = w * .477; if (c.x > 1) c.x = 0; if (!home && c.z === 2) return; if (!cloud.complete || !cloud.naturalWidth) return; const hit = words.some((r) => x < r[2] && x + w > r[0] && y < r[3] && y + hh > r[1]); c.on += ((hit ? 0 : 1) - c.on) * .12; if (c.on < .03) return; ctx.globalAlpha = c.al * (home ? 1 : .7) * c.on; ctx.drawImage(cloud, x, y, w, hh); });
       ctx.globalAlpha = 1; if (home) plane();
     }
     /* 활동을 조작하는 동안에는 잠깐 멈춤 */
@@ -113,7 +116,7 @@
       mode(m) { home = m === 'home'; if (!home) { pl2.t = -.12; trail.length = 0; } },
     };
   })();
-  const applyFx = () => { document.body.classList.toggle('lite', !fxOn); fx.set(fxOn); fxBtn.classList.toggle('off', !fxOn); fxBtn.title = fxOn ? '움직이는 구름 끄기 (느린 컴퓨터용)' : '움직이는 구름 켜기'; fxBtn.textContent = fxOn ? '구름 효과' : '구름 꺼짐'; };
+  const applyFx = () => { document.body.classList.toggle('lite', !fxOn); fx.set(fxOn); fxBtn.classList.toggle('off', !fxOn); fxBtn.title = fxOn ? '움직이는 구름 끄기 (느린 컴퓨터용)' : '움직이는 구름 켜기'; fxBtn.textContent = fxOn ? '구름 효과' : '구름 꺼짐'; fxBtn.prepend(M.icon('cloud')); };
   fxBtn.onclick = () => { fxOn = !fxOn; LS.set('jm-fx', fxOn); applyFx(); };
   applyFx();
 
@@ -157,7 +160,7 @@
   }
 
   /* 활동 미리보기 그림: assets/thumb/<단원>.webp 한 장에 활동 순서대로 (js/thumbs.js가 자리를 안다) */
-  const thumb = (a) => { const t = M.thumbs && M.thumbs[a.id], dot = h('span', { class: 'kdot', style: { background: M.kinds[a.kind].color } }); if (a.kind === 'quiz' && M.bossPic) return h('span', { class: 'thm thm-b', 'aria-hidden': 'true' }, M.bossPic(a.unit), dot); if (!t) return dot; const src = (window.__ov && window.__ov['assets/thumb/' + a.unit + '.webp']) || 'assets/thumb/' + a.unit + '.webp?v=' + (M.thumbs.v || 1); return h('span', { class: 'thm', 'aria-hidden': 'true', style: { backgroundImage: 'url(' + src + ')', backgroundSize: t[1] * 100 + '% 100%', backgroundPosition: (t[1] > 1 ? t[0] / (t[1] - 1) * 100 : 0) + '% 0' } }, dot); };
+  const thumb = (a) => { const t = M.thumbs && M.thumbs[a.id], dot = h('span', { class: 'kdot', style: { background: M.kinds[a.kind].color } }, M.icon(a.kind)); if (a.kind === 'quiz' && M.bossPic) return h('span', { class: 'thm thm-b', 'aria-hidden': 'true' }, M.bossPic(a.unit), dot); if (!t) return dot; const src = (window.__ov && window.__ov['assets/thumb/' + a.unit + '.webp']) || 'assets/thumb/' + a.unit + '.webp?v=' + (M.thumbs.v || 1); return h('span', { class: 'thm', 'aria-hidden': 'true', style: { backgroundImage: 'url(' + src + ')', backgroundSize: t[1] * 100 + '% 100%', backgroundPosition: (t[1] > 1 ? t[0] / (t[1] - 1) * 100 : 0) + '% 0' } }, dot); };
 
   let routed = '';
   function route() {
@@ -221,7 +224,7 @@
   /* ---------- 홈 ---------- */
   function home() {
     curAct = null; renderPlBar(); fx.mode('home');
-    document.body.classList.remove('in-unit');
+    document.body.classList.remove('in-unit'); M.coverReady = true;
     crumbs.innerHTML = '';
     const gi = M.gradeInfo(), gus = M.gradeUnits();
     document.title = '주영쌤, 매쓰 주세요 | ' + gi.book + ' 수업 활동';
@@ -230,7 +233,7 @@
     const drawPlBox = () => {
       M.clear(plBox);
       plBox.append(h('div', { class: 'plbox-head' },
-        h('div', null, h('span', { class: 'eyebrow' }, 'TODAY'), h('h3', { class: 'plbox-t' }, '오늘 수업 순서')),
+        h('div', null, h('h3', { class: 'plbox-t' }, '오늘 수업 순서')),
         pl.length ? h('div', { class: 'plbox-act' },
           h('a', { class: 'btn primary', href: hrefOf(pl[0]) }, '▶ 수업 시작'),
           M.btn('비우기', () => { pl = []; savePl(); drawPlBox(); drawCards(); }, 'sm')) : null));
@@ -267,7 +270,7 @@
                 h('div', { class: 'ubody' },
                   h('div', { class: 'utitle' }, u.title),
                   h('div', { class: 'uhook' }, u.hook),
-                  h('div', { class: 'ucnt' }, '활동 ' + list.length + '개'))),
+                  h('div', { class: 'ucnt' }, ['op', 'game', 'step', 'live', 'team', 'quiz'].map((k) => [k, list.filter((x) => x.kind === k).length]).filter((x) => x[1]).map(([k, n]) => h('span', { title: M.kinds[k].label + ' ' + n + '개' }, M.icon(k), h('b', null, n), h('span', { class: 'sr-only' }, M.kinds[k].label)))))),
               h('button', { class: 'ulist-tg', 'aria-expanded': open ? 'true' : 'false', 'aria-label': u.title + (open ? ' 활동 목록 접기' : ' 활동 고르기'), onclick: () => { open ? openU.delete(u.id) : openU.add(u.id); LS.set('jm-open', [...openU]); drawCards(); } }, open ? '활동 목록 접기 ▲' : '활동 고르기 ▼'),
               open ? h('ul', { class: 'ulist' }, list.map((a) => h('li', null,
                 thumb(a),
@@ -307,13 +310,13 @@
         ['학년 연결 지도', '지금 배우는 것이 어디로 이어질까?', () => { location.hash = '#/map'; }, 'map'],
         ['수학 이야기와 진로', '단원마다 1분 읽을거리', () => { location.hash = '#/story'; }, 'story'],
         ['빈 칠판', '모눈과 좌표평면 위에 쓰고 저장하기', () => { location.hash = '#/board'; }, 'board'],
-      ].filter((x) => M.pages && M.pages[x[3]] && (x[3] !== 'lab' || (M.labs || []).length)).map(([t, d, f]) => h('button', { class: 'ht-card', onclick: f }, h('b', null, t), h('small', null, d)))),
+      ].filter((x) => M.pages && M.pages[x[3]] && (x[3] !== 'lab' || (M.labs || []).length)).map(([t, d, f, k]) => h('button', { class: 'ht-card', onclick: f }, h('img', { src: (window.__ov && window.__ov['assets/home/' + k + '.svg']) || 'assets/home/' + k + '.svg?v=1', alt: '', width: 240, height: 180, loading: 'lazy', decoding: 'async' }), h('span', null, h('b', null, t), h('small', null, d))))),
       h('div', { class: 'sec-head', id: 'units' },
-        h('span', { class: 'eyebrow' }, 'CHAPTERS'), M.gradeSeg(() => { const y = scrollY; if (/^#\/g\d$/.test(location.hash)) history.replaceState(null, '', '#/g' + M.grade); home(); scrollTo(0, y); }),
+        M.gradeSeg(() => { const y = scrollY; if (/^#\/g\d$/.test(location.hash)) history.replaceState(null, '', '#/g' + M.grade); home(); scrollTo(0, y); }),
         h('h2', { class: 'sec-title' }, '오늘은 어떤 매쓰가 필요한가요?'),
         h('div', { class: 'ornament' }, '✦')),
       cardsWrap,
-      h('footer', { class: 'foot' }, '미래엔 중학교 수학 1, 수학 2, 수학 3 교과서의 단원 순서를 따라 만든 수업 보조 자료입니다. 활동 설명과 문제는 새로 만들었어요.', h('br'), '단축키  F 전체 화면 · C 개념 정리 · P 판서 펜 · Z 집중 화면 · / 활동 찾기 · ←/→ 풀이 단계 · PageDown/PageUp 오늘 수업 다음/이전 활동', h('br'), h('a', { href: '#/privacy', class: 'foot-a' }, '학습 기록과 개인정보 안내')));
+      h('div', { class: 'desk' }, h('footer', { class: 'foot' }, '미래엔 중학교 수학 1, 수학 2, 수학 3 교과서의 단원 순서를 따라 만든 수업 보조 자료입니다. 활동 설명과 문제는 새로 만들었어요.', h('br'), '단축키  F 전체 화면 · C 개념 정리 · P 판서 펜 · Z 집중 화면 · / 활동 찾기 · ←/→ 풀이 단계 · PageDown/PageUp 오늘 수업 다음/이전 활동', h('br'), h('a', { href: '#/privacy', class: 'foot-a' }, '학습 기록과 개인정보 안내'))));
     M.onList && M.onList();
   }
 
@@ -354,7 +357,7 @@
       if (stage.isConnected) M.fitStage && M.fitStage(stage);
     };
     setTimeout(() => stage.isConnected && bigPic(stage), 60);
-    const again = h('button', { class: 'btn sm act-reset', title: '이 활동을 처음 상태로 되돌리기', onclick: () => { if (cleanup) { try { cleanup(); } catch (e) { console.error(e); } cleanup = null; } M.clear(stage); start(); M.cheer('처음부터 다시 해요', 'info'); } }, '↺ 처음으로');
+    const again = h('button', { class: 'btn sm act-reset', title: '이 활동을 처음 상태로 되돌리기', onclick: () => { if (cleanup) { try { cleanup(); } catch (e) { console.error(e); } cleanup = null; } M.clear(stage); start(); M.cheer('처음부터 다시 해요', 'info'); } }, M.icon('back'), '처음으로');
     const sc = act.scene;
     const scene = sc ? h('div', { class: 'scene' },
       M.docOf(u.id),
@@ -367,18 +370,19 @@
       h('summary', null, h('span', null, '개념 정리'), h('small', null, '활동을 마친 뒤 펼쳐 보세요 · 단축키 C')), h('div', { class: 'cbody', html: act.concept })) : null;
     const plBtn = h('button', { class: 'btn sm pl-add t-only' + (inPl(act.id) ? ' on' : ''), onclick: () => { togglePl(act.id); plBtn.classList.toggle('on', inPl(act.id)); plBtn.textContent = inPl(act.id) ? '✓ 오늘 수업에 담김' : '＋ 오늘 수업에 담기'; } }, inPl(act.id) ? '✓ 오늘 수업에 담김' : '＋ 오늘 수업에 담기');
     const gList = M.gradeUnits(u.grade), nextU = gList[gList.indexOf(u) + 1];
+    document.body.style.setProperty('--ac0', ar.color); document.body.style.setProperty('--acd', ar.deep);
+    const under = [concept, wordRow(act), idx === list.length - 1 || idx === 0 ? storyBox(u) : null].filter(Boolean);
     const main = h('section', { class: 'main', style: { '--ac': ar.color } },
       h('div', { class: 'ahead' },
         h('div', { class: 'ameta' },
-          h('span', { class: 'kbadge', style: { '--kc': M.kinds[act.kind].color } }, M.kinds[act.kind].label),
+          h('span', { class: 'kbadge', style: { '--kc': M.kinds[act.kind].color } }, M.icon(act.kind), M.kinds[act.kind].label),
           h('span', { class: 'asec' }, u.secs[act.sec]),
           act.page ? h('span', { class: 'apg' }, '교과서 ' + act.page + '쪽') : null,
           together ? null : again,
-          h('button', { class: 'btn sm', title: '목차와 메뉴를 숨기고 활동만 크게 보기 (Z)', onclick: () => focusMode(true) }, '집중 화면'),
+          h('button', { class: 'btn sm', title: '목차와 메뉴를 숨기고 활동만 크게 보기 (Z)', onclick: () => focusMode(true) }, M.icon('focus'), '집중 화면'),
           plBtn),
         h('h1', { class: 'atitle', html: act.title })),
-      scene, stage, concept, wordRow(act),
-      idx === list.length - 1 || idx === 0 ? storyBox(u) : null,
+      scene, stage, under.length ? h('div', { class: 'under' }, under) : null,
       h('div', { class: 'anav' },
         idx > 0 ? h('a', { class: 'btn', href: hrefOf(list[idx - 1].id), html: '◀ ' + list[idx - 1].title }) : h('span'),
         idx < list.length - 1 ? h('a', { class: 'btn primary', href: hrefOf(list[idx + 1].id), html: list[idx + 1].title + ' ▶' })
@@ -386,6 +390,7 @@
     M.clear(app).append(h('div', { class: 'unit' }, nav, h('button', { class: 'side-fold', 'aria-label': '활동 목록 접기', title: '활동 목록을 접고 활동을 크게 보기', onclick: () => sideMin(true) }, '◀ 접기'), h('button', { class: 'side-open', 'aria-label': '활동 목록 펼치기', onclick: () => sideMin(false) }, '목록 ▶'), h('div', { class: 'nav-dim' }), main));
     renderPlBar();
     if (locked) stage.append(lockPane(act)); else start();
+    M.cover && M.cover(u, ar);
     try { M.onAct && M.onAct(act, main); } catch (e) { console.error(e); }
   }
 

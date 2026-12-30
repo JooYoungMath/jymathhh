@@ -178,7 +178,7 @@
           bevel(g, OX + x, OY + y, w, hh);
           const big = Math.min(w, hh) > 40;
           g.append(T(OX + x + w / 2, OY + y + hh / 2 + (sub && big ? -4 : 8), t, { fill: col, 'font-size': big ? 26 : 18, 'font-style': 'italic' }));
-          if (sub && big) g.append(T(OX + x + w / 2, OY + y + hh / 2 + 23, sub, { fill: '#3a4e6a', 'font-size': 17, 'font-weight': 700 })); }
+          if (sub && big) g.append(T(OX + x + w / 2, OY + y + hh / 2 + 23, sub, { fill: '#3a4e6a', 'font-size': 20, 'font-weight': 700 })); }
         };
         /* 원래 텃밭: 이랑 무늬 */
         R(0, 0, X, X, C.sq, .16, 'x²', '원래 텃밭', (g2, x0, y0, w0, h0) => grass(g2, x0, y0, w0, h0));

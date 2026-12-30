@@ -495,7 +495,7 @@
         const els = [];
         function draw() {
           M.clear(stat).append(h('span', { class: 'g1-team' + (turn === 0 ? ' on' : ''), style: { '--c': BLUE } }, `파랑 팀 ${sc[0]}짝`), h('span', { class: 'g1-team' + (turn === 1 ? ' on' : ''), style: { '--c': ORG } }, `주황 팀 ${sc[1]}짝`), M.btn(face ? '카드 엎어 놓기' : '카드 모두 펴 놓기', () => { face = !face; draw(); }, 'sm'), M.btn('새 카드', deal, 'sm ghost'));
-          if (els.length !== 16 || els.cs !== cards) { M.clear(grid); els.length = 0; els.cs = cards; cards.forEach((c) => { const b = h('button', { class: 'g1-mc', onclick: () => flip(c) }, h('i', { class: 'bk' }, '✦'), h('i', { class: 'ft' }, h('span', { html: c.html }))); els.push(b); grid.append(b); }); }
+          if (els.length !== 16 || els.cs !== cards) { M.clear(grid); els.length = 0; els.cs = cards; cards.forEach((c) => { const b = h('button', { class: 'g1-mc', onclick: () => flip(c) }, h('i', { class: 'bk', 'aria-hidden': 'true' }), h('i', { class: 'ft' }, h('span', { html: c.html }))); els.push(b); grid.append(b); }); }
           cards.forEach((c, i) => { const vis = face || c.t != null || up.includes(c); els[i].className = 'g1-mc' + (vis ? ' up' : '') + (c.t != null ? ' t' + c.t : '') + (up.includes(c) ? ' sel' : ''); els[i].style.transform = up.includes(c) ? 'translateY(-6px)' : ''; els[i].setAttribute('aria-label', vis ? '펼친 카드 ' + (i + 1) : '엎은 카드 ' + (i + 1)); });
         }
         body.append(stat, grid, note); deal();

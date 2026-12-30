@@ -45,7 +45,7 @@
       function build() {
         M.clear(svg); M.d3.ensure(); const V = G.sh.V, pts = V.map((p) => p.join(',')).join(' ');
         const AM = M.art.mat;
-        svg.append(s('rect', { width: W, height: H, rx: 16, fill: AM.fabric('#dbe9f3') }), s('rect', { width: W, height: H, rx: 16, fill: '#fff', opacity: .45 }), s('rect', { width: W, height: H, rx: 16, fill: 'url(#ja-vig)' }),
+        svg.append(M.art.desk('craft', { w: W, h: H, rx: 16, pad: 18, k: .95 }),
           s('polygon', { points: pts, fill: 'none', stroke: '#7b4a1d', 'stroke-width': 36, 'stroke-linejoin': 'round', filter: 'url(#jm-sh-lg)' }), s('polygon', { points: pts, fill: 'none', stroke: AM.wood('#d49a5a'), 'stroke-width': 31, 'stroke-linejoin': 'round' }), s('polygon', { points: pts, fill: 'none', stroke: '#f3d3a6', 'stroke-width': 2, 'stroke-linejoin': 'round', opacity: .8, transform: 'translate(-9,-11)' }),
           s('polygon', { points: pts, fill: '#f3faff', stroke: '#8f5a26', 'stroke-width': 1.5 }));
         L = { lamp: s('g'), seg: [], lab: [], clip: [], ring: [] }; svg.append(L.lamp);

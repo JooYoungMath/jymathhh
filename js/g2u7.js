@@ -113,7 +113,7 @@
       const kid = AR.PEOPLE.seoa({ h: 122, pose: 'think', face: 'think', look: .7 }), kg = s('g', { transform: 'translate(142,408)' }); kg.append(kid); svg.append(kg); let okWas = ''; svg.append(s('g'));
       const o0 = s('g'); frame(o0, 40, Y0, 6 * c, 4 * c); const pa = photoArt(uid + 'a'); pa.setAttribute('transform', 'translate(40,' + Y0 + ')'); o0.append(pa); svg.append(o0);
       T(svg, 142, Y0 - 24, '원본 사진', { halo: '#f8eed8' }); T(svg, 142, Y0 + 4 * c + 34, '가로 6 cm', { halo: '#f8eed8', c: BLUE }); T(svg, 142, Y0 + 4 * c + 60, '세로 4 cm', { halo: '#f8eed8', c: GREEN });
-      const triMark = (g, p, names) => { g.append(poly(p, { fill: 'none', stroke: '#fff', 'stroke-width': 6, opacity: .85 }), poly(p, { fill: 'none', stroke: RED, 'stroke-width': 3 })); angMark(g, p[0], p[1], p[2], 18, RED); const o = [[0, -9], [-13, 6], [13, 6]]; p.forEach((q, i) => T(g, q[0] + o[i][0], q[1] + o[i][1], names[i], { sz: 18, c: RED })); };
+      const triMark = (g, p, names) => { g.append(poly(p, { fill: 'none', stroke: '#fff', 'stroke-width': 6, opacity: .85 }), poly(p, { fill: 'none', stroke: RED, 'stroke-width': 3 })); angMark(g, p[0], p[1], p[2], 18, RED); const o = [[0, -9], [-13, 6], [13, 6]]; p.forEach((q, i) => T(g, q[0] + o[i][0], q[1] + o[i][1], names[i], { sz: 20, c: RED })); };
       triMark(svg, roof(40, Y0, 1, 1), ['A', 'B', 'C']);
       const pb = photoArt(uid + 'b'); const fg = s('g'); svg.append(fg, pb, dyn, hd);
       const slW = M.slider({ label: '가로', min: 3, max: 12, step: .5, value: w, fmt: (v) => nf(v, 2) + ' cm', onInput: (v) => { w = v; if (lock) hh = v / 1.5; draw(); } });
@@ -240,7 +240,7 @@
   }
   function plate(g, p, col) {
     const c = [(p[0][0] + p[1][0] + p[2][0]) / 3, (p[0][1] + p[1][1] + p[2][1]) / 3];
-    g.append(poly(p.map((q) => [q[0] + 3, q[1] + 9]), { fill: '#0d1e35', opacity: .22, filter: 'url(#jm-blur)' }), poly(p.map((q) => [q[0], q[1] + 6]), { fill: M.mixColor(col, '#000000', .35), stroke: M.mixColor(col, '#000000', .35), 'stroke-width': 3 }), poly(p, { fill: M.d3.face(M.mixColor(col, '#ffffff', .55)), stroke: col, 'stroke-width': 3 }), poly(p.map((q) => [c[0] + (q[0] - c[0]) * .93, c[1] + (q[1] - c[1]) * .93]), { fill: AR.mat.glass('#ffffff'), opacity: .55 }));
+    g.append(poly(p.map((q) => [q[0] + 3, q[1] + 9]), { fill: '#0d1e35', opacity: .22, filter: 'url(#jm-blur)' }), poly(p.map((q) => [q[0], q[1] + 6]), { fill: M.mixColor(col, '#000000', .35), stroke: M.mixColor(col, '#000000', .35), 'stroke-width': 3 }), poly(p, { fill: col === '#3b78d8' ? AR.mat.paper(M.mixColor(col, '#ffffff', .6)) : M.d3.face(M.mixColor(col, '#ffffff', .55)), stroke: col, 'stroke-width': 3.6 }), poly(p.map((q) => [c[0] + (q[0] - c[0]) * .93, c[1] + (q[1] - c[1]) * .93]), { fill: col === '#3b78d8' ? 'url(#ja-vig)' : AR.mat.glass('#ffffff'), opacity: .55 }));
     return c;
   }
   function triLabels(g, p, S, A) {
@@ -260,13 +260,13 @@
       const nextB = M.btn('다음 조각 ▶', () => { i++; round(); }, 'primary');
       const start = () => { deck = M.shuffle(CASES3).map((f) => f()); i = 0; ok = 0; round(); };
       const g = s('g'), gh = s('g');
-      BG(svg, 860, 350, '', '', AR.mat.fabric('#d3e8f7')); svg.append(s('g'), s('line', { x1: 380, y1: 24, x2: 380, y2: 326, stroke: '#a4cce7', 'stroke-width': 2, 'stroke-dasharray': '6 8' }), g, gh);
+      svg.append(AR.desk('craft', { w: 860, h: 350, pad: 14, k: .62, kit: ['', 'scissors', 'scraps', 'pencil'], op: .5 })); svg.append(s('g'), s('line', { x1: 380, y1: 24, x2: 380, y2: 326, stroke: '#c9a970', 'stroke-width': 2, 'stroke-dasharray': '6 8' }), g, gh);
       function round() {
         mv.stop(); M.clear(g); M.clear(gh); M.clear(fb); M.clear(ans); first = true; done = false;
-        svg.querySelector('line').style.display = i >= deck.length ? 'none' : ''; if (i >= deck.length) { stat.innerHTML = '감별 끝!'; T(g, 430, 160, '조각 ' + deck.length + '쌍 중 ' + ok + '쌍을 한 번에 맞혔어요', { sz: 30, halo: '#d8efff' }); T(g, 430, 205, '다시 하면 다른 조각이 나와요', { sz: 20, c: SUB, halo: '#d8efff' }); fb.append(M.btn('새 조각으로 다시', start, 'primary')); return; }
+        svg.querySelector('line').style.display = i >= deck.length ? 'none' : ''; if (i >= deck.length) { stat.innerHTML = '감별 끝!'; T(g, 430, 160, '조각 ' + deck.length + '쌍 중 ' + ok + '쌍을 한 번에 맞혔어요', { sz: 30, halo: '#fbf3e0' }); T(g, 430, 205, '다시 하면 다른 조각이 나와요', { sz: 20, c: SUB, halo: '#fbf3e0' }); fb.append(M.btn('새 조각으로 다시', start, 'primary')); return; }
         const c = deck[i]; const r1 = M.pick([0, 8, -10, 180]), r2 = M.pick([20, 95, 160, 200, -35, -90]), fl = Math.random() < .4;
         cur = { c, p: place(c.t, r1, false, 196, 178, 210), q: place(c.u, r2, fl, 610, 176, 290) };
-        T(g, 60, 36, '견본', { halo: '#d8efff', c: BLUE }); T(g, 440, 36, '유리 조각', { halo: '#d8efff', c: AMBER, a: 'middle' });
+        T(g, 60, 36, '견본', { halo: '#fbf3e0', c: BLUE }); T(g, 440, 36, '유리 조각', { halo: '#fbf3e0', c: AMBER, a: 'middle' });
         plate(g, cur.p, '#3b78d8'); triLabels(g, cur.p, c.s1, c.a1); plate(g, cur.q, '#d98a1f'); triLabels(g, cur.q, c.s2, c.a2);
         drawStat();
         KEYS.forEach(([k, t]) => ans.append(h('button', { html: t, onclick: (e) => choose(k, e.currentTarget) })));
@@ -330,12 +330,12 @@
         /* 막대 (실제 위치, 작게) */
         g.append(s('rect', { x: 797, y: G + 52 - 25.5, width: 5, height: 25.5, fill: M.d3.cyl('#2f6fed') }), line([800, G + 52], [800 + sh * c, G + 52], { stroke: '#1b2e48', 'stroke-width': 5, opacity: .5 }));
         /* 막대 확대 그림 */
-        const px = 566, py = 16, pw = 282, ph = 218;
+        const px = 540, py = 16, pw = 308, ph = 218;
         g.append(line([790, py + ph], [800, G + 22], { stroke: '#8a6a3a', 'stroke-width': 2, 'stroke-dasharray': '4 6' }), s('rect', { x: px, y: py, width: pw, height: ph, rx: 18, fill: PAPER, stroke: '#c79f5c', 'stroke-width': 4, filter: 'url(#jm-sh-lg)' }), s('rect', { x: px + 4, y: py + ph - 62, width: pw - 8, height: 58, rx: 14, fill: '#e3ca96' }));
-        T(g, px + pw / 2, py + 30, '막대 확대', { sz: 18, c: SUB });
-        const zx = px + 62, zy = py + ph - 56, z = 76; g.append(M.d3.shadow(zx, zy + 3, 15, 5, .4), s('polygon', { points: pts([[zx, zy], [zx + sh * z, zy], [zx + sh * z - 8, zy + 8], [zx - 6, zy + 8]]), fill: '#1b2e48', opacity: .42 }), s('rect', { x: zx - 9, y: zy - 1.5 * z, width: 9, height: 1.5 * z, rx: 2, fill: M.d3.cyl('#2f6fed') }));
+        T(g, px + pw / 2, py + 30, '막대 확대', { sz: 21, c: SUB });
+        const zx = px + 90, zy = py + ph - 56, z = 76; g.append(M.d3.shadow(zx, zy + 3, 15, 5, .4), s('polygon', { points: pts([[zx, zy], [zx + sh * z, zy], [zx + sh * z - 8, zy + 8], [zx - 6, zy + 8]]), fill: '#1b2e48', opacity: .42 }), s('rect', { x: zx - 9, y: zy - 1.5 * z, width: 9, height: 1.5 * z, rx: 2, fill: M.d3.cyl('#2f6fed') }));
         mkTri(zx, zy, sh * z, 1.5 * z, BLUE);
-        T(g, zx - 15, zy - 1.5 * z / 2 + 4, '1.5 m', { a: 'end', sz: 18, c: '#1a48a5' }); T(g, zx + sh * z / 2, zy + 36, '그림자 ' + nf(sh) + ' m', { sz: 18, c: '#1a48a5', halo: '#e3ca96' });
+        T(g, zx - 15, zy - 1.5 * z / 2 + 4, '1.5 m', { a: 'end', sz: 21, c: '#1a48a5' }); T(g, zx + sh * z / 2, zy + 36, '그림자 ' + nf(sh) + ' m', { sz: 21, c: '#1a48a5', halo: '#e3ca96' });
         M.clear(tb).append(h('tr', null, h('th', null, '막대 그림자'), h('th', null, '건물 그림자'), h('th', null, '몇 배')));
         if (!log.length) tb.append(h('tr', null, h('td', { colspan: 3 }, '해를 옮기며 두 번 넘게 기록해요.')));
         log.forEach(([a, b]) => tb.append(h('tr', null, h('td', null, nf(a) + ' m'), h('td', null, nf(b) + ' m'), h('td', { class: 'hit' }, nf(b / a) + '배'))));
@@ -384,9 +384,9 @@
           g.append(poly([[X + N[0] + 4, Y + N[1] + 7], [E[0] + N[0] + 4, E[1] + N[1] + 7], [E[0] - N[0] + 4, E[1] - N[1] + 7], [X - N[0] + 4, Y - N[1] + 7]], { fill: '#0d1e35', opacity: .25, filter: 'url(#jm-blur)' }));
           const cuts = [0]; for (let d = step; d < L - 1e-6; d += step) cuts.push(d); cuts.push(L);
           for (let k = 0; k + 1 < cuts.length; k++) { const p = [X + u[0] * cuts[k] * c, Y + u[1] * cuts[k] * c], q = [X + u[0] * cuts[k + 1] * c, Y + u[1] * cuts[k + 1] * c]; g.append(poly([[p[0] + N[0], p[1] + N[1]], [q[0] + N[0], q[1] + N[1]], [q[0] - N[0], q[1] - N[1]], [p[0] - N[0], p[1] - N[1]]], { fill: M.d3.face(cols[k % 7], 'h'), stroke: '#fff', 'stroke-width': 1.5 }), line([p[0] + N[0] * .5, p[1] + N[1] * .5], [q[0] + N[0] * .5, q[1] + N[1] * .5], { stroke: '#fff', 'stroke-width': 3, opacity: .35 }));
-            const m = mid(p, q), full = cuts[k + 1] - cuts[k] > step - 1e-6; if (full || ok) T(g, m[0] + N[0] * 1.8 + 34, m[1] + N[1] * 1.8 + 6, nf(cuts[k + 1] - cuts[k], 2) + ' cm', { sz: 17, a: 'middle', c: '#5a4024', halo: '#fff' }); }
+            const m = mid(p, q), full = cuts[k + 1] - cuts[k] > step - 1e-6; if (full || ok) T(g, m[0] + N[0] * 1.8 + 34, m[1] + N[1] * 1.8 + 6, nf(cuts[k + 1] - cuts[k], 2) + ' cm', { sz: 20, a: 'middle', c: '#5a4024', halo: '#fff' }); }
           hd.setAttribute('cx', E[0]); hd.setAttribute('cy', E[1]); if (ok && !okWas) winAt(svg, (X + E[0]) / 2, (Y + E[1]) / 2, 150); okWas = ok;
-          g.append(line([44, Y + 2 * n * c], [780, Y + 2 * n * c], { stroke: ok ? '#12a36d' : '#e08a1c', 'stroke-width': 4, 'stroke-dasharray': ok ? null : '10 8' })); T(g, 770, Y + 2 * n * c - 9, n + '번째 줄', { a: 'end', sz: 18, c: ok ? GREEN : '#a55f0c', halo: '#fff' });
+          g.append(line([44, Y + 2 * n * c], [780, Y + 2 * n * c], { stroke: ok ? '#12a36d' : '#e08a1c', 'stroke-width': 4, 'stroke-dasharray': ok ? null : '10 8' })); T(g, 770, Y + 2 * n * c - 9, n + '번째 줄', { a: 'end', sz: 20, c: ok ? GREEN : '#a55f0c', halo: '#fff' });
           M.clear(info).append(ok ? pill('ok', '리본 끝이 ' + n + '번째 줄에 닿았어요. 줄과 만나는 곳마다 자르면 <b>' + n + '등분</b>, 한 조각은 ' + L + ' ÷ ' + n + (Number.isInteger(L * 100 / n) ? ' = <b>' : ' ≈ <b>') + nf(L / n, 2) + ' cm</b>예요.') : pill('', '리본 끝(흰 손잡이)을 끌어 <b>주황색 줄</b>에 맞춰 보세요.'));
           list.innerHTML = '줄 간격은 모두 2 cm로 같아요. 줄 사이에 걸친 조각은 지금 모두 ' + (Math.abs(step * 100 - Math.round(step * 100)) < 1e-6 ? '' : '약 ') + '<b>' + nf(step, 2) + ' cm</b>예요.' + (th > 0 ? ' 기울이면 길이는 변하지만 <b>서로 같다</b>는 것은 그대로예요.' : '');
         }
@@ -498,7 +498,7 @@
       const tabs = M.seg([{ label: '① 물 옮기기', value: 0 }, { label: '② 삼각형 네 개 옮기기', value: 1 }], 0, (v) => { mv.stop(); M.clear(box); (v ? tiles : water)(box); }); tabs.classList.add('g7-tabs');
       function water(b) {
         let a = 4, d = 3, C = 75, f = 0; const svg = M.svg(640, 500), eq = h('div', { class: 'g7-big' }), info = h('div'), W = '#3f9ee8';
-        BG(svg, 640, 500, '', '', AR.mat.fabric('#d3e8f7')); svg.append(s('g')); const g = s('g'); svg.append(g);
+        svg.append(AR.desk('water', { w: 640, h: 500, pad: 18, k: .8 })); svg.append(s('g')); const g = s('g'); svg.append(g);
         const cSq = () => a * a + d * d - 2 * a * d * Math.cos(M.rad(C)), exact = () => C === 90;
         const slC = M.slider({ label: '각 C의 크기', min: 60, max: 120, value: C, fmt: (v) => v + '°', onInput: (v) => { C = v; f = 0; draw(); } }), slA = M.slider({ label: '변 a', min: 3, max: 6, value: a, fmt: (v) => v + ' cm', onInput: (v) => { a = v; f = 0; draw(); } }), slB = M.slider({ label: '변 b', min: 3, max: 6, value: d, fmt: (v) => v + ' cm', onInput: (v) => { d = v; f = 0; draw(); } });
         const sq = (p, q, sg) => { const v = [q[0] - p[0], q[1] - p[1]]; const n = [v[1] * sg, -v[0] * sg]; return [p, q, [q[0] + n[0], q[1] + n[1]], [p[0] + n[0], p[1] + n[1]]]; };

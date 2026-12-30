@@ -671,28 +671,69 @@
   };
   window.addEventListener('hashchange', close);
 
+  /* ---------- 카드에 넣는 작은 그림 ----------
+     그림에서 도형이 있는 곳만 남겨 키우고, 줄이면 14px보다 작아지는 글자는 뺀다. 한 번 만든 그림은 다시 쓴다. */
+  const MW = 124, MH = 84;
+  /* 줄이면 글자가 빠져 뜻이 흐려지는 그림은 카드용으로 따로 그린다 (124×84) */
+  const Gm = (b) => G(b, MW, MH), down = (x, y, k = 'r') => l(x, y, x, y + 14, k) + pl([[x - 4, y + 10], [x, y + 15], [x + 4, y + 10]], k), root = (x, y, w) => pl([[x, y - 5], [x + 3, y - 7], [x + 7, y + 2], [x + 11, y - 15], [x + 13 + w, y - 15]], 'k');
+  const two = (a, b) => () => Gm(tx(62, 26, a, 'b') + down(62, 34) + tx(62, 70, b));
+  const SM = {
+    '소인수분해': () => Gm(tx(58, 19, '12') + l(50, 23, 36, 33) + l(66, 23, 80, 33) + ci(28, 41, 12, 'r n') + tx(28, 47, '2') + tx(86, 47, '6') + l(80, 51, 68, 60) + l(92, 51, 101, 60) + ci(61, 69, 12, 'r n') + tx(61, 75, '2') + ci(107, 69, 12, 'r n') + tx(107, 75, '3')),
+    '대입': two('a = 5', '3 × 5 + 1'), '식의 값': two('x = 3', '2 × 3 + 1 = 7'), '대입법': two('y = 2x', 'x + 2x = 6'), '함숫값': two('f(x) = 3x', 'f(2) = 6'),
+    '인수분해': two('x² + 5x + 6', '(x + 2)(x + 3)'), '이차방정식의 해': two('x² = 9', 'x = 3, −3'), '미지수가 2개인 일차방정식': two('2x + y = 7', '(1, 5), (2, 3), …'),
+    '방정식': two('x + 2 = 5', 'x = 3일 때 참'), '항등식': two('2x + x = 3x', '항상 참'),
+    '단항식': () => Gm(['5', '2x', '−3x²'].map((t, i) => i < 2 ? rc(10 + i * 58, 8, 46, 30, 'b f') + tx(33 + i * 58, 29, t) : rc(28, 46, 68, 30, 'b f') + tx(62, 67, t)).join('')),
+    '밑과 지수': () => Gm(tx(48, 72, '5', 'big b') + tx(82, 40, '3', 'mid rr')),
+    '계수': () => Gm(rc(20, 18, 50, 46, 'n0 f3') + tx(45, 53, '−4', 'big2 rr') + tx(83, 53, 'x', 'big2 b')),
+    '순환소수': () => Gm(tx(62, 26, '0.2777…') + down(62, 34) + tx(62, 74, '0.27', 'q') + ci(76, 55, 2.6, 'd')),
+    '차수': () => Gm(tx(52, 60, '5x', 'big2') + ci(88, 32, 14, 'r f n') + tx(88, 39, '3', 'q rr')),
+    '가감법': () => Gm(tx(62, 21, 'x + y = 7') + tx(62, 42, 'x − y = 3') + l(20, 51, 104, 51) + tx(62, 73, '2x = 10', 'b')),
+    '분모의 유리화': () => Gm(tx(27, 32, '1') + l(12, 41, 42, 41) + root(14, 63, 11) + tx(33, 63, '2', 'rr') + tx(61, 47, '=') + root(81, 32, 11) + tx(100, 32, '2', 'rr') + l(78, 41, 110, 41) + tx(94, 61, '2')),
+    '제곱근': () => Gm(tx(24, 28, '3', 'rr') + tx(22, 70, '−3', 'b') + l(38, 26, 80, 40) + pl([[72, 32], [81, 40], [70, 42]]) + l(38, 60, 80, 47) + pl([[70, 45], [81, 47], [73, 55]]) + tx(100, 51, '9', 'q')),
+    '줄기와 잎 그림': () => Gm(l(40, 8, 40, 78) + [['1', '2 5'], ['2', '0 3 7'], ['3', '1 4']].map(([a, b], i) => tx(24, 26 + i * 23, a, 'b') + '<text x="52" y="' + (26 + i * 23) + '" class="lft">' + b + '</text>').join('')),
+    '근의 공식': () => Gm(tx(24, 36, '−b ±') + root(45, 36, 59) + tx(88, 36, 'b²−4ac') + l(6, 46, 118, 46) + tx(62, 67, '2a')),
+  };
+  const mini = (box, d) => {
+    const own = SM[d.t]; box.innerHTML = own ? own() : d.fig(); const svg = box.querySelector('svg'); if (!svg) return; svg.setAttribute('class', 'wd-fig wd-mini'); if (own) return;
+    const bb = (els) => { let a = 1e9, b = 1e9, c = -1e9, e = -1e9; els.forEach((x) => { const r = x.getBBox(); if (!r.width && !r.height) return; a = Math.min(a, r.x); b = Math.min(b, r.y); c = Math.max(c, r.x + r.width); e = Math.max(e, r.y + r.height); }); return [a, b, c, e]; };
+    const ts = [...svg.querySelectorAll('text')], sh = [...svg.querySelectorAll('line,polyline,polygon,circle,ellipse,rect,path')], size = new Map(ts.map((t) => [t, parseFloat(getComputedStyle(t).fontSize) || 16]));
+    let r = sh.length ? bb(sh) : null; const big = ts.filter((t) => size.get(t) >= 30); if (!r || r[2] - r[0] < 60 || big.length) r = bb(big.length ? sh.concat(big) : sh.concat(ts));
+    if (!(r[2] > r[0])) return; const s = Math.min(1, (MW - 10) / (r[2] - r[0]), (MH - 10) / (r[3] - r[1])), w = MW / s, k = MH / s;
+    const at0 = new Map(ts.map((t) => [t, t.getBBox()])), keep = new Set(ts.filter((t) => { const q = at0.get(t); return size.get(t) * s >= 13.9 && q.x > r[0] - 5 && q.y > r[1] - 5 && q.x + q.width < r[2] + 5 && q.y + q.height < r[3] + 5; }));
+    /* 지수처럼 남긴 글자에 바로 붙은 작은 글자를 빼면 식이 틀리게 되므로 함께 남긴다 */
+    for (let more = true; more;) { more = false; ts.forEach((t) => { if (keep.has(t)) return; const q = at0.get(t); if (/^[0-9a-zA-Z+\-−²³]{1,3}$/.test(t.textContent) && [...keep].some((k) => { const p = at0.get(k); return q.x < p.x + p.width + 5 && q.x + q.width > p.x - 5 && q.y < p.y + p.height && q.y + q.height > p.y; })) { keep.add(t); more = true; } }); }
+    ts.forEach((t) => { if (!keep.has(t)) t.remove(); });
+    svg.setAttribute('viewBox', [(r[0] + r[2] - w) / 2, (r[1] + r[3] - k) / 2, w, k].map(f1).join(' '));
+  };
+
   /* ---------- 사전 화면 ---------- */
   M.pages = M.pages || {};
   M.pages.words = {
     title: '수학 용어 사전', desc: '교과서에 나오는 용어의 뜻을 그림, 예, 말뜻과 함께 찾아봐요. ㅈㄱㄱ처럼 초성으로도, prime처럼 영어로도 찾을 수 있어요.',
     mount(stage) {
       const st = { q: '', g: 0, u: '', o: 'book' };
+      try { const k = sessionStorage.getItem('jm-word-unit'); sessionStorage.removeItem('jm-word-unit'); if (k && START[k]) { st.u = k; st.g = D.find((d) => d.u === k).g; } } catch (e) {} // 단원 화면에서 넘어왔을 때
       const inp = h('input', { type: 'search', class: 'wd-q', placeholder: '용어, 초성, 한자, 영어로 찾기', 'aria-label': '용어 찾기', autocomplete: 'off', spellcheck: 'false' });
       const selU = h('select', { class: 'wd-sel', 'aria-label': '단원 고르기' });
       const cnt = h('p', { class: 'wd-count', role: 'status', 'aria-live': 'polite' }), list = h('div', { class: 'wd-list' });
       const group = (label, opts, get, set) => { const box = h('div', { class: 'wd-seg', role: 'group', 'aria-label': label }); const bs = opts.map(([v, t]) => h('button', { type: 'button', onclick: () => { set(v); sync(); draw(); } }, t)); const sync = () => bs.forEach((b, i) => b.setAttribute('aria-pressed', String(opts[i][0] === get()))); box.append(...bs); sync(); return box; };
       const fillU = () => { M.clear(selU).append(h('option', { value: '' }, '모든 단원'), ...Object.keys(START).sort((a, b) => unit(a).grade - unit(b).grade).filter((id) => !st.g || D.find((d) => d.u === id).g === st.g).map((id) => h('option', { value: id }, '중' + D.find((d) => d.u === id).g + ' ' + uName(id)))); selU.value = st.u; };
-      const card = (d) => h('button', { type: 'button', class: 'wd-card', 'aria-haspopup': 'dialog', onclick: () => M.openWord(d.t) },
+      const made = new Map(), fig = new Map(), draw1 = (c) => { const d = fig.get(c); if (!d) return; fig.delete(c); const b = c.lastChild; try { mini(b, d); } catch (e) { b.remove(); c.classList.remove('pic'); } };
+      const eye = window.IntersectionObserver ? new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { eye.unobserve(e.target); draw1(e.target); } }), { rootMargin: '300px 0px' }) : null;
+      const watch = () => { if (!eye) { [...fig.keys()].forEach((b) => b.isConnected && draw1(b)); return; } eye.disconnect(); fig.forEach((d, b) => { if (b.isConnected) eye.observe(b); }); }; // 화면 가까이 온 카드만 그린다
+      const card = (d) => { let c = made.get(d); if (!c) { c = card0(d); made.set(d, c); if (d.fig) { const b = h('span', { class: 'wd-th', 'aria-hidden': 'true' }); c.classList.add('pic'); c.append(b); fig.set(c, d); } } return c; };
+      const card0 = (d) => h('button', { type: 'button', class: 'wd-card', 'aria-haspopup': 'dialog', onclick: () => M.openWord(d.t) },
         h('span', { class: 'wd-meta' }, '중' + d.g + ', ' + d.p + '쪽'), h('strong', null, d.t), d.o ? h('span', { class: 'wd-sub' }, d.o.k.some((x) => x.h) ? h('span', { lang: 'ko' }, d.o.k.map((x) => x.h || x.a).join(' ')) : null, h('span', { lang: 'en' }, d.o.en)) : null, h('span', { class: 'wd-pre', html: d.d.split('<ol>')[0] || '눌러서 자세히 보기' }));
       function draw() {
         let r = M.searchWords(st.q).filter((d) => (!st.g || d.g === st.g) && (!st.u || d.u === st.u));
         M.clear(list);
         cnt.textContent = r.length ? '용어 ' + r.length + '개' : '찾는 용어가 없어요. 다른 낱말이나 초성, 영어로 찾아보세요.';
-        if (st.q) { list.append(h('div', { class: 'wd-grid' }, r.map(card))); return; }
+        if (st.q) { list.append(h('div', { class: 'wd-grid' }, r.map(card))); watch(); return; }
         const groups = new Map();
         if (st.o === 'abc') { r = r.slice().sort((a, b) => a.t.localeCompare(b.t, 'ko')); r.forEach((d) => { const c = cho(d.t[0]).replace('ㄲ', 'ㄱ').replace('ㄸ', 'ㄷ').replace('ㅃ', 'ㅂ').replace('ㅆ', 'ㅅ').replace('ㅉ', 'ㅈ'); if (!groups.has(c)) groups.set(c, []); groups.get(c).push(d); }); }
         else r.slice().sort((a, b) => a.g - b.g || a.p - b.p).forEach((d) => { const c = '중' + d.g + ' ' + uName(d.u); if (!groups.has(c)) groups.set(c, []); groups.get(c).push(d); });
         groups.forEach((ds, name) => list.append(h('section', { class: 'wd-sec' }, h('h2', null, name), h('div', { class: 'wd-grid' }, ds.map(card)))));
+        watch();
       }
       let tm = 0; inp.addEventListener('input', () => { clearTimeout(tm); tm = setTimeout(() => { st.q = inp.value; draw(); }, 120); });
       inp.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.isComposing) { clearTimeout(tm); st.q = inp.value; draw(); const c = list.querySelector('.wd-card'); if (st.q && c) c.focus(); } });
@@ -703,6 +744,7 @@
       fillU(); draw();
       let want = null; try { want = sessionStorage.getItem('jm-word'); sessionStorage.removeItem('jm-word'); } catch (e) {}
       if (want) setTimeout(() => { if (stage.isConnected) M.openWord(want); }, 60); // hashchange의 close 뒤에 열기
+      return () => { if (eye) eye.disconnect(); };
     },
   };
 
@@ -721,6 +763,8 @@
 .wd-card { display: flex; flex-direction: column; gap: 4px; text-align: left; background: #f4faff; border: 2px solid #cfe6f7; border-radius: 16px; padding: 14px 16px; cursor: pointer; color: #10243a; }
 .wd-card:hover { border-color: #0b74d1; background: #e8f5ff; }
 .wd-card strong { font-family: var(--title); font-weight: 400; font-size: 1.4rem; line-height: 1.3; word-break: keep-all; }
+.wd-card.pic { display: grid; grid-template-columns: minmax(0, 1fr) 124px; grid-template-rows: auto minmax(0, 1fr) auto auto; gap: 4px 10px; content-visibility: auto; contain-intrinsic-size: auto 164px; } .wd-card.pic > * { grid-column: 1; } .wd-card.pic > .wd-sub, .wd-card.pic > .wd-pre { grid-column: 1 / -1; } .wd-card.pic > strong { align-self: start; }
+.wd-card.pic > .wd-th { grid-column: 2; grid-row: 1 / 3; width: 124px; height: 84px; margin: -4px -6px 2px 0; border-radius: 12px; background: #fffaf0; border: 1.5px solid #f0dfc0; overflow: hidden; } .wd-mini { width: 100%; height: 100%; } .wd-mini * { vector-effect: non-scaling-stroke; }
 .wd-meta { font-size: .95rem; color: #4f6a82; display: flex; gap: 8px; align-items: center; }
 .wd-sub { display: flex; gap: 10px; min-width: 0; font-size: .98rem; line-height: 1.4; color: #0a5cb0; } .wd-sub span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .wd-sub span:first-child:not(:last-child) { flex: none; max-width: 55%; color: #4f6a82; }
 .wd-name { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 16px; } .wd-en { font-size: 1.35rem; font-weight: 700; color: #4f6a82; }

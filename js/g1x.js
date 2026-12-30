@@ -167,7 +167,7 @@
   const local = (t) => { const p = [[0, 0], [t.c, 0], [t.b * Math.cos(M.rad(t.A)), -t.b * Math.sin(M.rad(t.A))]], g = [0, 1].map((k) => (p[0][k] + p[1][k] + p[2][k]) / 3); return { p, g }; };
   const unitTxt = (t, k) => (/[abc]/.test(k) ? Math.round(t[k] * 10) / 10 + ' cm' : Math.round(t[k]) + '°');
   function flagG(t, marks, col, K, op) {
-    const L = local(t), g = s('g'), poly = s('polygon', { fill: M.art.mat.fabric(col), stroke: M.mixColor(col, '#0b1a30', .42), 'stroke-width': 4, 'stroke-linejoin': 'round', opacity: op, filter: 'url(#jm-sh)' }), extra = s('g'); g.append(poly, extra);
+    const L = local(t), g = s('g'), poly = s('polygon', { fill: M.art.mat.paper(col), stroke: M.mixColor(col, '#0b1a30', .5), 'stroke-width': 4, 'stroke-linejoin': 'round', opacity: op, style: 'filter:drop-shadow(1.5px 3px 0 ' + M.mixColor(col, '#0b1a30', .3) + ') drop-shadow(3px 6px 4px rgba(70,45,15,.25))' }), extra = s('g'); g.append(poly, extra);
     const pose = (x, y, rot, flip) => {
       const c = Math.cos(M.rad(rot)), n = Math.sin(M.rad(rot)), V = L.p.map(([a, b]) => { const u = (a - L.g[0]) * K * flip, v = (b - L.g[1]) * K; return [x + u * c - v * n, y + u * n + v * c]; }), G = [x, y];
       poly.setAttribute('points', V.map((p) => p.map((q) => q.toFixed(1)).join(',')).join(' ')); M.clear(extra);
@@ -199,7 +199,7 @@
         /* 접수대: 넓은 화면은 양옆, 휴대폰은 아래쪽에 찾으러 온 친구와 선생님 */
         svg.append(M.art.scene('room', { x: -500, w: W + 1000, h: H, ground: H - 46, window: false }));
         const c0 = nr ? [215, 182] : [220, 236], c1 = nr ? [215, 536] : [640, 236];
-        [[c0, '찾는 사람의 쪽지'], [c1, '주워 온 깃발']].forEach(([c, t], k) => svg.append(s('rect', { x: c[0] - 203, y: c[1] - (nr ? 174 : 208), width: 406, height: nr ? 344 : 404, rx: 10, fill: M.art.mat.paper(k ? '#dff0fc' : '#ffffff'), filter: 'url(#jm-sh-lg)' }), s('rect', { x: c[0] - 38, y: c[1] - (nr ? 184 : 218), width: 76, height: 20, rx: 2, fill: k ? '#8fd0f5' : '#ffd98a', opacity: .85, transform: 'rotate(' + (k ? 2 : -3) + ' ' + c[0] + ' ' + (c[1] - 208) + ')' }), s('text', { x: c[0], y: c[1] - (nr ? 144 : 178), class: 'x1-t', 'text-anchor': 'middle', 'font-size': 23, text: t })));
+        [[c0, '찾는 사람의 쪽지'], [c1, '주워 온 깃발']].forEach(([c, t], k) => svg.append(s('rect', { x: c[0] - 203, y: c[1] - (nr ? 174 : 208), width: 406, height: nr ? 344 : 404, rx: 10, fill: M.art.mat.paper(k ? '#fdf0d3' : '#fffdf8'), filter: 'url(#jm-sh-lg)' }), s('rect', { x: c[0] - 38, y: c[1] - (nr ? 184 : 218), width: 76, height: 20, rx: 2, fill: k ? '#8fd0f5' : '#ffd98a', opacity: .85, transform: 'rotate(' + (k ? 2 : -3) + ' ' + c[0] + ' ' + (c[1] - 208) + ')' }), s('text', { x: c[0], y: c[1] - (nr ? 144 : 178), class: 'x1-t', 'text-anchor': 'middle', 'font-size': 23, text: t })));
         const seen = nr || wide, owner = seen ? kidAt(svg, ['jiu', 'minjun', 'seoa', 'haneul'][i % 4], nr ? 110 : -38, H - 12, nr ? 78 : 128, { look: .6 }) : () => {}, clerk = seen ? kidAt(svg, 'teacher', nr ? 320 : 898, H - 12, nr ? 88 : 140, { look: -.6 }) : () => {};
         const endScene = (k) => { const same = r.ans !== 'NO'; if (k !== 'win') { owner('think', 'think'); clerk('think', 'think'); return; } owner(same ? 'cheer' : 'think', same ? 'happy' : 'think'); clerk('cheer', 'happy'); M.art.win(svg, c0[0], c0[1], { r: 170 }); };
         const A = flagG(r.t, r.m1, '#a9d8f8', K, 1), Bf = flagG(r.u, r.m2, '#ffc46b', K, .88); let rot = r.r1, flip = r.f1; const cy = nr ? 14 : 14;
@@ -304,7 +304,7 @@
     return { g, cx, y, rx, H };
   }
   function drawLadle(o) {
-    const v = M.svg(170, 150), L = ladleG(o), { cx, y, rx, H } = L, tx = (x, yy, t, a) => v.append(s('text', { x, y: yy, class: 'x1-t', 'text-anchor': a || 'middle', 'font-size': 18, text: t }));
+    const v = M.svg(170, 150), L = ladleG(o), { cx, y, rx, H } = L, tx = (x, yy, t, a) => v.append(s('text', { x, y: yy, class: 'x1-t', 'text-anchor': a || 'middle', 'font-size': 28, text: t }));
     v.append(M.art.shadow(cx, o.k === 'hemi' ? 128 : 140, Math.max(20, rx * (o.k === 'cone' ? .6 : 1))), L.g); const ry = o.k === 'ball' ? 88 : y, C2 = o.k === 'ball' ? RED : '#ffffff';
     v.append(s('line', { x1: cx, y1: ry, x2: cx + rx, y2: ry, stroke: '#fff', 'stroke-width': 6 }), s('line', { x1: cx, y1: ry, x2: cx + rx, y2: ry, stroke: RED, 'stroke-width': 3 }), s('circle', { cx, cy: ry, r: 3.4, fill: RED, stroke: C2, 'stroke-width': 1 }));
     if (o.k === 'cyl') { tx(cx + 6, y - 15, o.r + ' cm'); tx(cx + rx + 8, y + H / 2 + 8, o.t + ' cm', 'start'); }

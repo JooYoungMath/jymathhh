@@ -108,8 +108,8 @@
     if (M.isSolo()) return;
     const meta = main.querySelector('.ameta'); if (!meta) return;
     let pane = null;
-    const nb = h('button', { class: 'btn sm t-only', onclick: () => { if (pane) { pane.remove(); pane = null; nb.classList.remove('on'); LS.set('jm-notes-open', false); return; } pane = notesPanel(act); main.querySelector('.atitle').after(pane); nb.classList.add('on'); LS.set('jm-notes-open', true); } }, '교사 메모');
-    const pb = h('button', { class: 'btn sm', onclick: () => openPrint(act) }, '활동지 인쇄');
+    const nb = h('button', { class: 'btn sm t-only', onclick: () => { if (pane) { pane.remove(); pane = null; nb.classList.remove('on'); LS.set('jm-notes-open', false); return; } pane = notesPanel(act); main.querySelector('.atitle').after(pane); nb.classList.add('on'); LS.set('jm-notes-open', true); } }, M.icon('note'), '교사 메모');
+    const pb = h('button', { class: 'btn sm', onclick: () => openPrint(act) }, M.icon('print'), '활동지 인쇄');
     meta.append(nb, pb);
     if (LS.get('jm-notes-open', false)) nb.click();
   };
@@ -137,7 +137,7 @@
     const r = btn.getBoundingClientRect(); box.style.top = (r.bottom + 6) + 'px'; box.style.right = Math.max(8, innerWidth - r.right) + 'px';
     setTimeout(() => addEventListener('pointerdown', out, true), 0);
   }
-  const btn = h('button', { class: 'tool', id: 'toolBtn', title: '수업 도구', onclick: (e) => { if (document.querySelector('.tm-menu')) { document.querySelector('.tm-menu').remove(); return; } menu(e); } }, '수업 도구 ▾');
+  const btn = h('button', { class: 'tool', id: 'toolBtn', title: '수업 도구', onclick: (e) => { if (document.querySelector('.tm-menu')) { document.querySelector('.tm-menu').remove(); return; } menu(e); } }, M.icon('tool'), '수업 도구');
   const toolsEl = document.querySelector('.topbar .tools');
   if (toolsEl) toolsEl.prepend(btn);
 

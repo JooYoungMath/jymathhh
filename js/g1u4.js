@@ -252,7 +252,7 @@
       const BX = 170, BY = 470, BH = 320, BR = 118;
       gs.append(s('rect', { x: 0, y: 0, width: 520, height: 520, fill: '#fdfdfd', opacity: 1 }));
       const pl = graph(gs, 62, 26, 430, 430, { xmin: 0, xmax: 10.6, ymin: 0, ymax: 21, grid: 1, label: 5, fs: 24 });
-      gs.append(T(277, 508, '물을 받은 시간 x (초)', { sz: 20, c: C.sub }), T(136, 45, '물의 높이 (cm)', { sz: 19, c: C.sub, a: 'start' }));
+      gs.append(T(277, 508, '물을 받은 시간 x (초)', { sz: 22, c: C.sub }), T(136, 45, '물의 높이 (cm)', { sz: 22, c: C.sub, a: 'start' }));
       const gp = (V, m = 1) => { let d = ''; for (let k = 0; k <= 120 * m; k++) { const q = k / 120; d += (k ? 'L' : 'M') + pl.X(q * 10).toFixed(1) + ',' + pl.Y(lev(V, q) * 20).toFixed(1); } return d; };
       const outline = (r, u1) => { const L = [], n = 80; for (let k = 0; k <= n; k++) { const u = u1 * k / n; L.push([r(u) * BR, BY - u * BH]); } if (r === BOT[4].r && u1 > .5) { L.length = 0; L.push([BR, BY], [BR, BY - .5 * BH], [.42 * BR, BY - .5 * BH], [.42 * BR, BY - u1 * BH]); } const a = L[0], b = L[L.length - 1]; const e = .13; return 'M' + (BX - a[0]) + ',' + a[1] + L.slice(1).map((p) => 'L' + (BX - p[0]) + ',' + p[1]).join('') + 'A' + b[0] + ',' + b[0] * e + ' 0 0 0 ' + (BX + b[0]) + ',' + b[1] + L.slice(0, -1).reverse().map((p) => 'L' + (BX + p[0]) + ',' + p[1]).join('') + 'A' + a[0] + ',' + a[0] * e + ' 0 0 1 ' + (BX - a[0]) + ',' + a[1] + 'Z'; };
       let handles = [];

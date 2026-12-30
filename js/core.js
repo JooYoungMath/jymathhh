@@ -523,7 +523,7 @@
           if (st.first === null) st.first = k === q.a;
           if (k === q.a) { st.solved = true; M.cheer('정답!'); if (live) live.bcast({ t: 'rev', id: qid, a: q.a }); if (!st.re) tell(q, st); } else { M.cheer('다시 생각해 봐요', 'bad'); if (boss) boss.miss(); }
           render();
-        } }, M.h('span', { class: 'qk' }, '①②③④⑤⑥'[k]), M.h('span', { html: c }), cls ? M.h('span', { class: 'sr-only' }, / right/.test(cls) ? ' (정답)' : ' (오답)') : null, live && (st.solved || ans.size) ? M.h('em', { class: 'qcnt' }, st.solved ? cnt[k] + '명' : '') : null);
+        } }, M.qShape ? M.qShape(k) : M.h('span', { class: 'qk' }, '①②③④⑤⑥'[k]), M.h('span', { html: c }), cls ? M.h('span', { class: 'sr-only' }, / right/.test(cls) ? ' (정답)' : ' (오답)') : null, live && (st.solved || ans.size) ? M.h('em', { class: 'qcnt' }, st.solved ? cnt[k] + '명' : '') : null);
         ch.append(b);
       });
       box.append(ch);
