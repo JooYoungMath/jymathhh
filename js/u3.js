@@ -105,13 +105,14 @@
       const kid = stand(svg, 'minjun', 150, 388, 98, { pose: 'hold', look: 0 });
       /* 그래프 축 */
       const ax = s('g');
-      ax.append(s('line', { x1: Xt(0), y1: Yh(0), x2: Xt(4.15), y2: Yh(0), class: 'ax' }), s('line', { x1: Xt(0), y1: Yh(0), x2: Xt(0), y2: Yh(25), class: 'ax' }));
-      for (let t = 0; t <= 4; t++) ax.append(s('line', { x1: Xt(t), y1: Yh(0), x2: Xt(t), y2: Yh(25), class: 'gl' }), HT(Xt(t), Yh(0) + 26, t + '초', { sz: 16, c: '#3a4e6a' }));
-      for (let v = 5; v <= 25; v += 5) ax.append(s('line', { x1: Xt(0), y1: Yh(v), x2: Xt(4), y2: Yh(v), class: 'gl' }), HT(Xt(0) - 7, Yh(v) + 6, v + ' m', { sz: 15, a: 'end', c: '#3a4e6a', w: 4 }));
+      
+      for (let t = 0; t <= 4; t++) ax.append(s('line', { x1: Xt(t), y1: Yh(0), x2: Xt(t), y2: Yh(25), class: 'gl gl5' }), HT(Xt(t), Yh(0) + 27, t + '초', { sz: 20, c: '#16304e' }));
+      for (let v = 5; v <= 25; v += 5) ax.append(s('line', { x1: Xt(0), y1: Yh(v), x2: Xt(4), y2: Yh(v), class: 'gl gl5' }), HT(Xt(0) - 8, Yh(v) + 6, v + ' m', { sz: 19, a: 'end', c: '#16304e', w: 5 }));
+      ax.append(M.axis(Xt(0), Yh(0), Xt(4.15) + 8, Yh(0)), M.axis(Xt(0), Yh(0), Xt(0), Yh(25) - 12));
       ax.append(s('text', { x: Xt(4.1), y: Yh(0) - 8, class: 'axl', text: 't' }), s('text', { x: Xt(0) + 8, y: Yh(25) + 4, class: 'axl', text: 'h' }));
-      ax.append(s('path', { d: (() => { let d = ''; for (let i = 0; i <= 80; i++) { const t = i / 20; d += (i ? 'L' : 'M') + Xt(t) + ',' + Yh(hf(t)); } return d; })(), fill: 'none', stroke: '#c6dff0', 'stroke-width': 3, 'stroke-dasharray': '6 6' }));
+      ax.append(s('path', { d: (() => { let d = ''; for (let i = 0; i <= 80; i++) { const t = i / 20; d += (i ? 'L' : 'M') + Xt(t) + ',' + Yh(hf(t)); } return d; })(), fill: 'none', stroke: '#7fa3bf', 'stroke-width': 4, 'stroke-linecap': 'round', 'stroke-dasharray': '9 9' }));
       svg.append(ax);
-      const dyn = s('g'); svg.append(dyn);
+      const dyn = s('g'); svg.append(dyn, s('g', { 'pointer-events': 'none' }, ...ax.querySelectorAll('text')));
       /* 공과 그래프 위의 점은 한 번 만들어 부드럽게 옮긴다 */
       const shB = s('ellipse', { cx: 156, cy: 389, rx: 16, ry: 5, fill: SHD(), opacity: .8 }), ghosts = [.18, .32].map((o) => s('circle', { cx: 150, r: 9, fill: '#fff', opacity: o, 'data-flat': '1' })), dot = s('circle', { r: 8, fill: M.d3.ball('#2f6fed'), stroke: '#fff', 'stroke-width': 2.4 }), ball = BALL(12), ring = s('circle', { r: 19, fill: 'none', stroke: '#12a36d', 'stroke-width': 4, opacity: 0 });
       svg.insertBefore(shB, kid.box); svg.append(...ghosts, dot, s('g', null, ring, ball)); const ballG = svg.lastChild; let bt = 0, stopB = null, doneW = false;
@@ -137,10 +138,10 @@
         M.clear(dyn);
         M.clear(dyn);
         const ty = Yh(T.v);
-        dyn.append(s('line', { x1: 0, y1: ty, x2: Xt(4.1), y2: ty, stroke: '#e8772e', 'stroke-width': 3, 'stroke-dasharray': '10 6' }));
+        dyn.append(s('line', { x1: 0, y1: ty, x2: Xt(4.1), y2: ty, stroke: '#e4631b', 'stroke-width': 4, 'stroke-dasharray': '13 8' }));
         dyn.append(HT(Xt(4.1), ty - 10, T.label, { a: 'end', sz: 19, c: '#b9551a' }));
         let d = ''; for (let i = 0; i <= 60; i++) { const tt = t * i / 60; d += (i ? 'L' : 'M') + Xt(tt) + ',' + Yh(hf(tt)); }
-        dyn.append(s('path', { d, fill: 'none', stroke: '#2f6fed', 'stroke-width': 4 }));
+        dyn.append(M.gline('path', { d, stroke: '#0b63c4', 'stroke-width': 5.5 }));
         found.forEach((ft) => dyn.append(s('circle', { cx: Xt(ft), cy: Yh(hf(ft)), r: 11, fill: M.d3.ball('#12a36d'), stroke: '#fff', 'stroke-width': 3 }), HT(Xt(ft) + (T.v === 15 ? (ft < 2 ? 26 : -26) : 0), Yh(hf(ft)) + (T.v ? 34 : -18), `t = ${N(ft)}`, { sz: 18, c: '#0b7a50' })));
         eqBox.innerHTML = `<small>“높이가 ${N(T.v)} m” 를 식으로 쓰면</small>20t − 5t² = ${N(T.v)}<br>→ 5t² − 20t${T.v ? ' + ' + N(T.v) : ''} = 0`;
         read.innerHTML = `t = ${N(t)}초일 때 높이<br>20 × ${N(t)} − 5 × ${N(t)}² = <span class="v ${ok ? 'good' : ''}">${N(v)} m</span><br>` +
@@ -465,10 +466,11 @@
       /* 멀리 보이는 운동장은 옅게, 그래프 바탕은 깨끗하게 (한 번만) */
       const sc = A0.scene('school', { x: -96, y: 0, w: W + 96, h: H, ground: Y(0), seed: 9, clouds: 2, trees: 0 }); svg.append(sc, s('rect', { x: X(0), y: 0, width: W - X(0), height: Y(0), fill: '#fff', opacity: .62 }), s('rect', { x: -96, y: Y(0), width: W + 96, height: 4, fill: '#4f8a3e', opacity: .5 }));
       const axes = s('g');
-      axes.append(s('line', { x1: X(0), y1: Y(0), x2: X(6.6), y2: Y(0), class: 'ax' }), s('line', { x1: X(0), y1: Y(0), x2: X(0), y2: Y(50), class: 'ax' }));
-      for (let t = 1; t <= 6; t++) axes.append(s('line', { x1: X(t), y1: Y(0), x2: X(t), y2: Y(50), class: 'gl' }), HT(X(t), Y(0) + 28, t + '초', { sz: 17, c: '#2c3e57' }));
-      for (let y = 10; y <= 50; y += 10) axes.append(s('line', { x1: X(0), y1: Y(y), x2: X(6.6), y2: Y(y), class: 'gl' }), HT(X(0) - 7, Y(y) + 6, y + ' m', { sz: 17, a: 'end', c: '#2c3e57' }));
-      axes.append(s('text', { x: X(6.6), y: Y(0) - 8, class: 'axl', 'text-anchor': 'end', text: 't' }), s('text', { x: X(0) + 8, y: Y(50) + 14, class: 'axl', text: 'h' }));
+      
+      for (let t = 1; t <= 6; t++) axes.append(s('line', { x1: X(t), y1: Y(0), x2: X(t), y2: Y(50), class: 'gl gl5' }), HT(X(t), Y(0) + 29, t + '초', { sz: 20, c: '#16304e' }));
+      for (let y = 10; y <= 50; y += 10) axes.append(s('line', { x1: X(0), y1: Y(y), x2: X(6.6), y2: Y(y), class: 'gl gl5' }), HT(X(0) - 8, Y(y) + 6, y + ' m', { sz: 19, a: 'end', c: '#16304e' }));
+      axes.append(M.axis(X(0), Y(0), X(6.6) + 16, Y(0)), M.axis(X(0), Y(0), X(0), Y(50) - 22));
+      axes.append(s('text', { x: X(6.6), y: Y(0) - 13, class: 'axl', 'text-anchor': 'end', text: 't' }), s('text', { x: X(0) + 14, y: Y(50) - 4, class: 'axl', text: 'h' }));
       svg.append(axes);
       const kid = stand(svg, 'jiu', -48, 410, 124, { look: .8, pose: 'point' });
       svg.append(A0.shadow(X(0), Y(0) + 8, 26), M.d3.box(X(0) - 17, Y(0) - 3, 30, 9, 8, '#8d5a2e'), s('path', { d: `M${X(0) - 8},${Y(0) - 3} v-16 M${X(0) + 10},${Y(0) - 5} v-16`, stroke: A0.mat.metal('#a7b6c3', 'h'), 'stroke-width': 4, 'stroke-linecap': 'round' }));
@@ -511,7 +513,7 @@
         else if (D === 0) { ts = [v / 10]; caseEl.append(h('div', { class: 'u3-case one', html: `중근: t = ${N(ts[0])}초<br>꼭대기에서 딱 한 번 닿아요` })); }
         else caseEl.append(h('div', { class: 'u3-case zero', html: '근호 안이 음수 → 실수인 해가 없어요<br>그 높이까지는 올라가지 못해요' }));
         M.clear(dyn);
-        dyn.append(s('line', { x1: X(0), y1: Y(Ht), x2: X(6.6), y2: Y(Ht), stroke: '#e8772e', 'stroke-width': 3, 'stroke-dasharray': '10 6' }));
+        dyn.append(s('line', { x1: X(0), y1: Y(Ht), x2: X(6.6), y2: Y(Ht), stroke: '#e4631b', 'stroke-width': 4, 'stroke-dasharray': '13 8' }));
         dyn.append(HT(X(6.55), Y(Ht) - 10, `연 ${Ht} m`, { a: 'end', sz: 19, c: '#b9551a' }));
         /* 목표 높이에 걸린 입체 연 */
         const kx = X(6.5) - 104, ky = Y(Ht), kt = s('g', { class: 'ja-bob' }); kite = kt; dyn.append(kt);
@@ -519,8 +521,8 @@
           s('g', { filter: 'url(#jm-sh)' }, s('polygon', { points: `${kx},${ky - 21} ${kx - 15},${ky} ${kx},${ky + 19}`, fill: M.d3.face('#ffd24a'), opacity: 1 }), s('polygon', { points: `${kx},${ky - 21} ${kx + 15},${ky} ${kx},${ky + 19}`, fill: M.d3.face('#ff9f43'), opacity: 1 })),
           s('path', { d: `M${kx - 15},${ky} H${kx + 15} M${kx},${ky - 21} V${ky + 19}`, stroke: '#8a5a12', 'stroke-width': 1.6 }));
         let d = ''; for (let i = 0; i <= 120; i++) { const t = tEnd * i / 120; d += (i ? 'L' : 'M') + X(t).toFixed(1) + ',' + Y(v * t - 5 * t * t).toFixed(1); }
-        dyn.append(s('path', { d, fill: 'none', stroke: '#2f6fed', 'stroke-width': 4 }));
-        dyn.append(s('circle', { cx: X(v / 10), cy: Y(top), r: 7, fill: M.d3.ball('#2c3e57'), stroke: '#fff', 'stroke-width': 2 }), HT(X(v / 10), Y(top) - 15 - (top < Ht && Y(top) - Y(Ht) < 34 ? 0 : 0) + (top <= Ht && Y(top) - Y(Ht) < 34 ? 42 : 0), `최고 ${N(top)} m`, { sz: 18 }));
+        dyn.append(M.gline('path', { d, stroke: '#0b63c4', 'stroke-width': 5.5 }));
+        dyn.append(s('circle', { cx: X(v / 10), cy: Y(top), r: 9, fill: M.d3.ball('#2c3e57'), stroke: '#fff', 'stroke-width': 3 }), HT(X(v / 10), Y(top) - 15 - (top < Ht && Y(top) - Y(Ht) < 34 ? 0 : 0) + (top <= Ht && Y(top) - Y(Ht) < 34 ? 42 : 0), `최고 ${N(top)} m`, { sz: 18 }));
         ts.forEach((t) => dyn.append(s('circle', { cx: X(t), cy: Y(Ht), r: 11, fill: M.d3.ball('#12a36d'), stroke: '#fff', 'stroke-width': 3 }))); kid.mood('point', 'smile');
       }
       function launch() {

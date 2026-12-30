@@ -23,22 +23,24 @@
     c.restore();
   };
   const paper = (c, W, H) => { const g = c.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#fefefd'); g.addColorStop(1, '#eaf6fe'); c.fillStyle = g; c.fillRect(0, 0, W, H); };
+  /* 화살표가 달린 축: 가로축은 (x0, y)에서 x1까지, 세로축은 (x, y0)에서 y1까지 */
+  const axes = (c, x0, x1, y, x, y0, y1, fs) => { const a = Math.max(9, fs * .5); c.strokeStyle = c.fillStyle = '#1d3a5c'; c.lineWidth = Math.max(3, fs * .17); c.lineCap = 'butt'; c.beginPath(); c.moveTo(x0, y); c.lineTo(x1 - a, y); c.moveTo(x, y0); c.lineTo(x, y1 + a); c.stroke(); c.beginPath(); c.moveTo(x1, y); c.lineTo(x1 - a * 1.7, y - a * .75); c.lineTo(x1 - a * 1.7, y + a * .75); c.fill(); c.beginPath(); c.moveTo(x, y1); c.lineTo(x - a * .75, y1 + a * 1.7); c.lineTo(x + a * .75, y1 + a * 1.7); c.fill(); };
   /* 가운데가 원점인 좌표평면 */
   const plane = (c, W, H, X, Y, rx, ry, fs) => {
-    paper(c, W, H); c.strokeStyle = '#cfe4f2'; c.lineWidth = 1.2;
-    for (let i = -rx; i <= rx; i++) { c.beginPath(); c.moveTo(X(i), 0); c.lineTo(X(i), H); c.stroke(); }
-    for (let i = -ry; i <= ry; i++) { c.beginPath(); c.moveTo(0, Y(i)); c.lineTo(W, Y(i)); c.stroke(); }
-    c.strokeStyle = '#5a7389'; c.lineWidth = 3; c.beginPath(); c.moveTo(0, Y(0)); c.lineTo(W, Y(0)); c.moveTo(X(0), 0); c.lineTo(X(0), H); c.stroke();
+    paper(c, W, H); c.fillStyle = '#fffdf7'; c.fillRect(0, 0, W, H); const gl = (i) => { c.strokeStyle = i % 5 ? '#dbe6ee' : '#b4c9d8'; c.lineWidth = i % 5 ? 1.3 : 2; };
+    for (let i = -rx; i <= rx; i++) { gl(i); c.beginPath(); c.moveTo(X(i), 0); c.lineTo(X(i), H); c.stroke(); }
+    for (let i = -ry; i <= ry; i++) { gl(i); c.beginPath(); c.moveTo(0, Y(i)); c.lineTo(W, Y(i)); c.stroke(); }
+    axes(c, 0, W, Y(0), X(0), H, 0, fs);
     ticks(c, W, H, X, Y, rx, ry, fs);
   };
   /* 눈금 글자: 직선을 그린 뒤 한 번 더 불러 글자가 가려지지 않게 한다 */
   const ticks = (c, W, H, X, Y, rx, ry, fs) => {
-    const put = (t, x, y) => { c.lineJoin = 'round'; c.lineWidth = fs * .3; c.strokeStyle = '#f1f9fe'; c.strokeText(t, x, y); c.fillText(t, x, y); };
-    c.fillStyle = '#3b5164'; c.font = '700 ' + fs + 'px Pretendard, sans-serif'; c.textAlign = 'center';
-    for (let i = -rx; i <= rx; i++) if (i && (fs > 18 || i % 2 === 0) && X(i) > fs && X(i) < W - fs) put(mn(i), X(i), Y(0) + fs * 1.2);
+    const put = (t, x, y) => { c.lineJoin = 'round'; c.lineWidth = fs * .3; c.strokeStyle = '#fff'; c.strokeText(t, x, y); c.fillText(t, x, y); };
+    c.fillStyle = '#16304e'; c.font = '800 ' + fs + 'px Pretendard, sans-serif'; c.textAlign = 'center';
+    for (let i = -rx; i <= rx; i++) if (i && (fs > 18 && X(1) - X(0) > fs * 2.1 || i % 2 === 0) && X(i) > fs && X(i) < W - fs) put(mn(i), X(i), Y(0) + fs * 1.2);
     c.textAlign = 'right'; for (let i = -ry; i <= ry; i++) if (i && (fs > 18 || i % 2 === 0) && Y(i) > fs && Y(i) < H - fs * .4) put(mn(i), X(0) - fs * .4, Y(i) + fs * .36);
     put('O', X(0) - fs * .4, Y(0) + fs * 1.2);
-    c.font = 'italic 700 ' + fs * 1.15 + 'px Georgia, serif'; put('x', W - 8, Y(0) - 10); c.textAlign = 'left'; put('y', X(0) + 10, fs * 1.1);
+    c.font = 'italic 700 ' + fs * 1.15 + 'px Georgia, serif'; put('x', W - 8, Y(0) - fs * .8); c.textAlign = 'left'; put('y', X(0) + fs * .7, fs * 1.1);
   };
 
   /* ================= Ⅰ. 순환소수 줄서기 ================= */
@@ -380,7 +382,7 @@
         const c = cv.getContext('2d'), W = 1100, H = 760, U = 68, X = (x) => W / 2 + x * U, Y = (y) => H / 2 - y * U; plane(c, W, H, X, Y, 8, 5, 24);
         eq.innerHTML = st.sys ? st.sys.L.map((l, i) => `<span class="g2l-l${i}${st.mode === 2 || st.mode === i ? '' : ' dim'}">${lineHTML(l)}</span>`).join('') : '[새 단서 두 개]를 눌러 시작해요';
         if (st.sys) {
-          if (st.lines) st.sys.L.forEach((l, i) => { c.strokeStyle = i ? ORANGE : BLUE; c.lineWidth = 6; c.globalAlpha = .8; c.beginPath(); const f = (x) => (l[2] - l[0] * x) / l[1]; c.moveTo(X(-9), Y(f(-9))); c.lineTo(X(9), Y(f(9))); c.stroke(); c.globalAlpha = 1; }); if (st.lines) ticks(c, W, H, X, Y, 8, 5, 24);
+          if (st.lines) st.sys.L.forEach((l, i) => { const f = (x) => (l[2] - l[0] * x) / l[1]; c.lineCap = 'round'; [['#fff', 14], [i ? ORANGE : BLUE, 7.5]].forEach(([q, w]) => { c.strokeStyle = q; c.lineWidth = w; c.setLineDash(i ? [22, 16] : []); c.beginPath(); c.moveTo(X(-9), Y(f(-9))); c.lineTo(X(9), Y(f(9))); c.stroke(); }); c.setLineDash([]); }); if (st.lines) ticks(c, W, H, X, Y, 8, 5, 24);
           if (st.mode < 2) st.pts.forEach((p) => { if (onL(st.sys.L[st.mode], p[0], p[1]) && !st.trail[st.mode].some((t) => t[0] === p[0] && t[1] === p[1])) st.trail[st.mode].push(p); });
           c.globalAlpha = .34; st.trail.forEach((t, i) => t.forEach((p) => ball(c, X(p[0]), Y(p[1]), 13, i ? ORANGE : BLUE))); c.globalAlpha = 1;
           const cnt = {}; st.pts.forEach((p) => { const k = p.join(); cnt[k] = (cnt[k] || 0) + 1; });
@@ -435,11 +437,11 @@
       function side() { eq.innerHTML = !st.tgt ? '[새 목표]를 누르면 시작해요' : st.mode === 'eq' || st.ok.length ? '목표: ' + linEq(st.tgt.a, st.tgt.b) + (st.mode === 'graph' ? ' (맞힌 학생이 나왔어요)' : '') : '목표 직선을 보고 식을 맞혀요'; M.clear(sd).append(sub(`맞힌 순서 (${st.ok.length} / ${api.on.length})`)); st.ok.slice(0, 14).forEach((cid, i) => sd.append(h('div', { class: 'bg-r' }, h('b', null, i + 1 + '등'), h('span', null, nameOf(api.clients.get(cid)))))); }
       function paint() {
         raf = requestAnimationFrame(paint); if (!dirty) return; dirty = false;
-        const c = cv.getContext('2d'), W = 1100, H = 760, U = 47, X = (x) => W / 2 + x * U, Y = (y) => H / 2 - y * U; plane(c, W, H, X, Y, 11, 8, 20); c.lineCap = 'round';
+        const c = cv.getContext('2d'), W = 1100, H = 760, U = 47, X = (x) => W / 2 + x * U, Y = (y) => H / 2 - y * U; plane(c, W, H, X, Y, 11, 8, 24); c.lineCap = 'round';
         const ln = (a, b, col, w, al) => { c.globalAlpha = al; c.strokeStyle = col; c.lineWidth = w; c.beginPath(); c.moveTo(X(-13), Y(-13 * a + b)); c.lineTo(X(13), Y(13 * a + b)); c.stroke(); c.globalAlpha = 1; };
         let i = 0; api.clients.forEach((cl, cid) => { const v = st.vals.get(cid), k = i++; if (v && cl.on) ln(v.a, v.b, st.ok.includes(cid) ? GREEN : COL[k % COL.length], 4, .42); });
         if (st.tgt && st.reveal) { c.save(); c.shadowColor = 'rgba(217,120,30,.75)'; c.shadowBlur = 22; ln(st.tgt.a, st.tgt.b, '#e08a1e', 11, 1); c.restore(); ln(st.tgt.a, st.tgt.b, '#e8f5fe', 4, 1); }
-        ticks(c, W, H, X, Y, 11, 8, 20);
+        ticks(c, W, H, X, Y, 11, 8, 24);
       }
       side(); paint();
       return () => { cancelAnimationFrame(raf); api.close(); };
@@ -590,7 +592,7 @@
         onRoster: () => draw(),
       });
       const mark = () => { const o = tot(), n = o.reduce((a, b) => a + b, 0), l = st.hist[st.hist.length - 1]; if (n && (!l || n !== l.n)) { if (l && n < l.n) st.hist = st.hist.filter((q) => q.n < n); st.hist.push({ n, o }); if (st.hist.length > 400) st.hist = st.hist.filter((_, i) => i % 2 || i > 300); } draw(); };
-      const set = (k) => { st.k = k; st.ev = k === 'two' ? 5 : k === 'die' ? 5 : 0; st.sid = 's' + Date.now().toString(36); st.by.clear(); st.hist = []; st.th = false; api.bcast({ t: 'set', k, sid: st.sid }); evs(); draw(); };
+      const set = (k) => { clearInterval(st.tm); st.k = k; st.ev = k === 'two' ? 5 : k === 'die' ? 5 : 0; st.sid = 's' + Date.now().toString(36); st.by.clear(); st.hist = []; st.th = false; api.bcast({ t: 'set', k, sid: st.sid }); evs(); draw(); };
       const mine = (n) => { if (!T().roll) return M.cheer('진짜 물건은 휴대폰에서 눌러 주세요', 'bad'); const c = st.by.get('_t') || T().out.map(() => 0); const stp = Math.max(1, Math.round(n / 25)); let i = 0; clearInterval(st.tm); st.tm = setInterval(() => { for (let q = 0; q < stp && i < n; q++, i++) c[T().roll()]++; st.by.set('_t', c.slice()); mark(); if (i >= n) clearInterval(st.tm); }, 40); };
       const evBox = h('div', { class: 'lh-chips' }), evs = () => { M.clear(evBox); T().out.forEach((_, i) => evBox.append(h('button', { class: 'lh-chip' + (i === st.ev ? ' on' : ''), onclick: () => { st.ev = i; evs(); draw(); } }, T().lab(i)))); };
       const inf = h('div', { class: 'lh-info' }), c1 = h('canvas', { class: 'pa-cv', width: 620, height: 470 }), c2 = h('canvas', { class: 'pa-cv', width: 620, height: 470 });
@@ -600,14 +602,14 @@
         const o = tot(), n = o.reduce((a, b) => a + b, 0), m = Math.max(1, ...o), f = n ? o[st.ev] / n : 0;
         inf.innerHTML = `접속 ${api.on.length}명 · 던진 횟수 <b>${n}</b>번 · ${T().lab(st.ev)} <b>${o[st.ev]}</b>번 · 상대도수 <b>${n ? f.toFixed(3) : '-'}</b>` + (st.th && T().p ? ` · 확률 ${fr(...T().pt[st.ev])} ${st.k === 'coin' ? '= 0.5' : '= 약 ' + T().p[st.ev].toFixed(3)}` : '');
         let c = c1.getContext('2d'); const W = 620, H = 470; paper(c, W, H); const k = o.length, bw = Math.min(110, (W - 60) / k * .66), y0 = H - 62;
-        c.fillStyle = 'rgba(13,30,53,.14)'; c.fillRect(20, y0, W - 40, 6);
-        o.forEach((v, i) => { const x = 30 + (W - 60) * (i + .5) / k, hh = v / m * (y0 - 66), d = Math.min(16, bw * .25), col = i === st.ev ? '#e08a1e' : '#7fa3cf'; if (hh > 0) { const g = c.createLinearGradient(x - bw / 2, 0, x + bw / 2, 0); g.addColorStop(0, M.mixColor(col, '#ffffff', .35)); g.addColorStop(1, col); c.fillStyle = g; c.fillRect(x - bw / 2, y0 - hh, bw, hh); c.fillStyle = M.mixColor(col, '#000000', .28); c.beginPath(); c.moveTo(x + bw / 2, y0 - hh); c.lineTo(x + bw / 2 + d, y0 - hh - d * .6); c.lineTo(x + bw / 2 + d, y0 - d * .6); c.lineTo(x + bw / 2, y0); c.fill(); c.fillStyle = M.mixColor(col, '#ffffff', .55); c.beginPath(); c.moveTo(x - bw / 2, y0 - hh); c.lineTo(x - bw / 2 + d, y0 - hh - d * .6); c.lineTo(x + bw / 2 + d, y0 - hh - d * .6); c.lineTo(x + bw / 2, y0 - hh); c.fill(); }
+        c.fillStyle = '#1d3a5c'; c.fillRect(20, y0, W - 40, 4);
+        o.forEach((v, i) => { const x = 30 + (W - 60) * (i + .5) / k, hh = v / m * (y0 - 66), d = Math.min(16, bw * .25), col = i === st.ev ? '#f08a1c' : '#3f8fd6'; if (hh > 0) { const g = c.createLinearGradient(x - bw / 2, 0, x + bw / 2, 0); g.addColorStop(0, M.mixColor(col, '#ffffff', .35)); g.addColorStop(1, col); c.fillStyle = g; c.fillRect(x - bw / 2, y0 - hh, bw, hh); c.fillStyle = M.mixColor(col, '#000000', .28); c.beginPath(); c.moveTo(x + bw / 2, y0 - hh); c.lineTo(x + bw / 2 + d, y0 - hh - d * .6); c.lineTo(x + bw / 2 + d, y0 - d * .6); c.lineTo(x + bw / 2, y0); c.fill(); c.fillStyle = M.mixColor(col, '#ffffff', .55); c.beginPath(); c.moveTo(x - bw / 2, y0 - hh); c.lineTo(x - bw / 2 + d, y0 - hh - d * .6); c.lineTo(x + bw / 2 + d, y0 - hh - d * .6); c.lineTo(x + bw / 2, y0 - hh); c.fill(); }
           c.fillStyle = INK; c.textAlign = 'center'; c.font = '800 ' + (k > 8 ? 20 : 24) + 'px Pretendard, sans-serif'; c.fillText(v, x + 4, y0 - hh - 18); c.font = '800 ' + (st.k === 'real' ? 21 : 25) + 'px Pretendard, sans-serif'; c.fillText(T().out[i], x, y0 + 38); });
         c = c2.getContext('2d'); paper(c, W, H); const L0 = 66, B0 = H - 54, R0 = W - 24, T0 = 26, pt = T().p ? T().p[st.ev] : .5, mx = Math.min(1, Math.max(.2, Math.ceil(Math.max(pt * 2, ...st.hist.slice(-200).filter((q) => q.n >= 8).map((q) => q.o[st.ev] / q.n * 1.15)) * 10) / 10)), nn = Math.max(20, n), X = (v) => L0 + (R0 - L0) * v / nn, Y = (v) => B0 - (B0 - T0) * Math.min(1, v / mx);
-        c.strokeStyle = '#c8dfef'; c.lineWidth = 1.5; c.fillStyle = '#496074'; c.font = '700 19px Pretendard, sans-serif'; const stp = mx <= .4 ? .1 : .2; for (let v = 0; v <= mx + 1e-9; v += stp) { c.beginPath(); c.moveTo(L0, Y(v)); c.lineTo(R0, Y(v)); c.stroke(); c.textAlign = 'right'; c.fillText(v.toFixed(1), L0 - 10, Y(v) + 6); }
-        c.textAlign = 'center'; [0, .25, .5, .75, 1].forEach((q) => c.fillText(Math.round(nn * q), Math.min(R0 - 14, X(nn * q)), B0 + 26)); c.textAlign = 'right'; c.fillText('(번)', R0, B0 + 48); c.strokeStyle = '#5a7389'; c.lineWidth = 3; c.beginPath(); c.moveTo(L0, T0 - 8); c.lineTo(L0, B0); c.lineTo(R0, B0); c.stroke();
+        c.fillStyle = '#fffdf7'; c.fillRect(L0, T0 - 8, R0 - L0, B0 - T0 + 8); c.strokeStyle = '#bccfdc'; c.lineWidth = 1.8; c.fillStyle = '#16304e'; c.font = '800 22px Pretendard, sans-serif'; const stp = mx <= .4 ? .1 : .2; for (let v = 0; v <= mx + 1e-9; v += stp) { c.beginPath(); c.moveTo(L0, Y(v)); c.lineTo(R0, Y(v)); c.stroke(); c.textAlign = 'right'; c.fillText(v.toFixed(1), L0 - 10, Y(v) + 8); }
+        c.textAlign = 'center'; [0, .25, .5, .75, 1].forEach((q) => c.fillText(Math.round(nn * q), Math.min(R0 - 14, X(nn * q)), B0 + 26)); c.textAlign = 'right'; c.fillText('(번)', R0, B0 + 49); axes(c, L0, R0 + 18, B0, L0, B0, 2, 20);
         if (st.th && T().p) { c.strokeStyle = GREEN; c.lineWidth = 4; c.setLineDash([12, 9]); c.beginPath(); c.moveTo(L0, Y(pt)); c.lineTo(R0, Y(pt)); c.stroke(); c.setLineDash([]); c.fillStyle = '#0b7a50'; c.textAlign = 'right'; c.font = '800 21px Pretendard, sans-serif'; c.fillText('확률 ' + T().pt[st.ev].join('/'), R0 - 4, Y(pt) - 12); }
-        if (st.hist.length) { c.lineJoin = 'round'; c.strokeStyle = '#e08a1e'; c.lineWidth = 5; c.beginPath(); st.hist.forEach((q, i) => { const x = X(q.n), y = Y(q.o[st.ev] / q.n); i ? c.lineTo(x, y) : c.moveTo(x, y); }); c.stroke(); const q = st.hist[st.hist.length - 1]; ball(c, X(q.n), Y(q.o[st.ev] / q.n), 11, '#e08a1e'); }
+        if (st.hist.length) { c.lineJoin = c.lineCap = 'round'; [['#fff', 12], ['#e4631b', 6]].forEach(([q0, w]) => { c.strokeStyle = q0; c.lineWidth = w; c.beginPath(); st.hist.forEach((q, i) => { const x = X(q.n), y = Y(q.o[st.ev] / q.n); i ? c.lineTo(x, y) : c.moveTo(x, y); }); c.stroke(); }); const q = st.hist[st.hist.length - 1]; ball(c, X(q.n), Y(q.o[st.ev] / q.n), 13, '#e4631b', '#fff'); }
         else { c.fillStyle = SUB; c.textAlign = 'center'; c.font = '700 22px Pretendard, sans-serif'; c.fillText('던지면 여기에 꺾은선이 그려져요', (L0 + R0) / 2, 200); }
       }
       evs(); draw();

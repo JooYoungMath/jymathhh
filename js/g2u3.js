@@ -297,12 +297,12 @@
   /* ---------- 해를 그린 수직선: 금속 자 + 색 막대 ---------- */
   function rayLine(g, o) { /* o: x0(0의 위치), S(간격), y, lo, hi, v, op, col */
     const X = (v) => o.x0 + v * o.S, L = X(o.lo) - 14, R = X(o.hi) + 14, y = o.y;
-    g.append(s('rect', { x: L, y: y - 7, width: R - L, height: 14, rx: 7, fill: A3.mat.wood('#e6cd98'), filter: 'url(#jm-sh)' }));
+    g.append(s('rect', { x: L, y: y - 7, width: R - L, height: 14, rx: 7, fill: A3.mat.wood('#e6cd98'), filter: 'url(#jm-sh)' }), s('line', { x1: L, x2: R, y1: y, y2: y, stroke: '#1d3a5c', 'stroke-width': 3.2, 'stroke-linecap': 'round' }));
     if (o.v != null && o.op) {
       const right = o.op === '>' || o.op === '≥', xe = right ? R + 6 : L - 6, xv = X(o.v), col = o.col || '#d9674f';
       g.append(s('path', { d: 'M' + xv + ',' + (y - 6) + ' V' + (y - 44) + ' H' + xe + ' V' + (y - 6) + ' Z', fill: col, opacity: .2 }), s('path', { d: 'M' + xv + ',' + (y - 6) + ' V' + (y - 44) + ' H' + (xe + (right ? -10 : 10)), fill: 'none', stroke: col, 'stroke-width': 5, 'stroke-linejoin': 'round' }), s('path', { d: 'M' + (xe + (right ? 8 : -8)) + ',' + (y - 44) + ' l' + (right ? -20 : 20) + ',-10 v20 Z', fill: col, filter: 'url(#jm-sh)' }));
     }
-    for (let v = o.lo; v <= o.hi; v++) { g.append(s('line', { x1: X(v), x2: X(v), y1: y - 9, y2: y + 9, stroke: INK, 'stroke-width': v ? 1.8 : 3 })); T(g, X(v), y + 34, mn(v), { sz: 18, c: v === o.v ? '#b8321f' : v ? SUB : INK }); }
+    for (let v = o.lo; v <= o.hi; v++) { g.append(s('line', { x1: X(v), x2: X(v), y1: y - 9, y2: y + 9, stroke: '#1d3a5c', 'stroke-width': v ? 3 : 4.5, 'stroke-linecap': 'round' })); T(g, X(v), y + 36, mn(v), { sz: 21, halo: '#fff', c: v === o.v ? '#b8321f' : '#16304e' }); }
     if (o.v != null && o.op) dot(g, X(o.v), y, /[≤≥]/.test(o.op), o.col || '#d9674f', 12);
     return X;
   }
@@ -441,7 +441,7 @@
       }
       function draw() {
         const c = C(), a = c.a(x), b = c.b(x), t = st(x); M.clear(svg); if (back) svg.append(back); else back = floor(svg, 760, 420, 340);
-        const top = c.top; for (let v = 0; v <= top; v += top / 4) { const yy = 356 - v / top * 270; svg.append(s('line', { x1: 92, x2: 740, y1: yy, y2: yy, stroke: '#7ba9c7', 'stroke-width': 1, 'stroke-dasharray': '5 6' })); T(svg, 86, yy + 6, won(v), { a: 'end', sz: 16, c: SUB }); }
+        const top = c.top; for (let v = 0; v <= top; v += top / 4) { const yy = 356 - v / top * 270; svg.append(s('line', { x1: 92, x2: 740, y1: yy, y2: yy, class: 'gl gl5' })); T(svg, 86, yy + 6, M.num(v).replace(/\B(?=(\d{3})+$)/g, ','), { a: 'end', sz: 19, c: '#16304e', halo: '#fff' }); } svg.append(s('line', { x1: 92, x2: 92, y1: 74, y2: 356, class: 'ax' }), s('line', { x1: 90, x2: 740, y1: 356, y2: 356, class: 'ax' })); T(svg, 92, 60, '(원)', { a: 'end', sz: 18, c: '#16304e', halo: '#fff' });
         const yb = 356 - b / top * 270; bar(250, a, c, c.n1, '#5b8def', t === 'a'); bar(560, b, c, c.n2, '#ef9a4b', t === 'b');
         svg.append(s('line', { x1: 100, x2: 740, y1: yb, y2: yb, stroke: RED, 'stroke-width': 3, 'stroke-dasharray': '10 7' }), who); who.look(t === 'a' ? -.8 : t === 'b' ? .8 : 0).pose(t === 'a' ? 'pointL' : t === 'b' ? 'point' : 'think').face(t === 'e' ? 'wow' : 'smile');
         M.clear(strip); for (let v = 1; v <= c.max; v++) strip.append(h('i', { title: v + c.u, class: (seen.has(v) ? st(v) : '') + (v === x ? ' cur' : '') + (v === flag ? ' flag' : ''), onclick: () => { x = v; sl.set(v); seen.add(v); draw(); } }));
