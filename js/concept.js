@@ -67,7 +67,7 @@
       arrow(p, q, t, d, c = C.b, w = 4) { const e = add(s('path', { fill: 'none', stroke: c, 'stroke-width': w, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' })), a = Math.atan2(q[1] - p[1], q[0] - p[0]), z = w * 2.4, o = slot(e, 0); K.key([[t, 0], [t + d, 1]], (k) => { o(k > .02 ? 1 : 0); const m = mid(p, q, k); e.setAttribute('d', `M${p[0]},${p[1]} L${m[0]},${m[1]} M${m[0] - z * Math.cos(a - .5)},${m[1] - z * Math.sin(a - .5)} L${m[0]},${m[1]} L${m[0] - z * Math.cos(a + .5)},${m[1] - z * Math.sin(a + .5)}`); }); return e; },
       plane(ox, oy, u, xr, yr, o = {}) {
         const X = (x) => ox + x * u, Y = (y) => oy - y * u; let d = ''; for (let x = Math.ceil(xr[0]); x <= xr[1]; x++) d += `M${X(x)},${Y(yr[0])} V${Y(yr[1])} `; for (let y = Math.ceil(yr[0]); y <= yr[1]; y++) d += `M${X(xr[0])},${Y(y)} H${X(xr[1])} `;
-        K.P(d, { stroke: '#d5e4ef', 'stroke-width': 1 }); K.P(`M${X(xr[0])},${oy} H${X(xr[1]) + 6} m-7,-4 l7,4 l-7,4 M${ox},${Y(yr[0])} V${Y(yr[1]) - 6} m-4,7 l4,-7 l4,7`, { stroke: '#4a6178', 'stroke-width': 2 });
+        K.P(d, { stroke: '#cbdae5', 'stroke-width': 1.1 }); K.P(`M${X(xr[0])},${oy} H${X(xr[1]) + 6} m-7,-4 l7,4 l-7,4 M${ox},${Y(yr[0])} V${Y(yr[1]) - 6} m-4,7 l4,-7 l4,7`, { stroke: '#1d3a5c', 'stroke-width': 2.8, 'stroke-linejoin': 'round' });
         K.t(X(xr[1]) + 2, oy + 22, 'x', { s: 20, c: 'm' }); K.t(ox - 13, Y(yr[1]) + 8, 'y', { s: 20, c: 'm' }); if (!o.noO) K.t(ox - 11, oy + 19, 'O', { s: 18, c: 'm' });
         const pt = (x, y) => [X(x), Y(y)], fn = (f, a, b, n = 60) => { let q = ''; for (let i = 0; i <= n; i++) { const x = a + (b - a) * i / n; q += (i ? ' L' : 'M') + X(x).toFixed(2) + ',' + Y(f(x)).toFixed(2); } return q; };
         return { X, Y, pt, fn, u };

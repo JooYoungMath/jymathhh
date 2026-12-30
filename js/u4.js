@@ -140,23 +140,20 @@
         /* 그래프 */
         M.clear(graph);
         const neg = mirror;
-        const pl = M.plane(graph, { w: 520, h: 440, xmin: -10, xmax: 130, ymin: neg ? -320 : -20, ymax: neg ? 20 : 320, grid: neg ? 1000 : 1000, label: 1000, xl: '속력 x', yl: neg ? '' : '거리 y' });
-        for (let k = 20; k <= 120; k += 20) graph.append(s('line', { x1: pl.X(k), y1: 0, x2: pl.X(k), y2: 440, class: 'gl' }), s('text', { x: pl.X(k), y: pl.Y(0) + (neg ? -8 : 18), class: 'tick', 'text-anchor': 'middle', text: k }));
-        for (let k = 50; k <= 300; k += 50) { const yy = neg ? -k : k; graph.append(s('line', { x1: 0, y1: pl.Y(yy), x2: 520, y2: pl.Y(yy), class: 'gl' }), s('text', { x: pl.X(0) - 6, y: pl.Y(yy) + 5, class: 'tick', 'text-anchor': 'end', text: M.minus(yy) })); }
+        const pl = M.plane(graph, { w: 520, h: 440, xmin: -14, xmax: 132, ymin: neg ? -330 : -28, ymax: neg ? 28 : 330, gx: 10, gy: 25, lx: 20, ly: 50, paper: true, xl: neg ? ' ' : '속력 x', yl: neg ? ' ' : '거리 y' });
+        if (neg) pl.g.querySelectorAll('.tick').forEach((t) => { if (t.getAttribute('text-anchor') === 'middle') t.setAttribute('y', pl.Y(0) - 11); });
         ROADS.forEach((r) => {
           const on = r === road;
-          if (on) graph.append(s('path', { d: pl.fpath((x) => (neg ? -1 : 1) * r.a * x * x, 0, 125), fill: 'none', stroke: r.color, 'stroke-width': 14, opacity: .16, 'stroke-linecap': 'round' }));
-          graph.append(s('path', { d: pl.fpath((x) => (neg ? -1 : 1) * r.a * x * x, 0, 125), fill: 'none', stroke: r.color, 'stroke-width': on ? 4.5 : 2, opacity: on ? 1 : .35, 'stroke-dasharray': on ? '0' : '6 6' }));
-          if (on) graph.append(s('path', { d: pl.fpath((x) => (neg ? -1 : 1) * r.a * x * x, 0, 125), fill: 'none', stroke: '#ffffff', 'stroke-width': 1.3, opacity: .7, transform: 'translate(-1,-1.5)' }));
+          graph.append(M.gline('path', { d: pl.fpath((x) => (neg ? -1 : 1) * r.a * x * x, 0, 125), stroke: r.color, 'stroke-width': on ? 5.5 : 3.5, opacity: on ? 1 : .6, 'stroke-dasharray': on ? null : '9 9' }));
           const lx = Math.min(122, Math.sqrt(300 / r.a));
-          graph.append(s('text', { x: pl.X(lx) - 4, y: pl.Y((neg ? -1 : 1) * r.a * lx * lx) + (neg ? 22 : -8), 'text-anchor': 'end', 'font-size': 15, 'font-weight': 800, fill: r.color, opacity: on ? 1 : .55, text: r.label }));
+          graph.append(s('text', { x: pl.X(lx) - 4, y: pl.Y((neg ? -1 : 1) * r.a * lx * lx) + (neg ? 22 : -8), 'text-anchor': 'end', 'font-size': 17, 'font-weight': 800, fill: r.color, opacity: on ? 1 : .75, text: r.label, stroke: '#fff', 'stroke-width': 5, 'paint-order': 'stroke', 'stroke-linejoin': 'round' }));
         });
         const sg = neg ? -1 : 1;
         if (2 * v <= 125) {
-          graph.append(s('circle', { cx: pl.X(2 * v), cy: pl.Y(sg * dist(2 * v)), r: 7, fill: '#fff', stroke: road.color, 'stroke-width': 3 }));
-          graph.append(s('text', { x: pl.X(2 * v) + 10, y: pl.Y(sg * dist(2 * v)) + 5, 'font-size': 16, 'font-weight': 800, fill: road.color, text: '2배 속력', stroke: '#fff', 'stroke-width': 5, 'paint-order': 'stroke' }));
+          graph.append(s('circle', { cx: pl.X(2 * v), cy: pl.Y(sg * dist(2 * v)), r: 9, fill: '#fff', stroke: road.color, 'stroke-width': 4, 'data-d3': 1 }));
+          graph.append(s('text', { x: pl.X(2 * v) + 10, y: pl.Y(sg * dist(2 * v)) + 5, 'font-size': 18, 'font-weight': 800, fill: road.color, text: '2배 속력', stroke: '#fff', 'stroke-width': 5, 'paint-order': 'stroke' }));
         }
-        graph.append(s('circle', { cx: pl.X(v), cy: pl.Y(sg * dist(v)), r: 9, fill: road.color, stroke: '#fff', 'stroke-width': 3 }));
+        graph.append(M.gdot(pl.X(v), pl.Y(sg * dist(v)), 11, road.color));
         graph.append(s('circle', { cx: pl.X(0), cy: pl.Y(0), r: 5, fill: C.ink }));
 
         /* 비교 카드 */
@@ -195,7 +192,7 @@
       const svg = M.svg(W, H);
       const base = s('g'), layer = s('g');
       svg.append(base, layer);
-      const pl = M.plane(base, { w: W, h: H, xmin: -6, xmax: 6, ymin: -6, ymax: 7, grid: 1, label: 1 });
+      const pl = M.plane(base, { w: W, h: H, xmin: -6, xmax: 6, ymin: -6, ymax: 7, grid: 1, label: 1, paper: true });
       svg.append(s('defs', null, s('marker', { id: 'u4arw', viewBox: '0 0 10 10', refX: 8, refY: 5, markerWidth: 7, markerHeight: 7, orient: 'auto-start-reverse' }, s('path', { d: 'M0,0 L10,5 L0,10 z', fill: C.gold })),
         s('linearGradient', { id: 'u4water', x1: 0, y1: 0, x2: 0, y2: 1 }, s('stop', { offset: 0, 'stop-color': '#e3f5ff' }), s('stop', { offset: 1, 'stop-color': '#3d9bd3' })),
         s('radialGradient', { id: 'u4pool', cx: .5, cy: .35, r: .7 }, s('stop', { offset: 0, 'stop-color': '#bfe6fa' }), s('stop', { offset: .7, 'stop-color': '#5fb1de' }), s('stop', { offset: 1, 'stop-color': '#2f7fb3' })),
@@ -220,8 +217,8 @@
         const Sp = p, Sq = q, lit = T && p === T.p && q === T.q; M.clear(layer);
         { const { a, p, q } = vis;
         /* 기준 물줄기 */
-        layer.append(s('path', { d: pl.fpath((x) => a * x * x), fill: 'none', stroke: C.gray, 'stroke-width': 3, 'stroke-dasharray': '7 6' }));
-        layer.append(s('text', { x: pl.X(0) - 10, y: pl.Y(0) - 10, 'text-anchor': 'end', 'font-size': 14, 'font-weight': 700, fill: '#6d8193', text: '기준 노즐' }));
+        layer.append(M.gline('path', { d: pl.fpath((x) => a * x * x), stroke: '#6d8193', 'stroke-width': 4, 'stroke-dasharray': '10 9' }));
+        layer.append(s('text', { x: pl.X(0) - 10, y: pl.Y(0) - 10, 'text-anchor': 'end', 'font-size': 17, 'font-weight': 800, fill: '#4d6478', text: '기준 노즐', stroke: '#fff', 'stroke-width': 5, 'paint-order': 'stroke', 'stroke-linejoin': 'round' }));
         /* 물받이 수조: 물줄기가 떨어지는 곳에 놓인 타원형 연못 */
         {
           const lvl = -5.5, gap = (lvl - q) / a;
@@ -245,11 +242,11 @@
         /* 물줄기: 바깥 물기둥(반투명 그라디언트) + 중심선 + 빛 반사 */
         layer.append(s('path', { d: pl.fpath(fn), fill: 'none', stroke: '#2f6f9f', 'stroke-width': 18, opacity: .12, 'stroke-linecap': 'round', transform: 'translate(3,5)' }));
         layer.append(s('path', { d: pl.fpath(fn), fill: 'none', stroke: 'url(#u4water)', 'stroke-width': 16, opacity: .6, 'stroke-linecap': 'round' }));
-        layer.append(s('path', { d: pl.fpath(fn), fill: 'none', stroke: C.alt, 'stroke-width': 4.5 }));
+        layer.append(s('path', { d: pl.fpath(fn), fill: 'none', stroke: '#0b63c4', 'stroke-width': 5.5, 'stroke-linecap': 'round' }));
         layer.append(s('path', { d: pl.fpath(fn), fill: 'none', stroke: '#ffffff', 'stroke-width': 2, opacity: .85, transform: 'translate(-2,-3)', 'stroke-linecap': 'round' }));
         for (let k = -3; k <= 3; k++) { const xx = p + k * 0.9; const yy = fn(xx); if (yy > -6) layer.append(s('circle', { cx: pl.X(xx), cy: pl.Y(yy), r: 5, fill: '#9fd8f5', stroke: '#ffffff', 'stroke-width': 1.5 })); }
         for (let k = 0; k < 10; k++) { const xx = p + (k % 2 ? 1 : -1) * (1.2 + (k >> 1) * 0.7); const yy = fn(xx) + 0.35 + (k % 3) * 0.12; if (yy > -5.6) layer.append(s('circle', { cx: pl.X(xx) + (k % 2 ? 6 : -6), cy: pl.Y(yy), r: 2.5, fill: '#bfe6fa', opacity: .85 })); }
-        layer.append(s('text', { x: pl.X(p) + 8, y: 20, 'font-size': 16, 'font-weight': 800, fill: C.main, text: `축 x = ${M.num(Sp)}`, stroke: '#fff', 'stroke-width': 5, 'paint-order': 'stroke' }));
+        layer.append(s('text', { x: pl.X(p) + 10, y: 46, 'font-size': 18, 'font-weight': 800, fill: C.main, text: `축 x = ${M.num(Sp)}`, stroke: '#fff', 'stroke-width': 5, 'paint-order': 'stroke' }));
         handle.setAttribute('cx', pl.X(p)); handle.setAttribute('cy', pl.Y(q));
         layer.append(s('text', { x: pl.X(p) + 18, y: pl.Y(q) - 14, 'font-size': 18, 'font-weight': 800, fill: C.alt, text: `꼭대기 (${M.num(Sp)}, ${M.num(Sq)})`, stroke: '#fff', 'stroke-width': 5, 'paint-order': 'stroke' })); }
         M.clear(info).append(
@@ -314,9 +311,9 @@
       function drawBg() {
         M.clear(bg);
         M.clear(netG);
-        for (let x = 0; x <= 9; x++) { bg.append(s('line', { x1: X(x), y1: 0, x2: X(x), y2: Y(0), class: 'gl' })); bg.append(s('text', { x: X(x), y: Y(0) + 18, class: 'tick', 'text-anchor': 'middle', text: x })); }
-        for (let y = 1; y <= 6; y++) { bg.append(s('line', { x1: 0, y1: Y(y), x2: W, y2: Y(y), class: 'gl' })); bg.append(s('text', { x: X(0) - 6, y: Y(y) + 5, class: 'tick', 'text-anchor': 'end', text: y })); }
-        bg.append(s('text', { x: W - 8, y: Y(0) - 8, class: 'axl', 'text-anchor': 'end', text: '거리 (m)' }), s('text', { x: X(0) + 8, y: 18, class: 'axl', text: '높이 (m)' }));
+        for (let x = 0; x <= 9; x++) { bg.append(s('line', { x1: X(x), y1: 0, x2: X(x), y2: Y(0), class: x % 5 ? 'gl' : 'gl gl5' })); bg.append(s('text', { x: X(x), y: Y(0) + 21, class: 'tick', 'text-anchor': 'middle', text: x })); }
+        for (let y = 1; y <= 6; y++) { bg.append(s('line', { x1: 0, y1: Y(y), x2: W, y2: Y(y), class: y % 5 ? 'gl' : 'gl gl5' })); bg.append(s('text', { x: X(0) - 8, y: Y(y) + 6, class: 'tick', 'text-anchor': 'end', text: y })); }
+        bg.append(M.axis(X(0) - 30, Y(0), W, Y(0)), M.axis(X(0), Y(0), X(0), 0), s('text', { x: W - 10, y: Y(0) - 13, class: 'axl', 'text-anchor': 'end', text: '거리 (m)' }), s('text', { x: X(0) + 14, y: 18, class: 'axl', text: '높이 (m)' }));
         /* 골대: 받침대 상자, 원기둥 기둥, 두께 있는 백보드, 앞뒤가 보이는 림과 그물 */
         const PX0 = X(hoop + 0.55);
         bg.append(M.d3.shadow(PX0 + 6, Y(0) + 5, 34, 6, .32));
@@ -334,15 +331,14 @@
       function draw() {
         M.clear(layer);
         const a = aOf();
-        wins.forEach((w) => layer.append(s('circle', { cx: X(w.p), cy: Y(w.q), r: 6, fill: C.good, opacity: .75 })));
-        layer.append(s('line', { x1: X(p), y1: Y(q), x2: X(p), y2: Y(0), stroke: C.main, 'stroke-width': 1.5, 'stroke-dasharray': '5 5' }));
+        wins.forEach((w) => layer.append(M.gdot(X(w.p), Y(w.q), 8, C.good)));
+        layer.append(s('line', { x1: X(p), y1: Y(q), x2: X(p), y2: Y(0), stroke: C.main, 'stroke-width': 2.5, 'stroke-dasharray': '7 6' }));
         let d = '';
         for (let i = 0; i <= 200; i++) { const x = SX + (9.3 - SX) * i / 200, y = f(x); if (y < -0.3) break; d += (i ? 'L' : 'M') + X(x).toFixed(1) + ',' + Y(y).toFixed(1); }
-        layer.append(s('path', { d, fill: 'none', stroke: C.main, 'stroke-width': 11, opacity: .12, 'stroke-linecap': 'round' }));
-        layer.append(s('path', { d, fill: 'none', stroke: C.main, 'stroke-width': 3, 'stroke-dasharray': '9 7' }));
-        layer.append(s('circle', { cx: X(SX), cy: Y(SY), r: 6, fill: C.ink }));
+        layer.append(M.gline('path', { d, stroke: '#e4631b', 'stroke-width': 5, 'stroke-dasharray': '14 10' }));
+        layer.append(M.gdot(X(SX), Y(SY), 8, '#1d3a5c'));
         handle.setAttribute('cx', X(p)); handle.setAttribute('cy', Y(q));
-        layer.append(s('text', { x: X(p) + 16, y: Y(q) - 12, 'font-size': 17, 'font-weight': 800, fill: C.main, text: `꼭짓점 (${M.num(p, 1)}, ${M.num(q, 1)})`, stroke: '#fff', 'stroke-width': 5, 'paint-order': 'stroke' }));
+        layer.append(s('text', { x: X(p) + 16, y: Y(q) - 12, 'font-size': 19, 'font-weight': 800, fill: C.main, text: `꼭짓점 (${M.num(p, 1)}, ${M.num(q, 1)})`, stroke: '#fff', 'stroke-width': 5, 'paint-order': 'stroke' }));
         M.clear(info).append(
           h('div', { class: 'eq', style: { color: C.main }, text: `y = ${M.num(a, 2)}(x − ${M.num(p, 1)})² + ${M.num(q, 1)}` }),
           h('div', { class: 'muted', html: `손 위치 (0, 2)를 지나도록 a = ${M.num(a, 2)}가 자동으로 정해져요.<br>골대 위치 x = ${M.num(hoop)}에서 공의 높이: <b>${M.num(f(hoop), 2)} m</b>` }),
@@ -415,7 +411,7 @@
       el.classList.add('u4-fit');
       const shopSvg = M.svg(460, 360);
       /* 매점 진열대: 아이스크림 하나가 하루 10개 */
-      const stall = M.svg(520, 236), cones = [], jiu = ART.PEOPLE.jiu({ h: 128, pose: 'hold' }), jG = s('g', { transform: 'translate(64,196)' }), priceT = s('text', { x: 64, y: 204, 'text-anchor': 'middle', 'font-size': 20, 'font-weight': 800, fill: '#a8321f' }); let best5 = false; jG.append(jiu);
+      const stall = M.svg(520, 236), cones = [], jiu = ART.PEOPLE.jiu({ h: 128, pose: 'hold' }), jG = s('g', { transform: 'translate(64,196)' }), priceT = s('text', { x: 64, y: 204, 'text-anchor': 'middle', 'font-size': 20, 'font-weight': 800, fill: '#a8321f' }); let best5 = false, sawTop = false; jG.append(jiu);
       stall.append(ART.scene('room', { w: 520, h: 236, ground: 190, window: false, wall: '#dff1fb' }), jG, s('rect', { x: 126, y: 50, width: 376, height: 146, rx: 12, fill: M.d3.face('#ffffff'), filter: 'url(#jm-sh-lg)' }), s('rect', { x: 136, y: 60, width: 356, height: 118, rx: 8, fill: M.d3.face('#cfeafa') }));
       for (let i = 0; i < 9; i++) stall.append(s('path', { d: `M${118 + i * 44},26 h44 v22 q-22,16 -44,0 z`, fill: M.d3.face(i % 2 ? '#ffffff' : '#ff8a7a') })); stall.append(s('rect', { x: 118, y: 20, width: 396, height: 8, rx: 4, fill: M.d3.face('#e2694e') }));
       [114, 170].forEach((y) => stall.append(s('rect', { x: 136, y, width: 356, height: 7, rx: 3, fill: M.d3.face('#a9cfe6') })));
@@ -429,16 +425,17 @@
           h('div', null, h('small', null, '하루 판매량'), h('b', null, cnt + '개')),
           h('div', null, h('small', null, '하루 매출'), h('b', { style: { color: C.main } }, (price * cnt).toLocaleString() + '원')));
         priceT.textContent = price.toLocaleString() + '원'; cones.forEach((g, i) => g.classList.toggle('off', i >= 20 - x));
-        jiu.face(x === 5 ? 'happy' : x > 13 ? 'sad' : 'smile').pose(x === 5 ? 'cheer' : 'hold'); if (x === 5 && !best5) ART.burst(stall, 64, 80, { kind: 'star', n: 12, spread: 80 }); best5 = x === 5;
+        jiu.face(x === 5 ? 'happy' : x > 13 ? 'sad' : 'smile').pose(x === 5 ? 'cheer' : 'hold'); if (x === 5 && !best5) ART.burst(stall, 64, 80, { kind: 'star', n: 12, spread: 80 }); best5 = x === 5; sawTop = sawTop || best5;
         M.clear(shopSvg);
-        const pl = M.plane(shopSvg, { w: 460, h: 360, xmin: -1.8, xmax: 21, ymin: -40, ymax: 270, grid: 1000, label: 1000, xl: ' ', yl: '매출 y(천 원)' });
-        shopSvg.append(s('text', { x: 452, y: pl.Y(0) + 38, class: 'axl', 'text-anchor': 'end', text: '올린 횟수 x' }));
-        for (let k = 0; k <= 20; k += 5) shopSvg.append(s('text', { x: pl.X(k), y: pl.Y(0) + 18, class: 'tick', 'text-anchor': 'middle', text: k }));
-        for (let k = 50; k <= 250; k += 50) shopSvg.append(s('line', { x1: 0, y1: pl.Y(k), x2: 460, y2: pl.Y(k), class: 'gl' }), s('text', { x: pl.X(0) - 6, y: pl.Y(k) + 5, class: 'tick', 'text-anchor': 'end', text: k }));
-        /* 매출 막대: 원기둥 음영으로 세운 기둥 */
-        for (let k = 0; k <= 20; k++) { const yy = (10 + k) * (20 - k), on = k === x; shopSvg.append(s('rect', { x: pl.X(k) - (on ? 6 : 4.5), y: pl.Y(yy), width: on ? 12 : 9, height: Math.max(0, pl.Y(0) - pl.Y(yy)), rx: on ? 6 : 4.5, fill: M.d3.cyl(on ? '#e0866a' : '#c5dbeb'), opacity: on ? 1 : .8 })); }
-        for (let k = 0; k <= 20; k++) { const yy = (10 + k) * (20 - k); shopSvg.append(s('circle', { cx: pl.X(k), cy: pl.Y(yy), r: k === x ? 9 : 4, fill: k === x ? C.main : C.gray, stroke: k === x ? '#fff' : 'none', 'stroke-width': 3 })); }
-        shopSvg.append(s('text', { x: pl.X(x) + (x > 14 ? -12 : 12), y: pl.Y(y) - 20, 'text-anchor': x > 14 ? 'end' : 'start', 'font-size': 19, 'font-weight': 800, fill: C.main, text: `${y}천 원`, stroke: '#fff', 'stroke-width': 6, 'paint-order': 'stroke' }));
+        const pl = M.plane(shopSvg, { w: 460, h: 360, xmin: -2.7, xmax: 21.3, ymin: -44, ymax: 285, gx: 1000, gy: 10, lx: 1000, ly: 50, paper: true, xl: ' ', yl: '매출 y(천 원)' });
+        pl.g.querySelectorAll('.tick').forEach((t) => { if (t.textContent === 'O') t.remove(); else t.setAttribute('x', pl.X(0) - 13); });
+        shopSvg.append(s('text', { x: 452, y: pl.Y(0) + 41, class: 'axl', 'text-anchor': 'end', text: '올린 횟수 x' }));
+        for (let k = 0; k <= 20; k += 5) shopSvg.append(s('text', { x: pl.X(k), y: pl.Y(0) + 21, class: 'tick', 'text-anchor': 'middle', text: k }));
+        /* 매출 막대: 고른 막대는 주황, 찾아낸 가장 큰 막대는 금색 */
+        for (let k = 0; k <= 20; k++) { const yy = (10 + k) * (20 - k), on = k === x, top = sawTop && k === 5, bw = on ? 18 : 14, bh = Math.max(0, pl.Y(0) - pl.Y(yy)), rr = Math.min(4, bh / 2); if (bh) shopSvg.append(s('path', { d: `M${pl.X(k) - bw / 2},${pl.Y(0)} V${pl.Y(yy) + rr} q0,${-rr} ${rr},${-rr} h${bw - 2 * rr} q${rr},0 ${rr},${rr} V${pl.Y(0)} Z`, fill: M.d3.cyl(on ? '#e4631b' : top ? '#f0b323' : '#4f9fe0'), stroke: on ? '#9c3d0c' : top ? '#9a6a08' : '#2a6ea8', 'stroke-width': on || top ? 1.6 : .8 })); }
+        shopSvg.append(M.axis(0, pl.Y(0), 460, pl.Y(0)));
+        for (let k = 0; k <= 20; k++) { const yy = (10 + k) * (20 - k); shopSvg.append(k === x ? M.gdot(pl.X(k), pl.Y(yy), 10, '#e4631b') : s('circle', { cx: pl.X(k), cy: pl.Y(yy), r: 4.6, fill: sawTop && k === 5 ? '#c98a00' : '#0b63c4', stroke: '#fff', 'stroke-width': 1.8, 'data-d3': 1 })); }
+        shopSvg.append(s('text', { x: pl.X(x) + (x > 14 ? -12 : 12), y: (x < 10 ? pl.Y(225) : pl.Y(y)) - 18, 'text-anchor': x > 14 ? 'end' : 'start', 'font-size': 20, 'font-weight': 800, fill: C.main, text: `${y}천 원`, stroke: '#fff', 'stroke-width': 6, 'paint-order': 'stroke' }));
       }
       const sl = M.slider({ label: '100원씩 올린 횟수 x', min: 0, max: 20, value: 0, onInput: (v) => { x = v; drawShop(); } });
       const mk = (title, steps, fn, vx, vy, box) => ({
@@ -449,19 +446,16 @@
           const pl = M.plane(svg, box);
           const last = steps.length - 1;
           if (si >= last) {
-            svg.append(s('path', { d: pl.fpath(fn, box.x0, box.x1), fill: 'none', stroke: C.main, 'stroke-width': 14, opacity: .15, 'stroke-linecap': 'round' }));
-            svg.append(s('path', { d: pl.fpath(fn, box.x0, box.x1), fill: 'none', stroke: C.main, 'stroke-width': 4 }));
-            svg.append(s('path', { d: pl.fpath(fn, box.x0, box.x1), fill: 'none', stroke: '#ffffff', 'stroke-width': 1.3, opacity: .7, transform: 'translate(-1,-1.5)' }));
-            svg.append(M.d3.shadow(pl.X(vx), pl.Y(0) + 2, 22, 4, .25));
-            svg.append(s('line', { x1: pl.X(vx), y1: 0, x2: pl.X(vx), y2: 380, stroke: C.alt, 'stroke-dasharray': '5 5', 'stroke-width': 2 }));
-            svg.append(s('circle', { cx: pl.X(vx), cy: pl.Y(vy), r: 9, fill: C.alt }), s('text', { x: pl.X(vx) + 12, y: pl.Y(vy) + 24, 'font-size': 17, 'font-weight': 800, fill: C.alt, text: `꼭짓점 (${vx}, ${vy})` }));
-          } else svg.append(s('text', { x: 220, y: 190, 'text-anchor': 'middle', 'font-size': 20, fill: '#859db2', 'font-weight': 800, text: '꼭짓점을 찾으면 그래프가 나타나요' }));
+            svg.append(M.gline('path', { d: pl.fpath(fn, box.x0, box.x1), stroke: '#e4631b', 'stroke-width': 5.5 }));
+            svg.append(s('line', { x1: pl.X(vx), y1: 0, x2: pl.X(vx), y2: 380, stroke: '#0b63c4', 'stroke-dasharray': '9 7', 'stroke-width': 2.6 }));
+            svg.append(M.gdot(pl.X(vx), pl.Y(vy), 10, '#0b63c4'), s('text', { x: pl.X(vx) + 14, y: pl.Y(vy) + 32, 'font-size': 19, 'font-weight': 800, fill: '#0b63c4', text: `꼭짓점 (${vx}, ${vy})`, stroke: '#fff', 'stroke-width': 5, 'paint-order': 'stroke', 'stroke-linejoin': 'round' }));
+          } else svg.append(s('text', { x: 220, y: 190, 'text-anchor': 'middle', 'font-size': 20, fill: '#4d6a82', stroke: '#fffdf7', 'stroke-width': 7, 'paint-order': 'stroke', 'font-weight': 800, text: '꼭짓점을 찾으면 그래프가 나타나요' }));
           M.clear(side).append(h('div', { class: 'svgbox' }, svg));
         },
       });
       const st = M.stepper([
-        mk('매점 매출', shopSteps, (t) => (10 + t) * (20 - t), 5, 225, { w: 440, h: 380, xmin: -2, xmax: 21, ymin: -20, ymax: 260, grid: 50, label: 50, x0: 0, x1: 20 }),
-        mk('던진 공의 높이', ballSteps, (t) => -5 * t * t + 20 * t + 1, 2, 21, { w: 440, h: 380, xmin: -0.5, xmax: 4.6, ymin: -2, ymax: 25, grid: 5, label: 5, x0: 0, x1: 4.05 }),
+        mk('매점 매출', shopSteps, (t) => (10 + t) * (20 - t), 5, 225, { w: 440, h: 380, xmin: -2.4, xmax: 21, ymin: -24, ymax: 265, gx: 1, gy: 10, lx: 5, ly: 50, paper: true, x0: 0, x1: 20 }),
+        mk('던진 공의 높이', ballSteps, (t) => -5 * t * t + 20 * t + 1, 2, 21, { w: 440, h: 380, xmin: -0.5, xmax: 4.6, ymin: -2.4, ymax: 25, gx: 1, gy: 1, lx: 1, ly: 5, mx: 1, paper: true, x0: 0, x1: 4.05 }),
       ], { side: true });
       el.append(
         h('div', { class: 'panel' }, h('div', { class: 'ptitle' }, '① 먼저 가격을 바꿔 보며 매출이 가장 큰 곳을 찾아요'),
@@ -508,13 +502,11 @@
         yLab.append(lb(230, OY + x * S + 27, `가로 ${M.num(w)} m`, { sz: 20 }), lb(OX - 9, OY + Math.max(12, x * S / 2 + 7), `${M.num(x)} m`, { sz: 20, a: 'end' }));
         if (x * S > 24 && w * S > 90) yLab.append(lb(230, OY + x * S / 2 + 9, `${M.num(A)} m²`, { sz: 25, c: '#0b7a50', sw: 6 }));
         M.clear(graph);
-        const pl = M.plane(graph, { w: 460, h: 360, xmin: -2.6, xmax: 21, ymin: -15, ymax: 230, grid: 50, label: 50, xl: 'x', yl: 'y' });
-        for (let k = 5; k <= 20; k += 5) graph.append(s('text', { x: pl.X(k), y: pl.Y(0) + 18, class: 'tick', 'text-anchor': 'middle', text: k }));
-        if (revealed) graph.append(s('path', { d: pl.fpath((t) => -2 * t * t + 40 * t, 0, 20), fill: 'none', stroke: C.main, 'stroke-width': 13, opacity: .15, 'stroke-linecap': 'round' }));
-        graph.append(s('path', { d: pl.fpath((t) => -2 * t * t + 40 * t, 0, 20), fill: 'none', stroke: revealed ? C.main : '#c5d6e3', 'stroke-width': 3, 'stroke-dasharray': revealed ? '0' : '6 6' }));
-        tries.forEach((v, k) => graph.append(s('circle', { cx: pl.X(k), cy: pl.Y(v), r: 4, fill: C.gray })));
-        graph.append(s('circle', { cx: pl.X(x), cy: pl.Y(A), r: 9, fill: C.good, stroke: '#fff', 'stroke-width': 3 }));
-        if (revealed) graph.append(s('circle', { cx: pl.X(10), cy: pl.Y(200), r: 7, fill: C.main }), s('text', { x: pl.X(10), y: pl.Y(200) - 14, 'text-anchor': 'middle', 'font-size': 16, 'font-weight': 800, fill: C.main, text: '최댓값 (10, 200)' }));
+        const pl = M.plane(graph, { w: 460, h: 360, xmin: -2.6, xmax: 21, ymin: -20, ymax: 238, gx: 1, gy: 10, lx: 5, ly: 50, paper: true, xl: 'x', yl: 'y' });
+        graph.append(M.gline('path', { d: pl.fpath((t) => -2 * t * t + 40 * t, 0, 20), stroke: revealed ? '#e4631b' : '#8fa9bd', 'stroke-width': revealed ? 5.5 : 4, 'stroke-dasharray': revealed ? null : '10 9' }));
+        tries.forEach((v, k) => graph.append(s('circle', { cx: pl.X(k), cy: pl.Y(v), r: 5.5, fill: '#4d6a82', stroke: '#fff', 'stroke-width': 2, 'data-d3': 1 })));
+        graph.append(M.gdot(pl.X(x), pl.Y(A), 11, C.good));
+        if (revealed) graph.append(M.gdot(pl.X(10), pl.Y(200), 9, '#e4631b'), s('text', { x: pl.X(10), y: pl.Y(200) - 17, 'text-anchor': 'middle', 'font-size': 19, 'font-weight': 800, fill: C.main, text: '최댓값 (10, 200)', stroke: '#fff', 'stroke-width': 5, 'paint-order': 'stroke', 'stroke-linejoin': 'round' }));
         M.clear(read).append(h('div', { class: 'big', html: `넓이 y = ${M.num(x)} × ${M.num(w)} = <b class="good">${M.num(A)}</b> m<sup>2</sup>` }), h('div', { class: 'muted', html: `지금까지 찾은 가장 넓은 우리: <b>${M.num(best)} m<sup>2</sup></b>` }),
           revealed ? h('div', { class: 'infobox', html: 'y = −2x<sup>2</sup> + 40x = −2(x − 10)<sup>2</sup> + 200<br>→ <b>x = 10일 때 최댓값 200</b>. 세로 10 m, 가로 20 m!' }) : null);
       }

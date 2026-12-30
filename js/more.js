@@ -649,7 +649,7 @@
     const sun = c.createRadialGradient(W * .2, H * .1, 0, W * .2, H * .1, W * .2); sun.addColorStop(0, 'rgba(255,248,214,.95)'); sun.addColorStop(1, 'rgba(255,248,214,0)'); c.fillStyle = sun; c.fillRect(0, 0, W, G);
     [[.34, .13, 1], [.62, .2, .8], [.88, .1, 1.1]].forEach(([a, b, k]) => { c.fillStyle = 'rgba(255,255,255,.8)'; [[-.7, 0, .34], [-.25, -.16, .46], [.3, -.08, .4], [.75, .05, .28]].forEach(([dx, dy, r]) => { c.beginPath(); c.arc(W * a + dx * U * k, H * b + dy * U * k, r * U * k, 0, 7); c.fill(); }); });
     [['rgba(150,190,216,.6)', 2.6, .9, .3], ['rgba(134,190,178,.75)', 1.5, .6, 1.4], ['#8fcb7c', .7, .28, 2.5]].forEach(([col, h0, amp, ph]) => { c.fillStyle = col; c.beginPath(); c.moveTo(0, G); for (let x = 0; x <= W; x += 8) c.lineTo(x, G - U * (h0 + Math.sin(x / W * 9 + ph) * amp + Math.sin(x / W * 21 + ph * 2) * amp * .25)); c.lineTo(W, G); c.fill(); });
-    c.lineWidth = 1; c.strokeStyle = 'rgba(30,70,110,.17)'; c.beginPath(); for (let x = 0; x <= FX1; x++) { c.moveTo(X(x), 0); c.lineTo(X(x), G); } for (let y = 1; y <= 10; y++) { c.moveTo(X(0), Y(y)); c.lineTo(W, Y(y)); } c.stroke();
+    c.lineWidth = 1.6; c.strokeStyle = 'rgba(30,70,110,.3)'; c.beginPath(); for (let x = 0; x <= FX1; x++) { c.moveTo(X(x), 0); c.lineTo(X(x), G); } for (let y = 1; y <= 10; y++) { c.moveTo(X(0), Y(y)); c.lineTo(W, Y(y)); } c.stroke();
     c.fillStyle = lin(0, G, 0, H, [[0, '#93d07c'], [.25, '#7fc069'], [1, '#5b9c4e']]); c.fillRect(0, G, W, H - G);
     /* 돌로 쌓은 탑: x = 0, 높이 0~8 */
     const tx0 = X(-.75), tw = U * .75, brick = (x, y, w, h2, col) => { c.fillStyle = lin(x, 0, x + w, 0, [[0, mixC(col, .3)], [.45, col], [1, mixC(col, -.32)]]); c.fillRect(x, y, w, h2); const bh = U * .25; c.lineWidth = 1.4; for (let i = 0, yy = y; yy < y + h2 - 1; yy += bh, i++) { c.strokeStyle = 'rgba(11,26,48,.28)'; c.beginPath(); c.moveTo(x, yy); c.lineTo(x + w, yy); for (let q = i % 2 ? .5 : 1; q * U * .38 < w; q++) { c.moveTo(x + q * U * .38, yy); c.lineTo(x + q * U * .38, Math.min(yy + bh, y + h2)); } c.stroke(); c.strokeStyle = 'rgba(255,255,255,.28)'; c.beginPath(); c.moveTo(x, yy + 1.6); c.lineTo(x + w, yy + 1.6); c.stroke(); } };
@@ -657,7 +657,8 @@
     for (let i = 0; i < 2; i++) { c.fillStyle = lin(0, Y(TOWER) - U * .24, 0, Y(TOWER), [[0, '#c5d6e2'], [1, '#8fa9bd']]); c.fillRect(tx0 + i * U * .45, Y(TOWER) - U * .22, U * .3, U * .24); }
     c.font = `800 ${fs}px Pretendard, sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineWidth = 5; c.lineJoin = 'round'; for (let y = 2; y <= TOWER; y += 2) { c.strokeStyle = '#4c667c'; c.strokeText(y, X(-.38), Y(y) + fs * .6); c.fillStyle = '#fff'; c.fillText(y, X(-.38), Y(y) + fs * .6); }
     c.strokeStyle = '#1d2f46'; c.lineWidth = 3; c.beginPath(); c.moveTo(X(0), 0); c.lineTo(X(0), G); c.lineTo(W, G); c.stroke();
-    c.fillStyle = '#16301c'; for (let x = 0; x <= 14; x += 2) c.fillText(x, X(x), G + (H - G) / 2);
+    { const a = fs * .5; c.strokeStyle = c.fillStyle = '#1d3a5c'; c.lineWidth = Math.max(4, fs * .16); c.beginPath(); c.moveTo(X(0), G); c.lineTo(W - a, G); c.moveTo(X(0), G); c.lineTo(X(0), a); c.stroke(); c.beginPath(); c.moveTo(W, G); c.lineTo(W - a * 1.7, G - a * .7); c.lineTo(W - a * 1.7, G + a * .7); c.fill(); c.beginPath(); c.moveTo(X(0), 0); c.lineTo(X(0) - a * .7, a * 1.7); c.lineTo(X(0) + a * .7, a * 1.7); c.fill(); }
+    c.fillStyle = '#10233c'; for (let x = 0; x <= 14; x += 2) { c.strokeStyle = 'rgba(255,255,255,.95)'; c.lineWidth = fs * .28; c.strokeText(x, X(x), G + (H - G) / 2 + 3); c.fillText(x, X(x), G + (H - G) / 2 + 3); }
     lv.ws.forEach((w) => {
       const x = X(w.x) - U * .16, ww = U * .32;
       if (w.up) { sh(1); c.fillStyle = '#b8653f'; c.fillRect(x, Y(w.h), ww, G - Y(w.h)); sh(0); brick(x, Y(w.h), ww, G - Y(w.h), '#c4714a'); c.fillStyle = '#f0c3a6'; c.fillRect(x, Y(w.h), ww, 3); }
@@ -739,7 +740,7 @@
         let kick = 0; const still = M.art.quiet();
         st.shots.forEach((x) => { const t = (now - x.t0) / 1000; if (!x.over) { x.x = Math.min(x.end, t * 7); mv = true; if (!still && t < .3) kick = Math.max(kick, 1 - t / .3); } if (still) return; const f = (t - x.end / 7) / .9; if (f > 0 && f < 1.1) { x.fx = f; mv = true; } });
         if (!mv && !dirty) return; dirty = false;
-        drawField(cv, st.lv, st.shots.map((x) => Object.assign({}, x, { al: x.over && x.cid ? 0.55 : 1 })), { can: fy(st.cur, 0), kick });
+        drawField(cv, st.lv, st.shots.map((x) => Object.assign({}, x, { al: x.over && x.cid ? 0.55 : 1 })), { fs: 28, lw: 8, can: fy(st.cur, 0), kick });
       }
       newLv(); upd(); paint();
       return () => { cancelAnimationFrame(raf); timers.forEach(clearTimeout); if (api) api.close(); };

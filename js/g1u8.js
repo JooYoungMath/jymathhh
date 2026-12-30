@@ -93,12 +93,12 @@
     b.append(s('path', { d: `M${x + w},${yTop} l${dp},${-dp * .6} V${yBase - dp * .6} L${x + w},${yBase} Z`, fill: mix(c, '#000000', .28) }), s('path', { d: `M${x},${yTop} l${dp},${-dp * .6} h${w} l${-dp},${dp * .6} Z`, fill: mix(c, '#ffffff', .45) }), s('rect', { x, y: yTop, width: w, height: hh, fill: M.d3.face(c), stroke: mix(c, '#000000', .22), 'stroke-width': .9 }), s('path', { d: 'M' + (x + 1.2) + ',' + (yBase - 1) + ' V' + (yTop + 1.2) + ' H' + (x + w - 1), fill: 'none', stroke: '#fff', 'stroke-width': 1.8, opacity: .6 }), s('rect', { x: x + 3, y: yTop + 3, width: Math.max(1, Math.min(6, w * .12)), height: Math.max(1, hh - 6), rx: 1.5, fill: '#fff', opacity: .2 }));
     g.append(b); return b;
   }
-  const line = (g, x1, y1, x2, y2, c = '#c6def0', w = 1.5, d) => { const e = s('line', { x1, y1, x2, y2, stroke: c, 'stroke-width': w, 'stroke-dasharray': d || null, 'stroke-linecap': 'round' }); g.append(e); return e; };
+  const line = (g, x1, y1, x2, y2, c = '#bccfdc', w = 1.5, d) => { const e = s('line', { x1, y1, x2, y2, stroke: c, 'stroke-width': w, 'stroke-dasharray': d || null, 'stroke-linecap': 'round' }); g.append(e); return e; };
   /* 도수분포다각형 모양의 선: 두께와 하이라이트 */
-  function poly(g, pts, c) {
+  function poly(g, pts, c, dash) {
     const p = pts.map((q) => q.join(',')).join(' ');
-    g.append(s('polyline', { points: p, fill: 'none', stroke: '#122a49', 'stroke-width': 6, opacity: .16, transform: 'translate(2,4)', 'stroke-linejoin': 'round' }), s('polyline', { points: p, fill: 'none', stroke: c, 'stroke-width': 5, 'stroke-linejoin': 'round', 'stroke-linecap': 'round' }), s('polyline', { points: p, fill: 'none', stroke: mix(c, '#ffffff', .55), 'stroke-width': 1.6, 'stroke-linejoin': 'round', transform: 'translate(0,-1.2)' }));
-    pts.forEach(([x, y]) => g.append(s('circle', { cx: x, cy: y, r: 7, fill: M.d3.ball(c), 'data-d3': 1 })));
+    g.append(M.gline('polyline', { points: p, stroke: c, 'stroke-width': 5.5, 'stroke-dasharray': dash }));
+    pts.forEach(([x, y]) => g.append(M.gdot(x, y, 8.5, c)));
   }
 
   /* 1. 종이비행기 : 평균과 중앙값 */
@@ -121,7 +121,7 @@
       /* 널빤지 자 */
       beam.append(s('path', { d: 'M34,' + BY + ' l12,-9 h680 l-12,9 Z', fill: '#e8bd83' }), s('path', { d: 'M714,' + BY + ' l12,-9 v26 l-12,9 Z', fill: '#7d5227' }), s('rect', { x: 34, y: BY, width: 680, height: 26, fill: M.art.mat.wood('#d09a5c') }), s('path', { d: 'M34,' + (BY + 1) + ' H714', stroke: '#fff', 'stroke-width': 2, opacity: .5 }), s('path', { d: 'M34,' + (BY + 25) + ' H714', stroke: '#5b3a1a', 'stroke-width': 2, opacity: .4 }));
       for (let i = 0; i <= 40; i++) line(beam, X(i), BY + 1, X(i), BY + (i % 5 ? 6 : 10), '#5b3a1a', i % 5 ? 1.2 : 2.2);
-      for (let i = 0; i <= 40; i += 5) T(beam, X(i), BY + 24, i, { sz: 16, c: '#0c213c' });
+      for (let i = 0; i <= 40; i += 5) T(beam, X(i), BY + 26, i, { sz: 19, c: '#0c213c', halo: '#f3dcb8' });
       const fl = T(flag, 0, 47, '', { sz: 18, c: '#fff' });
       flag.prepend(s('rect', { x: -3, y: 28, width: 6, height: BY - 28, rx: 3, fill: M.d3.cyl('#9aa3ad') }), s('rect', { x: -68, y: 24, width: 136, height: 34, rx: 8, fill: M.d3.face(GREEN) }));
       ful.append(s('path', { d: 'M0,' + (BY + 27) + ' L-26,340 H26 Z', fill: M.d3.face('#d9691f') }), s('path', { d: 'M0,' + (BY + 27) + ' L26,340 l9,-6 Z', fill: '#8d3e0d' }));
@@ -307,9 +307,9 @@
       let z = 10, step = 0, open = false, sel = -1; const done = new Set();
       const W = 760, H = 440, svg = M.svg(W, H), X = (v) => 74 + (v - 8) * 10.1, Y = (v) => 384 - v * 18.2;
       board(svg, W, H); const grid = s('g'), bars = s('g'), balls = s('g'), top = s('g'); svg.append(grid, bars, balls, top);
-      for (let v = 2; v <= 18; v += 2) { line(grid, 58, Y(v), 726, Y(v)); T(grid, 48, Y(v) + 6, v, { a: 'end', sz: 16, c: SUB }); }
-      line(grid, 58, 40, 58, 384, '#1f395b', 3); grid.append(s('path', { d: 'M58,384 H76 l5,-9 l7,18 l5,-9 H730', fill: 'none', stroke: '#1f395b', 'stroke-width': 3, 'stroke-linejoin': 'round' }));
-      T(grid, 48, 402, 0, { a: 'end', sz: 16, c: SUB }); T(grid, 24, 32, '(마리)', { a: 'start', sz: 16, c: SUB }); T(grid, 738, 426, '(cm)', { a: 'end', sz: 16, c: SUB });
+      for (let v = 2; v <= 18; v += 2) { line(grid, 58, Y(v), 726, Y(v)); T(grid, 48, Y(v) + 7, v, { a: 'end', sz: 20, c: '#16304e' }); }
+      line(grid, 58, 40, 58, 384, '#1d3a5c', 3.6); grid.append(s('path', { d: 'M58,384 H76 l5,-9 l7,18 l5,-9 H730', fill: 'none', stroke: '#1d3a5c', 'stroke-width': 3.6, 'stroke-linejoin': 'round' }));
+      T(grid, 48, 404, 0, { a: 'end', sz: 20, c: '#16304e' }); T(grid, 24, 34, '(마리)', { a: 'start', sz: 19, c: '#16304e' }); T(grid, 738, 428, '(cm)', { a: 'end', sz: 19, c: '#16304e' });
       const nd = D.map((v) => { const g = s('g', { class: 'm8-mv', style: { pointerEvents: 'none' } }); g.append(snail()); balls.append(g); return g; });
       const counts = () => { const n = 40 / z; return Array.from({ length: n }, (_, i) => D.filter((v) => v >= 20 + i * z && v < 20 + (i + 1) * z).length); };
       const tb = h('div', { class: 'm8-scroll' }), eq = h('div', { class: 'm8-eq' }), pol = h('div', { class: 'ctrls', style: 'margin:0' }), ctl = h('div', { class: 'ctrls' });
@@ -321,13 +321,13 @@
       }, 'primary');
       function draw(keep) {
         const c = counts(), n = c.length; M.clear(bars); M.clear(top);
-        c.forEach((v, i) => { const x = X(20 + i * z), w = z * 10.1; const b = bar(bars, x, Y(v), w, 384, i === sel ? '#f0b63c' : '#8fc3a4', 5); if (b) { b.style.cursor = 'pointer'; M.keyClick(b).addEventListener('click', () => { sel = sel === i ? -1 : i; draw(true); }); } });
-        for (let i = 0; i <= n; i++) { const e = 20 + i * z; line(top, X(e), 384, X(e), 390, '#1f395b', 2); if (z > 2 || i % 2 === 0) T(top, X(e), 408, e, { sz: 16 }); }
+        c.forEach((v, i) => { const x = X(20 + i * z), w = z * 10.1; const b = bar(bars, x, Y(v), w, 384, i === sel ? '#f5a623' : '#3fae7a', 5); if (b) { b.style.cursor = 'pointer'; M.keyClick(b).addEventListener('click', () => { sel = sel === i ? -1 : i; draw(true); }); } });
+        for (let i = 0; i <= n; i++) { const e = 20 + i * z; line(top, X(e), 384, X(e), 390, '#1f395b', 2); if (z > 2 || i % 2 === 0) T(top, X(e), 411, e, { sz: 20, c: '#16304e' }); }
         const seen = {}; D.forEach((v, i) => { const k = Math.floor((v - 20) / z), lv = seen[k] = (seen[k] || 0) + 1; nd[i].style.transform = 'translate(' + X(20 + (k + .5) * z) + 'px,' + (Y(lv) + 9.1) + 'px)'; nd[i].style.opacity = step ? .28 : 1; });
         if (step) {
           const pts = c.map((v, i) => [X(20 + (i + .5) * z), Y(v)]), ends = [[X(20 - z / 2), 384], [X(60 + z / 2), 384]];
           if (step >= 2) ends.forEach(([x], i) => { const x0 = i ? X(60) : X(20 - z); if (x0 >= 60) top.append(s('rect', { x: x0, y: 356, width: z * 10.1, height: 28, fill: 'none', stroke: '#b98a4a', 'stroke-width': 2, 'stroke-dasharray': '5 5' })); });
-          if (step === 3) poly(top, [ends[0], ...pts, ends[1]], RED); else [...pts, ...(step === 2 ? ends : [])].forEach(([x, y]) => top.append(s('circle', { cx: x, cy: y, r: 7, fill: M.d3.ball(RED), 'data-d3': 1 })));
+          if (step === 3) poly(top, [ends[0], ...pts, ends[1]], RED); else [...pts, ...(step === 2 ? ends : [])].forEach(([x, y]) => top.append(s('circle', { cx: x, cy: y, r: 9, fill: M.d3.ball(RED), stroke: '#fff', 'stroke-width': 2.5, 'data-d3': 1 })));
         }
         M.clear(tb).append(h('table', { class: 'm8-tb', html: '<tr><th>거리(cm)</th><th>달팽이 수(마리)</th></tr>' + c.map((v, i) => '<tr class="' + (i === sel ? 'on' : '') + '"><td>' + (20 + i * z) + (i ? ' ~ ' : '<small>이상</small> ~ ') + (20 + (i + 1) * z) + (i ? '' : '<small>미만</small>') + '</td><td>' + v + '</td></tr>').join('') + '<tr class="sum"><td>합계</td><td>30</td></tr>' }));
         next.textContent = ['① 윗변의 중앙에 점 찍기', '② 양 끝에 도수 0인 계급의 점 찍기', '③ 점을 선분으로 연결하기', '다각형 완성'][step]; next.disabled = step === 3 || !done.has(1);
@@ -362,8 +362,8 @@
       const A = anims(); let k = 0, t = 0; const solved = new Set();
       const low = h('div', { style: 'margin-top:12px' });
       const W = 760, H = 430, svg = M.svg(W, H), side = h('div', { class: 'm8-side' }), tabs = h('div', { class: 'seg' }), B = 372, TOP = 96, HH = B - TOP;
-      const axis = (g, un) => { line(g, 82, 84, 82, B, '#1f395b', 3); line(g, 82, B, 722, B, '#1f395b', 3); T(g, 72, 76, un[0], { a: 'end', sz: 16, c: SUB }); if (un[1]) T(g, 734, 402, un[1], { a: 'end', sz: 16, c: SUB }); };
-      const tick = (g, y, v, o = 1) => { const q = s('g', { opacity: o }); line(q, 82, y, 722, y); T(q, 72, y + 6, v, { a: 'end', sz: 17, c: SUB }); g.append(q); };
+      const axis = (g, un) => { line(g, 82, 84, 82, B, '#1d3a5c', 3.6); line(g, 82, B, 722, B, '#1d3a5c', 3.6); T(g, 72, 76, un[0], { a: 'end', sz: 19, c: '#16304e' }); if (un[1]) T(g, 738, 402, un[1], { a: 'end', sz: 19, c: '#16304e' }); };
+      const tick = (g, y, v, o = 1) => { const q = s('g', { opacity: o }); line(q, 82, y, 722, y); T(q, 72, y + 7, v, { a: 'end', sz: 20, c: '#16304e' }); g.append(q); };
       /* 사건 게시판: 해결한 그래프마다 초록 도장이 찍힌다 */
       const wall = M.svg(760, 128), pins = s('g'); wall.setAttribute('aria-hidden', 'true'); wall.append(s('rect', { x: 0, y: 0, width: 760, height: 128, fill: M.d3.face('#dbeefb') }), s('rect', { x: 0, y: 112, width: 760, height: 16, fill: M.art.mat.wood('#cf9d68') }), s('rect', { x: 176, y: 8, width: 408, height: 92, rx: 7, fill: M.art.mat.wood('#a8743f'), filter: 'url(#jm-sh)' }), s('rect', { x: 184, y: 16, width: 392, height: 76, rx: 3, fill: M.art.mat.fabric('#d9b98a') }), pins);
       const cop = man(wall, 'haneul', 100, 121, 108, { look: .7 }), pal = man(wall, 'jiu', 662, 121, 108, { look: -.7 }), lens = s('g', { transform: 'translate(142,60) rotate(18)' }); lens.append(s('path', { d: 'M0,14 V36', stroke: '#7a4a24', 'stroke-width': 7, 'stroke-linecap': 'round' }), s('circle', { r: 14, fill: M.art.mat.glass('#bfe3f7'), stroke: '#c9a03a', 'stroke-width': 4, 'data-d3': 1 })); wall.append(lens); cop.pose('point');
@@ -374,21 +374,21 @@
         if (k === 0) {
           const lo = 80 * (1 - t), hi = 88 + 12 * t, Y = (v) => B - (v - lo) / (hi - lo) * HH, st = [2, 5, 10, 20].find((q) => q / (hi - lo) * HH >= 26);
           for (let v = Math.ceil(lo / st - 1e-9) * st; v <= hi + 1e-9; v += st) tick(g, Y(v), v);
-          axis(g, C.un); [['지난달', 82, '#8fb6d9'], ['이번 달', 86, '#e0762a']].forEach(([n, v, c], i) => { bar(g, 200 + i * 250, Y(v), 120, B, c, 12); T(g, 262 + i * 250, Y(v) - 14, v + '점', { sz: 21, halo: '#f9fdff' }); T(g, 260 + i * 250, 402, n, { sz: 19 }); });
+          axis(g, C.un); [['지난달', 82, '#3f8fd6'], ['이번 달', 86, '#e4631b']].forEach(([n, v, c], i) => { bar(g, 200 + i * 250, Y(v), 120, B, c, 12); T(g, 262 + i * 250, Y(v) - 14, v + '점', { sz: 21, halo: '#f9fdff' }); T(g, 260 + i * 250, 402, n, { sz: 19 }); });
         } else if (k === 1) {
           const Y = (v) => B - v / 16 * HH, X = (v) => 112 + v * 9.6; for (let v = 0; v <= 16; v += 4) tick(g, Y(v), v); axis(g, C.un);
-          [6, 9].forEach((v, i) => bar(g, X(i * 10), Y(v), 96, B, '#8fc3a4'));
-          if (t < .02) bar(g, X(20), Y(15), 192, B, '#e0762a'); else [8, 7].forEach((v, i) => bar(g, X(20 + i * 10), Y(15 + (v - 15) * t), 96, B, '#e0a05c'));
-          [5, 5].forEach((v, i) => bar(g, X(40 + i * 10), Y(v), 96, B, '#8fc3a4'));
-          [0, 10, 20, 30, 40, 50, 60].forEach((v) => { if (v !== 30 || t > .5) T(g, X(v), 402, v, { sz: 17 }); });
+          [6, 9].forEach((v, i) => bar(g, X(i * 10), Y(v), 96, B, '#3fae7a'));
+          if (t < .02) bar(g, X(20), Y(15), 192, B, '#e4631b'); else [8, 7].forEach((v, i) => bar(g, X(20 + i * 10), Y(15 + (v - 15) * t), 96, B, '#f0a04b'));
+          [5, 5].forEach((v, i) => bar(g, X(40 + i * 10), Y(v), 96, B, '#3fae7a'));
+          [0, 10, 20, 30, 40, 50, 60].forEach((v) => { if (v !== 30 || t > .5) T(g, X(v), 402, v, { sz: 20, c: '#16304e' }); });
         } else if (k === 2) {
           const L = [0, 2, 4, 8, 24], f = (v) => { let i = 0; while (i < 3 && v > L[i + 1]) i++; return (i + (v - L[i]) / (L[i + 1] - L[i])) / 4; }, Y = (v) => B - ((1 - t) * f(v) + t * v / 24) * HH, X = (v) => 82 + v * 8.2;
           L.forEach((v) => tick(g, Y(v), v)); if (t > .5) [12, 16, 20].forEach((v) => tick(g, Y(v), v, (t - .5) * 2)); axis(g, C.un);
           const V = [4, 8, 24, 6, 2]; poly(g, [[X(5), B], ...V.map((v, i) => [X(15 + i * 10), Y(v)]), [X(65), B]], '#7a52c0');
-          V.forEach((v, i) => T(g, X(15 + i * 10) + (i > 2 ? 24 : i < 2 ? -24 : 0), Y(v) - 13, v + '명', { sz: 18, halo: '#f9fdff' })); [0, 10, 20, 30, 40, 50, 60, 70].forEach((v) => v && T(g, X(v), 402, v, { sz: 17 }));
+          V.forEach((v, i) => T(g, X(15 + i * 10) + (i > 2 ? 24 : i < 2 ? -24 : 0), Y(v) - 13, v + '명', { sz: 20, halo: '#f9fdff' })); [0, 10, 20, 30, 40, 50, 60, 70].forEach((v) => v && T(g, X(v), 402, v, { sz: 20, c: '#16304e' }));
         } else {
           const Y = (v) => B - v / 12 * HH, X = (v) => 112 + v * 23; for (let v = 0; v <= 12; v += 2) tick(g, Y(v), v); axis(g, C.un);
-          [2, 6, 11, 7, 4].forEach((v, i) => bar(g, X(i * 5), Y(v), 115, B, '#c98f4e')); [0, 5, 10, 15, 20, 25].forEach((v) => T(g, X(v), 402, v, { sz: 17 }));
+          [2, 6, 11, 7, 4].forEach((v, i) => bar(g, X(i * 5), Y(v), 115, B, '#e39a3b')); [0, 5, 10, 15, 20, 25].forEach((v) => T(g, X(v), 402, v, { sz: 20, c: '#16304e' }));
         }
       }
       const move = (to) => { A.stop(); const a = t; A.run(800, (q) => { t = a + (to - a) * q; draw(); }); };
@@ -417,7 +417,7 @@
     concept: '<ul><li><b>상대도수</b>: 전체 도수에 대한 각 계급의 도수의 비율</li><li>(어떤 계급의 상대도수) = ' + fr('(그 계급의 도수)', '(도수의 총합)') + '</li><li>상대도수는 0 이상 1 이하의 수이고, 상대도수의 합은 항상 <b>1</b>이에요.</li><li>도수의 총합이 다른 두 자료의 분포를 비교할 때는 도수보다 <b>상대도수</b>를 이용하는 것이 더 적절해요.</li></ul>',
     notes: { ask: ['은하중의 도수를 모두 2배로 하면 도수의 총합과 상대도수는 각각 어떻게 되나요?', '상대도수의 합이 항상 1인 까닭은 무엇인가요?', '10 m 이상 20 m 미만인 계급은 상대도수가 같은데 학생 수도 같나요?'], err: ['도수가 크면 비율도 크다고 생각함', '도수의 총합을 도수로 나누어 1보다 큰 상대도수를 구함'], min: 15 },
     mount(el) {
-      const A = anims(), P = [2, 3, 4, 7, 4], Q = [5, 12, 15, 11, 7], CP = '#2a62d4', CQ = '#d9691f', SEG = ['#e8b04a', '#8fc3a4', '#6aa5d8', '#a887d0', '#d9796b'];
+      const A = anims(), P = [2, 3, 4, 7, 4], Q = [5, 12, 15, 11, 7], CP = '#0b63c4', CQ = '#e4631b', SEG = ['#e8b04a', '#8fc3a4', '#6aa5d8', '#a887d0', '#d9796b'];
       let mode = 0, t = 0, mul = 1, open = false, pred = null, won = false;
       const W = 760, H = 480, svg = M.svg(W, H), X = (v) => 80 + v * 9, B = 330, HH = 262;
       const tb = h('div'), side = h('div', { class: 'm8-side' }), ctl = h('div', { class: 'ctrls' }), eq = h('div', { class: 'm8-eq' });
@@ -431,13 +431,13 @@
       function draw() {
         M.clear(svg); board(svg, W, H); const g = s('g'); svg.append(g);
         const mx = [16, 32, 48, 64][mul - 1], yc = (v) => B - v / mx * HH, yr = (v) => B - v / .4 * HH, r = t > .5;
-        for (let i = 1; i <= 4; i++) { const y = B - i / 4 * HH; line(g, 80, y, 726, y); T(g, 70, y + 6, r ? M.num(i / 10, 1) : mx / 4 * i, { a: 'end', sz: 17, c: SUB }); }
-        line(g, 80, 56, 80, B, '#1f395b', 3); line(g, 80, B, 726, B, '#1f395b', 3); T(g, 70, B + 6, 0, { a: 'end', sz: 17, c: SUB }); T(g, 24, 40, r ? '(상대도수)' : '(명)', { a: 'start', sz: 17, c: SUB });
-        [10, 20, 30, 40, 50, 60].forEach((v) => { line(g, X(v), B, X(v), B + 6, '#1f395b', 2); T(g, X(v), B + 25, v, { sz: 17 }); }); T(g, 736, B + 25, '(m)', { a: 'end', sz: 17, c: SUB });
+        for (let i = 1; i <= 4; i++) { const y = B - i / 4 * HH; line(g, 80, y, 726, y); T(g, 70, y + 6, r ? M.num(i / 10, 1) : mx / 4 * i, { a: 'end', sz: 20, c: '#16304e' }); }
+        line(g, 80, 56, 80, B, '#1d3a5c', 3.6); line(g, 80, B, 726, B, '#1d3a5c', 3.6); T(g, 70, B + 6, 0, { a: 'end', sz: 20, c: '#16304e' }); T(g, 24, 42, r ? '(상대도수)' : '(명)', { a: 'start', sz: 19, c: '#16304e' });
+        [10, 20, 30, 40, 50, 60].forEach((v) => { line(g, X(v), B, X(v), B + 6, '#1f395b', 2); T(g, X(v), B + 27, v, { sz: 20, c: '#16304e' }); }); T(g, 738, B + 27, '(m)', { a: 'end', sz: 19, c: '#16304e' });
         const y = (a, i, m) => yc(a[i] * m) * (1 - t) + yr(rel(a, i)) * t;
         const pts = (a, m) => [[X(5), B], ...a.map((_, i) => [X(15 + i * 10), y(a, i, m)]), [X(65), B]];
-        [[Q, CQ, mul], [P, CP, 1]].forEach(([a, c, m]) => { const p = pts(a, m); g.append(s('polygon', { points: p.map((q) => q.join(',')).join(' '), fill: c, opacity: .12 })); poly(g, p, c); });
-        [['별빛중 20명', CP, 420], ['은하중 ' + 50 * mul + '명', CQ, 576]].forEach(([n, c, x]) => { g.append(s('circle', { cx: x, cy: 34, r: 8, fill: M.d3.ball(c), 'data-d3': 1 })); T(g, x + 15, 40, n, { a: 'start', sz: 18, c }); });
+        [[Q, CQ, mul], [P, CP, 1]].forEach(([a, c, m]) => { const p = pts(a, m); g.append(s('polygon', { points: p.map((q) => q.join(',')).join(' '), fill: c, opacity: .12 })); poly(g, p, c, c === CQ ? '16 11' : null); });
+        [['별빛중 20명', CP, 420], ['은하중 ' + 50 * mul + '명', CQ, 570]].forEach(([n, c, x]) => { g.append(s('circle', { cx: x, cy: 34, r: 8, fill: M.d3.ball(c), 'data-d3': 1 })); T(g, x + 15, 40, n, { a: 'start', sz: 20, c }); });
         /* 상대도수를 이은 막대: 합은 1 */
         if (mode) [[P, '별빛중', CP], [Q, '은하중', CQ]].forEach(([a, n, c], j) => { let x = 112; const y0 = 378 + j * 44; T(g, 100, y0 + 22, n, { a: 'end', sz: 18, c }); a.forEach((_, i) => { const w = rel(a, i) * 560; bar(g, x, y0, w, y0 + 30, SEG[i], 5); T(g, x + w / 2, y0 + 21, M.num(rel(a, i), 2), { sz: w < 34 ? 16 : 17 }); x += w; }); T(g, x + 12, y0 + 22, '합 1', { a: 'start', sz: 18 }); });
         else T(g, 400, 410, open ? '그래프를 "상대도수"로 바꾸면 비율이 막대로 나타나요.' : '표에서 도수를 견주고, 오른쪽 질문에 답해 봐요.', { sz: 19, c: SUB });

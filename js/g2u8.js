@@ -328,7 +328,7 @@
       const jump = (ms) => { if (AR.quiet() || !hop.animate) return; const E1 = 'cubic-bezier(.2,.6,.4,1)', E2 = 'cubic-bezier(.6,0,.9,.5)'; hop.animate([{ translate: '0 0', easing: E1 }, { translate: '0 -62px', offset: .42, easing: E2 }, { translate: '0 0', offset: .78, easing: E1 }, { translate: '0 -9px', offset: .89, easing: E2 }, { translate: '0 0' }], { duration: ms }); fsh.animate([{ scale: 1, opacity: 1, easing: E1 }, { scale: .55, opacity: .45, offset: .42, easing: E2 }, { scale: 1.06, opacity: 1, offset: .78 }, { scale: .93, opacity: .85, offset: .89 }, { scale: 1, opacity: 1 }], { duration: ms }); };
       let settled = false;
       const react = (v) => { pal.pose(v ? 'cheer' : 'hold').face(v ? 'happy' : 'smile'); };
-      const W = 700, H = 330, svg = M.svg(W, H), log = h('div'), stat = h('div', { class: 'g8-eq' });
+      const W = 700, H = 342, svg = M.svg(W, H), log = h('div'), stat = h('div', { class: 'g8-eq' });
       const fresh = () => ({ n: 0, k: 0, pts: [], mile: {} });
       function setTool(t) { tool = t; obj = TOOLS[t].mk(); hop.replaceChildren(obj.el); fsh.className = 'g8-fsh' + (t === 'yut' ? ' tall' : ''); M.clear(scene).append(desk, fsh, hop, res); react(false); settled = false; res.textContent = t === 'dice' ? '주사위를 던져요' : TOOLS[t].nm + '을 던져요'; runs = [fresh()]; cur = runs[0]; showTh = false; draw(); }
       function add(cnt, last) { for (let i = 0; i < cnt; i++) { const v = i === cnt - 1 && last != null ? last : TOOLS[tool].hit(); cur.n++; if (isHit(v)) cur.k++; const n = cur.n; if (n <= 60 || (n <= 600 && n % 5 === 0) || n % 25 === 0 || i === cnt - 1) cur.pts.push([n, cur.k / n]); if ([10, 100, 1000, 5000].includes(n)) cur.mile[n] = cur.k; } }
@@ -340,21 +340,22 @@
       }
       function draw() {
         const t = TOOLS[tool]; M.clear(svg); M.d3.ensure();
-        const x0 = 62, x1 = W - 22, y0 = H - 46, y1 = 34, mx = [10, 20, 50, 100, 200, 500, 1000, 2000, 5000].find((v) => v >= Math.max(10, ...runs.map((r) => r.n))), X = (n) => x0 + n / mx * (x1 - x0), Y = (v) => y0 - v * (y0 - y1);
-        svg.append(s('rect', { x: 0, y: 0, width: W, height: H, fill: AR.mat.paper('#eaf4fb') }), s('rect', { x: 0, y: 0, width: W, height: H, fill: 'url(#ja-vig)' }), s('rect', { x: x0 - 1, y: y1 - 1, width: x1 - x0 + 3, height: y0 - y1 + 3, rx: 3, fill: '#fff' }), s('rect', { x: x0, y: y1, width: x1 - x0, height: y0 - y1, fill: AR.lin('g8plot', [[0, '#eef6fc'], [.5, '#fbfdff'], [1, '#ffffff']]) }), s('rect', { x: x0, y: y1, width: x1 - x0, height: 10, fill: AR.lin('g8in', [[0, '#0d1e35', .2], [1, '#0d1e35', 0]]) }), s('rect', { x: x0, y: y1, width: 9, height: y0 - y1, fill: AR.lin('g8inh', [[0, '#0d1e35', .15], [1, '#0d1e35', 0]], 'h') }));
-        for (let v = 0; v <= 10; v += 2) { svg.append(s('line', { x1: x0, x2: x1, y1: Y(v / 10), y2: Y(v / 10), stroke: '#c8dfef', 'stroke-width': 1 })); T(svg, x0 - 10, Y(v / 10) + 6, M.num(v / 10, 1), { a: 'end', sz: 16.5, w: 600, c: SUB }); }
-        for (let i = 1; i <= 5; i++) { svg.append(s('line', { x1: X(mx * i / 5), x2: X(mx * i / 5), y1, y2: y0, stroke: '#d5e9f7' })); T(svg, X(mx * i / 5), y0 + 22, String(mx * i / 5), { sz: 16.5, w: 600, c: SUB, a: i === 5 ? 'end' : 'middle' }); }
-        T(svg, x0, 22, '상대도수', { a: 'start', sz: 17 }); T(svg, x1, H - 3, '던진 횟수(번)', { a: 'end', sz: 16.5 });
-        if (showTh && t.th) { svg.append(s('line', { x1: x0, x2: x1, y1: Y(t.p), y2: Y(t.p), stroke: '#c98a1e', 'stroke-width': 3, 'stroke-dasharray': '10 7' })); T(svg, x1 - 6, Y(t.p) + (tool === 'dice' ? -12 : 24), tool === 'coin' ? '0.5' : '약 0.167', { a: 'end', sz: 18, c: '#8a5a12' }); }
+        const x0 = 62, x1 = W - 22, y0 = H - 56, y1 = 36, mx = [10, 20, 50, 100, 200, 500, 1000, 2000, 5000].find((v) => v >= Math.max(10, ...runs.map((r) => r.n))), X = (n) => x0 + n / mx * (x1 - x0), Y = (v) => y0 - v * (y0 - y1);
+        svg.append(s('rect', { x: 0, y: 0, width: W, height: H, fill: AR.mat.paper('#eaf4fb') }), s('rect', { x: 0, y: 0, width: W, height: H, fill: 'url(#ja-vig)' }), s('rect', { x: x0 - 1, y: y1 - 1, width: x1 - x0 + 3, height: y0 - y1 + 3, rx: 3, fill: '#fff' }), s('rect', { x: x0, y: y1, width: x1 - x0, height: y0 - y1, class: 'gpaper' }));
+        for (let v = 0; v <= 10; v++) { svg.append(s('line', { x1: x0, x2: x1, y1: Y(v / 10), y2: Y(v / 10), class: v % 2 ? 'gl' : 'gl gl5' })); if (v % 2 === 0) T(svg, x0 - 9, Y(v / 10) + 7, M.num(v / 10, 1), { a: 'end', sz: 20, w: 700, c: '#16304e' }); }
+        for (let i = 1; i <= 5; i++) { svg.append(s('line', { x1: X(mx * i / 5), x2: X(mx * i / 5), y1, y2: y0, class: 'gl gl5' })); T(svg, X(mx * i / 5) + (i === 5 ? 8 : 0), y0 + 24, String(mx * i / 5), { sz: 20, w: 700, c: '#16304e', a: i === 5 ? 'end' : 'middle' }); }
+        svg.append(M.axis(x0, y0, x1 + 16, y0), M.axis(x0, y0, x0, y1 - 20));
+        T(svg, x0 + 14, 24, '상대도수', { a: 'start', sz: 20 }); T(svg, x1 + 8, H - 3, '던진 횟수(번)', { a: 'end', sz: 19 });
+        if (showTh && t.th) { svg.append(s('line', { x1: x0, x2: x1, y1: Y(t.p), y2: Y(t.p), stroke: '#1a8f5a', 'stroke-width': 4, 'stroke-dasharray': '13 9' })); T(svg, x1 - 6, Y(t.p) + (tool === 'dice' ? -12 : 24), tool === 'coin' ? '0.5' : '약 0.167', { a: 'end', sz: 21, c: '#0f6b41' }); }
         runs.forEach((r, i) => {
           if (!r.pts.length) return; const d = r.pts.map((p, j) => (j ? 'L' : 'M') + X(p[0]).toFixed(1) + ',' + Y(p[1]).toFixed(1)).join(''), c = CL[i % 4], me = r === cur;
           const e = r.pts[r.pts.length - 1], ex = X(e[0]), ey = Y(e[1]);
-          if (me) { svg._end = [ex, ey]; svg.append(s('path', { d: d + `L${ex.toFixed(1)},${y0} L${X(r.pts[0][0]).toFixed(1)},${y0}Z`, fill: AR.lin('g8ar' + i % 4, [[0, c, .34], [1, c, .04]]) }), s('path', { d, fill: 'none', stroke: '#0d1e35', 'stroke-width': 5, 'stroke-linejoin': 'round', opacity: .16, transform: 'translate(2.5,5)' })); }
-          svg.append(s('path', { d, fill: 'none', stroke: c, 'stroke-width': me ? 4.5 : 2.5, 'stroke-linejoin': 'round', opacity: me ? 1 : .5 }));
-          if (me) svg.append(s('path', { d, fill: 'none', stroke: '#fff', 'stroke-width': 1.3, 'stroke-linejoin': 'round', opacity: .6, transform: 'translate(-.6,-1.2)' }), s('ellipse', { cx: ex + 3, cy: ey + 7, rx: 10, ry: 5, fill: '#0d1e35', opacity: .22 }));
-          svg.append(s('circle', { cx: ex, cy: ey, r: me ? 9 : 5, fill: M.d3.ball(c), 'data-d3': 1, stroke: '#fff', 'stroke-width': me ? 1.5 : 0 }));
+          if (me) { svg._end = [ex, ey]; }
+          svg.append(me ? M.gline('path', { d, stroke: c, 'stroke-width': 5 }) : s('path', { d, fill: 'none', stroke: c, 'stroke-width': 3.2, 'stroke-linejoin': 'round', 'stroke-dasharray': '10 6', opacity: .65 }));
+
+          svg.append(M.gdot(ex, ey, me ? 10 : 6.5, c));
         });
-        if (!cur.n) T(svg, (x0 + x1) / 2, (y0 + y1) / 2 + 6, runs.length > 1 ? '새 실험이에요. 다시 던져 봐요' : '아래 단추를 눌러 던져요', { sz: 21, c: '#a08a68' });
+        if (!cur.n) T(svg, (x0 + x1) / 2, (y0 + y1) / 2 + 6, runs.length > 1 ? '새 실험이에요. 다시 던져 봐요' : '아래 단추를 눌러 던져요', { sz: 22, c: '#6b5a3c' });
         stat.innerHTML = cur.n ? '<b>' + cur.n + '</b>번 던져서 ' + t.ev + '이 <b>' + cur.k + '</b>번 나왔어요.<br>상대도수 = ' + fr(cur.k, cur.n) + (Number.isInteger(cur.k / cur.n * 1000) ? ' = ' : ' ≈ ') + '<b>' + (cur.k / cur.n).toFixed(3) + '</b>' + (showTh ? '<br><span style="font-size:1.05rem">' + (t.th ? '경우의 수로 구한 확률은 ' + t.th + '이에요.' : '두 면의 모양이 달라 경우의 수로는 구할 수 없어요. 많이 던져서 짐작해요.') + '</span>' : '') : t.ev + '이 나오는 비율을 알아봐요.<br><span style="font-size:1.05rem">1000번을 던지면 몇 번쯤 나올지 먼저 말해 봐요.</span>';
         const rows = runs.filter((r) => r.n >= 10);
         M.clear(log); if (rows.length) log.append(h('table', { class: 'g8-log' }, h('tr', null, h('th', null, '실험'), [10, 100, 1000, 5000].map((v) => h('th', null, v + '번'))), rows.map((r) => h('tr', null, h('td', { style: { color: CL[runs.indexOf(r) % 4], fontWeight: 800 } }, runs.indexOf(r) + 1 + '번째'), [10, 100, 1000, 5000].map((v) => h('td', null, r.mile[v] != null ? (r.mile[v] / v).toFixed(v === 10 ? 1 : v === 100 ? 2 : 3) : '·'))))));

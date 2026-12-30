@@ -481,17 +481,16 @@
         raf = requestAnimationFrame(paint);
         if (!dirty) return; dirty = false;
         const c = cv.getContext('2d'), W = 1100, H = 760, R = 8, U = H / (2 * R) * 0.95, X = (x) => W / 2 + x * U, Y = (y) => H / 2 - y * U;
-        c.fillStyle = '#fcfdfe'; c.fillRect(0, 0, W, H);
-        c.strokeStyle = '#d7e9f6'; c.lineWidth = 1;
-        for (let i = -12; i <= 12; i++) { c.beginPath(); c.moveTo(X(i), 0); c.lineTo(X(i), H); c.stroke(); }
-        for (let i = -R; i <= R; i++) { c.beginPath(); c.moveTo(0, Y(i)); c.lineTo(W, Y(i)); c.stroke(); }
-        c.strokeStyle = '#6c859a'; c.lineWidth = 2.5; c.beginPath(); c.moveTo(0, Y(0)); c.lineTo(W, Y(0)); c.moveTo(X(0), 0); c.lineTo(X(0), H); c.stroke();
-        c.fillStyle = '#587186'; c.font = '600 20px Pretendard, sans-serif'; c.textAlign = 'center';
-        for (let i = -10; i <= 10; i += 2) if (i) c.fillText(String(i).replace('-', '−'), X(i), Y(0) + 26);
-        c.textAlign = 'right'; for (let i = -R + 1; i < R; i += 2) if (i) c.fillText(String(i).replace('-', '−'), X(0) - 8, Y(i) + 7);
+        c.fillStyle = '#fffdf7'; c.fillRect(0, 0, W, H); const gl = (i) => { c.strokeStyle = i % 5 ? '#dbe6ee' : '#b4c9d8'; c.lineWidth = i % 5 ? 1.3 : 2; };
+        for (let i = -12; i <= 12; i++) { gl(i); c.beginPath(); c.moveTo(X(i), 0); c.lineTo(X(i), H); c.stroke(); }
+        for (let i = -R; i <= R; i++) { gl(i); c.beginPath(); c.moveTo(0, Y(i)); c.lineTo(W, Y(i)); c.stroke(); }
+        c.strokeStyle = c.fillStyle = '#1d3a5c'; c.lineWidth = 4; c.beginPath(); c.moveTo(0, Y(0)); c.lineTo(W - 11, Y(0)); c.moveTo(X(0), 11); c.lineTo(X(0), H); c.stroke(); c.beginPath(); c.moveTo(W, Y(0)); c.lineTo(W - 19, Y(0) - 9); c.lineTo(W - 19, Y(0) + 9); c.fill(); c.beginPath(); c.moveTo(X(0), 0); c.lineTo(X(0) - 9, 19); c.lineTo(X(0) + 9, 19); c.fill();
+        const num = (t, x, y) => { c.lineJoin = 'round'; c.strokeStyle = '#fff'; c.lineWidth = 6; c.strokeText(t, x, y); c.fillText(t, x, y); }; c.fillStyle = '#16304e'; c.font = '800 24px Pretendard, sans-serif'; c.textAlign = 'center';
+        for (let i = -10; i <= 10; i += 2) if (i) num(String(i).replace('-', '−'), X(i), Y(0) + 29);
+        c.textAlign = 'right'; for (let i = -R + 1; i < R; i += 2) if (i) num(String(i).replace('-', '−'), X(0) - 9, Y(i) + 8);
         const curve = (t, col, w, alpha) => { c.globalAlpha = alpha; c.strokeStyle = col; c.lineWidth = w; c.beginPath(); for (let i = 0; i <= 240; i++) { const x = -12 + i * 24 / 240, y = t.a * (x - t.p) ** 2 + t.q; i ? c.lineTo(X(x), Y(y)) : c.moveTo(X(x), Y(y)); } c.stroke(); c.globalAlpha = 1; };
-        let k = 0; for (const [cid, v] of st.vals) { const cl = api.clients.get(cid); if (!cl || !cl.on) continue; curve(v, COL[k++ % COL.length], 3, st.ok.includes(cid) ? 0.75 : 0.32); }
-        if (st.tgt && st.reveal) { curve(st.tgt, '#f0b429', 16, 0.35); curve(st.tgt, '#b7791f', 5, 1); c.fillStyle = '#b7791f'; c.beginPath(); c.arc(X(st.tgt.p), Y(st.tgt.q), 9, 0, 7); c.fill(); }
+        let k = 0; for (const [cid, v] of st.vals) { const cl = api.clients.get(cid); if (!cl || !cl.on) continue; curve(v, COL[k++ % COL.length], 4, st.ok.includes(cid) ? 0.85 : 0.45); }
+        if (st.tgt && st.reveal) { curve(st.tgt, '#f0b429', 16, 0.35); curve(st.tgt, '#fff', 12, 1); curve(st.tgt, '#e4631b', 6.5, 1); c.fillStyle = '#e4631b'; c.beginPath(); c.arc(X(st.tgt.p), Y(st.tgt.q), 11, 0, 7); c.fill(); c.strokeStyle = '#fff'; c.lineWidth = 3; c.stroke(); }
       }
       paint(); drawSide();
       return () => { cancelAnimationFrame(raf); api.close(); };
@@ -592,15 +591,15 @@
           let a0 = Math.min(...xs), a1 = Math.max(...xs); if (a1 - a0 < 1) { a0 -= 1; a1 += 1; } const pad = (a1 - a0) * 0.08; a0 -= pad; a1 += pad;
           const W = 900, X = (v) => 40 + (v - a0) / (a1 - a0) * (W - 80);
           const svg = M.svg(W, 330); const stack = new Map();
-          svg.append(s('line', { x1: 40, y1: 200, x2: W - 40, y2: 200, stroke: '#6c859a', 'stroke-width': 2 }));
+          svg.append(M.axis(24, 200, W - 14, 200, { both: true }));
           const step = (() => { const raw = (a1 - a0) / 8, p = 10 ** Math.floor(Math.log10(raw)), m = raw / p; return (m < 1.5 ? 1 : m < 3.5 ? 2 : m < 7.5 ? 5 : 10) * p; })();
-          for (let t = Math.ceil(a0 / step) * step; t <= a1; t += step) { svg.append(s('line', { x1: X(t), y1: 200, x2: X(t), y2: 207, stroke: '#6c859a' }), s('text', { x: X(t), y: 226, 'text-anchor': 'middle', class: 'tick', text: M.num(t, 1) })); }
+          for (let t = Math.ceil(a0 / step) * step; t <= a1; t += step) { svg.append(s('line', { x1: X(t), y1: 200, x2: X(t), y2: 209, class: 'ax' }), s('line', { x1: X(t), y1: 34, x2: X(t), y2: 198, class: 'gl' }), s('text', { x: X(t), y: 230, 'text-anchor': 'middle', class: 'tick', text: M.num(t, 1) })); }
           const bw = Math.max(1, step / 2);
-          xs.slice().sort((a, b) => a - b).forEach((v) => { const k = Math.round(v / bw); const c = stack.get(k) || 0; stack.set(k, c + 1); svg.append(s('circle', { cx: X(v), cy: 188 - c * 15, r: 7, fill: '#2f6fed', opacity: 0.85 })); });
-          const by = 275; svg.append(s('line', { x1: X(Q.min), y1: by, x2: X(Q.q1), y2: by, stroke: '#112135', 'stroke-width': 3 }), s('line', { x1: X(Q.q3), y1: by, x2: X(Q.max), y2: by, stroke: '#112135', 'stroke-width': 3 }),
-            s('rect', { x: X(Q.q1), y: by - 22, width: Math.max(2, X(Q.q3) - X(Q.q1)), height: 44, fill: '#f3d592', stroke: '#112135', 'stroke-width': 3, rx: 4 }), s('line', { x1: X(Q.q2), y1: by - 22, x2: X(Q.q2), y2: by + 22, stroke: '#c2410c', 'stroke-width': 4 }),
-            s('line', { x1: X(Q.min), y1: by - 12, x2: X(Q.min), y2: by + 12, stroke: '#112135', 'stroke-width': 3 }), s('line', { x1: X(Q.max), y1: by - 12, x2: X(Q.max), y2: by + 12, stroke: '#112135', 'stroke-width': 3 }),
-            s('line', { x1: X(mean), y1: 30, x2: X(mean), y2: 205, stroke: '#d9741f', 'stroke-width': 2.5, 'stroke-dasharray': '6 5' }), s('text', { x: X(mean), y: 22, 'text-anchor': 'middle', fill: '#d9741f', 'font-weight': 800, text: '평균 ' + M.num(mean, 1) }));
+          xs.slice().sort((a, b) => a - b).forEach((v) => { const k = Math.round(v / bw); const c = stack.get(k) || 0; stack.set(k, c + 1); svg.append(s('circle', { cx: X(v), cy: 187 - c * 16, r: 8, fill: M.d3.ball('#0b63c4'), stroke: '#fff', 'stroke-width': 1.8, 'data-d3': 1 })); });
+          const by = 275; svg.append(s('line', { x1: X(Q.min), y1: by, x2: X(Q.q1), y2: by, stroke: '#112135', 'stroke-width': 4.5 }), s('line', { x1: X(Q.q3), y1: by, x2: X(Q.max), y2: by, stroke: '#112135', 'stroke-width': 4.5 }),
+            s('rect', { x: X(Q.q1), y: by - 22, width: Math.max(2, X(Q.q3) - X(Q.q1)), height: 44, fill: M.d3.face('#ffcf6b'), stroke: '#a8742c', 'stroke-width': 3.5, rx: 4 }), s('line', { x1: X(Q.q2), y1: by - 22, x2: X(Q.q2), y2: by + 22, stroke: '#c2410c', 'stroke-width': 7 }),
+            s('line', { x1: X(Q.min), y1: by - 12, x2: X(Q.min), y2: by + 12, stroke: '#112135', 'stroke-width': 5 }), s('line', { x1: X(Q.max), y1: by - 12, x2: X(Q.max), y2: by + 12, stroke: '#112135', 'stroke-width': 5 }),
+            s('line', { x1: X(mean), y1: 30, x2: X(mean), y2: 205, stroke: '#e4631b', 'stroke-width': 4, 'stroke-dasharray': '11 8' }), s('text', { x: X(mean), y: 22, 'text-anchor': 'middle', fill: '#b8480c', 'font-size': 20, stroke: '#fff', 'stroke-width': 5, 'paint-order': 'stroke', 'font-weight': 800, text: '평균 ' + M.num(mean, 1) }));
           out.append(h('div', { class: 'dt-title' }, q.label + ' (' + q.unit + ')'), svg,
             h('div', { class: 'dt-stats' }, [['자료 수', n], ['평균', M.num(mean, 2)], ['분산', M.num(vr, 2)], ['표준편차', M.num(Math.sqrt(vr), 2)], ['최솟값', M.num(Q.min, 1)], ['제1사분위수', M.num(Q.q1, 1)], ['중앙값', M.num(Q.q2, 1)], ['제3사분위수', M.num(Q.q3, 1)], ['최댓값', M.num(Q.max, 1)]].map(([k, v]) => h('div', null, h('small', null, k), h('b', null, v)))));
         } else {
@@ -608,10 +607,11 @@
           const rng = (a) => { let lo = Math.min(...a), hi = Math.max(...a); if (hi - lo < 1) { lo -= 1; hi += 1; } const p = (hi - lo) * 0.1; return [lo - p, hi + p]; };
           const [x0, x1] = rng(xs), [y0, y1] = rng(ys), W = 760, H = 480, X = (v) => 70 + (v - x0) / (x1 - x0) * (W - 100), Y = (v) => H - 50 - (v - y0) / (y1 - y0) * (H - 80);
           const svg = M.svg(W, H);
-          svg.append(s('line', { x1: 70, y1: H - 50, x2: W - 20, y2: H - 50, stroke: '#6c859a', 'stroke-width': 2 }), s('line', { x1: 70, y1: 20, x2: 70, y2: H - 50, stroke: '#6c859a', 'stroke-width': 2 }));
-          for (let i = 0; i <= 5; i++) { const xv = x0 + (x1 - x0) * i / 5, yv = y0 + (y1 - y0) * i / 5; svg.append(s('text', { x: X(xv), y: H - 26, 'text-anchor': 'middle', class: 'tick', text: M.num(xv, 0) }), s('text', { x: 62, y: Y(yv) + 5, 'text-anchor': 'end', class: 'tick', text: M.num(yv, 0) })); }
-          svg.append(s('text', { x: W - 20, y: H - 6, 'text-anchor': 'end', class: 'tick', 'font-weight': 800, text: qs[0].label + ' (' + qs[0].unit + ')' }), s('text', { x: 76, y: 16, class: 'tick', 'font-weight': 800, text: qs[1].label + ' (' + qs[1].unit + ')' }));
-          V.forEach((v) => svg.append(s('circle', { cx: X(v[0]), cy: Y(v[1]), r: 8, fill: '#7a4ff0', opacity: 0.8 })));
+          svg.append(s('rect', { x: 70, y: 20, width: W - 90, height: H - 70, class: 'gpaper' }));
+          for (let i = 0; i <= 5; i++) { const xv = x0 + (x1 - x0) * i / 5, yv = y0 + (y1 - y0) * i / 5; svg.append(s('line', { x1: X(xv), y1: 20, x2: X(xv), y2: H - 50, class: 'gl' }), s('line', { x1: 70, y1: Y(yv), x2: W - 20, y2: Y(yv), class: 'gl' }), s('text', { x: X(xv), y: H - 28, 'text-anchor': 'middle', class: 'tick', text: M.num(xv, 0) }), s('text', { x: 62, y: Y(yv) + 5, 'text-anchor': 'end', class: 'tick', text: M.num(yv, 0) })); }
+          svg.append(M.axis(70, H - 50, W - 4, H - 50), M.axis(70, H - 50, 70, 4));
+          svg.append(s('text', { x: W - 20, y: H - 6, 'text-anchor': 'end', class: 'tick', 'font-weight': 800, text: qs[0].label + ' (' + qs[0].unit + ')' }), s('text', { x: 86, y: 18, class: 'tick', 'font-weight': 800, text: qs[1].label + ' (' + qs[1].unit + ')' }));
+          V.forEach((v) => svg.append(s('circle', { cx: X(v[0]), cy: Y(v[1]), r: 10, fill: M.d3.ball('#7a49c9'), stroke: '#fff', 'stroke-width': 2.6, 'data-d3': 1 })));
           const mx = xs.reduce((a, b) => a + b, 0) / n, my = ys.reduce((a, b) => a + b, 0) / n;
           let sxy = 0, sxx = 0, syy = 0; V.forEach((v) => { sxy += (v[0] - mx) * (v[1] - my); sxx += (v[0] - mx) ** 2; syy += (v[1] - my) ** 2; });
           const rr = sxx && syy ? sxy / Math.sqrt(sxx * syy) : 0;

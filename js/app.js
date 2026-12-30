@@ -157,7 +157,7 @@
   }
 
   /* 활동 미리보기 그림: assets/thumb/<단원>.webp 한 장에 활동 순서대로 (js/thumbs.js가 자리를 안다) */
-  const thumb = (a) => { const t = M.thumbs && M.thumbs[a.id], dot = h('span', { class: 'kdot', style: { background: M.kinds[a.kind].color } }); if (!t) return dot; const src = (window.__ov && window.__ov['assets/thumb/' + a.unit + '.webp']) || 'assets/thumb/' + a.unit + '.webp?v=' + (M.thumbs.v || 1); return h('span', { class: 'thm', 'aria-hidden': 'true', style: { backgroundImage: 'url(' + src + ')', backgroundSize: t[1] * 100 + '% 100%', backgroundPosition: (t[1] > 1 ? t[0] / (t[1] - 1) * 100 : 0) + '% 0' } }, dot); };
+  const thumb = (a) => { const t = M.thumbs && M.thumbs[a.id], dot = h('span', { class: 'kdot', style: { background: M.kinds[a.kind].color } }); if (a.kind === 'quiz' && M.bossPic) return h('span', { class: 'thm thm-b', 'aria-hidden': 'true' }, M.bossPic(a.unit), dot); if (!t) return dot; const src = (window.__ov && window.__ov['assets/thumb/' + a.unit + '.webp']) || 'assets/thumb/' + a.unit + '.webp?v=' + (M.thumbs.v || 1); return h('span', { class: 'thm', 'aria-hidden': 'true', style: { backgroundImage: 'url(' + src + ')', backgroundSize: t[1] * 100 + '% 100%', backgroundPosition: (t[1] > 1 ? t[0] / (t[1] - 1) * 100 : 0) + '% 0' } }, dot); };
 
   let routed = '';
   function route() {
@@ -258,30 +258,23 @@
     const openU = new Set(LS.get('jm-open', []));
     const drawCards = () => {
       M.clear(cardsWrap);
-      M.areas.forEach((ar) => {
-        const us = gus.filter((u) => u.area === ar.key);
-        if (!us.length) return;
-        cardsWrap.append(h('div', { class: 'area', style: { '--ac': ar.color } },
-          h('h2', { class: 'area-name' }, h('span', { class: 'dot' }), ar.name, ar.en ? h('small', null, ar.en) : null),
-          h('div', { class: 'ucards' }, us.map((u) => {
-            const list = actsOf(u.id);
-            const kinds = {}; list.forEach((a) => (kinds[a.kind] = (kinds[a.kind] || 0) + 1));
+      cardsWrap.append(h('div', { class: 'ucards' }, gus.map((u) => {
+            const ar = area(u.area), list = actsOf(u.id);
             const open = openU.has(u.id);
-            return h('div', { class: 'ucard-wrap' + (open ? ' open' : '') },
+            return h('div', { class: 'ucard-wrap' + (open ? ' open' : ''), style: { '--ac': ar.color } },
               h('a', { class: 'ucard', href: '#/' + u.id },
-                h('div', { class: 'uno' }, u.no),
+                h('div', { class: 'uart' }, M.unitPic(u.id), h('span', { class: 'uarea' }, ar.name), h('div', { class: 'uno' }, u.no)),
                 h('div', { class: 'ubody' },
                   h('div', { class: 'utitle' }, u.title),
-                  h('div', { class: 'uhook' }, '“' + u.hook + '”'),
-                  h('div', { class: 'ukinds' }, Object.entries(kinds).map(([k, n]) => h('span', { class: 'kchip', style: { '--kc': M.kinds[k].color } }, M.kinds[k].label + ' ' + n)))),
-                h('div', { class: 'uarrow' }, '→')),
+                  h('div', { class: 'uhook' }, u.hook),
+                  h('div', { class: 'ucnt' }, '활동 ' + list.length + '개'))),
               h('button', { class: 'ulist-tg', 'aria-expanded': open ? 'true' : 'false', 'aria-label': u.title + (open ? ' 활동 목록 접기' : ' 활동 고르기'), onclick: () => { open ? openU.delete(u.id) : openU.add(u.id); LS.set('jm-open', [...openU]); drawCards(); } }, open ? '활동 목록 접기 ▲' : '활동 고르기 ▼'),
               open ? h('ul', { class: 'ulist' }, list.map((a) => h('li', null,
                 thumb(a),
                 h('a', { href: hrefOf(a.id), html: a.title }),
                 h('button', { class: 'plus t-only' + (inPl(a.id) ? ' on' : ''), 'aria-label': plain(a.title) + (inPl(a.id) ? ', 오늘 수업에서 빼기' : ', 오늘 수업에 담기'), title: inPl(a.id) ? '오늘 수업에서 빼기' : '오늘 수업에 담기', onclick: () => { togglePl(a.id); drawPlBox(); drawCards(); } }, inPl(a.id) ? '✓ ' + (pl.indexOf(a.id) + 1) : '＋')))) : null);
-          }))));
-      });
+          }),
+        gus.length % 4 ? h('a', { class: 'ucard-more', href: '#/map' }, h('div', { class: 'um-docs', 'aria-hidden': 'true' }, [1, 5, 3].map((n) => M.docPic(n))), h('b', null, '지금 배우는 것은 어디로 이어질까?'), h('span', null, '학년 연결 지도 보기 →')) : null));
       M.onList && M.onList();
     };
     drawPlBox(); drawCards();
@@ -324,6 +317,10 @@
     M.onList && M.onList();
   }
 
+  /* 왼쪽 목록 접기: 넓은 화면에서만. 마지막 상태를 기억한다 */
+  const sideMin = (v) => { document.body.classList.toggle('side-min', v); LS.set('jm-side-min', v); M.refit && M.refit(); const b = document.querySelector(v ? '.side-open' : '.side-fold'); if (b) b.focus({ preventScroll: true }); };
+  document.body.classList.toggle('side-min', !!LS.get('jm-side-min', false));
+
   /* ---------- 단원 페이지 ---------- */
   function unitPage(u, list, act) {
     curAct = act; fx.mode('unit');
@@ -350,16 +347,19 @@
     const idx = list.indexOf(act), together = act.kind === 'live' || act.kind === 'team', locked = together && !M.isTeacher();
     const stage = h('div', { class: 'stage', role: 'region', 'aria-label': '활동: ' + plain(act.title) });
     const start = () => {
+      M._unit = u.id;
       try { cleanup = act.mount(stage) || null; }
       catch (e) { console.error(e); stage.append(h('div', { class: 'infobox' }, '활동을 불러오지 못했어요: ' + e.message)); }
       stage.querySelectorAll('svg.stage-svg:not([aria-label])').forEach((v) => { v.setAttribute('role', 'group'); v.setAttribute('aria-label', '활동 그림: ' + plain(act.title)); });
+      if (stage.isConnected) M.fitStage && M.fitStage(stage);
     };
     setTimeout(() => stage.isConnected && bigPic(stage), 60);
     const again = h('button', { class: 'btn sm act-reset', title: '이 활동을 처음 상태로 되돌리기', onclick: () => { if (cleanup) { try { cleanup(); } catch (e) { console.error(e); } cleanup = null; } M.clear(stage); start(); M.cheer('처음부터 다시 해요', 'info'); } }, '↺ 처음으로');
     const sc = act.scene;
     const scene = sc ? h('div', { class: 'scene' },
-      h('div', { class: 'scene-tag' }, h('span', { class: 'scene-ic' }, (sc.icon && !/\p{Extended_Pictographic}/u.test(sc.icon) ? sc.icon : '✦')), sc.tag || '생활 속 장면'),
+      M.docOf(u.id),
       h('div', { class: 'scene-body' },
+        h('div', { class: 'scene-tag' }, sc.tag || '생활 속 장면'),
         h('p', { class: 'scene-txt', html: sc.html || '' }),
         sc.q ? h('p', { class: 'scene-q', html: sc.q }) : null)) : null;
     const conceptOpen = LS.get('jm-concept-open', false);
@@ -383,7 +383,7 @@
         idx > 0 ? h('a', { class: 'btn', href: hrefOf(list[idx - 1].id), html: '◀ ' + list[idx - 1].title }) : h('span'),
         idx < list.length - 1 ? h('a', { class: 'btn primary', href: hrefOf(list[idx + 1].id), html: list[idx + 1].title + ' ▶' })
           : (nextU ? h('a', { class: 'btn primary', href: '#/' + nextU.id }, '다음 단원으로 ▶') : h('span'))));
-    M.clear(app).append(h('div', { class: 'unit' }, nav, h('div', { class: 'nav-dim' }), main));
+    M.clear(app).append(h('div', { class: 'unit' }, nav, h('button', { class: 'side-fold', 'aria-label': '활동 목록 접기', title: '활동 목록을 접고 활동을 크게 보기', onclick: () => sideMin(true) }, '◀ 접기'), h('button', { class: 'side-open', 'aria-label': '활동 목록 펼치기', onclick: () => sideMin(false) }, '목록 ▶'), h('div', { class: 'nav-dim' }), main));
     renderPlBar();
     if (locked) stage.append(lockPane(act)); else start();
     try { M.onAct && M.onAct(act, main); } catch (e) { console.error(e); }

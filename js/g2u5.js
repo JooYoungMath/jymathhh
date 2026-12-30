@@ -29,17 +29,18 @@
     svg.append(s('defs', null, s('clipPath', { id }, s('rect', { x: 0, y: 0, width: w, height: hh }))));
     const g = s('g', { transform: 'translate(' + x + ',' + y + ')', class: 'g5-pl' });
     svg.append(g);
-    const pl = M.plane(g, Object.assign({ w, h: hh }, o));
+    const night = svg.classList.contains('g5-night');
+    const pl = M.plane(g, Object.assign({ w, h: hh }, o)); if (!night && o.paper !== false) g.prepend(s('rect', { x: 0, y: 0, width: w, height: hh, class: 'gpaper' }));
     pl.layer = s('g', { 'clip-path': 'url(#' + id + ')' }); pl.top = s('g'); g.append(pl.layer, pl.top); pl.root = g;
-    pl.seg = (a, b, c, wd, op = {}) => { const x0 = op.x0 == null ? o.xmin : op.x0, x1 = op.x1 == null ? o.xmax : op.x1; return ln(pl.X(x0), pl.Y(a * x0 + b), pl.X(x1), pl.Y(a * x1 + b), c, wd || 4, op); };
-    pl.dot = (px, py, c, r = 8) => s('circle', { cx: pl.X(px), cy: pl.Y(py), r, fill: D.ball(c), stroke: '#fff', 'stroke-width': 2, 'data-d3': 1, filter: 'url(#jm-sh)' });
+    pl.seg = (a, b, c, wd, op = {}) => { const x0 = op.x0 == null ? o.xmin : op.x0, x1 = op.x1 == null ? o.xmax : op.x1; const q = [pl.X(x0), pl.Y(a * x0 + b), pl.X(x1), pl.Y(a * x1 + b)]; return night || op.o != null ? ln(...q, c, wd || 4, op) : M.gline('line', { x1: q[0], y1: q[1], x2: q[2], y2: q[3], stroke: c, 'stroke-width': wd || 5, 'stroke-dasharray': op.d }); };
+    pl.dot = (px, py, c, r = 8) => M.gdot(pl.X(px), pl.Y(py), r + 1, c);
     return pl;
   }
 
   M.addCss('g2u5', `
     .g5-two { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 18px; align-items: start; }
     .g5-col { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
-    .g5-pl .tick { font-size: 16px; font-weight: 600; fill: #475f73; } .g5-pl .axl { font-size: 19px; }
+    .g5-pl .tick { font-size: 18px; } .g5-pl .axl { font-size: 21px; }
     .g5-eq { white-space: nowrap; }
     .g5-big { font-size: 1.7rem; font-weight: 800; text-align: center; background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 12px 14px; box-shadow: 0 4px 0 #c9e1f2, 0 10px 20px rgba(29, 93, 145, .1); }
     .g5-big small { display: block; font-size: 1rem; color: var(--sub); font-weight: 700; margin-bottom: 2px; }
@@ -64,7 +65,7 @@
     .g5-ctl .slider, .g5-col .slider { flex-wrap: nowrap; padding: 8px 14px; gap: 9px; min-width: 200px; } .g5-ctl .slider input, .g5-col .slider input, .g5-step .slider input { min-width: 60px; flex: 1; } .g5-ctl .slider .sv, .g5-col .slider .sv { min-width: 0; white-space: nowrap; }
     .g5-step p { margin: 0; font-size: 1.05rem; line-height: 1.55; } .g5-step .slider { min-width: 0; }
     .g5-three { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-top: 14px; }
-    .g5-night .gl { stroke: rgba(170, 195, 255, .16); } .g5-night .ax { stroke: rgba(215, 228, 255, .75); } .g5-night .g5-pl .tick { fill: #d5e0ff; } .g5-night .g5-pl .axl { fill: #fff; }
+    .g5-night .gl { stroke: rgba(170, 195, 255, .2); } .g5-night .gl5 { stroke: rgba(170, 195, 255, .42); } .g5-night .ax { stroke: #dfe8ff; } .g5-night .axh { fill: #dfe8ff; } .g5-night .g5-pl .tick, .g5-night .g5-pl .axl { fill: #fff; stroke: #101c3a; }
     .g5-led { cursor: pointer; }
     @keyframes g5no { 0%, 100% { opacity: 0; } 30%, 70% { opacity: 1; } }
     .g5-no { animation: g5no .9s both; }
@@ -194,7 +195,7 @@
       /* 수도꼭지 */
       const tap = s('g'); tap.append(s('rect', { x: 212, y: 6, width: 96, height: 24, rx: 8, fill: A3.mat.metal('#b4bfc8'), filter: 'url(#jm-sh)' }), s('path', { d: 'M212,6 h24 v40 h-24 q-9,0 -9,-9 v-22 q0,-9 9,-9 Z', fill: D.cyl('#aab5bd') }), s('ellipse', { cx: 219.5, cy: 46, rx: 11, ry: 3, fill: '#4f5d68' }), s('rect', { x: 250, y: -8, width: 13, height: 16, fill: D.cyl('#aab5bd') }), s('rect', { x: 232, y: -1, width: 50, height: 9, rx: 4.5, fill: D.face('#c94f38') })); front.append(tap);
       const stream = s('rect', { x: 212, y: 46, width: 15, height: 10, rx: 5, fill: D.cyl('#5fb1e6'), opacity: .85 });
-      const pl = graph(svg, 420, Y0, 600, H, { xmin: -3, xmax: 7, ymin: -6, ymax: 19, grid: 1, label: 1 });
+      const pl = graph(svg, 420, Y0, 600, H, { xmin: -3, xmax: 7, ymin: -6, ymax: 19, grid: 1, lx: 1, ly: 4, mx: 5, my: 4, fs: 19 });
       pl.g.querySelectorAll('.tick').forEach((t) => { if (+t.getAttribute('x') === pl.X(0) - 7 && t.textContent !== 'O' && +t.textContent.replace('−', '-') % 4) t.remove(); });
       const eqBox = h('div', { class: 'g5-big' }), tb = h('div', { class: 'g5-tw' }), msg = h('div', { class: 'g5-msg' });
       const sa = M.slider({ label: '1분에 오르는 높이 a', min: 0.5, max: 3, step: 0.5, value: a, fmt: (v) => M.num(v) + ' cm', onInput: (v) => { a = v; upd(true); } });
@@ -249,13 +250,13 @@
       function burn(ix) {
         M.clear(wrap); const S = BURN[ix], xi = -S.b / S.a; let x = 0, guess = null, sawX = false;
         const svg = M.svg(760, 470), side = h('div', { class: 'g5-col' });
-        const Y0 = 20, H = 390, pl = graph(svg, 268, Y0, 470, H, { xmin: 0, xmax: S.xm, ymin: 0, ymax: S.ym, grid: 1, label: 1, yl: '' });
+        const Y0 = 20, H = 390, pl = graph(svg, 268, Y0, 470, H, { xmin: 0, xmax: S.xm, ymin: 0, ymax: S.ym, grid: 1, label: 1, yl: '', fs: 22 });
         pl.g.querySelectorAll('.gl').forEach((l) => { if (l.getAttribute('x1') === '0' || +l.getAttribute('x1') === 0) l.remove(); });
         pl.g.querySelectorAll('.tick').forEach((t) => { if (+t.getAttribute('x') === pl.X(0) - 7) t.remove(); });
         pl.g.querySelectorAll('.axl').forEach((t) => t.remove());
-        for (let v = S.gy; v < S.ym; v += S.gy) pl.g.insertBefore(s('line', { x1: 0, x2: 470, y1: pl.Y(v), y2: pl.Y(v), class: 'gl' }), pl.g.firstChild);
-        for (let v = 0; v < S.ym; v += S.ly) pl.g.append(T(-9, pl.Y(v) + 6, v, { a: 'end', sz: 17, w: 600, c: C.sub }));
-        svg.append(T(276, 14 + 4, 'y (' + S.u + ')', { a: 'start', sz: 17, c: C.sub }), T(738, 462, 'x (시간)', { a: 'end', sz: 17, c: C.sub }));
+        for (let v = S.gy; v < S.ym; v += S.gy) pl.g.insertBefore(s('line', { x1: 0, x2: 470, y1: pl.Y(v), y2: pl.Y(v), class: Math.round(v / S.ly) * S.ly === v ? 'gl gl5' : 'gl' }), pl.g.firstChild);
+        for (let v = 0; v < S.ym; v += S.ly) if (v) pl.g.append(TH(-14, pl.Y(v) + 7, v, { a: 'end', sz: 21, w: 700, c: '#16304e' }));
+        svg.append(TH(284, 17, 'y (' + S.u + ')', { a: 'start', sz: 21, c: '#1d3a5c' }), TH(738, 460, 'x (시간)', { a: 'end', sz: 21, c: '#1d3a5c' }));
         svg.prepend(A3.scene('room', { w: 228, h: 470, ground: 380, window: false, wall: S.k === 'candle' ? '#bfd6e8' : '#dcedf8', floor: '#cfe0ea' }), desk(228, 388, 436, 470));
         const obj = s('g'), dyn = s('g'); svg.append(s('defs', null, s('radialGradient', { id: 'g5glo' }, s('stop', { offset: 0, 'stop-color': '#ffd970', 'stop-opacity': .75 }), s('stop', { offset: .45, 'stop-color': '#ffd970', 'stop-opacity': .28 }), s('stop', { offset: 1, 'stop-color': '#ffd970', 'stop-opacity': 0 }))), A3.shadow(120, Y0 + H + 8, 82), obj, dyn);
         const yy = (v) => Y0 + pl.Y(v);
@@ -293,7 +294,7 @@
       function drawTab() {
         let i = 0, px = 1, py = 1, done = false, score = 0;
         const svg = M.svg(560, 520), side = h('div', { class: 'g5-col' });
-        const pl = graph(svg, 10, 10, 540, 500, { xmin: -6.5, xmax: 6.5, ymin: -6.5, ymax: 6.5, grid: 1, label: 2 });
+        const pl = graph(svg, 10, 10, 540, 500, { xmin: -6.5, xmax: 6.5, ymin: -6.5, ymax: 6.5, grid: 1, label: 2, major: 2, fs: 22 });
         const line = s('g'), hx = s('circle', { r: 15, class: 'handle', stroke: C.g }), hy = s('circle', { r: 15, class: 'handle', stroke: C.b }), lab = s('g', { 'pointer-events': 'none' }); pl.layer.append(line); pl.top.append(lab, hx, hy);
         const eq = h('div', { class: 'g5-big' }), msg = h('div', { class: 'g5-msg' });
         const sx = M.slider({ label: 'x절편', min: -6, max: 6, value: px, onInput: (v) => { px = v; done = false; draw(); } }), sy = M.slider({ label: 'y절편', min: -6, max: 6, value: py, onInput: (v) => { py = v; done = false; draw(); } });
@@ -331,7 +332,7 @@
       const S = () => HILL[hi], sl = () => S().p / S().q, f = (x) => sl() * x + S().b;
       const K = 66, svg = M.svg(720, 484), hiker = A3.PEOPLE.minjun({ h: 92, look: .7, shadow: false }); let hx = null, htw = 0; svg.setAttribute('viewBox', '0 -52 748 536');
       const g0 = s('g'); svg.append(g0);
-      const pl = graph(svg, 34, 10, K * 10.3, K * 7, { xmin: -.3, xmax: 10, ymin: -.3, ymax: 6.7, grid: 1, label: 1 });
+      const pl = graph(svg, 34, 10, K * 10.3, K * 7, { xmin: -.3, xmax: 10, ymin: -.3, ymax: 6.7, grid: 1, label: 1, fs: 21, paper: false });
       const sky = s('g', null, A3.scene('mount', { x: 0, y: -52, w: 748, h: 536, ground: 470, trees: 0, clouds: 3, seed: 4 }), s('rect', { x: 0, y: -52, width: 748, height: 536, fill: '#f4fbff', opacity: .42 }), s('defs', null, s('clipPath', { id: 'g5hc' }, s('rect', { x: -40, y: -64, width: 760, height: K * 7 + 64 })))); svg.insertBefore(s('defs', null, s('linearGradient', { id: 'g5st', x1: 0, y1: 0, x2: 0, y2: 1 }, s('stop', { offset: 0, 'stop-color': '#d8dfe4' }), s('stop', { offset: 1, 'stop-color': '#97a3ac' })), s('linearGradient', { id: 'g5hill', x1: 0, y1: 0, x2: 0, y2: 1 }, s('stop', { offset: 0, 'stop-color': '#a9d489' }), s('stop', { offset: .25, 'stop-color': '#86ba68' }), s('stop', { offset: 1, 'stop-color': '#c9a877' }))), svg.firstChild); svg.insertBefore(sky, g0);
       const hill = s('g'), st = s('g'), lab = s('g', { 'pointer-events': 'none' }); pl.root.insertBefore(hill, pl.g); pl.root.insertBefore(hiker, pl.layer); pl.layer.append(st);
       /* 가장 높은 곳(y = 7)의 선도 잘리지 않게 그래프 틀을 위로 넓힌다 */
@@ -403,7 +404,7 @@
       const svg = M.svg(600, 560, 'g5-night');
       svg.append(s('defs', null, s('radialGradient', { id: 'g5night', cx: .5, cy: .35, r: .85 }, s('stop', { offset: 0, 'stop-color': '#33477f' }), s('stop', { offset: 1, 'stop-color': '#0d1430' })), s('radialGradient', { id: 'g5halo' }, s('stop', { offset: 0, 'stop-color': '#ffe48a', 'stop-opacity': .9 }), s('stop', { offset: 1, 'stop-color': '#ffe48a', 'stop-opacity': 0 })), s('radialGradient', { id: 'g5star', cx: .4, cy: .35, r: .8 }, s('stop', { offset: 0, 'stop-color': '#fcfdff' }), s('stop', { offset: .55, 'stop-color': '#ffd75e' }), s('stop', { offset: 1, 'stop-color': '#d98a1c' }))), A3.scene('night', { w: 600, h: 560, ground: 528, seed: 6 }), s('rect', { x: 0, y: 0, width: 600, height: 560, fill: 'url(#g5night)', opacity: .72 }));
       for (let k = 0; k < 60; k++) svg.append(s('circle', { cx: (k * 97) % 600, cy: (k * 61 + k * k * 7) % 560, r: .8 + (k % 3) * .5, fill: '#fff', opacity: .25 + (k % 4) * .1, 'data-d3': 1 }));
-      const pl = graph(svg, 20, 15, 560, 530, { xmin: -6, xmax: 6, ymin: -5.7, ymax: 5.7, grid: 1, label: 1 });
+      const pl = graph(svg, 20, 15, 560, 530, { xmin: -6, xmax: 6, ymin: -5.7, ymax: 5.7, grid: 1, label: 1, fs: 20 });
       const gu = s('g'), beam = s('g'), stars = s('g'); pl.layer.append(gu, beam); pl.top.append(stars);
       const eq = h('div', { class: 'g5-big' }), msg = h('div', { class: 'g5-msg' }), dots = h('div', { class: 'qdots', style: { justifyContent: 'flex-start' } });
       const sa = M.slider({ label: '기울기 a', min: -3, max: 3, step: .5, value: a, skip: 0, fmt: nH, onInput: (v) => { a = v; chg(); } }), sb = M.slider({ label: 'y절편 b', min: -5, max: 5, value: b, onInput: (v) => { b = v; chg(); } });
@@ -493,9 +494,9 @@
         if (bk !== k) {
         bk = k; M.clear(svg); climber.face('smile'); svg.append(s('rect', { x: 0, y: 0, width: 1040, height: 400, fill: '#fdfdfd' }), BG[k] || (BG[k] = scn(S)), gp);
         pl = graph(svg, 410, 16, 610, 344, { xmin: 0, xmax: S.xm, ymin: S.y0 || 0, ymax: S.ym, grid: 1e9, label: 1e9 }); pl.g.querySelectorAll('.axl,.tick').forEach((t) => t.remove());
-        for (let x = S.gx; x < S.xm; x += S.gx) pl.g.insertBefore(s('line', { x1: pl.X(x), x2: pl.X(x), y1: 0, y2: 344, class: 'gl' }), pl.g.firstChild); for (let y = Math.ceil((S.y0 || 0) / S.gy) * S.gy; y < S.ym; y += S.gy) if (y) pl.g.insertBefore(s('line', { x1: 0, x2: 610, y1: pl.Y(y), y2: pl.Y(y), class: 'gl' }), pl.g.firstChild);
-        for (let x = S.lx; x < S.xm; x += S.lx) pl.g.append(T(pl.X(x), pl.Y(0) + 21, x, { sz: 17, w: 600, c: C.sub })); for (let y = S.y0 || 0; y < S.ym; y += S.ly) pl.g.append(T(-8, pl.Y(y) + 6, mn(y), { sz: 17, w: 600, c: C.sub, a: 'end' }));
-        pl.g.append(TH(10, 20, 'y (' + S.yu + ')', { sz: 18, a: 'start', c: C.sub }), TH(604, pl.Y(0) - 10, 'x (' + S.xu + ')', { sz: 18, a: 'end', c: C.sub }));
+        for (let x = S.gx; x < S.xm; x += S.gx) pl.g.insertBefore(s('line', { x1: pl.X(x), x2: pl.X(x), y1: 0, y2: 344, class: Math.abs(x / S.lx - Math.round(x / S.lx)) < 1e-6 ? 'gl gl5' : 'gl' }), pl.g.firstChild); for (let y = Math.ceil((S.y0 || 0) / S.gy) * S.gy; y < S.ym; y += S.gy) if (y) pl.g.insertBefore(s('line', { x1: 0, x2: 610, y1: pl.Y(y), y2: pl.Y(y), class: Math.abs(y / S.ly - Math.round(y / S.ly)) < 1e-6 ? 'gl gl5' : 'gl' }), pl.g.firstChild);
+        for (let x = S.lx; x < S.xm; x += S.lx) pl.g.append(TH(pl.X(x), pl.Y(0) + 23, x, { sz: 19, w: 700, c: '#16304e' })); for (let y = S.y0 || 0; y < S.ym; y += S.ly) pl.g.append(TH(-7, pl.Y(y) + 7, mn(y), { sz: 19, w: 700, c: '#16304e', a: 'end' }));
+        pl.g.append(TH(14, 20, 'y (' + S.yu + ')', { sz: 20, a: 'start', c: '#1d3a5c' }), TH(604, pl.Y(0) - 13, 'x (' + S.xu + ')', { sz: 20, a: 'end', c: '#1d3a5c' }));
         }
         M.clear(gp); M.clear(pl.layer); M.clear(pl.top); pic(gp, S, xv, yv);
         pl.layer.append(pl.seg(a, bb, step >= 2 ? C.g : C.a, 6));
@@ -576,11 +577,11 @@
       const svg = M.svg(740, 560), side = h('div', { class: 'g5-col' });
       const RX = (m) => 40 + m * 25.5; const road = s('g'), men = s('g'); svg.append(s('rect', { x: 0, y: 0, width: 740, height: 560, fill: '#fdfdfd' }), A3.scene('field', { w: 740, h: 152, ground: 46, trees: 0, clouds: 2, seed: 3 }), road, men);
       [24, 128, 232, 352, 470, 590, 712].forEach((tx, i) => road.append(A3.tree(tx, 57, .3 + (i % 3) * .04, { kind: i % 3 === 1 ? 'pine' : '' })));
-      road.append(s('rect', { x: 0, y: 58, width: 740, height: 84, fill: D.face('#b4c1cb') }), s('rect', { x: 0, y: 58, width: 740, height: 4, fill: '#33424e', opacity: .22 }), s('rect', { x: 0, y: 139, width: 740, height: 4, fill: '#fff', opacity: .7 }), s('rect', { x: 0, y: 142, width: 740, height: 10, fill: A3.mat.grass() }), ln(0, 86, 740, 86, '#fff', 2.5, { d: '14 12' })); for (let m = 0; m <= 26; m += 2) road.append(ln(RX(m), 131, RX(m), 142, '#33424e', 2), m % 4 ? s('g') : T(RX(m), 170, m, { sz: 17, c: C.sub }));
-      road.append(T(732, 170, '(m)', { sz: 16, a: 'end', c: C.sub }));
+      road.append(s('rect', { x: 0, y: 58, width: 740, height: 84, fill: D.face('#b4c1cb') }), s('rect', { x: 0, y: 58, width: 740, height: 4, fill: '#33424e', opacity: .22 }), s('rect', { x: 0, y: 139, width: 740, height: 4, fill: '#fff', opacity: .7 }), s('rect', { x: 0, y: 142, width: 740, height: 10, fill: A3.mat.grass() }), ln(0, 86, 740, 86, '#fff', 2.5, { d: '14 12' })); for (let m = 0; m <= 26; m += 2) road.append(ln(RX(m), 131, RX(m), 142, '#33424e', 2), m % 4 ? s('g') : T(RX(m), 172, m, { sz: 20.5, w: 700, c: '#16304e' }));
+      road.append(T(734, 172, '(m)', { sz: 19, a: 'end', c: '#16304e' }));
       const pl = graph(svg, 62, 190, 660, 352, { xmin: -4, xmax: 11, ymin: -3, ymax: 27, grid: 1, label: 99 }); pl.g.querySelectorAll('.gl').forEach((l) => { if (l.getAttribute('x1') === '0' && l.getAttribute('x2') !== '0') l.remove(); }); pl.g.querySelectorAll('.axl').forEach((t) => t.remove());
-      for (let y = -2; y <= 26; y += 2) if (y) pl.g.insertBefore(s('line', { x1: 0, x2: 660, y1: pl.Y(y), y2: pl.Y(y), class: 'gl' }), pl.g.firstChild); for (let y = 4; y <= 24; y += 4) pl.g.append(T(pl.X(0) - 8, pl.Y(y) + 6, y, { sz: 16, w: 600, a: 'end', c: C.sub })); for (let v = -4; v <= 10; v += 2) if (v && v > -4) pl.g.append(T(pl.X(v), pl.Y(0) + 20, mn(v), { sz: 16, w: 600, c: C.sub }));
-      pl.g.append(TH(pl.X(0) + 10, 18, 'y (m)', { sz: 17, a: 'start', c: C.sub }), TH(654, pl.Y(0) - 9, 'x (초)', { sz: 17, a: 'end', c: C.sub }));
+      for (let y = -2; y <= 26; y += 2) if (y) pl.g.insertBefore(s('line', { x1: 0, x2: 660, y1: pl.Y(y), y2: pl.Y(y), class: y % 4 ? 'gl' : 'gl gl5' }), pl.g.firstChild); for (let y = 4; y <= 24; y += 4) pl.g.append(TH(pl.X(0) - 8, pl.Y(y) + 7, y, { sz: 21, w: 700, a: 'end', c: '#16304e' })); for (let v = -4; v <= 10; v += 2) if (v && v > -4) pl.g.append(TH(pl.X(v), pl.Y(0) + 24, mn(v), { sz: 21, w: 700, c: '#16304e' }));
+      pl.g.append(TH(pl.X(0) + 14, 18, 'y (m)', { sz: 20, a: 'start', c: '#1d3a5c' }), TH(654, pl.Y(0) - 13, 'x (초)', { sz: 20, a: 'end', c: '#1d3a5c' }));
       /* 두 사람: 한 번 만들고 자리와 걸음만 바꾼다. 앞줄 민서, 뒷줄 도윤 */
       const walker = (P, c, t, y) => { const p = P({ h: 56, look: .7, shadow: false }), n = TH(0, y - 16, t, { sz: 17, c, a: 'start' }), sh = A3.shadow(0, 0, 15), g = s('g', null, at(s('g', null, sh, p), 0, y)); men.append(g, n); return (m, d) => { at(g, RX(m), 0); const l = m > 22.5; n.setAttribute('x', RX(m) + (l ? -19 : 19)); n.setAttribute('text-anchor', l ? 'end' : 'start'); p.pose(raf ? 'walk' : met ? 'wave' : 'stand', x * 9 + d).face(met ? 'happy' : 'smile'); }; };
       let met = false; const goB = walker(A3.PEOPLE.doyun, C.b, '도윤', 80), goA = walker(A3.PEOPLE.jiu, C.a, '민서', 138);
@@ -596,10 +597,10 @@
         M.clear(pl.layer); M.clear(pl.top); const y1 = a1 * x + b1, y2 = a2 * x + b2;
         if (Math.abs(y1 - y2) < .051) met = true; else if (!raf) met = false; goB(y2, 1); goA(y1, 0);
         const same = a1 === a2 && b1 === b2, parl = a1 === a2 && !same, kind = same ? 'same' : parl ? 'par' : 'one';
-        pl.layer.append(pl.seg(a2, b2, C.b, same ? 11 : 5, { x0: -4, x1: 0, o: .35 }), pl.seg(a1, b1, C.a, 5, { x0: -4, x1: 0, o: .35 }), pl.seg(a2, b2, C.b, same ? 12 : 5, { x0: 0 }), pl.seg(a1, b1, C.a, 5, { x0: 0 }));
-        pl.layer.append(ln(pl.X(x), 0, pl.X(x), 352, '#698094', 2, { d: '4 6' })); pl.top.append(pl.dot(x, y2, C.b, 9), pl.dot(x, y1, C.a, 9));
+        pl.layer.append(pl.seg(a2, b2, C.b, same ? 11 : 5, { x0: -4, x1: 0, o: .35 }), pl.seg(a1, b1, C.a, 5, { x0: -4, x1: 0, o: .35 }), pl.seg(a2, b2, C.b, same ? 12 : 5, { x0: 0 }), pl.seg(a1, b1, C.a, 5, { x0: 0, d: '18 9' }));
+        pl.layer.append(ln(pl.X(x), 0, pl.X(x), 352, '#4d6a82', 2.6, { d: '6 7' })); pl.top.append(pl.dot(x, y2, C.b, 9), pl.dot(x, y1, C.a, 9));
         const n1 = linH(a1, b1), n2 = linH(a2, b2); let t = '';
-        if (kind === 'one') { const xi = (b2 - b1) / (a1 - a2), yi = a1 * xi + b1; const inV = xi >= -4 && xi <= 11 && yi >= -3 && yi <= 27; if (inV) pl.top.append(s('circle', { cx: pl.X(xi), cy: pl.Y(yi), r: 17, fill: 'none', stroke: C.g, 'stroke-width': 4, 'data-d3': 1 }), pl.dot(xi, yi, C.g, 9), TH(pl.X(xi) + (xi > 7 ? -26 : 24), pl.Y(yi) + 27, '(' + M.num(xi, 1) + ', ' + M.num(yi, 1) + ')', { sz: 20, c: C.g, a: xi > 7 ? 'end' : 'start' }));
+        if (kind === 'one') { const xi = (b2 - b1) / (a1 - a2), yi = a1 * xi + b1; const inV = xi >= -4 && xi <= 11 && yi >= -3 && yi <= 27; if (inV) pl.top.append(s('circle', { cx: pl.X(xi), cy: pl.Y(yi), r: 17, fill: 'none', stroke: C.g, 'stroke-width': 5, 'data-d3': 1 }), pl.dot(xi, yi, C.g, 9), TH(pl.X(xi) + (xi > 7 ? -26 : 24), pl.Y(yi) + 27, '(' + M.num(xi, 1) + ', ' + M.num(yi, 1) + ')', { sz: 20, c: C.g, a: xi > 7 ? 'end' : 'start' }));
           const sx2 = nH(Math.round(xi * 1e9) / 1e9), sy2 = nH(Math.round(yi * 1e9) / 1e9);
           t = '해는 <b>x = ' + sx2 + ', y = ' + sy2 + '</b> 하나예요. ' + (xi > 0 ? '출발하고 <b>' + sx2 + '초</b> 뒤, <b>' + sy2 + ' m</b> 자리에서 만난다는 뜻이에요.' + (xi > 8 ? ' (산책로 화면을 벗어나요)' : '') : xi === 0 ? '같은 자리에서 출발했다가 바로 벌어져요.' : '교점이 x &lt; 0인 쪽에 있어요. 출발한 뒤에는 만나지 못하고 점점 멀어져요.'); }
         else if (kind === 'par') t = '빠르기가 같아서 거리가 언제나 ' + Math.abs(b1 - b2) + ' m예요. 두 직선은 평행하고 만나지 않으니 연립방정식의 <b>해가 없어요</b>.';

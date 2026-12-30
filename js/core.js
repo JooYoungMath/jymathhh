@@ -329,7 +329,33 @@
     const p2 = [cx + r * Math.cos(M.rad(a1 + d)), cy - r * Math.sin(M.rad(a1 + d))];
     return `M${p1[0]},${p1[1]} A${r},${r} 0 ${d > 180 ? 1 : 0} 0 ${p2[0]},${p2[1]}`;
   };
-  /* 좌표평면 */
+  /* 그래프 선: M.s('path' | 'line' | 'polyline', {...})와 똑같이 쓴다. 흰 바깥선과 옅은 그림자가 함께 붙고, setAttribute로 d나 dash를 바꾸면 세 겹이 같이 바뀐다 */
+  M.gline = (tag, a) => {
+    const w = +a['stroke-width'] || 5, own = { class: 1, opacity: 1, display: 1, transform: 1, filter: 1, id: 1, 'clip-path': 1, 'pointer-events': 1 }, geo = {}, out = {};
+    Object.keys(a).forEach((k) => ((own[k] ? out : geo)[k] = a[k]));
+    const base = Object.assign({ fill: 'none', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, geo);
+    const sh = M.s(tag, Object.assign({}, base, { stroke: '#0d1e35', 'stroke-opacity': .15, 'stroke-width': w, transform: 'translate(2,3.5)' }));
+    const halo = M.s(tag, Object.assign({}, base, { stroke: '#fff', 'stroke-width': w + 4.5 }));
+    const main = M.s(tag, Object.assign({}, base, { 'stroke-width': w })), g = M.s('g', out, sh, halo, main), gs = g.setAttribute.bind(g);
+    g.setAttribute = (k, v) => { if (own[k]) gs(k, v); else if (k === 'stroke') main.setAttribute(k, v); else if (k === 'stroke-width') { main.setAttribute(k, v); sh.setAttribute(k, v); halo.setAttribute(k, +v + 4.5); } else [sh, halo, main].forEach((e) => e.setAttribute(k, v)); };
+    g.getTotalLength = () => main.getTotalLength(); g.getPointAtLength = (t) => main.getPointAtLength(t); g.main = main;
+    return g;
+  };
+  /* 그래프 위의 점: 흰 테두리를 두른 입체 점 */
+  M.gdot = (cx, cy, r, c, a) => M.s('circle', Object.assign({ cx, cy, r, fill: M.d3.ball(c), stroke: '#fff', 'stroke-width': 3, 'data-d3': 1, filter: 'url(#jm-sh)' }, a || {}));
+  /* 화살표가 달린 축. (x1, y1)에서 (x2, y2) 쪽으로. o.both면 양쪽, o.arrow === false면 화살표 없음 */
+  M.axis = (x1, y1, x2, y2, o = {}) => {
+    const g = M.s('g', { class: 'axg' }), L = Math.hypot(x2 - x1, y2 - y1) || 1, ux = (x2 - x1) / L, uy = (y2 - y1) / L, k = o.k || 1;
+    const tip = (x, y, d) => { const bx = x - ux * d * 14 * k, by = y - uy * d * 14 * k; return M.s('polygon', { class: 'ax axh', points: [[x, y], [bx - uy * 6.5 * k, by + ux * 6.5 * k], [bx + ux * d * 3 * k, by + uy * d * 3 * k], [bx + uy * 6.5 * k, by - ux * 6.5 * k]].map((p) => p.map((v) => v.toFixed(2)).join()).join(' ') }); };
+    const e = o.arrow === false ? 0 : 9 * k, b = o.both ? e : 0;
+    g.append(M.s('line', { x1: x1 + ux * b, y1: y1 + uy * b, x2: x2 - ux * e, y2: y2 - uy * e, class: 'ax' }));
+    if (e) g.append(tip(x2, y2, 1)); if (b) g.append(tip(x1, y1, -1));
+    return g;
+  };
+  /* 좌표평면
+     o.w, h, xmin, xmax, ymin, ymax, xl, yl
+     o.grid 모눈 간격(gx, gy로 따로), o.label 숫자 간격(lx, ly로 따로, 좁으면 저절로 건너뛴다), o.major 진한 모눈 간격(mx, my로 따로)
+     o.fs 눈금 숫자 크기, o.paper 옅은 종이 바탕 */
   M.plane = (svg, o) => {
     const W = o.w, H = o.h;
     const X = (x) => (x - o.xmin) / (o.xmax - o.xmin) * W;
@@ -337,16 +363,25 @@
     const ix = (px) => o.xmin + px / W * (o.xmax - o.xmin);
     const iy = (py) => o.ymin + (H - py) / H * (o.ymax - o.ymin);
     const g = M.s('g', { class: 'plane' });
-    const grid = o.grid || 1, lab = o.label || 1;
-    for (let x = Math.ceil(o.xmin / grid) * grid; x <= o.xmax + 1e-9; x += grid) g.append(M.s('line', { x1: X(x), y1: 0, x2: X(x), y2: H, class: 'gl' }));
-    for (let y = Math.ceil(o.ymin / grid) * grid; y <= o.ymax + 1e-9; y += grid) g.append(M.s('line', { x1: 0, y1: Y(y), x2: W, y2: Y(y), class: 'gl' }));
-    g.append(M.s('line', { x1: 0, y1: Y(0), x2: W, y2: Y(0), class: 'ax' }));
-    g.append(M.s('line', { x1: X(0), y1: 0, x2: X(0), y2: H, class: 'ax' }));
-    for (let x = Math.ceil(o.xmin / lab) * lab; x <= o.xmax; x += lab) if (Math.abs(x) > 1e-9 && x > o.xmin && x < o.xmax) g.append(M.s('text', { x: X(x), y: Y(0) + 18, class: 'tick', 'text-anchor': 'middle', text: M.minus(+x.toFixed(2)) }));
-    for (let y = Math.ceil(o.ymin / lab) * lab; y <= o.ymax; y += lab) if (Math.abs(y) > 1e-9 && y > o.ymin && y < o.ymax) g.append(M.s('text', { x: X(0) - 7, y: Y(y) + 5, class: 'tick', 'text-anchor': 'end', text: M.minus(+y.toFixed(2)) }));
-    g.append(M.s('text', { x: X(0) - 7, y: Y(0) + 18, class: 'tick', 'text-anchor': 'end', text: 'O' }));
-    g.append(M.s('text', { x: W - 8, y: Y(0) - 8, class: 'axl', 'text-anchor': 'end', text: o.xl || 'x' }));
-    g.append(M.s('text', { x: X(0) + 10, y: 18, class: 'axl', text: o.yl || 'y' }));
+    const grid = o.grid || 1, lab = o.label || 1, gx = o.gx || grid, gy = o.gy || grid, fs = o.fs || 17;
+    const big = (st, l, m) => m || (l > st && l <= 20 * st ? l : st * 5), mx = big(gx, o.lx || lab, o.mx || o.major), my = big(gy, o.ly || lab, o.my || o.major);
+    const isM = (v, m) => Math.abs(v / m - Math.round(v / m)) < 1e-6;
+    if (o.paper) g.append(M.s('rect', { x: 0, y: 0, width: W, height: H, class: 'gpaper' }));
+    const L1 = [], L2 = [];
+    for (let x = Math.ceil(o.xmin / gx) * gx; x <= o.xmax + 1e-9; x += gx) (isM(x, mx) ? L2 : L1).push(M.s('line', { x1: X(x), y1: 0, x2: X(x), y2: H, class: isM(x, mx) ? 'gl gl5' : 'gl' }));
+    for (let y = Math.ceil(o.ymin / gy) * gy; y <= o.ymax + 1e-9; y += gy) (isM(y, my) ? L2 : L1).push(M.s('line', { x1: 0, y1: Y(y), x2: W, y2: Y(y), class: isM(y, my) ? 'gl gl5' : 'gl' }));
+    g.append(...L1, ...L2);
+    g.append(M.axis(0, Y(0), W, Y(0)), M.axis(X(0), H, X(0), 0));
+    const tk = (x, y, anchor, t) => { const e = M.s('text', { x, y, class: 'tick', 'text-anchor': anchor, text: t }); if (o.fs) e.style.fontSize = fs + 'px'; return e; };
+    const wid = (st, a, b) => Math.max(M.minus(+(Math.ceil(a / st) * st).toFixed(2)).length, M.minus(+(Math.floor(b / st) * st).toFixed(2)).length) * fs * .58;
+    let lx = o.lx || lab, ly = o.ly || lab;
+    while (lx < o.xmax - o.xmin && lx / (o.xmax - o.xmin) * W < wid(lx, o.xmin, o.xmax) + fs * .6) lx *= 2;
+    while (ly < o.ymax - o.ymin && ly / (o.ymax - o.ymin) * H < fs * 1.2) ly *= 2;
+    for (let x = Math.ceil(o.xmin / lx) * lx; x <= o.xmax; x += lx) if (Math.abs(x) > 1e-9 && x > o.xmin && x < o.xmax) g.append(tk(X(x), Y(0) + fs + 3, 'middle', M.minus(+x.toFixed(2))));
+    for (let y = Math.ceil(o.ymin / ly) * ly; y <= o.ymax; y += ly) if (Math.abs(y) > 1e-9 && y > o.ymin && y < o.ymax) g.append(tk(X(0) - 7, Y(y) + fs * .35, 'end', M.minus(+y.toFixed(2))));
+    g.append(tk(X(0) - 7, Y(0) + fs + 3, 'end', 'O'));
+    g.append(M.s('text', { x: W - 8, y: Y(0) - 13, class: 'axl', 'text-anchor': 'end', text: o.xl || 'x' }));
+    g.append(M.s('text', { x: X(0) + 14, y: 18, class: 'axl', text: o.yl || 'y' }));
     svg.append(g);
     const fpath = (fn, x0 = o.xmin, x1 = o.xmax, n = 240) => {
       let d = '', pen = false;
@@ -445,6 +480,8 @@
     const livePane = M.h('div', { class: 'qlive' });
     let live = null; const ans = new Map(); let qid = '';
     const root = M.h('div', { class: 'quiz' });
+    /* 정답을 본 문제만 다시 풀어 보스를 마저 물리친다(처음 결과는 그대로 둔다) */
+    const boss = M.boss ? M.boss(opts.boss || M._unit, () => { let f = -1; state.forEach((s, k) => { if (s.shown) { s.shown = false; s.solved = false; s.picked = []; s.re = true; if (f < 0) f = k; } }); i = Math.max(0, f); render(); sendQ(); }) : null;
     M._lastQuiz = () => ({ qs, i });
     /* 보기 순서와 문제 순서를 섞어 반마다 다르게 */
     const shuffleAll = () => {
@@ -484,7 +521,7 @@
           if (st.solved) return;
           st.picked.push(k);
           if (st.first === null) st.first = k === q.a;
-          if (k === q.a) { st.solved = true; M.cheer('정답!'); if (live) live.bcast({ t: 'rev', id: qid, a: q.a }); tell(q, st); } else { M.cheer('다시 생각해 봐요', 'bad'); }
+          if (k === q.a) { st.solved = true; M.cheer('정답!'); if (live) live.bcast({ t: 'rev', id: qid, a: q.a }); if (!st.re) tell(q, st); } else { M.cheer('다시 생각해 봐요', 'bad'); if (boss) boss.miss(); }
           render();
         } }, M.h('span', { class: 'qk' }, '①②③④⑤⑥'[k]), M.h('span', { html: c }), cls ? M.h('span', { class: 'sr-only' }, / right/.test(cls) ? ' (정답)' : ' (오답)') : null, live && (st.solved || ans.size) ? M.h('em', { class: 'qcnt' }, st.solved ? cnt[k] + '명' : '') : null);
         ch.append(b);
@@ -495,18 +532,20 @@
       qs.forEach((_, k) => dots.append(M.h('button', { class: 'qd' + (k === i ? ' on' : '') + (state[k].solved ? ' ok' : ''), 'aria-label': (k + 1) + '번 문제' + (state[k].solved ? ', 풀었음' : ''), 'aria-current': k === i ? 'true' : null, onclick: () => { i = k; render(); sendQ(); } }, k + 1)));
       M.clear(foot).append(
         M.btn('◀ 이전', () => { if (i > 0) { i--; render(); sendQ(); } }, 'ghost'),
-        M.btn('정답 보기', () => { if (st.solved) return; st.solved = true; if (st.first === null) st.first = false; if (live) live.bcast({ t: 'rev', id: qid, a: q.a }); tell(q, st); render(); }, 'ghost'),
+        M.btn('정답 보기', () => { if (st.solved) return; st.solved = true; st.shown = true; if (st.first === null) st.first = false; if (live) live.bcast({ t: 'rev', id: qid, a: q.a }); if (!st.re) tell(q, st); render(); }, 'ghost'),
         M.btn('다음 ▶', () => { if (i < qs.length - 1) { i++; render(); sendQ(); } }, 'primary'));
       const wr = M.learn && M.learn.wrong ? M.learn.wrong() : [];
       M.clear(tools).append(
         qs.length < qs0.length ? M.btn('전체 문제 풀기', () => { qs = qs0.slice(); state = qs.map(() => ({ picked: [], solved: false, first: null })); i = 0; render(); sendQ(); }, 'sm') : wr.length ? M.btn('틀린 문제만 풀기 (' + wr.length + ')', () => { onlyWrong(wr); render(); sendQ(); }, 'sm') : null,
         M.btn('문제·보기 섞기', shuffleAll, 'sm ghost'),
         M.live ? M.btn(live ? '휴대폰 답 받기 끄기' : '휴대폰으로 답 받기', startLive, 'sm' + (live ? ' on' : ' ghost') + ' t-only') : null);
+      if (boss) boss.sync({ n: qs.length, hit: state.filter((s) => s.solved && !s.shown).length, shown: state.filter((s) => s.shown).length, done: state.every((s) => s.solved) });
     }
     /* '내 학습'에서 틀린 문제 다시 풀기를 눌러 온 경우 */
     try { const w = sessionStorage.getItem('jm-wrong'); if (w && location.hash.endsWith('/' + w)) { sessionStorage.removeItem('jm-wrong'); const r = M.learn && M.learn.prog[w]; const ks = r && r.q ? r.q.w : []; if (ks.length) onlyWrong(ks); } } catch (e) {}
     render();
-    root.append(tools, livePane, head, box, foot, dots);
+    const col = M.h('div', { class: 'qmain' }, tools, livePane, head, box, foot, dots);
+    root.append(col); if (boss) { root.classList.add('has-boss'); root.append(boss.el); }
     return root;
   };
 

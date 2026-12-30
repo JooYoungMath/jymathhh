@@ -149,20 +149,21 @@
           const y0 = pi * BLK + 30;
           strip.append(s('text', { x: 8, y: y0 - 8, 'font-size': 18, 'font-weight': 800, fill: col, text: p + ' 선수' }));
           for (let v = 0; v <= 10; v++) {
-            strip.append(s('line', { x1: X(v), y1: y0, x2: X(v), y2: y0 + 6 * RH, stroke: '#d8e9f4' }));
-            strip.append(s('text', { x: X(v), y: y0 + 6 * RH + 18, class: 'tick', 'text-anchor': 'middle', text: v }));
+            strip.append(s('line', { x1: X(v), y1: y0, x2: X(v), y2: y0 + 6 * RH, class: v % 5 ? 'gl' : 'gl gl5' }), s('line', { x1: X(v), y1: y0 + 6 * RH - 5, x2: X(v), y2: y0 + 6 * RH + 5, class: 'ax', 'stroke-width': 2 }));
+            if (v === 10) strip.append(M.axis(X(0) - 14, y0 + 6 * RH, X(10) + 28, y0 + 6 * RH));
+            strip.append(s('text', { x: X(v), y: y0 + 6 * RH + 24, class: 'tick', 'text-anchor': 'middle', text: v }));
           }
           strip.append(s('line', { x1: X(m), y1: y0 - 6, x2: X(m), y2: y0 + 6 * RH + 4, stroke: '#112135', 'stroke-width': 3 }));
-          strip.append(s('text', { x: X(m), y: y0 - 10, 'text-anchor': 'middle', 'font-size': 15, 'font-weight': 800, fill: '#112135', text: '평균 ' + M.num(m) }));
+          strip.append(s('text', { x: X(m), y: y0 - 10, 'text-anchor': 'middle', 'font-size': 18, 'font-weight': 800, fill: '#112135', text: '평균 ' + M.num(m) }));
           if (step >= 2) {
-            strip.append(s('text', { x: 560, y: y0 - 8, 'font-size': 15, 'font-weight': 800, fill: '#587186', text: '편차' }));
-            if (step >= 3) strip.append(s('text', { x: 650, y: y0 - 8, 'font-size': 15, 'font-weight': 800, fill: '#587186', text: '(편차)²' }));
+            strip.append(s('text', { x: 560, y: y0 - 8, 'font-size': 17, 'font-weight': 800, fill: '#3a5168', text: '편차' }));
+            if (step >= 3) strip.append(s('text', { x: 650, y: y0 - 8, 'font-size': 17, 'font-weight': 800, fill: '#3a5168', text: '(편차)²' }));
           }
           ss.forEach((v, i) => {
             const y = y0 + i * RH + RH / 2, d = v - m;
             if (step >= 2 && Math.abs(d) > 1e-9) { const bc = M.mixColor(d > 0 ? '#12a36d' : '#e5484d', '#ffffff', .4); strip.append(blk(Math.min(X(v), X(m)), y - 6, Math.abs(X(v) - X(m)), 12, 5, bc)); }
-            strip.append(s('circle', { cx: X(v), cy: y, r: 9, fill: col, stroke: '#fff', 'stroke-width': 2 }));
-            strip.append(s('text', { x: X0 - 46, y: y + 6, 'font-size': 16, 'font-weight': 700, fill: '#587186', text: (i + 1) + '발' }));
+            strip.append(M.gdot(X(v), y, 10.5, col));
+            strip.append(s('text', { x: X0 - 46, y: y + 6, 'font-size': 17, 'font-weight': 700, fill: '#3a5168', text: (i + 1) + '발' }));
             if (step >= 2) strip.append(s('text', { x: 560, y: y + 6, 'font-size': 17, 'font-weight': 800, fill: d > 0 ? '#0b7a50' : d < 0 ? '#b8321f' : '#587186', text: sgn(d) }));
             if (step >= 3) {
               const side = Math.min(24, Math.abs(d) * 6);
@@ -172,11 +173,11 @@
           });
           if (step >= 2) {
             const sd = ss.reduce((a, v) => a + (v - m), 0);
-            strip.append(s('text', { x: 560, y: y0 + 6 * RH + 18, 'font-size': 15, 'font-weight': 800, fill: '#0b7a50', text: '합 ' + M.num(sd) }));
+            strip.append(s('text', { x: 560, y: y0 + 6 * RH + 24, 'font-size': 18, 'font-weight': 800, fill: '#0b7a50', text: '합 ' + M.num(sd) }));
           }
           if (step >= 3) {
             const sq = ss.reduce((a, v) => a + (v - m) ** 2, 0);
-            strip.append(s('text', { x: 650, y: y0 + 6 * RH + 18, 'font-size': 15, 'font-weight': 800, fill: '#112135', text: '합 ' + M.num(sq) }));
+            strip.append(s('text', { x: 650, y: y0 + 6 * RH + 24, 'font-size': 18, 'font-weight': 800, fill: '#112135', text: '합 ' + M.num(sq) }));
             /* 흩어짐의 총량 막대 */
             let bx = 760; const k = Math.min(9, 125 / Math.max(1, sq));
             strip.append(s('text', { x: 760, y: y0 - 8, 'font-size': 16, 'font-weight': 700, fill: '#587186', text: '흩어짐의 총량' }));
@@ -260,7 +261,7 @@
     const X = (v) => 110 + (v - c.lo) / (c.hi - c.lo) * 380;
     let svg = `<svg viewBox="0 0 520 246" width="520" style="max-width:100%;height:auto" xmlns="http://www.w3.org/2000/svg" font-family="Pretendard, sans-serif">`;
     M.d3.ensure(); svg += `<rect x="86" y="6" width="428" height="236" rx="12" fill="${M.d3.face('#eaf4fb')}"/>` + dotRow(A, c, 82, CA, c.a) + dotRow(B, c, 184, CB, c.b);
-    [c.lo, (c.lo + c.m) / 2, c.m, (c.m + c.hi) / 2, c.hi].forEach((v) => { svg += `<text x="${X(v)}" y="236" font-size="16" font-weight="700" text-anchor="middle" fill="#43586b">${M.minus(Math.round(v))}</text>`; });
+    [c.lo, (c.lo + c.m) / 2, c.m, (c.m + c.hi) / 2, c.hi].forEach((v) => { svg += `<text x="${X(v)}" y="236" font-size="19" font-weight="800" text-anchor="middle" fill="#16304e" stroke="#fff" stroke-width="4.5" stroke-linejoin="round" paint-order="stroke">${M.minus(Math.round(v))}</text>`; });
     svg += '</svg>';
     return {
       html: `<div class="u7-card">${c.what}<small>12번씩 잰 기록 · 점선 = 평균 (두 쪽이 같아요)</small>${svg}</div>`,
@@ -329,15 +330,16 @@
       function draw() {
         M.clear(layer);
         const vals = all(), q = quart(vals), m = mean(vals);
-        layer.append(s('text', { x: W / 2, y: 22, 'text-anchor': 'middle', 'font-size': 17, 'font-weight': 700, fill: '#587186', text: '통학 시간 (분) · 점 하나 = 학생 한 명' }));
+        layer.append(s('text', { x: W / 2, y: 22, 'text-anchor': 'middle', 'font-size': 18, 'font-weight': 800, fill: '#1d3a5c', text: '통학 시간 (분) · 점 하나 = 학생 한 명' }));
+        for (let v = 0; v <= MAXV; v += 5) layer.append(s('line', { x1: X(v), y1: 38, x2: X(v), y2: 322, class: v % 10 ? 'gl' : 'gl gl5' }));
         layer.append(s('polygon', { points: `${X(0)},${DOTB + 11} ${X(MAXV)},${DOTB + 11} ${X(MAXV) + 8},${DOTB + 6} ${X(0) + 8},${DOTB + 6}`, fill: '#cce5f6', opacity: '1' }),
           s('ellipse', { cx: X(MAXV / 2) + 6, cy: DOTB + 21, rx: X(MAXV / 2) - X(0) + 24, ry: 6, fill: 'url(#ja-gsh)', opacity: .6 }), s('rect', { x: X(0), y: DOTB + 11, width: X(MAXV) - X(0), height: 8, fill: ART.mat.wood('#d3a066') }),
           s('polygon', { points: `${X(MAXV)},${DOTB + 11} ${X(MAXV) + 8},${DOTB + 6} ${X(MAXV) + 8},${DOTB + 12} ${X(MAXV)},${DOTB + 17}`, fill: '#8f7a55', opacity: '1' }));
-        for (let v = 0; v <= MAXV; v += 5) { layer.append(s('line', { x1: X(v), y1: DOTB + 10, x2: X(v), y2: DOTB + 18, stroke: '#6c859a' })); if (v % 10 === 0) layer.append(s('text', { x: X(v), y: DOTB + 34, class: 'tick', 'text-anchor': 'middle', text: v })); }
+        for (let v = 0; v <= MAXV; v += 5) { layer.append(s('line', { x1: X(v), y1: DOTB + 10, x2: X(v), y2: DOTB + (v % 10 ? 17 : 21), stroke: '#1d3a5c', 'stroke-width': v % 10 ? 2 : 3.4 })); if (v % 10 === 0) layer.append(s('text', { x: X(v), y: DOTB + 39, class: 'tick', 'text-anchor': 'middle', text: v })); }
         pos().forEach(([x, y], i) => {
           const isNew = i >= data.length;
           if (y === DOTB) layer.append(s('ellipse', { cx: x + 1.5, cy: DOTB + 8, rx: 8, ry: 2.4, fill: '#0d1e35', opacity: .25 }));
-          layer.append(s('circle', { cx: x, cy: y, r: 8.5, fill: isNew ? '#d0532f' : i === dragI ? '#a8742c' : CA, stroke: '#fff', 'stroke-width': 2, style: isNew ? '' : 'cursor:grab' }));
+          layer.append(s('circle', { cx: x, cy: y, r: 9.2, fill: M.d3.ball(isNew ? '#e4631b' : i === dragI ? '#d99a1c' : '#0b63c4'), stroke: '#fff', 'stroke-width': 2.4, 'data-d3': 1, style: isNew ? '' : 'cursor:grab' }));
           if (isNew) { layer.append(s('text', { x: x - 30, y: y - 34, 'text-anchor': 'end', 'font-size': 18, 'font-weight': 800, fill: '#b3401f', stroke: '#fff', 'stroke-width': 5, 'paint-order': 'stroke', text: '전학생' })); newG.setAttribute('transform', `translate(${x},${y - 11})`); }
         });
         newG.setAttribute('display', extra ? '' : 'none');
@@ -349,18 +351,18 @@
         const shw = { stroke: '#0d1e35', 'stroke-width': 3, opacity: .16, 'stroke-linecap': 'round' };
         layer.append(s('line', { x1: X(q.min) + 4, y1: by + 6, x2: x1 + 4, y2: by + 6, ...shw }), s('line', { x1: x3 + 4, y1: by + 6, x2: X(q.max) + 4, y2: by + 6, ...shw }),
           s('line', { x1: X(q.min) + 4, y1: by - 8, x2: X(q.min) + 4, y2: by + 20, ...shw }), s('line', { x1: X(q.max) + 4, y1: by - 8, x2: X(q.max) + 4, y2: by + 20, ...shw }));
-        layer.append(s('line', { x1: X(q.min), y1: by, x2: X(q.q1), y2: by, stroke: dk, 'stroke-width': 3 }), s('line', { x1: X(q.q3), y1: by, x2: X(q.max), y2: by, stroke: dk, 'stroke-width': 3 }));
-        layer.append(s('line', { x1: X(q.min), y1: by - 14, x2: X(q.min), y2: by + 14, stroke: dk, 'stroke-width': 3 }), s('line', { x1: X(q.max), y1: by - 14, x2: X(q.max), y2: by + 14, stroke: dk, 'stroke-width': 3 }));
+        layer.append(s('line', { x1: X(q.min), y1: by, x2: X(q.q1), y2: by, stroke: dk, 'stroke-width': 4.5 }), s('line', { x1: X(q.q3), y1: by, x2: X(q.max), y2: by, stroke: dk, 'stroke-width': 4.5 }));
+        layer.append(s('line', { x1: X(q.min), y1: by - 14, x2: X(q.min), y2: by + 14, stroke: dk, 'stroke-width': 5, 'stroke-linecap': 'round' }), s('line', { x1: X(q.max), y1: by - 14, x2: X(q.max), y2: by + 14, stroke: dk, 'stroke-width': 5, 'stroke-linecap': 'round' }));
         /* 윗면과 옆면이 보이는 입체 상자 */
-        layer.append(s('path', { d: `M${x1},${by - 24} l${DP},${-DY} H${x3 + DP} l${-DP},${DY} Z`, fill: '#d8efff', stroke: pk, 'stroke-width': 2, 'stroke-linejoin': 'round', opacity: '1' }),
-          s('path', { d: `M${x3},${by - 24} l${DP},${-DY} v48 l${-DP},${DY} Z`, fill: '#d6b57a', stroke: pk, 'stroke-width': 2, 'stroke-linejoin': 'round', opacity: '1' }),
-          s('rect', { x: x1, y: by - 24, width: x3 - x1, height: 48, fill: M.d3.face('#f3dfb4'), stroke: pk, 'stroke-width': 3, opacity: '1' }));
+        layer.append(s('path', { d: `M${x1},${by - 24} l${DP},${-DY} H${x3 + DP} l${-DP},${DY} Z`, fill: '#ffe7b0', stroke: pk, 'stroke-width': 2, 'stroke-linejoin': 'round', opacity: '1' }),
+          s('path', { d: `M${x3},${by - 24} l${DP},${-DY} v48 l${-DP},${DY} Z`, fill: '#d99a3a', stroke: pk, 'stroke-width': 2, 'stroke-linejoin': 'round', opacity: '1' }),
+          s('rect', { x: x1, y: by - 24, width: x3 - x1, height: 48, fill: M.d3.face('#ffcf6b'), stroke: pk, 'stroke-width': 3, opacity: '1' }));
         layer.append(s('line', { x1: X(q.q2), y1: by - 24, x2: X(q.q2) + DP, y2: by - 24 - DY, stroke: pk, 'stroke-width': 3 }));
-        layer.append(s('line', { x1: X(q.q2), y1: by - 24, x2: X(q.q2), y2: by + 24, stroke: pk, 'stroke-width': 5 }));
-        [['최솟값', q.min], ['Q1', q.q1], ['중앙값', q.q2], ['Q3', q.q3], ['최댓값', q.max]].forEach(([t, v], i) => layer.append(s('text', { x: X(v), y: i % 2 ? by - 42 : by + 44, 'text-anchor': i === 0 && x1 - X(q.min) < 60 ? 'end' : 'middle', 'font-size': 16, 'font-weight': 800, stroke: '#fff', 'stroke-width': 4, 'paint-order': 'stroke', fill: i === 0 || i === 4 ? dk : '#8a5a18', text: `${t} ${M.num(v)}` })));
+        layer.append(s('line', { x1: X(q.q2), y1: by - 24, x2: X(q.q2), y2: by + 24, stroke: '#c2410c', 'stroke-width': 7 }));
+        [['최솟값', q.min], ['Q1', q.q1], ['중앙값', q.q2], ['Q3', q.q3], ['최댓값', q.max]].forEach(([t, v], i) => layer.append(s('text', { x: X(v), y: i % 2 ? by - 42 : by + 44, 'text-anchor': i === 0 && x1 - X(q.min) < 60 ? 'end' : 'middle', 'font-size': 17, 'font-weight': 800, stroke: '#fff', 'stroke-width': 5, 'stroke-linejoin': 'round', 'paint-order': 'stroke', fill: i === 0 || i === 4 ? dk : i === 2 ? '#b03a0a' : '#7a4c0c', text: `${t} ${M.num(v)}` })));
         /* 평균 표시 */
         layer.append(s('path', { d: `M${X(m)},${by + 56} l-9,16 h18 z`, fill: '#d0532f' }));
-        layer.append(s('text', { x: X(m), y: by + 91, 'text-anchor': 'middle', 'font-size': 17, 'font-weight': 800, fill: '#b3401f', text: `평균 ${M.num(m, 1)}` }));
+        layer.append(s('text', { x: X(m), y: by + 91, 'text-anchor': 'middle', 'font-size': 17, 'font-weight': 800, fill: '#b3401f', stroke: '#fff', 'stroke-width': 5, 'stroke-linejoin': 'round', 'paint-order': 'stroke', text: `평균 ${M.num(m, 1)}` }));
         const cur = { m, md: q.q2, box: q.q3 - q.q1 };
         M.clear(read).append(
           h('div', { class: 'u7-stat', style: { '--c': '#d0532f' } }, h('div', null, '평균'), h('b', { class: 'n' }, M.num(m, 1) + '분'), prev && extra ? h('div', { class: 'muted' }, `전학생 오기 전 ${M.num(prev.m, 1)}분 → +${M.num(m - prev.m, 1)}분`) : null),
@@ -424,24 +426,27 @@
         M.clear(g);
         defs7();
         g.append(...well(L, T, PW - Rr - L, PH - B - T));
-        for (let v = D.x[0]; v <= D.x[1] + 1e-9; v += D.xs) { g.append(s('line', { x1: X(v), y1: T, x2: X(v), y2: PH - B, class: 'gl' })); g.append(s('text', { x: X(v), y: PH - B + 20, class: 'tick', 'text-anchor': 'middle', text: M.num(v) })); }
-        for (let v = D.y[0]; v <= D.y[1] + 1e-9; v += D.ys) { g.append(s('line', { x1: L, y1: Y(v), x2: PW - Rr, y2: Y(v), class: 'gl' })); g.append(s('text', { x: L - 8, y: Y(v) + 5, class: 'tick', 'text-anchor': 'end', text: M.num(v) })); }
-        g.append(s('line', { x1: L, y1: PH - B, x2: PW - Rr, y2: PH - B, class: 'ax' }), s('line', { x1: L, y1: T, x2: L, y2: PH - B, class: 'ax' }));
-        g.append(s('text', { x: (L + PW - Rr) / 2, y: PH - 12, 'text-anchor': 'middle', 'font-size': 16, 'font-weight': 700, fill: '#3a4e6a', text: D.xl }));
-        g.append(s('text', { x: 18, y: (T + PH - B) / 2, 'text-anchor': 'middle', 'font-size': 16, 'font-weight': 700, fill: '#3a4e6a', transform: `rotate(-90 18 ${(T + PH - B) / 2})`, text: D.yl }));
+        g.append(s('rect', { x: L, y: T, width: PW - Rr - L, height: PH - B - T, class: 'gpaper' }));
+        for (let v = D.x[0] + D.xs / 2; v < D.x[1]; v += D.xs) g.append(s('line', { x1: X(v), y1: T, x2: X(v), y2: PH - B, class: 'gl' }));
+        for (let v = D.y[0] + D.ys / 2; v < D.y[1]; v += D.ys) g.append(s('line', { x1: L, y1: Y(v), x2: PW - Rr, y2: Y(v), class: 'gl' }));
+        for (let v = D.x[0]; v <= D.x[1] + 1e-9; v += D.xs) { g.append(s('line', { x1: X(v), y1: T, x2: X(v), y2: PH - B, class: 'gl gl5' })); g.append(s('text', { x: X(v), y: PH - B + 22, class: 'tick', 'text-anchor': 'middle', text: M.num(v) })); }
+        for (let v = D.y[0]; v <= D.y[1] + 1e-9; v += D.ys) { g.append(s('line', { x1: L, y1: Y(v), x2: PW - Rr, y2: Y(v), class: 'gl gl5' })); g.append(s('text', { x: L - 9, y: Y(v) + 6, class: 'tick', 'text-anchor': 'end', text: M.num(v) })); }
+        g.append(M.axis(L, PH - B, PW - Rr + 18, PH - B), M.axis(L, PH - B, L, T - 18));
+        g.append(s('text', { x: (L + PW - Rr) / 2, y: PH - 9, 'text-anchor': 'middle', 'font-size': 18, 'font-weight': 800, fill: '#1d3a5c', text: D.xl }));
+        g.append(s('text', { x: 18, y: (T + PH - B) / 2, 'text-anchor': 'middle', 'font-size': 18, 'font-weight': 800, fill: '#1d3a5c', transform: `rotate(-90 18 ${(T + PH - B) / 2})`, text: D.yl }));
         if (hint) {
-          g.append(s('line', { x1: X(hint.tx), y1: T, x2: X(hint.tx), y2: PH - B, stroke: '#d0532f', 'stroke-width': 2, 'stroke-dasharray': '6 4' }));
-          g.append(s('line', { x1: L, y1: Y(hint.ty), x2: PW - Rr, y2: Y(hint.ty), stroke: '#d0532f', 'stroke-width': 2, 'stroke-dasharray': '6 4' }));
-          g.append(s('circle', { cx: X(hint.px), cy: Y(hint.py), r: 7, fill: 'none', stroke: '#d0532f', 'stroke-width': 3 }));
+          g.append(s('line', { x1: X(hint.tx), y1: T, x2: X(hint.tx), y2: PH - B, stroke: '#d0532f', 'stroke-width': 3, 'stroke-dasharray': '9 6' }));
+          g.append(s('line', { x1: L, y1: Y(hint.ty), x2: PW - Rr, y2: Y(hint.ty), stroke: '#d0532f', 'stroke-width': 3, 'stroke-dasharray': '9 6' }));
+          g.append(s('circle', { cx: X(hint.px), cy: Y(hint.py), r: 10, fill: 'none', stroke: '#d0532f', 'stroke-width': 4 }));
         }
         const done = idx >= D.d.length;
         if (done) { /* 경향 직선 */
           const xs = D.d.map((p) => p[0]), ys = D.d.map((p) => p[1]), mx = mean(xs), my = mean(ys);
           const b = xs.reduce((t, x, i) => t + (x - mx) * (ys[i] - my), 0) / xs.reduce((t, x) => t + (x - mx) ** 2, 0);
           const rv = corr(D.d);
-          if (Math.abs(rv) >= 0.3) { const x1 = D.x[0] + (D.x[1] - D.x[0]) * 0.05, x2 = D.x[1] - (D.x[1] - D.x[0]) * 0.05; g.append(s('line', { x1: X(x1) + 3, y1: Y(my + b * (x1 - mx)) + 5, x2: X(x2) + 3, y2: Y(my + b * (x2 - mx)) + 5, stroke: '#0d1e35', 'stroke-width': 5, 'stroke-linecap': 'round', opacity: .14 }), s('line', { x1: X(x1), y1: Y(my + b * (x1 - mx)), x2: X(x2), y2: Y(my + b * (x2 - mx)), stroke: '#a8742c', 'stroke-width': 4, 'stroke-dasharray': '10 6', opacity: .85 })); }
+          if (Math.abs(rv) >= 0.3) { const x1 = D.x[0] + (D.x[1] - D.x[0]) * 0.05, x2 = D.x[1] - (D.x[1] - D.x[0]) * 0.05; g.append(M.gline('line', { x1: X(x1), y1: Y(my + b * (x1 - mx)), x2: X(x2), y2: Y(my + b * (x2 - mx)), stroke: '#e4631b', 'stroke-width': 5, 'stroke-dasharray': '15 11' })); }
         }
-        placed.forEach((i) => { const [x, y] = D.d[i]; g.append(s('ellipse', { cx: X(x) + 2.5, cy: Y(y) + 4, rx: 9, ry: 7, fill: '#0d1e35', opacity: .18 }), s('circle', { cx: X(x), cy: Y(y), r: 9, fill: CA, stroke: '#fff', 'stroke-width': 2 })); });
+        placed.forEach((i) => { const [x, y] = D.d[i]; g.append(M.gdot(X(x), Y(y), 11, '#0b63c4')); });
         /* 장부 표 */
         M.clear(tbl).append(h('table', { class: 'tbl u7-rec' },
           h('tr', null, h('th', null, '날'), ...D.d.map((_, i) => h('td', { class: i === idx ? 'cur' : placed.includes(i) ? 'ok' : '' }, (i + 1) + (placed.includes(i) ? ' ✓' : '')))),

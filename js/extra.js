@@ -242,10 +242,10 @@
     notes: { ask: ['√ 안의 수만 보고 근의 개수를 알 수 있을까요?', '근이 1개가 되도록 c를 바꾸려면?'], err: ['b² − 4ac에서 b가 음수일 때 b²을 음수로 계산', '2a로 나누는 것을 −b에만 적용'], min: 10 },
     mount(el) {
       const st = { a: 1, b: -2, c: -3 };
-      const svg = M.svg(640, 520); const P = M.plane(svg, { w: 640, h: 520, xmin: -8, xmax: 8, ymin: -8, ymax: 10, grid: 1, label: 2 });
-      const A0 = M.art, crvS = s('path', { fill: 'none', stroke: '#0d1e35', 'stroke-opacity': .16, 'stroke-width': 7, 'stroke-linecap': 'round', transform: 'translate(3,5)' }), crv = s('path', { fill: 'none', stroke: C.blue, 'stroke-width': 5.5, 'stroke-linecap': 'round' }), crvH = s('path', { fill: 'none', stroke: '#fff', 'stroke-opacity': .5, 'stroke-width': 1.6, transform: 'translate(-1,-1.4)' }), lay = s('g'); svg.append(crvS, crv, crvH, lay);
+      const svg = M.svg(640, 520); const P = M.plane(svg, { w: 640, h: 520, xmin: -8, xmax: 8, ymin: -8, ymax: 10, grid: 1, label: 2, major: 2, fs: 20, paper: true });
+      const A0 = M.art, crv = M.gline('path', { stroke: '#0b63c4', 'stroke-width': 6 }), lay = s('g'); svg.append(crv, s('g', { 'pointer-events': 'none' }, ...P.g.querySelectorAll('text')), lay);
       let now = null, stopC = null, lastR = '';
-      const shape = (q) => { now = q; const d = P.fpath((x) => q.a * x * x + q.b * x + q.c); [crvS, crv, crvH].forEach((e) => e.setAttribute('d', d)); };
+      const shape = (q) => { now = q; const d = P.fpath((x) => q.a * x * x + q.b * x + q.c); crv.setAttribute('d', d); };
       const info = h('div', { class: 'col', style: { gap: '10px' } });
       const sl = (k, lab, min, max) => M.slider({ label: lab, min, max, step: 1, value: st[k], skip: k === 'a' ? 0 : null, onInput: (v) => { st[k] = v; draw(); } });
       const sa = sl('a', 'a', -3, 3), sb = sl('b', 'b', -8, 8), sc = sl('c', 'c', -8, 8);
@@ -258,8 +258,8 @@
         const roots = D > 0 ? [(-b - Math.sqrt(D)) / (2 * a), (-b + Math.sqrt(D)) / (2 * a)] : D === 0 ? [xv] : [];
         /* 포물선이 미끄러지듯 옮겨 가고, 근이 있으면 x축에 콕 찍힌다 */
         const marks = () => {
-          stopC = null; M.clear(lay); const vy = a * xv * xv + b * xv + c; if (vy > -8.4 && vy < 10.4) lay.append(s('circle', { cx: P.X(xv), cy: P.Y(vy), r: 7.5, fill: M.d3.ball(C.purple), stroke: '#fff', 'stroke-width': 2 }));
-          const rk = roots.map((x) => x.toFixed(3)).join(); roots.forEach((x) => { const g = s('g', null, s('circle', { cx: P.X(x), cy: P.Y(0), r: 11, fill: M.d3.ball(C.red), stroke: '#fff', 'stroke-width': 3, filter: 'url(#jm-sh)' })); lay.append(g); if (rk !== lastR) A0.pop(g); });
+          stopC = null; M.clear(lay); const vy = a * xv * xv + b * xv + c; if (vy > -8.4 && vy < 10.4) lay.append(M.gdot(P.X(xv), P.Y(vy), 9.5, C.purple));
+          const rk = roots.map((x) => x.toFixed(3)).join(); roots.forEach((x) => { const g = s('g', null, M.gdot(P.X(x), P.Y(0), 12.5, C.red)); lay.append(g); if (rk !== lastR) A0.pop(g); });
           if (D === 0 && rk !== lastR && svg.isConnected && lastR !== '') A0.win(svg, P.X(xv), P.Y(0), { r: 60, c: '#ffb347' }); lastR = rk || '-';
         };
         if (!now || !svg.isConnected || A0.quiet()) { shape({ a, b, c }); marks(); } else { const f = now; stopC = A0.tween(300, (q) => shape({ a: f.a + (a - f.a) * q, b: f.b + (b - f.b) * q, c: f.c + (c - f.c) * q }), 'out', marks); }
