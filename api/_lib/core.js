@@ -77,6 +77,7 @@ export const SCHEMA = [
   `create index if not exists jm_sess_user on jm_sess (user_id)`,
   `create table if not exists jm_prog (user_id int not null references jm_users(id) on delete cascade, act text not null, d jsonb not null, ver int not null default 1, at timestamptz not null default now(), primary key (user_id, act))`,
   `create table if not exists jm_rate (k text primary key, n int not null, exp timestamptz not null)`,
+  `create table if not exists jm_visit (day date primary key, n int not null default 0)`,
 ];
 
 export function makeApi(query, opt = {}) {
@@ -115,6 +116,13 @@ export function makeApi(query, opt = {}) {
   };
 
   const acts = {
+    /* 방문자 수. 날짜마다 숫자 하나만 저장하고 누가 왔는지는 남기지 않는다. 같은 기기는 하루에 한 번만 센다(기기가 마지막으로 센 날짜 d를 보낸다) */
+    async visit(b, ctx) {
+      const day = (await rows(`select to_char(now() at time zone 'Asia/Seoul', 'YYYY-MM-DD') as d`))[0].d;
+      if (str(b.d) !== day && await hit(rk('v', ctx.ip), 3600) <= 1500) { await rows(`insert into jm_visit (day, n) values ($1::date, 1) on conflict (day) do update set n = jm_visit.n + 1`, [day]); await rows(`delete from jm_rate where exp < now()`).catch(() => {}); }
+      const r = (await rows(`select coalesce(sum(n), 0)::int as total, coalesce(sum(n) filter (where day = $1::date), 0)::int as today from jm_visit`, [day]))[0];
+      return { day, today: r.today, total: r.total };
+    },
     async me(b, ctx) {
       const u = await who(ctx.token); if (!u) return { user: null, clear: !!ctx.token };
       await rows(`update jm_users set seen = now() where id = $1 and seen < now() - interval '6 hours'`, [u.id]);
