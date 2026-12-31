@@ -66,43 +66,24 @@
         h('div', null, h('b', null, '예상 시간'), h('p', null, '약 ' + (n.min || KMIN[act.kind] || 10) + '분'), firstLi ? h('b', null, '정리 포인트') : null, firstLi ? h('p', { html: firstLi }) : null)),
       ta);
   }
+  /* 단원 활동지는 sheet.js. 여기는 보스 퀴즈 문제지만 */
   function openPrint(act) {
-    const isQuiz = act.kind === 'quiz' && M._lastQuiz;
-    const svg = document.querySelector('.stage svg.stage-svg, .stage svg');
-    const opt = { fig: !!svg, concept: false, ans: false, lines: 6 };
-    const body = h('div', { class: 'tl-print' },
-      h('p', { class: 'tl-p' }, 'A4 한 장짜리 활동지를 만들어요. 인쇄 창에서 [PDF로 저장]을 고르면 파일로도 받을 수 있어요.'),
-      svg ? h('label', { class: 'tl-inl' }, h('input', { type: 'checkbox', checked: true, onchange: (e) => (opt.fig = e.target.checked) }), '지금 화면의 그림 넣기') : null,
-      isQuiz && M.isTeacher() ? h('label', { class: 'tl-inl' }, h('input', { type: 'checkbox', onchange: (e) => (opt.ans = e.target.checked) }), '정답과 풀이 넣기 (교사용)') : null,
-      h('label', { class: 'tl-inl' }, h('input', { type: 'checkbox', onchange: (e) => (opt.concept = e.target.checked) }), '개념 정리 넣기'),
-      h('div', { class: 'tl-row' }, h('button', { class: 'btn primary', onclick: () => { m.close(); printSheet(act, opt); } }, '인쇄하기')));
-    const m = modal('활동지 인쇄', body);
+    if (!M.isTeacher()) return printQuiz(act, false);
+    const opt = { ans: false }, m = modal('퀴즈 문제지 인쇄', h('div', { class: 'tl-print' },
+      h('label', { class: 'tl-inl' }, h('input', { type: 'checkbox', onchange: (e) => (opt.ans = e.target.checked) }), '정답과 풀이 넣기 (교사용)'),
+      h('div', { class: 'tl-row' }, h('button', { class: 'btn primary', onclick: () => { m.close(); printQuiz(act, opt.ans); } }, '인쇄하기'))));
   }
-  function printSheet(act, opt) {
-    const u = M.units.find((x) => x.id === act.unit);
-    const old = document.getElementById('printSheet'); if (old) old.remove();
+  function printQuiz(act, ans) {
+    const u = M.units.find((x) => x.id === act.unit), old = document.getElementById('printSheet'); if (old) old.remove();
     const sh = h('div', { id: 'printSheet' });
-    sh.append(h('div', { class: 'ps-head' }, h('div', null, h('small', null, '주영쌤, 매쓰 주세요 · ' + M.gradeInfo(u.grade).book), h('div', { class: 'ps-unit' }, u.no + '. ' + u.title + ' · ' + u.secs[act.sec] + (act.page ? ' · 교과서 ' + act.page + '쪽' : ''))),
-      h('table', { class: 'ps-id' }, h('tr', null, h('td', null, '날짜'), h('td'), h('td', null, '반'), h('td'), h('td', null, '번호'), h('td'), h('td', null, '이름'), h('td', { class: 'w' })))));
-    sh.append(h('h1', { html: act.title }));
-    if (act.scene) sh.append(h('div', { class: 'ps-scene' }, h('b', null, act.scene.tag || '생활 속 장면'), h('p', { html: act.scene.html || '' }), act.scene.q ? h('p', { class: 'q', html: 'Q. ' + act.scene.q }) : null));
-    if (opt.fig) { const svg = document.querySelector('.stage svg.stage-svg, .stage svg'); if (svg) { const c = svg.cloneNode(true); c.removeAttribute('width'); c.removeAttribute('height'); sh.append(h('div', { class: 'ps-fig' }, c)); } }
-    if (act.kind === 'quiz' && M._lastQuiz) {
-      const { qs } = M._lastQuiz();
-      sh.append(h('ol', { class: 'ps-quiz' }, qs.map((q) => h('li', null, h('div', { html: q.q }), h('div', { class: 'ps-ch' }, q.choices.map((c, k) => h('span', { class: opt.ans && k === q.a ? 'ans' : '' }, '①②③④⑤⑥'[k] + ' ', h('span', { html: c })))), opt.ans && q.ex ? h('div', { class: 'ps-ex', html: '풀이: ' + q.ex }) : null))));
-    } else {
-      const ask = (act.notes && act.notes.ask) || [], todo = act.real ? [...document.querySelectorAll('.stage .rl-goal li > span')].map((x) => x.innerHTML) : [];
-      if (todo.length) { opt.lines = 2; sh.append(h('div', { class: 'ps-q' }, h('b', null, '해 볼 일'), ...todo.map((q, i) => h('div', null, h('p', { html: (i + 1) + '. ' + q }), h('div', { class: 'ps-line' }))))); }
-      sh.append(h('div', { class: 'ps-q' }, h('b', null, '활동하며 알게 된 것'), ...Array.from({ length: opt.lines }, () => h('div', { class: 'ps-line' }))));
-      if (ask.length) sh.append(h('div', { class: 'ps-q' }, h('b', null, '생각해 볼 질문'), ...ask.map((q, i) => h('div', null, h('p', { html: (i + 1) + '. ' + q }), h('div', { class: 'ps-line' }), h('div', { class: 'ps-line' })))));
-    }
-    if (opt.concept && act.concept) sh.append(h('div', { class: 'ps-concept' }, h('b', null, '개념 정리'), h('div', { html: act.concept })));
+    sh.append(h('div', { class: 'ps-head' }, h('div', null, h('small', null, '주영쌤, 매쓰 주세요 · ' + M.gradeInfo(u.grade).book), h('div', { class: 'ps-unit' }, u.no + '. ' + u.title)),
+      h('table', { class: 'ps-id' }, h('tr', null, h('td', null, '날짜'), h('td'), h('td', null, '반'), h('td'), h('td', null, '번호'), h('td'), h('td', null, '이름'), h('td', { class: 'w' })))), h('h1', { html: act.title }));
+    sh.append(h('ol', { class: 'ps-quiz' }, M._lastQuiz().qs.map((q) => h('li', null, h('div', { html: q.q }), h('div', { class: 'ps-ch' }, q.choices.map((c, k) => h('span', { class: ans && k === q.a ? 'ans' : '' }, '①②③④⑤⑥'[k] + ' ', h('span', { html: c })))), ans && q.ex ? h('div', { class: 'ps-ex', html: '풀이: ' + q.ex }) : null))));
     document.body.append(sh);
     M.unifySup(sh);
     setTimeout(() => { window.print(); }, 120);
     addEventListener('afterprint', () => sh.remove(), { once: true });
   }
-  M.printAct = printSheet;
 
   /* 활동 화면에 버튼 달기 (app.js가 활동을 띄울 때 부름) */
   M.onAct = (act, main) => {
@@ -110,8 +91,9 @@
     const meta = main.querySelector('.ameta'); if (!meta) return;
     let pane = null;
     const nb = h('button', { class: 'btn sm t-only', onclick: () => { if (pane) { pane.remove(); pane = null; nb.classList.remove('on'); LS.set('jm-notes-open', false); return; } pane = notesPanel(act); main.querySelector('.atitle').after(pane); nb.classList.add('on'); LS.set('jm-notes-open', true); } }, M.icon('note'), '교사 메모');
-    const pb = h('button', { class: 'btn sm', onclick: () => openPrint(act) }, M.icon('print'), '활동지 인쇄');
-    meta.append(nb, pb);
+    const pb = h('button', { class: 'btn sm', onclick: () => M.unitSheet(act.unit) }, M.icon('print'), '단원 활동지');
+    const qb = act.kind === 'quiz' && M._lastQuiz ? h('button', { class: 'btn sm', onclick: () => openPrint(act) }, M.icon('print'), '퀴즈 문제지') : '';
+    meta.append(nb, qb, pb);
     if (LS.get('jm-notes-open', false)) nb.click();
   };
 
@@ -122,6 +104,7 @@
       ['빈 칠판', () => { location.hash = '#/board'; }, ''],
       document.body.classList.contains('in-unit') ? ['집중 화면', () => M.focusMode && M.focusMode(true), 'Z'] : null,
       ['활동 찾기', openSearch, '/'],
+      ['단원 활동지 인쇄', () => M.unitSheet((/^#\/(\w+)/.exec(location.hash) || [])[1]), ''],
       ['-'],
       M.pages.lab && (M.labs || []).length ? ['수학 실험실', () => { location.hash = '#/lab'; }, ''] : null,
       M.pages.concept ? ['움직이는 개념 정리', () => { location.hash = '#/concept'; }, ''] : null,
@@ -215,7 +198,7 @@ body.solo #toolBtn, body.solo #plbar, body.solo .pl-add, body.solo .plbox, body.
 .qlive:empty { display: none; }
 #printSheet { display: none; }
 @media print {
-  body > *:not(#printSheet) { display: none !important; }
+  body:not(.sht-on) > *:not(#printSheet) { display: none !important; }
   body { background: #fff !important; color: #000; }
   #printSheet { display: block; color: #000; font-family: var(--sans); font-size: 11pt; line-height: 1.5; }
   #printSheet .ps-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 10px; border-bottom: 2px solid #000; padding-bottom: 6px; }
@@ -225,18 +208,10 @@ body.solo #toolBtn, body.solo #plbar, body.solo .pl-add, body.solo .plbox, body.
   #printSheet .ps-id td { border: 1px solid #000; padding: 3px 6px; min-width: 34px; height: 22px; }
   #printSheet .ps-id td.w { min-width: 90px; }
   #printSheet h1 { font-size: 17pt; margin: 12px 0 8px; }
-  #printSheet .ps-scene { border: 1px solid #999; border-radius: 8px; padding: 8px 12px; }
-  #printSheet .ps-scene p { margin: 4px 0; }
-  #printSheet .ps-scene .q { font-weight: 700; }
-  #printSheet .ps-fig { margin: 10px auto; text-align: center; }
-  #printSheet .ps-fig svg { max-width: 100%; max-height: 9cm; width: auto; height: auto; }
-  #printSheet .ps-line { border-bottom: 1px solid #aaa; height: 26px; }
-  #printSheet .ps-q { margin-top: 12px; }
   #printSheet .ps-quiz li { margin: 0 0 10px; break-inside: avoid; }
   #printSheet .ps-ch { display: flex; flex-wrap: wrap; gap: 4px 22px; margin-top: 3px; }
   #printSheet .ps-ch .ans { font-weight: 800; text-decoration: underline; }
   #printSheet .ps-ex { color: #333; font-size: 9.5pt; }
-  #printSheet .ps-concept { margin-top: 14px; border-top: 1px dashed #999; padding-top: 8px; }
 }
 `);
 })();

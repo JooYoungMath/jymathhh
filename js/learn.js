@@ -238,7 +238,7 @@
     stage.append(h('section', { class: 'lm-card' }, h('h3', null, '휴대폰으로 함께 하는 활동 열기'), M.seg(M.grades.map((x) => ({ value: x.g, label: x.short })), tGrade, (g) => { tGrade = g; draw(); }), list,
       h('p', { class: 'lm-hint' }, '학생은 로그인하지 않아도 화면의 QR이나 코드로 들어올 수 있어요. 학생이 자기 계정으로 로그인하고 들어와 1분 넘게 함께 하면 클리어 도장도 찍혀요.')));
     stage.append(h('section', { class: 'lm-card' }, h('h3', null, '수업 준비'), h('div', { class: 'tp-links' }, [['#/', '오늘 수업 순서 짜기'], ['#/board', '빈 칠판'], ['#/lab', '수학 실험실'], ['#/concept', '움직이는 개념 정리'], ['#/words', '수학 용어 사전'], ['#/map', '학년 연결 지도'], ['#/story', '수학 이야기와 진로']].filter(([k]) => k === '#/' || (M.pages && M.pages[k.slice(2)])).map(([k, t]) => h('a', { class: 'btn', href: k }, t)))));
-    stage.append(h('section', { class: 'lm-card' }, h('h3', null, '선생님 계정에서만 보이는 것'), h('ul', { class: 'lm-ul' }, ['눈싸움과 휴대폰 활동 열기, 퀴즈 답을 휴대폰으로 받기', '오늘 수업 순서와 저장한 수업 세트', '활동마다 있는 교사 메모 (핵심 발문, 예상 오답, 예상 시간)', '활동지에 정답과 풀이 넣기'].map((t) => h('li', null, t))), h('p', { class: 'lm-hint' }, '학생들의 학습 기록은 학생 본인만 볼 수 있어요. 선생님 계정에서도 보이지 않아요.')));
+    stage.append(h('section', { class: 'lm-card' }, h('h3', null, '선생님 계정에서만 보이는 것'), h('ul', { class: 'lm-ul' }, ['눈싸움과 휴대폰 활동 열기, 퀴즈 답을 휴대폰으로 받기', '오늘 수업 순서와 저장한 수업 세트', '활동마다 있는 교사 메모 (핵심 발문, 예상 오답, 예상 시간)', '퀴즈 문제지에 정답과 풀이 넣기'].map((t) => h('li', null, t))), h('p', { class: 'lm-hint' }, '학생들의 학습 기록은 학생 본인만 볼 수 있어요. 선생님 계정에서도 보이지 않아요.')));
     accSection(stage);
   }
 
