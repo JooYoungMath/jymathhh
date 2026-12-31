@@ -8,7 +8,7 @@
     const sv = R.svg(W, H), v = (d, k) => Math.sqrt(k * d); fig.append(sv);
     let d = 32, k = 200, busy = false, stop = null, tries = 0;
     /* 배경은 한 번만 */
-    sv.append(M.art.scene('city', { x: 0, y: 0, w: W, h: H, ground: G - 40, seed: 7 }), s('rect', { x: 0, y: G - 34, width: W, height: 92, fill: '#66727f' }), s('rect', { x: 0, y: G - 34, width: W, height: 5, fill: '#e9eef2' }), s('rect', { x: 0, y: G + 53, width: W, height: 5, fill: '#e9eef2' }));
+    sv.append(M.art.scene('city', { x: 0, y: 0, w: W, h: H, ground: G - 40, seed: 7 }), s('rect', { x: 0, y: G - 34, width: W, height: 92, fill: M.art.mat.asphalt('#66727f') }), s('rect', { x: 0, y: G - 34, width: W, height: 5, fill: '#e9eef2' }), s('rect', { x: 0, y: G + 53, width: W, height: 5, fill: '#e9eef2' }));
     const wet = s('rect', { x: 0, y: G - 29, width: W, height: 82, fill: '#7fc1ee', opacity: 0 }), mark = s('g'), car = R.car('car', '#e2574c', 1), tape = s('g'); sv.append(wet, mark, tape, car);
     const cop = M.art.PEOPLE.seoa({ h: 128, pose: 'point', face: 'think' }); cop.setAttribute('transform', 'translate(58,' + (G + 66) + ')'); sv.append(cop);
     const big = R.t(W / 2, 62, '', { size: 34 }); sv.append(big);

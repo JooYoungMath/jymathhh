@@ -13,7 +13,7 @@
   R.put('u7r1', (host) => {
     const { fig, side, foot } = R.lay(host), W = 900, H = 462, mv = moves(), X0 = 50, K = 16, SX = 600, LY = 256;
     const sv = R.svg(W, H), A = [0, 8, 20, 30, 39, 50], B = [0, 2, 20, 24, 40, 50]; let p = A.slice(), mode = 'A', busy = false, q = 0; fig.append(sv);
-    sv.append(M.art.scene('city', { x: 0, y: 0, w: W, h: 206, ground: 128, seed: 4 }), s('rect', { x: 0, y: 148, width: W, height: 58, fill: '#66727f' }), s('path', { d: 'M0,150H900', stroke: '#e9eef2', 'stroke-width': 5 }), s('path', { d: 'M0,199H900', stroke: '#ffd34d', 'stroke-width': 3, 'stroke-dasharray': '28 18' }));
+    sv.append(M.art.scene('city', { x: 0, y: 0, w: W, h: 206, ground: 128, seed: 4 }), s('rect', { x: 0, y: 148, width: W, height: 58, fill: M.art.mat.asphalt('#66727f') }), s('path', { d: 'M0,150H900', stroke: '#e9eef2', 'stroke-width': 5 }), s('path', { d: 'M0,199H900', stroke: '#ffd34d', 'stroke-width': 3, 'stroke-dasharray': '28 18' }));
     const jiu = M.art.PEOPLE.jiu({ h: 92, pose: 'think', face: 'calm' }), doy = M.art.PEOPLE.doyun({ h: 96, pose: 'stand', face: 'calm' });
     sv.append(s('path', { d: 'M' + (SX + 74) + ',146V44', stroke: '#5a6b7c', 'stroke-width': 6 }), s('rect', { x: SX + 40, y: 30, width: 68, height: 38, rx: 9, fill: M.d3.face('#0b74d1') }), R.t(SX + 74, 56, '정류장', { size: 20, fill: '#fff', bare: 1 }), put(jiu, SX, 146), put(doy, SX + 150, 146));
     const buses = p.map((_, i) => R.car('bus', ['#2f8fe0', '#18a673', '#e2574c', '#8a63d2', '#e08a1e', '#2aa5a0'][i], .5)); sv.append(...buses);
@@ -93,7 +93,7 @@
     const { fig, side, foot } = R.lay(host), W = 900, H = 452, mv = moves(), BX = (r) => 51 + (r - 1) * 42, GX = (k) => 30 + k * 42, TX = (t) => 36 + (t - 240) * 1.75, BY = 196;
     const F = [249, 263, 275, 285, 297, 303, 313, 319, 327, 335, 345, 353, 361, 371, 379, 393, 407, 431, 471]; let me = 350, slow = false, stop = null;
     const sv = R.svg(W, H), clock = (t) => Math.floor(t / 60) + '분 ' + (t % 60 ? t % 60 + '초' : ''); fig.append(sv);
-    sv.append(M.art.scene('field', { x: 0, y: 0, w: W, h: 250, ground: 128, seed: 6 }), s('path', { d: 'M0,146H900V250H0Z', fill: '#d9734f' }), s('path', { d: 'M0,148H900M0,247H900', stroke: '#fff', 'stroke-width': 4 }), s('rect', { x: 0, y: 250, width: W, height: H - 250, fill: '#fbfdff' }));
+    sv.append(M.art.scene('field', { x: 0, y: 0, w: W, h: 250, ground: 128, seed: 6 }), s('path', { d: 'M0,146H900V250H0Z', fill: M.art.mat.asphalt('#d9734f') }), s('path', { d: 'M0,148H900M0,247H900', stroke: '#fff', 'stroke-width': 4 }), s('rect', { x: 0, y: 250, width: W, height: H - 250, fill: '#fbfdff' }));
     const jiu = M.art.PEOPLE.jiu({ h: 96, pose: 'cheer', face: 'smile' }); sv.append(jiu);
     const bib = [...F, 0].map((t, i) => { const g = s('g'), mine = i === 19; g.append(s('rect', { x: -20, y: -17, width: 40, height: 42, rx: 6, fill: mine ? '#ffd34d' : '#fff', stroke: mine ? '#8a5a06' : '#7d8d9b', 'stroke-width': mine ? 3 : 1.6 }), s('circle', { cx: -14, cy: -11, r: 2, fill: '#7d8d9b' }), s('circle', { cx: 14, cy: -11, r: 2, fill: '#7d8d9b' })); g.T = R.t(0, 14, t, { size: 20, bare: 1 }); g.append(g.T); g.x = 0; sv.append(g); return g; });
     const rankT = [1, 5, 10, 15, 20].map((r) => R.t(BX(r), 242, r + '등', { size: 20 })); sv.append(...rankT);

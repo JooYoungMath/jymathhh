@@ -16,7 +16,7 @@
     const NM = '가나다라마바사아자차카타', CO = ['#c92a2a', '#1864ab', '#2b8a3e', '#862e9c', '#b35309', '#0b7285', '#a61e4d', '#364fc7', '#5c6b12', '#5f3dc4', '#8a4b2a', '#343a40'];
     let n = 5, sel = -1, hand = true, twice = false, done = new Set(), P = [];
     /* 위에서 본 운동장 */
-    sv.append(s('rect', { width: W, height: H, fill: '#6fbf62' })); for (let i = 0; i < 9; i += 2) sv.append(s('rect', { x: i * 100, y: 0, width: 100, height: H, fill: '#7cc96e' }));
+    sv.append(s('rect', { width: W, height: H, fill: M.art.mat.grass('#6fbf62') })); for (let i = 0; i < 9; i += 2) sv.append(s('rect', { x: i * 100, y: 0, width: 100, height: H, fill: M.art.mat.grass('#7cc96e') }));
     sv.append(s('path', { d: 'M16,16H884V424H16ZM462,16V424M16,130H96V310H16M884,130H804V310H884', stroke: '#fff', 'stroke-opacity': .6, 'stroke-width': 4, fill: 'none' }), s('circle', { cx: CX, cy: CY, r: RR, stroke: '#fff', 'stroke-opacity': .6, 'stroke-width': 4, fill: 'none' }));
     const board = (x, y, w, hh) => s('g', { filter: 'url(#jm-sh)' }, s('rect', { x, y, width: w, height: hh, rx: 12, fill: '#fff', stroke: '#8a6a3c', 'stroke-width': 4 }));
     sv.append(board(30, 34, 190, 106), board(686, 34, 190, 230));
@@ -68,7 +68,7 @@
   R.put('u3r2', (host) => {
     const { fig, side, foot } = R.lay(host), W = 900, H = 460, sv = R.svg(W, H), run = runner(), D = deck(); fig.append(sv);
     let base = 20, fee = 10000, cut = 200, goal = 240000, low = 7000, x = 0, busy = false, max = 25;
-    sv.append(A.scene('city', { x: 0, y: 206, w: W, h: H - 206, ground: 376, seed: 5 }), s('rect', { x: 0, y: 392, width: W, height: 68, fill: '#68747f' }), s('path', { d: 'M0,452H900', stroke: '#fff', 'stroke-width': 4, 'stroke-dasharray': '34 26' }));
+    sv.append(A.scene('city', { x: 0, y: 206, w: W, h: H - 206, ground: 376, seed: 5 }), s('rect', { x: 0, y: 392, width: W, height: 68, fill: M.art.mat.asphalt('#68747f') }), s('path', { d: 'M0,452H900', stroke: '#fff', 'stroke-width': 4, 'stroke-dasharray': '34 26' }));
     /* 좌석 배치도 */
     const flip = s('g', { transform: 'translate(892,0) scale(-1,1)' }); sv.append(s('rect', { width: W, height: 208, fill: '#dcecf8' }), flip, R.t(804, 146, '앞', { size: 20 })); flip.append(s('g', { filter: 'url(#jm-sh)' }, s('path', { d: 'M96,12H846Q872,12 872,38V170Q872,196 846,196H96Q30,196 30,104Q30,12 96,12Z', fill: '#f5b82e', stroke: '#9a6b07', 'stroke-width': 3 }), s('path', { d: 'M104,20H840Q862,20 862,42V166Q862,188 840,188H104Q46,184 46,104Q46,24 104,20Z', fill: '#fbfdff' })), s('path', { d: 'M58,64Q46,104 58,144', stroke: '#8fc9ef', 'stroke-width': 9, fill: 'none', 'stroke-linecap': 'round' }), s('circle', { cx: 88, cy: 66, r: 16, fill: 'none', stroke: '#33475b', 'stroke-width': 5 }));
     const seats = [], kids = [], map = s('g', { style: 'cursor:pointer' }), HC = ['#3a2c2a', '#24304a', '#5a3a28', '#2f2a35', '#6b4a2e'];
@@ -105,7 +105,7 @@
     const { fig, side, foot } = R.lay(host), W = 900, H = 470, WY = 404, S = 33, sv = R.svg(W, H), run = runner(), D = deck(); fig.append(sv);
     let hh = 3, slow = 1, busy = false, tries = {};
     sv.append(A.scene('city', { x: 0, y: 0, w: W, h: H, ground: WY - 8, seed: 11 }));
-    sv.append(s('rect', { x: 0, y: WY - 8, width: W, height: 80, fill: '#d8e4ec' }), s('rect', { x: 236, y: WY, width: 640, height: 80, fill: A.lin('n-u3-w', [[0, '#7fd3f5'], [1, '#1f86c7']]) }), s('path', { d: 'M236,' + WY + 'H876', stroke: '#eafaff', 'stroke-width': 5 }), s('path', { d: 'M270,430q18,-8 36,0t36,0M420,448q18,-8 36,0t36,0M620,428q18,-8 36,0t36,0M740,452q18,-8 36,0t36,0', stroke: '#d6f3ff', 'stroke-width': 4, fill: 'none', opacity: .8 }));
+    sv.append(s('rect', { x: 0, y: WY - 8, width: W, height: 80, fill: M.art.mat.concrete('#d8e4ec') }), s('rect', { x: 236, y: WY, width: 640, height: 80, fill: A.lin('n-u3-w', [[0, '#7fd3f5'], [1, '#1f86c7']]) }), s('path', { d: 'M236,' + WY + 'H876', stroke: '#eafaff', 'stroke-width': 5 }), s('path', { d: 'M270,430q18,-8 36,0t36,0M420,448q18,-8 36,0t36,0M620,428q18,-8 36,0t36,0M740,452q18,-8 36,0t36,0', stroke: '#d6f3ff', 'stroke-width': 4, fill: 'none', opacity: .8 }));
     /* 다이빙대와 바위 */
     const tower = s('g'), rock = s('g', { visibility: 'hidden' }); sv.append(tower, rock);
     tower.append(s('rect', { x: 118, y: WY - 10 * S, width: 26, height: 10 * S + 6, fill: M.d3.cyl('#b8c7d4') }), s('rect', { x: 178, y: WY - 10 * S, width: 14, height: 10 * S + 6, fill: M.d3.cyl('#9fb1c0') }), s('path', { d: Array.from({ length: 16 }, (_, i) => 'M144,' + (WY - 10 - i * 20) + 'H178').join(''), stroke: '#7f93a4', 'stroke-width': 4 }));

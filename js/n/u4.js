@@ -160,7 +160,7 @@
   R.put('u4r5', (host) => {
     const { fig, side, foot } = R.lay(host), W = 900, H = 460, sv = R.svg(W, H), run = runner(), D = deck(); fig.append(sv);
     const F = (x) => -((x - 70) ** 2) / 200 + 15, KM = 50, SX = 66, RY = 176, CX = 214, CY = 404, RR = 152, GX = (x) => 500 + (x - 40) * 5.2, GY = (y) => 412 - (y - 6) * 18.5; let v = 50, busy = false, lo = 50, hi = 95, band = false; const seen = new Set();
-    sv.append(A.scene('field', { x: 0, y: 0, w: W, h: 214, ground: 132, seed: 12 }), s('rect', { x: 0, y: 136, width: W, height: 70, fill: '#6b7681' }), s('path', { d: 'M0,140H900M0,202H900', stroke: '#f2f5f7', 'stroke-width': 4 }), s('rect', { x: 0, y: 206, width: W, height: 254, fill: '#dbe9f3' }));
+    sv.append(A.scene('field', { x: 0, y: 0, w: W, h: 214, ground: 132, seed: 12 }), s('rect', { x: 0, y: 136, width: W, height: 70, fill: M.art.mat.asphalt('#6b7681') }), s('path', { d: 'M0,140H900M0,202H900', stroke: '#f2f5f7', 'stroke-width': 4 }), s('rect', { x: 0, y: 206, width: W, height: 254, fill: '#dbe9f3' }));
     for (let k = 0; k <= 15; k += 5) sv.append(s('line', { x1: SX + k * KM, x2: SX + k * KM, y1: 74, y2: 138, stroke: '#4a5965', 'stroke-width': 4 }), s('rect', { x: SX + k * KM - 36, y: 50, width: 72, height: 32, rx: 6, fill: '#1c7d4d', stroke: '#fff', 'stroke-width': 2 }), R.t(SX + k * KM, 73, k + ' km', { size: 20, fill: '#fff', bare: true }));
     const gone = s('path', { stroke: '#ffd43b', 'stroke-width': 8, 'stroke-linecap': 'round', fill: 'none' }), car = R.car('car', '#e2574c', .78), res = R.t(450, 32, '', { size: 25 }); sv.append(gone, car, res);
     /* 계기판 */
