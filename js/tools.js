@@ -77,8 +77,8 @@
     const u = M.units.find((x) => x.id === act.unit), old = document.getElementById('printSheet'); if (old) old.remove();
     const sh = h('div', { id: 'printSheet' });
     sh.append(h('div', { class: 'ps-head' }, h('div', null, h('small', null, '주영쌤, 매쓰 주세요 · ' + M.gradeInfo(u.grade).book), h('div', { class: 'ps-unit' }, u.no + '. ' + u.title)),
-      h('table', { class: 'ps-id' }, h('tr', null, h('td', null, '날짜'), h('td'), h('td', null, '반'), h('td'), h('td', null, '번호'), h('td'), h('td', null, '이름'), h('td', { class: 'w' })))), h('h1', { html: act.title }));
-    sh.append(h('ol', { class: 'ps-quiz' }, M._lastQuiz().qs.map((q) => h('li', null, h('div', { html: q.q }), h('div', { class: 'ps-ch' }, q.choices.map((c, k) => h('span', { class: ans && k === q.a ? 'ans' : '' }, '①②③④⑤⑥'[k] + ' ', h('span', { html: c })))), ans && q.ex ? h('div', { class: 'ps-ex', html: '풀이: ' + q.ex }) : null))));
+      h('div', { class: 'ps-id' }, ['반', '번호', '이름'].map((t) => h('b', null, t)))), h('h1', { html: act.title }));
+    sh.append(h('ol', { class: 'ps-quiz' }, M._lastQuiz().qs.map((q) => h('li', null, h('div', { class: 'ps-qq', html: q.q }), q.fig ? h('div', { class: 'ps-fig', html: q.fig }) : null, h('div', { class: 'ps-ch' }, q.choices.map((c, k) => h('span', { class: ans && k === q.a ? 'ans' : '' }, '①②③④⑤⑥'[k] + ' ', h('span', { html: c })))), ans && q.ex ? h('div', { class: 'ps-ex', html: '풀이: ' + q.ex }) : null))));
     document.body.append(sh);
     M.unifySup(sh);
     setTimeout(() => { window.print(); }, 120);
@@ -200,18 +200,24 @@ body.solo #toolBtn, body.solo #plbar, body.solo .pl-add, body.solo .plbox, body.
 @media print {
   body:not(.sht-on) > *:not(#printSheet) { display: none !important; }
   body { background: #fff !important; color: #000; }
-  #printSheet { display: block; color: #000; font-family: var(--sans); font-size: 11pt; line-height: 1.5; }
-  #printSheet .ps-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 10px; border-bottom: 2px solid #000; padding-bottom: 6px; }
-  #printSheet .ps-head small { color: #555; }
-  #printSheet .ps-unit { font-weight: 700; }
-  #printSheet .ps-id { border-collapse: collapse; font-size: 9.5pt; }
-  #printSheet .ps-id td { border: 1px solid #000; padding: 3px 6px; min-width: 34px; height: 22px; }
-  #printSheet .ps-id td.w { min-width: 90px; }
-  #printSheet h1 { font-size: 17pt; margin: 12px 0 8px; }
-  #printSheet .ps-quiz li { margin: 0 0 10px; break-inside: avoid; }
-  #printSheet .ps-ch { display: flex; flex-wrap: wrap; gap: 4px 22px; margin-top: 3px; }
-  #printSheet .ps-ch .ans { font-weight: 800; text-decoration: underline; }
-  #printSheet .ps-ex { color: #333; font-size: 9.5pt; }
+  body:not(.sht-on) > #jm-defs:not(#printSheet) { display: block !important; position: absolute; width: 0; height: 0; }
+  #printSheet { display: block; color: #14202c; font-family: var(--sans); font-size: 10.6pt; line-height: 1.55; word-break: keep-all; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  #printSheet .ps-head { display: flex; justify-content: space-between; align-items: center; gap: 6mm; border: .5mm solid #7dbdec; background: #e4f3ff; border-radius: 4mm; padding: 3mm 4.5mm; }
+  #printSheet .ps-head small { color: #0a5aa6; font-weight: 700; font-size: 9pt; }
+  #printSheet .ps-unit { font-weight: 800; font-size: 12pt; color: #0c2f52; }
+  #printSheet .ps-id { display: flex; gap: 1.6mm; }
+  #printSheet .ps-id b { width: 18mm; height: 10mm; background: #fff; border: .3mm solid #7dbdec; border-radius: 2mm; padding: 1mm 1.8mm; font-size: 8pt; line-height: 1.2; color: #0a5aa6; }
+  #printSheet .ps-id b:last-child { width: 34mm; }
+  #printSheet h1 { font-family: var(--title); font-weight: 400; font-size: 17pt; line-height: 1.3; margin: 5mm 0 4mm; color: #0c2f52; text-shadow: none; -webkit-text-stroke: 0; }
+  #printSheet .ps-quiz { columns: 2; column-gap: 7mm; margin: 0; padding: 0; list-style: none; counter-reset: q; }
+  #printSheet .ps-quiz li { counter-increment: q; position: relative; margin: 0 0 4mm; padding: 2.8mm 3.4mm 3mm 11mm; break-inside: avoid; border: .35mm solid #b5d7ef; border-radius: 3mm; }
+  #printSheet .ps-quiz li::before { content: counter(q); position: absolute; left: 2.8mm; top: 2.8mm; width: 6mm; height: 6mm; line-height: 6mm; border-radius: 50%; background: #0b5cab; color: #fff; font-weight: 800; font-size: 9.5pt; text-align: center; }
+  #printSheet .ps-qq { font-weight: 700; }
+  #printSheet .ps-fig { margin: 1.6mm 0; text-align: center; }
+  #printSheet .ps-fig svg { display: block; margin: 0 auto; width: 100%; max-width: 68mm; max-height: 44mm; height: auto; }
+  #printSheet .ps-ch { display: flex; flex-wrap: wrap; gap: 1mm 5mm; margin-top: 1.4mm; }
+  #printSheet .ps-ch .ans { font-weight: 800; color: #0b5cab; text-decoration: underline; }
+  #printSheet .ps-ex { color: #35506a; font-size: 9.4pt; margin-top: 1.4mm; }
 }
 `);
 })();
