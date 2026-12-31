@@ -132,7 +132,7 @@
   R.put('g1u1r4', (host) => {
     const { fig, side, foot } = R.lay(host), W = 900, H = 476, mv = moves(), sv = R.svg(W, H), T = [6, 8, 10, 12, 15, 18, 20, 24], CX = 772, CY = 112, X0 = 118, K = 6.1; fig.append(sv);
     let a = 12, b = 18, m = 0, seen = 0, busy = false; const clock = (x) => { x = Math.round(x); return 7 + Math.floor(x / 60) + ':' + String(x % 60).padStart(2, '0'); };
-    sv.append(M.art.scene('city', { x: 0, y: 0, w: W, h: 236, ground: 188, seed: 5 }), rc(0, 206, W, 158, '#66727f'), rc(0, 204, W, 6, '#e9eef2'), pa('M0,285H900', 'none', { stroke: '#ffd34d', 'stroke-width': 4, 'stroke-dasharray': '30 20' }), rc(0, 360, W, 6, '#e9eef2'));
+    sv.append(M.art.scene('city', { x: 0, y: 0, w: W, h: 236, ground: 188, seed: 5 }), rc(0, 206, W, 158, M.art.mat.asphalt('#66727f')), rc(0, 204, W, 6, '#e9eef2'), pa('M0,285H900', 'none', { stroke: '#ffd34d', 'stroke-width': 4, 'stroke-dasharray': '30 20' }), rc(0, 360, W, 6, '#e9eef2'));
     /* 전광판과 승강장 */
     sv.append(rc(196, 26, 424, 116, '#5a6b7c', { rx: 14 }), rc(206, 36, 404, 96, '#14253a', { rx: 8 }), pa('M250,142V204M566,142V204', 'none', { stroke: '#5a6b7c', 'stroke-width': 9 }));
     const b1 = R.t(222, 74, '', { size: 25, anchor: 'start', fill: '#ffd98a', bare: 1 }), b2 = R.t(222, 116, '', { size: 25, anchor: 'start', fill: '#a5f0c8', bare: 1 }); sv.append(b1, b2);

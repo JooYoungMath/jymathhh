@@ -14,7 +14,7 @@
   R.put('g2u8r1', (host) => {
     const { fig, side, foot } = R.lay(host), W = 900, H = 448, mv = moves(), sv = R.svg(W, H), CH = '0123456789abcdefghijklmnopqrstuvwxyz', DW = 74, CX = 336, DY = 214; fig.append(sv);
     let n = 3, kind = 10, uniq = false, v = [0, 0, 0, 0, 0, 0], busy = false, q = 0, made = [0, 0], dials = [];
-    sv.append(M.art.scene('school', { x: 0, y: 0, w: W, h: H, ground: 300, seed: 9 }), rc(0, 372, W, 76, '#d7dee4'), rc(0, 370, W, 5, '#f7fafc'));
+    sv.append(M.art.scene('school', { x: 0, y: 0, w: W, h: H, ground: 300, seed: 9 }), rc(0, 372, W, 76, M.art.mat.concrete('#d7dee4')), rc(0, 370, W, 5, '#f7fafc'));
     /* 자전거 */
     const bike = s('g', { fill: 'none', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }); bike.append(M.art.shadow(330, 396, 250)); [150, 520].forEach((x) => { bike.append(ci(x, 304, 90, 'none', { stroke: '#2b3a4d', 'stroke-width': 12 }), ci(x, 304, 80, 'none', { stroke: '#cfd9e2', 'stroke-width': 4 })); let d = ''; for (let i = 0; i < 10; i++) { const a = i * Math.PI / 5; d += 'M' + x + ',304l' + (Math.cos(a) * 78).toFixed(1) + ',' + (Math.sin(a) * 78).toFixed(1); } bike.append(pa(d, 'none', { stroke: '#9fb0bf', 'stroke-width': 1.6 })); });
     bike.append(pa('M150,304L236,150L310,304ZM236,150H474L310,304M520,304L462,104', 'none', { stroke: '#e2574c', 'stroke-width': 13 }), pa('M236,150L226,112M196,108H258', 'none', { stroke: '#2b3a4d', 'stroke-width': 13 }), pa('M462,104L430,88M462,104H496Q518,104 516,126', 'none', { stroke: '#2b3a4d', 'stroke-width': 10 }), ci(310, 304, 20, '#8a9aab', { stroke: '#51677b', 'stroke-width': 4 })); sv.append(bike);
@@ -179,7 +179,7 @@
   R.put('g2u8r5', (host) => {
     const { fig, side, foot } = R.lay(host), W = 900, H = 476, mv = moves(), sv = R.svg(W, H), G = 196, LX = [252, 462, 672], X0 = 92, BW = 788, F = [[1, 3], [1, 2], [2, 3]], CO = ['#1f9d62', '#d8443c']; fig.append(sv);
     let g = [1, 1, 1], sel = new Set(), stage = 0, busy = false, cnt = null, path = null, trips = 0; const P = (i) => F[g[i]][0] / F[g[i]][1], bit = (c, i) => c >> 2 - i & 1, pc = (c) => [0, 1, 2].reduce((a, i) => a * (bit(c, i) ? 1 - P(i) : P(i)), 1);
-    sv.append(M.art.scene('school', { x: 0, y: 0, w: W, h: 240, ground: 150, seed: 6, trees: 3 }), rc(0, 168, W, 12, '#d7dee4'), rc(0, 178, W, 62, '#d7dee4'));
+    sv.append(M.art.scene('school', { x: 0, y: 0, w: W, h: 240, ground: 150, seed: 6, trees: 3 }), rc(0, 168, W, 12, M.art.mat.concrete('#d7dee4')), rc(0, 178, W, 62, M.art.mat.concrete('#d7dee4')));
     LX.forEach((x) => { sv.append(rc(x - 46, 168, 92, 72, '#66727f')); for (let i = 0; i < 5; i++) sv.append(rc(x - 41 + i * 18, 172, 10, 64, '#f7fafc')); });
     const sch = s('g'); sch.append(rc(-50, -84, 104, 84, M.d3.face('#ffe3b8'), { stroke: '#b58a4c', 'stroke-width': 2 }), pa('M-58,-84L2,-116L62,-84Z', M.d3.face('#d9664b')), rc(-10, -32, 24, 32, '#7a5230'), ...[-38, 26].flatMap((x) => [rc(x, -72, 18, 18, '#9fd3f3'), rc(x, -44, 18, 18, '#9fd3f3')])); put(sch, 836, 178); sv.append(sch, M.art.house(48, 168, 1.3));
     const lamps = LX.map((x, i) => { const L = s('g'), r = ci(0, -96, 11, '#5b2a28'), k = ci(0, -70, 11, '#1f4534'); L.append(rc(-3, -56, 6, 56, '#51677b'), rc(-17, -113, 34, 60, '#22303e', { rx: 8 }), r, k); put(L, x - 62, 176); sv.append(L); L.set = (c) => { r.setAttribute('fill', c === 1 ? '#ff5147' : '#5b2a28'); k.setAttribute('fill', c === 0 ? '#35e08c' : '#1f4534'); }; return L; });

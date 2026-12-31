@@ -1,4 +1,7 @@
-/* 대단원 활동지: 한 단원의 활동 이름과 개념 정리를 A4에 두 단으로 모아 인쇄한다 */
+/* 대단원 활동지: 한 단원의 활동을 A4에 모아 인쇄한다. 활동 하나가 가로 한 칸이고 왼쪽은 개념, 오른쪽은 생각 쓰기
+   학생용은 핵심이 빈칸이고 생각 쓰기 줄이 있다. 교사용은 같은 자리에 정답과 모범 답이 빨갛게 나온다(선생님 로그인).
+   빈칸과 질문은 js/ws.js의 M.ws[활동 id] = { b: [개념 글에서 비울 조각], q: 질문, n: 줄 수, a: 모범 답 }
+   조각은 화면 글 그대로 쓴다. 분수 {a/b}, 근호 √a √(ab), 위첨자 ^2, 같은 조각의 두 번째는 "조각#2" */
 (() => {
   const { h } = M, MM = 96 / 25.4;
   const KIND = [['', '모든 활동'], ['real', '실생활만'], ['base', '실생활 빼고']];
@@ -13,52 +16,76 @@
       if (p && p.nodeType === 3) { const m = /(?:[=≠≈<>≤≥+−×÷→:][\s\u00a0])?[^\s가-힣,]{0,9}$/.exec(p.data); if (m && m[0]) { p.data = p.data.slice(0, m.index); g.append(m[0]); } }
       let n = e; for (;;) { g.append(n); seen.add(n); n = g.nextSibling; if (M1(n)) continue; if (n && n.nodeType === 3) { const m = /^[^\s\u00a0=≠≈<>≤≥+−×÷→]{1,2}/.exec(n.data); if (m) { n.data = n.data.slice(m[0].length); g.append(m[0]); if (!n.data && M1(n.nextSibling)) { const z = n.nextSibling; n.remove(); n = z; continue; } } } break; } });
     return root; };
-  const card = (a, n) => h('article', { class: 'sht-c' + (a.real ? ' sht-r' : '') },
+  /* ---------- 빈칸 ---------- 개념 글을 한 줄 글로 풀어 조각의 자리를 찾는다 (분수, 근호, 위첨자는 통째로 한 덩이) */
+  const ser = (root) => { let o = '',U=[];const put=(t,n,a,b)=>{for(const c of t){o+=c;U.push([n,a,b]);}};const walk=(n)=>{if(n.nodeType===3){for(let i=0;i<n.data.length;i++){const c=/\s/.test(n.data[i])?' ':n.data[i];if(c==='\u2060')continue;if(c===' '&&(o.endsWith(' ')||o.endsWith('\n')||!o))continue;o+=c;U.push([n,i,i+1]);}return;}if(n.nodeType!==1)return;const c=n.classList;if(c.contains('fr')){const k=[...n.children].map(e=>flat(e));put('{'+k.join('/')+'}',n);return;}if(c.contains('rad')){const ri=n.querySelector('.ri');const t=flat(ri);put('√'+(t.length>1?'('+t+')':t),n);return;}if(n.tagName==='SUP'){put('^'+n.textContent,n);return;}for(const e of n.childNodes)walk(e);if(/^(P|LI|TR|DIV|TD|TH)$/.test(n.tagName)&&!o.endsWith('\n'))put(/T[DH]/.test(n.tagName)?' | ':'\n',n);};const flat=(e)=>{const so=o,su=U;o='';U=[];for(const x of e.childNodes)walk(x);const t=o.trim();o=so;U=su;return t;};walk(root);return {t:o,U};};
+  const NO = '①②③④⑤⑥⑦⑧⑨';
+  const holes = (x, L) => {
+    const { t, U } = ser(x), at = []; (L || []).forEach((raw) => { const m = /^(.*?)(?:#(\d+))?$/.exec(raw); let i = -1; for (let j = 0; j < (+m[2] || 1); j++) i = t.indexOf(m[1], i + 1); if (i >= 0) at.push([i, i + m[1].length, m[1]]); });
+    at.sort((a, b) => a[0] - b[0]).map((v, k) => [...v, k]).reverse().forEach(([i, j, w, k]) => {
+      const a = U[i], z = U[j - 1], r = document.createRange(); a[1] == null ? r.setStartBefore(a[0]) : r.setStart(a[0], a[1]); z[1] == null ? r.setEndAfter(z[0]) : r.setEnd(z[0], z[2]);
+      const len = [...w.replace(/\{([^{}]*)\/([^{}]*)\}/g, (_, p, q) => (p.length > q.length ? p : q)).replace(/[()^]/g, '')].reduce((s, c) => s + (/[가-힣]/.test(c) ? 1 : c === ' ' ? .35 : .64), 0), inn = r.extractContents();
+      r.insertNode(h('span', { class: inn.querySelector && inn.querySelector('.fr') ? 'bk hi' : 'bk', style: { width: Math.min(19, Math.max(4.6, len * 1.45 + 2.2)).toFixed(1) + 'em' } }, h('i', null, NO[k] || ''), h('span', { class: 'bk-a' }, inn)));
+    });
+  };
+  /* 질문과 모범 답의 {a/b} √( ) ^2 를 수식으로 */
+  const math = (t) => {
+    let i = 0; const esc = (c) => (c === '<' ? '&lt;' : c === '>' ? '&gt;' : c === '&' ? '&amp;' : c);
+    const run = (end) => { let o = ''; while (i < t.length && !end.includes(t[i])) { const c = t[i++]; if (c === '{') { const a = run('/'); i++; const b = run('}'); i++; o += M.fr(a, b); } else if (c === '√') { if (t[i] === '(') { i++; const a = run(')'); i++; o += M.r(a); } else o += M.r(esc(t[i++] || '')); } else if (c === '(') { o += '(' + run(')') + ')'; i++; } else if (c === '^') { const m = /^(\d+|[a-z])/.exec(t.slice(i)); if (m) { i += m[0].length; o += '<sup>' + m[0] + '</sup>'; } } else o += esc(c); } return o; };
+    return run('');
+  };
+  const card = (a, n) => { const c = card0(a, n), w = (M.ws || {})[a.id]; if (!w) return tie(c); tie(c); const x = c.querySelector('.sht-x'), g = h('div', { class: 'sht-2' }); holes(x, w.b); x.before(g); g.append(x);
+    g.append(h('div', { class: 'sht-w1' }, tie(h('p', { class: 'sht-qq' }, h('b', null, '생각 쓰기'), h('span', { html: math(w.q) }))), h('div', { class: 'sht-ln', style: { '--n': (w.n || 1) + 1 } }, tie(h('p', { html: math(w.a) }))))); return c; };
+  const card0 = (a, n) => h('article', { class: 'sht-c' + (a.real ? ' sht-r' : '') },
     h('h3', null, h('span', { class: 'sht-n' }, String(n)), h('span', { class: 'sht-t', html: a.title }), a.real ? h('em', null, '실생활') : null),
     h('div', { class: 'sht-x', html: /<(p|ul|ol|div|table)\b/.test(a.concept) ? a.concept : '<p>' + a.concept + '</p>' }));
-  const head = (u) => h('header', { class: 'sht-h' },
+  const head = (u, T) => h('header', { class: 'sht-h' },
     h('span', { class: 'sht-pic' }, h('img', { src: 'assets/unit/' + u.id + '.webp', alt: '' })),
-    h('div', { class: 'sht-hd' }, h('small', null, '중학교 ' + u.grade + '학년 수학 · 교과서 ' + u.pages), h('h1', null, h('i', null, u.no), h('span', null, u.title)), h('p', null, '활동으로 만난 개념을 한눈에 정리해요')),
-    h('div', { class: 'sht-id' }, h('span', null, h('b', null, '반'), h('b', null, '번호')), h('span', null, h('b', null, '이름'))));
-  const page = (u, first) => { const b = h('div', { class: 'sht-b' }), l = h('div', { class: 'sht-l' }), r = h('div', { class: 'sht-l' }); b.append(l, r); const no = h('b');
-    const el = h('section', { class: 'sht-p' + (first ? ' first' : '') }, first ? head(u) : h('header', { class: 'sht-s' }, h('b', null, h('i', null, u.no), u.title), h('span', null, '중학교 ' + u.grade + '학년 수학')), b, h('footer', null, h('span', null, '주영쌤, 매쓰 주세요 · jymath.site'), no)); return { el, b, l, r, no }; };
+    h('div', { class: 'sht-hd' }, h('small', null, '중학교 ' + u.grade + '학년 수학 · 교과서 ' + u.pages), h('h1', null, h('i', null, u.no), h('span', null, u.title)), h('p', null, T ? '빨간 글씨가 정답이에요. 생각 쓰기는 모범 답이니 뜻이 통하면 맞아요.' : '활동에서 알게 된 핵심을 빈칸에 쓰고, 생각을 문장으로 적어요.')),
+    T ? h('div', { class: 'sht-id sht-tb' }, h('strong', null, '교사용'), h('small', null, '정답과 모범 답')) : h('div', { class: 'sht-id' }, h('span', null, h('b', null, '반'), h('b', null, '번호')), h('span', null, h('b', null, '이름'))));
+  const page = (u, first, T) => { const b = h('div', { class: 'sht-b' }), l = h('div', { class: 'sht-l' }); b.append(l); const no = h('b');
+    const el = h('section', { class: 'sht-p' + (first ? ' first' : '') }, first ? head(u, T) : h('header', { class: 'sht-s' }, h('b', null, h('i', null, u.no), u.title), h('span', null, '중학교 ' + u.grade + '학년 수학' + (T ? ' · 교사용 (정답)' : ''))), b, h('footer', null, h('span', null, '주영쌤, 매쓰 주세요 · jymath.site'), no)); return { el, b, l, no }; };
 
-  function build(host, u, f, pt) {
-    M.clear(host); host.style.setProperty('--pt', pt + 'pt'); const L = listOf(u.id, f); if (!L.length) return { n: 0, pages: 0, last: 1 };
-    const G = 3.4 * MM, tmp = page(u, true); host.append(tmp.el); let sec = -1;
-    const bl = L.map((a, i) => { const k = h('div', { class: 'sht-k' }); if (a.sec !== sec) { sec = a.sec; k.append(h('h2', null, h('span', null, u.secs[sec]))); } k.append(tie(card(a, i + 1))); if (M.unifySup) M.unifySup(k); tmp.l.append(k); return k; });
+  const zf = () => 1; /* 만들 때는 확대 비율이 1이다 */
+  function build(host, u, f, pt, T) {
+    M.clear(host); host.classList.toggle('tea', !!T); host.style.setProperty('--pt', pt + 'pt'); const L = listOf(u.id, f); if (!L.length) return { n: 0, pages: 0, last: 1 };
+    const G = 3.2 * MM, tmp = page(u, true, T); host.append(tmp.el); let sec = -1;
+    const bl = L.map((a, i) => { const k = h('div', { class: 'sht-k' }); if (a.sec !== sec) { sec = a.sec; k.append(h('h2', null, h('span', null, u.secs[sec]))); } k.append(card(a, i + 1)); if (M.unifySup) M.unifySup(k); tmp.l.append(k); return k; });
     const hs = bl.map((k) => k.getBoundingClientRect().height); bl.forEach((k) => k.remove()); tmp.el.remove();
     const sum = (a, b) => { let t = 0; for (let i = a; i < b; i++) t += hs[i] + (i > a ? G : 0); return t; };
     const P = []; let i = 0, last = 1;
     while (i < bl.length) {
-      const p = page(u, !P.length); host.append(h('div', { class: 'sht-f' }, p.el)); P.push(p); const H = p.b.getBoundingClientRect().height - 4.5 * MM /* 인쇄기마다 줄이 조금 달라질 여유 */, s = i, cut = [];
-      for (let c = 0; c < 2; c++) { let a = i; if (i < bl.length) i++; while (i < bl.length && sum(a, i + 1) <= H) i++; cut.push([a, i]); }
-      if (i >= bl.length) { /* 마지막 쪽: 두 단의 높이를 맞추고 남는 자리는 쓰는 칸으로 */
-        let best = null; for (let k = s + 1; k <= bl.length; k++) { const a = sum(s, k), b = sum(k, bl.length), m = Math.max(a, b); if (m <= H && (!best || m < best[1])) best = [k, m]; }
-        if (best) { cut[0] = [s, best[0]]; cut[1] = [best[0], bl.length]; } const used = best ? best[1] : H; last = used / H; const left = H - used - 5 * MM;
-        if (left > 30 * MM) { p.b.classList.add('end'); p.el.insertBefore(h('div', { class: 'sht-m' }, h('b', null, '나만의 정리'), h('i')), p.el.lastChild); }
-        [p.l, p.r].forEach((c, q) => c.append(...bl.slice(...cut[q])));
-      } else [p.l, p.r].forEach((c, q) => { const [a, b] = cut[q]; c.append(...bl.slice(a, b)); if (b - a > 1) c.style.gap = Math.min(G * 1.9, G + (H - sum(a, b)) / (b - a - 1)) + 'px'; });
+      const p = page(u, !P.length, T); host.append(h('div', { class: 'sht-f' }, p.el)); P.push(p); const H = p.b.getBoundingClientRect().height - 4.5 * MM /* 인쇄기마다 줄이 조금 달라질 여유 */, s = i;
+      i++; while (i < bl.length && sum(s, i + 1) <= H) i++; p.l.append(...bl.slice(s, i)); let left = H - sum(s, i);
+      if (i >= bl.length) last = 1 - left / H;
+      if (i >= bl.length && left > 34 * MM) { p.b.classList.add('end'); p.el.insertBefore(h('div', { class: 'sht-m' }, h('b', null, '나만의 정리'), h('i')), p.el.lastChild); }
+      else { /* 남는 자리는 쓰는 줄로 돌린다 */ const L = 7 * MM, C = [...p.l.querySelectorAll('.sht-ln')]; let n = Math.min(C.length * 4, Math.floor(left / L)); for (let k = 0; n > 0; n--, k++) { const e = C[k % C.length]; e.style.minHeight = (e.getBoundingClientRect().height / zf() + L) + 'px'; } left = H - p.l.getBoundingClientRect().height / zf(); if (i - s > 1 && left > 0) p.l.style.gap = Math.min(G * 1.7, G + left / (i - s - 1)) + 'px'; }
     }
+    /* 개념 글이 짧아 왼쪽이 비면 그림이나 식을 그리는 칸으로 쓴다 */
+    P.forEach((p) => p.l.querySelectorAll('.sht-x').forEach((x) => { const z = zf(), r = document.createRange(); r.selectNodeContents(x); const free = (x.getBoundingClientRect().bottom - r.getBoundingClientRect().bottom) / z; if (free > 21 * MM) x.append(h('div', { class: 'sht-dr', style: { height: (free - 4.5 * MM) + 'px' } }, '그림이나 식으로 나타내기')); }));
     P.forEach((p, k) => { p.no.textContent = (k + 1) + ' / ' + P.length; });
     return { n: L.length, pages: P.length, last };
   }
   /* 마지막 쪽에 조금만 넘치면 글자를 살짝 줄여 한 쪽을 아낀다 */
-  function fit(host, u, f) { const r = build(host, u, f, 10.4); if (r.pages > 1 && r.last < .34) for (const pt of [10.1, 9.8]) { const q = build(host, u, f, pt); if (q.pages < r.pages) return q; } return r.pages > 1 && r.last < .34 ? build(host, u, f, 10.4) : r; }
+  function fit(host, u, f, T) { const r = build(host, u, f, 10.4, T); if (r.pages > 1 && r.last < .34) for (const pt of [10.1, 9.8]) { const q = build(host, u, f, pt, T); if (q.pages < r.pages) return q; } return r.pages > 1 && r.last < .34 ? build(host, u, f, 10.4, T) : r; }
+  let wsP = null; const loadWs = () => (M.ws ? Promise.resolve() : (wsP = wsP || new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'js/ws.js?v=31'; s.onload = ok; s.onerror = () => { wsP = null; s.remove(); no(new Error('ws')); }; document.head.append(s); })));
 
-  M.unitSheet = (uid) => {
-    if (document.getElementById('sht')) return; const back = document.activeElement; let f = '', u = M.units.find((x) => x.id === uid) || M.units.find((x) => x.grade === M.grade) || M.units[0], tick = 0;
+  M.unitSheet = (uid, tea) => {
+    if (document.getElementById('sht')) return; const back = document.activeElement; let T = !!tea && M.isTeacher(), f = '', u = M.units.find((x) => x.id === uid) || M.units.find((x) => x.grade === M.grade) || M.units[0], tick = 0;
     const host = h('div', { class: 'sht-v' }), info = h('span', { class: 'sht-i', role: 'status' }), pst = h('style', null, '@page { size: A4; margin: 0; }');
     const sel = h('select', { 'aria-label': '단원 고르기', onchange: () => { u = M.units.find((x) => x.id === sel.value); draw(); } }, [1, 2, 3].map((g) => h('optgroup', { label: g + '학년' }, M.units.filter((x) => x.grade === g).map((x) => h('option', { value: x.id }, g + '학년 ' + x.no + '. ' + x.title))))); sel.value = u.id;
     const seg = h('span', { class: 'sht-g', role: 'group', 'aria-label': '넣을 활동' }); const chips = () => { M.clear(seg); KIND.forEach(([k, t]) => seg.append(h('button', { 'aria-pressed': String(f === k), onclick: () => { f = k; chips(); draw(); seg.children[KIND.findIndex((x) => x[0] === k)].focus(); } }, t))); };
+    const md = h('span', { class: 'sht-g', role: 'group', 'aria-label': '누가 쓸 활동지인가요?' }), lock = h('div', { class: 'sht-lk', role: 'status', hidden: true });
+    const mode = () => { M.clear(md); [[false, '학생용'], [true, '교사용 (정답)']].forEach(([v, t]) => md.append(h('button', { 'aria-pressed': String(T === v), onclick: () => { if (v && !M.isTeacher()) return ask(); lock.hidden = true; if (T === v) return; T = v; mode(); draw(true); md.children[+v].focus(); } }, t))); };
+    const ask = () => { M.clear(lock).append(h('span', null, '교사용에는 정답이 있어서 선생님 계정으로 로그인해야 열려요.'), M.learn && M.learn.open ? h('button', { onclick: () => { const id = u.id; close(); M.learn.open('login', 'teacher'); let n = 0; const w = setInterval(() => { if (M.isTeacher() && !document.querySelector('dialog[open], .lm-modal')) { clearInterval(w); M.unitSheet(id, true); } else if (n++ > 600) clearInterval(w); }, 500); } }, '선생님 로그인') : null); lock.hidden = false; };
     const go = h('button', { class: 'sht-go', onclick: () => window.print() }, M.icon('print'), '인쇄하기'), x = h('button', { class: 'sht-q', 'aria-label': '닫기', onclick: () => close() }, '✕');
-    const box = h('div', { id: 'sht', 'data-nk': '1', role: 'dialog', 'aria-modal': 'true', 'aria-label': '단원 활동지' }, h('div', { class: 'sht-bar' }, h('strong', null, '단원 활동지'), sel, seg, info, go, x), h('div', { class: 'sht-w' }, host));
+    const box = h('div', { id: 'sht', 'data-nk': '1', role: 'dialog', 'aria-modal': 'true', 'aria-label': '단원 활동지' }, h('div', { class: 'sht-bar' }, h('strong', null, '단원 활동지'), sel, md, seg, info, go, x), lock, h('div', { class: 'sht-w' }, host));
     const zoom = () => { const w = innerWidth, W = 210 * MM; host.style.setProperty('--z', Math.min(1, w > 1000 ? (w - 90) / (2 * W + 26) : (w - 28) / W).toFixed(3)); };
-    async function draw() { const t = ++tick; info.textContent = '만드는 중이에요'; go.disabled = true; host.style.setProperty('--z', 1); try { await Promise.all([document.fonts.load('400 20px Jua', '가Ⅰ'), document.fonts.load('400 14px NanumSquareRound', '가'), document.fonts.load('800 14px NanumSquareRound', '가')]); } catch (e) { /* 글꼴이 없으면 기본 글꼴로 */ } if (t !== tick || !box.isConnected) return;
-      const r = fit(host, u, f); zoom(); box.lastChild.scrollTop = 0; info.textContent = r.n ? '활동 ' + r.n + '개 · A4 ' + r.pages + '쪽' : '넣을 활동이 없어요'; go.disabled = !r.n; const im = host.querySelector('img'); if (im && im.decode) im.decode().catch(() => {}); }
+    const name = document.title;
+    async function draw(stay) { const t = ++tick; info.textContent = '만드는 중이에요'; go.disabled = true; const top = stay ? box.lastChild.scrollTop : 0; try { await loadWs(); } catch (e) { if (t === tick) info.textContent = '활동지 자료를 읽지 못했어요. 인터넷을 확인하고 다시 열어 주세요.'; return; } if (t !== tick) return; host.style.setProperty('--z', 1); try { await Promise.all([document.fonts.load('400 20px Jua', '가Ⅰ'), document.fonts.load('400 14px NanumSquareRound', '가'), document.fonts.load('800 14px NanumSquareRound', '가')]); } catch (e) { /* 글꼴이 없으면 기본 글꼴로 */ } if (t !== tick || !box.isConnected) return;
+      const r = fit(host, u, f, T); zoom(); box.lastChild.scrollTop = top; document.title = u.grade + '학년 ' + u.no + '. ' + u.title + ' 활동지 (' + (T ? '교사용' : '학생용') + ')'; info.textContent = r.n ? '활동 ' + r.n + '개 · A4 ' + r.pages + '쪽' : '넣을 활동이 없어요'; go.disabled = !r.n; const im = host.querySelector('img'); if (im && im.decode) im.decode().catch(() => {}); }
     const key = (e) => { if (e.key === 'Escape') { e.stopPropagation(); close(); } else if (e.key === 'Tab') { const F = [...box.querySelectorAll('select,button:not([disabled])')], a = F[0], z = F[F.length - 1]; if (e.shiftKey && document.activeElement === a) { e.preventDefault(); z.focus(); } else if (!e.shiftKey && document.activeElement === z) { e.preventDefault(); a.focus(); } } };
-    const close = () => { tick++; box.remove(); pst.remove(); document.body.classList.remove('sht-on'); removeEventListener('keydown', key, true); removeEventListener('resize', zoom); removeEventListener('hashchange', close); if (back && back.isConnected) back.focus(); };
-    document.head.append(pst); document.body.append(box); document.body.classList.add('sht-on'); addEventListener('keydown', key, true); addEventListener('resize', zoom); addEventListener('hashchange', close); chips(); sel.focus(); draw();
+    const close = () => { tick++; if (/활동지 \((교사용|학생용)\)$/.test(document.title)) document.title = name; box.remove(); pst.remove(); document.body.classList.remove('sht-on'); removeEventListener('keydown', key, true); removeEventListener('resize', zoom); removeEventListener('hashchange', close); if (back && back.isConnected) back.focus(); };
+    document.head.append(pst); document.body.append(box); document.body.classList.add('sht-on'); addEventListener('keydown', key, true); addEventListener('resize', zoom); addEventListener('hashchange', close); chips(); mode(); sel.focus(); draw();
   };
 
   M.addCss('sheet', `
@@ -97,9 +124,9 @@ html:has(body.sht-on), body.sht-on { overflow: hidden; }
 .sht-id b { flex: 1; height: 9mm; background: #fff; border: .3mm solid #7dbdec; border-radius: 2mm; padding: 1mm 1.8mm; font-size: 8pt; line-height: 1.2; color: #0a5aa6; }
 .sht-s { display: flex; justify-content: space-between; align-items: baseline; border-bottom: .6mm solid #2b8fdc; padding-bottom: 1.4mm; margin-bottom: 4.5mm; font-size: 9pt; color: #35506a; }
 .sht-s b { font-family: var(--title); font-weight: 400; font-size: 12.5pt; color: #0c2f52; }
-.sht-b { flex: 1; min-height: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 6mm; align-items: start; }
+.sht-b { flex: 1; min-height: 0; }
 .sht-b.end { flex: none; }
-.sht-l { display: flex; flex-direction: column; gap: 3.4mm; min-width: 0; }
+.sht-l { display: flex; flex-direction: column; gap: 3.2mm; min-width: 0; }
 .sht-k { display: flow-root; break-inside: avoid; }
 .sht-k h2 { margin: 0 0 2.2mm; font-size: 1em; line-height: 1.3; display: flex; align-items: center; gap: 2mm; }
 .sht-k h2 span { background: #0b5cab; color: #fff; border-radius: 99mm; padding: 1mm 3.6mm; font-weight: 800; font-size: 1.02em; }
@@ -122,6 +149,18 @@ html:has(body.sht-on), body.sht-on { overflow: hidden; }
 .sht-x .eq { font-size: 1.04em; font-weight: 800; text-align: center; background: #f1f8fe; border-radius: 2mm; padding: 1.2mm 2mm; color: #0c2f52; line-height: 1.6; }
 .sht-x .tbl { width: 100%; font-size: .96em; box-shadow: none; border-radius: 0; margin: 1mm 0; }
 .sht-x .tbl th, .sht-x .tbl td { padding: .8mm 1.4mm; border: .3mm solid #9cc7e6; }
+.sht-lk { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px 16px; padding: 12px 20px; background: #fff4d2; border-bottom: 2px solid #efc255; font-weight: 700; color: #4a3500; } .sht-lk[hidden] { display: none; }
+.sht-lk button { border: 0; border-radius: 999px; padding: 9px 18px; font-weight: 800; background: #0b5cab; color: #fff; cursor: pointer; }
+.sht-2 { display: grid; grid-template-columns: minmax(0, 1.34fr) minmax(0, 1fr); gap: 4.4mm; } .sht-x { line-height: 1.9; }
+.bk { display: inline-block; position: relative; height: 1.62em; line-height: 1.62em; margin: 0 .16em; border-bottom: .4mm solid #2b6ea6; background: #f3f9fe; border-radius: 1mm 1mm 0 0; text-align: center; white-space: nowrap; vertical-align: baseline; text-indent: 0; }
+.sht-dr { box-sizing: border-box; margin-top: 3mm; border: .3mm dashed #a9cfea; border-radius: 2mm; padding: .6mm 2mm; font-size: .82em; line-height: 1.6; color: #4d6f8c; } .bk.hi { height: 2.5em; line-height: 2.3em; vertical-align: middle; } .bk > i { position: absolute; left: .18em; top: 0; font-style: normal; font-weight: 400; font-size: .82em; line-height: 1.5; color: #2b7fc4; }
+.bk::after { content: '\\200b'; } .bk-a { visibility: hidden; } .sht-v:not(.tea) .bk-a { display: none; }
+.tea .bk-a { visibility: visible; padding-left: 1em; } .tea .bk-a, .tea .bk-a b { color: #cf1f2e; font-weight: 800; }
+.sht-w1 { display: flex; flex-direction: column; padding-left: 4.4mm; border-left: .3mm dashed #a9cfea; }
+.sht-qq { margin: 0; line-height: 1.55; } .sht-qq b { display: inline-block; margin-right: 1.6mm; padding: 0 2mm; border-radius: 1.4mm; background: #0b5cab; color: #fff; font-size: .84em; font-weight: 800; line-height: 1.6; }
+.sht-ln { flex: 1 0 auto; min-height: calc(var(--n) * 7mm); margin-top: .8mm; background: linear-gradient(to top, #9dbdd6 .35mm, transparent .35mm) 0 0 / 100% 7mm; overflow: hidden; }
+.sht-ln p { display: none; } .tea .sht-ln { background: #fff5f5; border-left: .8mm solid #e4606b; display: flex; align-items: center; border-radius: 0 2mm 2mm 0; } .tea .sht-ln p { display: block; margin: 0; padding: 0 2.4mm; font-size: .92em; line-height: 1.5; font-weight: 700; color: #b91826; }
+.sht-tb { background: #cf1f2e; color: #fff; border-radius: 3mm; height: 19.6mm; place-content: center; text-align: center; gap: .6mm; } .sht-tb strong { font-family: var(--title); font-weight: 400; font-size: 17pt; line-height: 1.2; } .sht-tb small { font-size: 9pt; font-weight: 700; line-height: 1.3; }
 .sht-m { flex: 1; min-height: 0; margin-top: 5mm; border: .4mm dashed #7dbdec; border-radius: 4mm; padding: 2.6mm 4mm 4mm; display: flex; flex-direction: column; overflow: hidden; }
 .sht-m b { font-family: var(--title); font-weight: 400; font-size: 12pt; color: #0a5aa6; line-height: 1.3; margin-bottom: 1mm; }
 .sht-m i { flex: 1; background: repeating-linear-gradient(#fff 0 8.7mm, #c3d9ea 8.7mm 9mm); }
@@ -131,7 +170,7 @@ html:has(body.sht-on), body.sht-on { overflow: hidden; }
 @media print {
   html, html:has(body.sht-on), body.sht-on { height: auto !important; overflow: visible !important; background: #fff !important; margin: 0 !important; padding: 0 !important; min-height: 0 !important; }
   body.sht-on > *:not(#sht) { display: none !important; }
-  #sht { position: static; display: block; background: #fff; } .sht-bar { display: none; }
+  #sht { position: static; display: block; background: #fff; } .sht-bar, .sht-lk { display: none !important; }
   .sht-w { overflow: visible; padding: 0; } .sht-v { display: block; }
   .sht-f { width: auto; height: auto; break-after: page; break-inside: avoid; } .sht-f:last-child { break-after: auto; } .sht-f .sht-p { transform: none; }
   .sht-p { box-shadow: none; }

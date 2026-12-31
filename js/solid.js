@@ -14,7 +14,7 @@
   const ok = () => !broken && !lite() && can();
   const load = () => (loading = loading || import((window.__ov && window.__ov[FILE]) || new URL(FILE, document.baseURI).href).then((m) => (T = m), (e) => { broken = true; loading = null; throw e; }));
   M.addCss('solid', `
-    .jm3-box { position: relative; background: radial-gradient(120% 90% at 34% 12%, #fffef9 0, #fdf4e0 40%, #f1dcb4 80%, #e3c391 100%); }
+    .jm3-box { position: relative; background: radial-gradient(120% 90% at 34% 12%, rgba(255,254,249,.94) 0, rgba(253,244,224,.86) 40%, rgba(241,220,180,.66) 80%, rgba(227,195,145,.45) 100%), url(assets/tex/wood.webp) 0 0 / 360px, #f1dcb4; }
     .jm3-box > canvas.jm3 { position: absolute; left: 0; top: 0; display: block; pointer-events: none; }
     .jm3-box > svg { position: relative; }
     .jm3-box > svg:focus-visible { outline: 4px solid #ffb84d; outline-offset: -5px; border-radius: 14px; }

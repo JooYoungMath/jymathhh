@@ -90,7 +90,7 @@
       /* 옥상 바닥과 나무틀을 두른 잔디 (한 번만) */
       svg.append(s('rect', { x: 0, y: 0, width: VW, height: SZ, fill: D3.face('#e3ebf1'), ...FL }), s('path', { d: Array.from({ length: 7 }, (_, i) => `M0,${i * 84 + 36} H${VW}`).join(' ') + Array.from({ length: 7 }, (_, i) => `M${i * 110 + 20},0 V${SZ}`).join(' '), fill: 'none', stroke: '#b9c8d4', 'stroke-width': 2, 'stroke-opacity': .7 }), s('rect', { x: 0, y: 0, width: VW, height: SZ, fill: 'url(#ja-vig)', ...FL }),
         s('rect', { x: O - 9, y: BY0 - 9, width: BW + 18, height: BW + 18, rx: 7, fill: A0.mat.wood('#cf9d63'), filter: 'url(#jm-sh-lg)' }),
-        s('rect', { x: O, y: BY0, width: BW, height: BW, fill: '#d9efcb', ...FL }), s('path', { d: `M${O + 3},${SZ - O} V${BY0 + 3} H${O + BW}`, fill: 'none', stroke: '#3d5a2c', 'stroke-opacity': .24, 'stroke-width': 7 }));
+        s('rect', { x: O, y: BY0, width: BW, height: BW, fill: M.art.mat.grass('#d9efcb'), ...FL }), s('path', { d: `M${O + 3},${SZ - O} V${BY0 + 3} H${O + BW}`, fill: 'none', stroke: '#3d5a2c', 'stroke-opacity': .24, 'stroke-width': 7 }));
       for (let i = 0; i <= 5; i++) {
         svg.append(s('line', { x1: O + i * UNIT, y1: SZ - O, x2: O + i * UNIT, y2: SZ - O - 5 * UNIT, stroke: '#a9cf95' }));
         svg.append(s('line', { x1: O, y1: SZ - O - i * UNIT, x2: O + 5 * UNIT, y2: SZ - O - i * UNIT, stroke: '#a9cf95' }));
@@ -186,7 +186,7 @@
       q: '넓이로 적힌 타일과 한 변으로 적힌 타일, 어떻게 비교할까?',
     },
     concept: `<p>정사각형은 넓이가 클수록 한 변도 길어요. 그래서 a, b가 양수일 때 <b>a &lt; b 이면 ${r('a')} &lt; ${r('b')}</b>예요.</p>
-      <p>정수와 비교할 때는 정수도 넓이로 바꿔 봐요. 한 변 3 m = 넓이 9㎡ 이므로 ${r(8)} &lt; 3 &lt; ${r(10)}. 1보다 작은 수는 제곱근이 오히려 커질 수 있어요. 예) ${r('0.04')} = 0.2</p>`,
+      <p>정수와 비교할 때는 정수도 넓이로 바꿔 봐요. 한 변 3 m = 넓이 9㎡ 이므로 ${r(8)} &lt; 3 &lt; ${r(10)}. 0보다 크고 1보다 작은 수는 양의 제곱근이 원래 수보다 커요. 예) ${r('0.04')} = 0.2</p>`,
     mount(el) {
       let ri = 0, next = 0, miss = 0, order = [];
       const info = h('div', { class: 'ctrls' });
