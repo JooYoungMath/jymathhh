@@ -63,8 +63,11 @@
     function size() {
       if (!cv) return; measure();
       [cv, tp].forEach((c) => { c.width = Math.round(geo.W * geo.q); c.height = Math.round(geo.H * geo.q); c.style.width = geo.W + 'px'; c.style.height = geo.H + 'px'; });
-      cx.setTransform(geo.q, 0, 0, geo.q, 0, 0); tx.setTransform(geo.q, 0, 0, geo.q, 0, 0); redraw();
+      cx.setTransform(geo.q, 0, 0, geo.q, 0, 0); tx.setTransform(geo.q, 0, 0, geo.q, 0, 0); area(); redraw();
     }
+    /* 빈 칠판에서는 칠판 안만 펜을 받는다. 밖의 단추는 그대로 눌린다 */
+    const area = () => { tp.style.clipPath = sheet ? 'inset(' + geo.oy + 'px ' + Math.max(0, geo.W - geo.ox - 1000 * geo.k) + 'px 0 ' + geo.ox + 'px round 18px)' : ''; };
+    const inside = (e) => !sheet || (e.pageX >= geo.ox && e.pageX <= geo.ox + 1000 * geo.k && e.pageY >= geo.oy && e.pageY <= geo.H);
     const clip = (c) => { if (sheet) { const s = geo; c.beginPath(); c.rect(s.ox, s.oy, 1000 * s.k, s.H - s.oy); c.clip(); } };
     function redraw() { cx.clearRect(0, 0, geo.W, geo.H); cx.save(); clip(cx); const i = list.map((s) => s.k).lastIndexOf('clr'); for (let j = i + 1; j < list.length; j++) paint(cx, list[j], X, Y, geo.k); cx.restore(); }
     const later = () => { clearTimeout(saveT); saveT = setTimeout(flush, 500); };
@@ -90,11 +93,11 @@
     }
     function down(e) {
       if (!on || pid != null || e.button > 0) return; if (e.pointerType === 'pen') lastPen = Date.now(); else if (e.pointerType === 'touch' && Date.now() - lastPen < 2500) return; /* 펜을 쓸 때 손바닥은 무시 */
-      e.preventDefault(); measure(); pid = e.pointerId; tp.setPointerCapture(pid); const p = pt(e);
+      measure(); if (!inside(e)) return; e.preventDefault(); pid = e.pointerId; tp.setPointerCapture(pid); const p = pt(e);
       cur = { k: tool, c: tool === 'hl' ? '#ffd400' : tool === 'er' ? '#000' : color, w: tool === 'hl' ? 26 : tool === 'er' ? 34 : width, p: SHAPE.test(tool) ? [p[0], p[1], p[0], p[1]] : [p[0], p[1]] }; if (cur.k === 'er') paint(cx, cur, X, Y, geo.k); else preview();
     }
     function move(e) {
-      if (!cur || e.pointerId !== pid) return; if (e.pointerType === 'pen') lastPen = Date.now();
+      if (!cur || e.pointerId !== pid) return; if (e.pointerType === 'mouse' && !(e.buttons & 1)) return up(e); /* 창 밖에서 단추를 뗐을 때 */ if (e.pointerType === 'pen') lastPen = Date.now();
       if (SHAPE.test(cur.k)) { const q = snap(pt(e), e.shiftKey); cur.p[2] = +q[0].toFixed(1); cur.p[3] = +q[1].toFixed(1); return preview(); }
       (e.getCoalescedEvents ? e.getCoalescedEvents() : [e]).concat(e).forEach((v) => { const q = pt(v), n = cur.p.length; if (Math.hypot(q[0] - cur.p[n - 2], q[1] - cur.p[n - 1]) < 1.6) return; if (cur.k === 'er') { cx.save(); clip(cx); paint(cx, { k: 'er', c: '#000', w: cur.w, p: [cur.p[n - 2], cur.p[n - 1], q[0], q[1]] }, X, Y, geo.k); cx.restore(); } cur.p.push(q[0], q[1]); });
       if (cur.k !== 'er') preview();
@@ -126,7 +129,7 @@
     }
     function build() {
       if (cv) return; cv = h('canvas', { class: 'pen-cv', 'aria-hidden': 'true' }); tp = h('canvas', { class: 'pen-cv top', 'aria-hidden': 'true' }); bar = h('div', { class: 'pen-bar', role: 'toolbar', 'aria-label': '판서 도구' }); cx = cv.getContext('2d'); tx = tp.getContext('2d');
-      tp.addEventListener('pointerdown', down); tp.addEventListener('pointermove', move); tp.addEventListener('pointerup', up); tp.addEventListener('pointercancel', up); document.body.append(cv, tp, bar);
+      tp.addEventListener('pointerdown', down); tp.addEventListener('pointermove', move); tp.addEventListener('pointerup', up); tp.addEventListener('pointercancel', up); tp.addEventListener('lostpointercapture', up); document.body.append(cv, tp, bar);
       let rt = 0; const re = () => { clearTimeout(rt); rt = setTimeout(() => on && !cur && size(), 120); }; addEventListener('resize', re); new ResizeObserver(re).observe(document.getElementById('app'));
     }
     const load = () => { key = curKey(); list = key ? store.load(key) : []; redo = []; };
@@ -139,7 +142,7 @@
     addEventListener('hashchange', () => { if (!on) return; flush(); cur = null; pid = null; const was = !!sheet; setTimeout(() => { if (!on) return; if (was && !sheet) { toggle(false); return; } load(); size(); drawBar(); }, 60); });
     addEventListener('pagehide', () => on && saveT && flush());
     document.addEventListener('keydown', (e) => { if (!on || !(e.ctrlKey || e.metaKey) || (e.target.closest && e.target.closest('input,textarea'))) return; const k = e.key.toLowerCase(); if (k === 'z' && !e.shiftKey) { e.preventDefault(); undo(); } else if (k === 'y' || (k === 'z' && e.shiftKey)) { e.preventDefault(); redoF(); } });
-    return { toggle, clear, undo, redo: redoF, get on() { return on; }, get board() { return !!sheet; }, has: (id) => store.has('a-' + id), setSheet(s) { if (on) { flush(); } sheet = s; if (!s) { if (on) toggle(false); return; } if (on) { load(); size(); drawBar(); } else toggle(true); }, get count() { return list.length; } };
+    return { toggle, clear, undo, refresh: () => { if (on && !cur) size(); }, redo: redoF, get on() { return on; }, get board() { return !!sheet; }, has: (id) => store.has('a-' + id), setSheet(s) { if (on) { flush(); } sheet = s; if (!s) { if (on) toggle(false); return; } if (on) { load(); size(); drawBar(); } else toggle(true); }, get count() { return list.length; } };
   })());
 
   /* 전에 쓴 판서가 있으면 활동 화면에 알려 준다 */
@@ -168,14 +171,15 @@
         h('button', { class: 'btn sm', disabled: st.pages.length >= 20, onclick: () => { st.n = (st.n || st.pages.length) + 1; st.pages.splice(st.cur + 1, 0, { id: st.n, bg: P().bg }); st.cur++; go(); } }, '새 쪽'),
         h('button', { class: 'btn sm', disabled: st.pages.length < 2, onclick: () => { if (!confirm('이 쪽을 지울까요? 쓴 글씨도 함께 지워져요.')) return; const p = P(); Pen.clear(); Pen.setSheet(null); LS.del('jm-ink-board' + p.id); const ix = LS.get('jm-ink', {}); delete ix['board' + p.id]; LS.set('jm-ink', ix); st.pages.splice(st.cur, 1); st.cur = Math.min(st.cur, st.pages.length - 1); go(); } }, '이 쪽 지우기')),
       h('a', { class: 'btn sm board-out', href: '#/', onclick: (e) => { if (history.length > 1 && M._from && M._from !== '#/board') { e.preventDefault(); location.hash = M._from; } } }, '칠판 나가기'));
-    go(); const rs = () => bgDraw(); addEventListener('resize', rs);
-    return () => { removeEventListener('resize', rs); document.body.classList.remove('board-mode'); Pen.setSheet(null); };
+    go(); const rs = () => { bgDraw(); Pen.refresh(); }; addEventListener('resize', rs); const ro = new ResizeObserver(rs); ro.observe(ctl); ro.observe(sheet); /* 글자 크기를 바꿔 칠판 자리가 움직일 때 */
+    return () => { removeEventListener('resize', rs); ro.disconnect(); document.body.classList.remove('board-mode'); Pen.setSheet(null); };
   } };
 
   M.addCss('board', `
 .pen-cv { position: absolute; left: 0; top: 0; z-index: 57; pointer-events: none; }
 .pen-cv.top { z-index: 58; pointer-events: auto; touch-action: none; cursor: crosshair; }
 .pen-cv.top.pass { pointer-events: none; }
+body.board-mode .pen-cv { z-index: 2; } body.board-mode .pen-cv.top { z-index: 3; }
 .pen-cv[hidden], .pen-bar[hidden] { display: none !important; }
 body .pen-bar { position: fixed; top: auto; bottom: 14px; left: 50%; transform: translateX(-50%); z-index: 62; display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 12px; width: max-content; max-width: 97vw; padding: 8px 12px; background: rgba(255,255,255,.98); border: 2px solid #9fcdec; border-radius: 22px; box-shadow: 0 12px 32px rgba(6,60,115,.3); color: #10243a; }
 .pn-g { display: inline-flex; align-items: center; gap: 5px; flex-wrap: wrap; justify-content: center; } .pn-g.dim .pn-c, .pn-g.dim .pn-w { opacity: .55; }
@@ -184,10 +188,11 @@ body .pn-c { width: 32px; height: 32px; border: 2px solid #c4d9ea; border-radius
 body .pn-w { width: 36px; height: 36px; border: 0; border-radius: 10px; background: #eef7ff; cursor: pointer; display: grid; place-items: center; padding: 0; } .pn-w i { display: block; width: 18px; border-radius: 9px; background: #10243a; } body .pn-w.on { background: #b9defb; }
 body .pn-t { color: #10243a; padding: 9px 11px; font: inherit; font-size: .92rem; font-weight: 800; border: 0; border-radius: 12px; cursor: pointer; white-space: nowrap; } .pn-t:disabled { opacity: .4; cursor: default; } .pn-t.close { background: #10243a !important; color: #fff; }
 .board-mode .foot, .board-mode .tp-head { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-body.board-mode .toolwrap, body.board-mode .toolwrap .main { max-width: none; padding: 0; margin: 0; } body.board-mode { overflow: hidden; }
+body.board-mode .toolwrap, body.board-mode .toolwrap .main { max-width: none; padding: 0; margin: 0; } body.board-mode { overflow: hidden; -webkit-user-select: none; user-select: none; }
 body.board-mode .stage { border: 0; border-image: none; background: transparent; box-shadow: none; padding: 8px 14px 0; margin: 0; min-height: 0; }
 .board-ctl { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; margin-bottom: 8px; } .board-pg { display: inline-flex; gap: 6px; align-items: center; flex-wrap: wrap; } .board-pg b { background: #fff; border-radius: 99px; padding: 6px 14px; } .board-out { margin-left: auto; }
 .board-sheet { height: calc(100vh - 142px); height: calc(100dvh - 142px); border-radius: 18px; overflow: hidden; box-shadow: 0 10px 30px rgba(6,60,115,.3); background: #fff; } .board-sheet canvas { display: block; width: 100%; height: 100%; }
+@media (max-width: 1100px) { body.board-mode #visit { display: none; } }
 @media (max-width: 700px) { .board-sheet { height: calc(100dvh - 330px); } body .pen-bar { bottom: 6px; padding: 6px 8px; gap: 5px 8px; border-radius: 16px; } .pn-i { width: 35px; height: 34px; } body .pn-c { width: 27px; height: 27px; } body .pn-w { width: 30px; height: 30px; } body .pn-t { padding: 6px 9px; font-size: .84rem; } }
 @media print { .pen-bar, .pen-cv { display: none !important; } }
 `);
