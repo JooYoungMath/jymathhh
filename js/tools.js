@@ -22,12 +22,12 @@
     const chips = h('div', { class: 'sr-kinds' });
     const out = h('div', { class: 'sr-out' });
     const idx = Object.values(M.acts).map((a) => { const u = M.units.find((x) => x.id === a.unit); return { a, u, text: (plain(a.title) + ' ' + u.title + ' ' + u.secs[a.sec] + ' ' + plain(a.scene && a.scene.html) + ' ' + plain(a.scene && a.scene.q) + ' ' + plain(a.scene && a.scene.tag) + ' ' + plain(a.concept) + ' ' + M.kinds[a.kind].label).toLowerCase() }; });
-    const drawChips = () => { M.clear(chips); chips.append(h('button', { class: 'sr-k sr-g' + (allG ? '' : ' on'), title: '찾을 학년 바꾸기', onclick: () => { allG = !allG; drawChips(); run(); } }, allG ? '모든 학년' : M.gradeInfo().short + '만')); [['', '전체']].concat(Object.entries(M.kinds).map(([k, v]) => [k, v.label])).forEach(([k, t]) => chips.append(h('button', { class: 'sr-k' + (kind === k ? ' on' : ''), style: k ? { '--kc': M.kinds[k].color } : null, onclick: () => { kind = k; drawChips(); run(); } }, t))); };
+    const drawChips = () => { M.clear(chips); chips.append(h('button', { class: 'sr-k sr-g' + (allG ? '' : ' on'), title: '찾을 학년 바꾸기', onclick: () => { allG = !allG; drawChips(); run(); } }, allG ? '모든 학년' : M.gradeInfo().short + '만')); [['', '전체'], ['real', '실생활']].concat(Object.entries(M.kinds).map(([k, v]) => [k, v.label])).forEach(([k, t]) => chips.append(h('button', { class: 'sr-k' + (kind === k ? ' on' : ''), style: k ? { '--kc': k === 'real' ? '#ffd34d' : M.kinds[k].color } : null, onclick: () => { kind = k; drawChips(); run(); } }, t))); };
     function run() {
       const toks = inp.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
       M.clear(out);
       if (!toks.length && !kind) { if (o.hint !== false) out.append(h('p', { class: 'sr-hint' }, '낱말을 넣거나 활동 종류를 눌러 보세요. 활동 ' + idx.filter((x) => allG || x.u.grade === M.grade).length + '개에서 찾아요.')); return; }
-      const res = idx.filter((x) => (allG || x.u.grade === M.grade) && (!kind || x.a.kind === kind) && toks.every((t) => x.text.includes(t))).sort((p, q) => M.units.indexOf(p.u) - M.units.indexOf(q.u) || p.a.sec - q.a.sec);
+      const res = idx.filter((x) => (allG || x.u.grade === M.grade) && (!kind || (kind === 'real' ? x.a.real : x.a.kind === kind)) && toks.every((t) => x.text.includes(t))).sort((p, q) => M.units.indexOf(p.u) - M.units.indexOf(q.u) || p.a.sec - q.a.sec);
       if (!res.length) { out.append(h('p', { class: 'sr-hint' }, '찾는 활동이 없어요. 다른 낱말로 찾아보세요.')); return; }
       out.append(h('p', { class: 'sr-hint' }, res.length + '개 찾았어요'));
       res.forEach(({ a, u }) => {
@@ -91,7 +91,8 @@
       const { qs } = M._lastQuiz();
       sh.append(h('ol', { class: 'ps-quiz' }, qs.map((q) => h('li', null, h('div', { html: q.q }), h('div', { class: 'ps-ch' }, q.choices.map((c, k) => h('span', { class: opt.ans && k === q.a ? 'ans' : '' }, '①②③④⑤⑥'[k] + ' ', h('span', { html: c })))), opt.ans && q.ex ? h('div', { class: 'ps-ex', html: '풀이: ' + q.ex }) : null))));
     } else {
-      const ask = (act.notes && act.notes.ask) || [];
+      const ask = (act.notes && act.notes.ask) || [], todo = act.real ? [...document.querySelectorAll('.stage .rl-goal li > span')].map((x) => x.innerHTML) : [];
+      if (todo.length) { opt.lines = 2; sh.append(h('div', { class: 'ps-q' }, h('b', null, '해 볼 일'), ...todo.map((q, i) => h('div', null, h('p', { html: (i + 1) + '. ' + q }), h('div', { class: 'ps-line' }))))); }
       sh.append(h('div', { class: 'ps-q' }, h('b', null, '활동하며 알게 된 것'), ...Array.from({ length: opt.lines }, () => h('div', { class: 'ps-line' }))));
       if (ask.length) sh.append(h('div', { class: 'ps-q' }, h('b', null, '생각해 볼 질문'), ...ask.map((q, i) => h('div', null, h('p', { html: (i + 1) + '. ' + q }), h('div', { class: 'ps-line' }), h('div', { class: 'ps-line' })))));
     }
