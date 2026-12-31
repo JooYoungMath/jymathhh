@@ -160,7 +160,7 @@
   }
 
   /* 활동 미리보기 그림: assets/thumb/<단원>.webp 한 장에 활동 순서대로 (js/thumbs.js가 자리를 안다) */
-  const thumb = (a) => { const t = M.thumbs && M.thumbs[a.id], dot = h('span', { class: 'kdot', style: { background: M.kinds[a.kind].color } }, M.icon(a.kind)); if (a.kind === 'quiz' && M.bossPic) return h('span', { class: 'thm thm-b', 'aria-hidden': 'true' }, M.bossPic(a.unit), dot); if (!t) return dot; const src = (window.__ov && window.__ov['assets/thumb/' + a.unit + '.webp']) || 'assets/thumb/' + a.unit + '.webp?v=' + (M.thumbs.v || 1); return h('span', { class: 'thm', 'aria-hidden': 'true', style: { backgroundImage: 'url(' + src + ')', backgroundSize: t[1] * 100 + '% 100%', backgroundPosition: (t[1] > 1 ? t[0] / (t[1] - 1) * 100 : 0) + '% 0' } }, dot); };
+  const thumb = (a) => { const t = a.real ? [+a.id.slice(-1) - 1, 5] : M.thumbs && M.thumbs[a.id], tf = 'assets/thumb/' + a.unit + (a.real ? 'r' : '') + '.webp', dot = h('span', { class: 'kdot', style: { background: M.kinds[a.kind].color } }, M.icon(a.kind)); if (a.kind === 'quiz' && M.bossPic) return h('span', { class: 'thm thm-b', 'aria-hidden': 'true' }, M.bossPic(a.unit), dot); if (!t) return dot; const src = (window.__ov && window.__ov[tf]) || tf + '?v=' + (M.thumbs.v || 1); return h('span', { class: 'thm', 'aria-hidden': 'true', style: { backgroundImage: 'url(' + src + ')', backgroundSize: t[1] * 100 + '% 100%', backgroundPosition: (t[1] > 1 ? t[0] / (t[1] - 1) * 100 : 0) + '% 0' } }, dot); };
 
   let routed = '';
   function route() {
@@ -341,7 +341,7 @@
       if (!items.length) return;
       nav.append(h('div', { class: 'sec' }, s));
       items.forEach((a) => nav.append(h('a', { class: 'item' + (a === act ? ' on' : ''), 'aria-current': a === act ? 'page' : null, href: hrefOf(a.id) },
-        thumb(a), h('span', { class: 'it', html: a.title }), a.page ? h('span', { class: 'pg' }, a.page + '쪽') : null)));
+        thumb(a), h('span', { class: 'it', html: a.title }), a.page ? h('span', { class: 'pg' }, a.page + '쪽') : a.real ? h('span', { class: 'pg pg-r' }, '실생활') : null)));
     });
 
     const more = [['words', '이 단원의 용어', () => { try { sessionStorage.setItem('jm-word-unit', u.id); } catch (e) {} }], ['story', '수학 이야기와 진로', () => { try { sessionStorage.setItem('jm-story-unit', u.id); } catch (e) {} }], ['map', '앞뒤로 이어지는 단원', () => { try { sessionStorage.setItem('jm-map-unit', u.id); } catch (e) {} }]].filter(([k]) => M.pages && M.pages[k]);
@@ -377,6 +377,7 @@
         h('div', { class: 'ameta' },
           h('span', { class: 'kbadge', style: { '--kc': M.kinds[act.kind].color } }, M.icon(act.kind), M.kinds[act.kind].label),
           h('span', { class: 'asec' }, u.secs[act.sec]),
+          act.real ? h('span', { class: 'arl' }, '실생활') : null,
           act.page ? h('span', { class: 'apg' }, '교과서 ' + act.page + '쪽') : null,
           together ? null : again,
           h('button', { class: 'btn sm', title: '목차와 메뉴를 숨기고 활동만 크게 보기 (Z)', onclick: () => focusMode(true) }, M.icon('focus'), '집중 화면'),
